@@ -6,7 +6,7 @@
     "Yu Yu Hakusho",
     "One Piece"
   ],
-  "total": 89,
+  "total": 92,
   "anime": [
     {
       "name": "A Certain Magical Index",
@@ -69,6 +69,14 @@
       "grade": "B"
     },
     {
+      "name": "Castlevania",
+      "grade": "A-"
+    },
+    {
+      "name": "Castlevania: Nocturne",
+      "grade": "A-"
+    },
+    {
       "name": "Chainsaw Man",
       "grade": "B"
     },
@@ -111,6 +119,10 @@
     {
       "name": "Divine Gate",
       "grade": "B+"
+    },
+    {
+      "name": "Dota: Dragon's Blood",
+      "grade": "C+"
     },
     {
       "name": "Dr. Stone",
