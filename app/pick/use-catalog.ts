@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { addPage, type Anime, CatalogBusyError, fetchPage, type Query, type SavedCategory } from "../../lib/catalog";
+import { addPage, type Anime, fetchPage, type Query, type SavedCategory, whenFree } from "../../lib/catalog";
 
 interface State {
   anime: Anime[];
@@ -9,24 +9,6 @@ interface State {
 }
 
 const EMPTY: State = { anime: [], page: 0, hasMore: false, status: "loading" };
-
-const wait = (seconds: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, seconds * 1000);
-    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); });
-  });
-
-/** AniList only takes so many requests a minute, so when it's busy, wait and ask again. */
-async function fetchWhenFree(query: Query, page: number, signal: AbortSignal) {
-  for (;;) {
-    try {
-      return await fetchPage(query, page, signal);
-    } catch (error) {
-      if (!(error instanceof CatalogBusyError) || signal.aborted) throw error;
-      await wait(error.retryAfterSeconds, signal);
-    }
-  }
-}
 
 /** The first pages of a category come with the site, so they show without asking AniList. */
 async function saved(query: Query): Promise<State | null> {
@@ -53,7 +35,7 @@ export function useCatalog(query: Query) {
       const asked = JSON.parse(key) as Query;
       let loaded = from.page === 0 ? await saved(asked) : null;
       if (!loaded && !signal.aborted) {
-        const next = await fetchWhenFree(asked, from.page + 1, signal);
+        const next = await whenFree(() => fetchPage(asked, from.page + 1, signal), signal);
         loaded = { anime: addPage(from.anime, next.anime, asked), page: from.page + 1, hasMore: next.hasMore, status: "ready" };
       }
       if (signal.aborted || !loaded) return;

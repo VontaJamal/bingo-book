@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchPage, isLaterSeason, toPlainText, toVariables } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -119,5 +119,56 @@ describe("toPlainText", () => {
   it("keeps the story and drops the markup, credit and notes", () => {
     const text = 'One.<br><br>\n<i>Two</i> &amp; &quot;three&quot;.<br><br>(Source: Somewhere)<br><br><b>Note:</b> Aired early.';
     expect(toPlainText(text)).toBe('One.\n\nTwo & "three".');
+  });
+});
+
+describe("fetchDetails", () => {
+  const entry = (id: number, year: number | null, format = "TV", type = "ANIME") => ({
+    ...media(id, `Show ${id}`), type, format, startDate: { year },
+  });
+  const edge = (relationType: string, node: unknown) => ({ relationType, node });
+
+  it("gives a page its facts, with the related anime oldest first", async () => {
+    stubFetch(Response.json({ data: { Media: {
+      ...entry(1, 2007),
+      coverImage: { large: "large.jpg", extraLarge: "extra.jpg", color: null },
+      episodes: 500,
+      genres: ["Action"],
+      bannerImage: null,
+      studios: { nodes: [{ name: "Pierrot" }] },
+      description: "He&#039;s back.<br>(Source: Someone)",
+      relations: { edges: [
+        edge("SEQUEL", entry(4, null)),
+        edge("SIDE_STORY", entry(3, 2011, "MOVIE")),
+        edge("PREQUEL", entry(2, 2002)),
+        edge("PREQUEL", entry(2, 2002)),
+        edge("CHARACTER", entry(5, 2000)),
+        edge("ADAPTATION", entry(6, 1999, "MANGA", "MANGA")),
+      ] },
+    } } }));
+
+    const { anime, coverLarge, facts, synopsis } = await fetchDetails(1);
+    expect(anime).toMatchObject({ id: 1, title: "Show 1", isSequel: true });
+    expect(coverLarge).toBe("extra.jpg");
+    expect(facts).toMatchObject({ year: 2007, episodes: 500, format: "TV series", studio: "Pierrot" });
+    expect(facts.related.map(({ id, format }) => [id, format])).toEqual([[2, "TV series"], [3, "Movie"], [4, "TV series"]]);
+    expect(synopsis).toBe("He's back.");
+  });
+});
+
+describe("whenFree", () => {
+  it("asks again once the catalog is free", async () => {
+    vi.useFakeTimers();
+    const request = vi.fn().mockRejectedValueOnce(new CatalogBusyError(30)).mockResolvedValue("here");
+    const answered = whenFree(request, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(request).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(answered).resolves.toBe("here");
+    vi.useRealTimers();
+  });
+
+  it("passes on any other error", async () => {
+    await expect(whenFree(() => Promise.reject(new Error("Not Found.")), new AbortController().signal)).rejects.toThrow("Not Found.");
   });
 });
