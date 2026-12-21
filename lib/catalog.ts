@@ -12,6 +12,16 @@ export interface Anime {
   /** Average colour of the cover, shown while the picture loads. */
   color: string | null;
   year: number | null;
+  /** AniList knows an anime that comes before this one. */
+  isSequel: boolean;
+}
+
+/** A category's first pages, saved in data/catalog.json by `npm run catalog`. */
+export interface SavedCategory {
+  anime: Anime[];
+  /** The last page that's in here. */
+  page: number;
+  hasMore: boolean;
 }
 
 export interface CatalogPage {
@@ -55,6 +65,7 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: St
       title { english romaji }
       coverImage { large color }
       startDate { year }
+      relations { edges { relationType(version: 2) node { type } } }
     }
   }
 }`;
@@ -64,6 +75,7 @@ interface AniListMedia {
   title: { english: string | null; romaji: string | null };
   coverImage: { large: string; color: string | null };
   startDate: { year: number | null };
+  relations: { edges: { relationType: string; node: { type: string } }[] };
 }
 
 interface AniListResponse {
@@ -72,16 +84,43 @@ interface AniListResponse {
 }
 
 export class CatalogBusyError extends Error {
-  constructor(readonly retryAfterSeconds: number) {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
     super("The catalog is busy");
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
-/** AniList lists every season separately, but people grade the show. */
 const LATER_SEASON =
-  /\b(?:season|part|cour)\s*(?:[2-9]|1\d)\b|\b(?:[2-9]|1\d)(?:nd|rd|th) (?:season|part|cour)\b|\b(?:second|third|fourth|final) season\b|\s(?:II|III|IV)$|(?<!No\.)\s[2-6]$/i;
+  /\b(?:season|part|cour)\s*(?:[2-9]|1\d)\b|\b(?:[2-9]|1\d)(?:nd|rd|th) (?:season|part|cour)\b|\b(?:second|third|fourth|final) season\b|\s(?:II|III|IV|V)$|(?<!No\.)\s[2-6]$/i;
 
 export const isLaterSeason = (title: string): boolean => LATER_SEASON.test(title);
+
+const words = (title: string): string[] => title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+const startsWith = (title: string, start: string): boolean => {
+  const all = words(title);
+  const first = words(start);
+  return first.length > 0 && first.every((word, i) => all[i] === word);
+};
+
+/**
+ * Adds a page to what's already loaded. AniList lists every season separately,
+ * but people grade the show, so a category hides a sequel when the show it
+ * continues is there too: "Dr. STONE New World" goes, "Monster Musume" stays
+ * even with "Monster" on the page. A search shows everything.
+ */
+export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
+  const known = new Set(loaded.map((a) => a.id));
+  const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
+  if ("search" in query) return all;
+  return all.filter(
+    (anime) =>
+      !isLaterSeason(anime.title) &&
+      !(anime.isSequel && all.some((other) => other !== anime && !other.isSequel && startsWith(anime.title, other.title))),
+  );
+}
 
 export function toVariables(query: Query, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
@@ -98,6 +137,7 @@ const toAnime = (media: AniListMedia): Anime => ({
   cover: media.coverImage.large,
   color: media.coverImage.color,
   year: media.startDate.year,
+  isSequel: media.relations.edges.some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
 });
 
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
@@ -115,10 +155,5 @@ export async function fetchPage(query: Query, page: number, signal?: AbortSignal
     throw new Error(body.errors?.[0]?.message ?? `The catalog answered ${response.status}`);
   }
 
-  const all = body.data.Page.media.map(toAnime);
-  return {
-    // Someone who searches for a season by name should still find it.
-    anime: "search" in query ? all : all.filter((anime) => !isLaterSeason(anime.title)),
-    hasMore: body.data.Page.pageInfo.hasNextPage,
-  };
+  return { anime: body.data.Page.media.map(toAnime), hasMore: body.data.Page.pageInfo.hasNextPage };
 }

@@ -1,20 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type Anime, CatalogBusyError, fetchPage, type Query } from "../../lib/catalog";
+import { addPage, type Anime, CatalogBusyError, fetchPage, type Query, type SavedCategory } from "../../lib/catalog";
 
 interface State {
   anime: Anime[];
   page: number;
   hasMore: boolean;
   status: "loading" | "ready" | "error";
-  error: string;
 }
 
-const EMPTY: State = { anime: [], page: 0, hasMore: false, status: "loading", error: "" };
+const EMPTY: State = { anime: [], page: 0, hasMore: false, status: "loading" };
 
-const explain = (error: unknown): string =>
-  error instanceof CatalogBusyError
-    ? `The catalog needs a breather. Try again in ${error.retryAfterSeconds} seconds.`
-    : "The catalog didn't answer. Check your connection and try again.";
+const wait = (seconds: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, seconds * 1000);
+    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); });
+  });
+
+/** AniList only takes so many requests a minute, so when it's busy, wait and ask again. */
+async function fetchWhenFree(query: Query, page: number, signal: AbortSignal) {
+  for (;;) {
+    try {
+      return await fetchPage(query, page, signal);
+    } catch (error) {
+      if (!(error instanceof CatalogBusyError) || signal.aborted) throw error;
+      await wait(error.retryAfterSeconds, signal);
+    }
+  }
+}
+
+/** The first pages of a category come with the site, so they show without asking AniList. */
+async function saved(query: Query): Promise<State | null> {
+  if (!("category" in query)) return null;
+  const { default: categories } = await import("../../data/catalog.json");
+  const category = (categories as Record<string, SavedCategory | undefined>)[query.category];
+  return category ? { ...category, status: "ready" } : null;
+}
 
 /** Loads a category or search page by page, and remembers what it has loaded. */
 export function useCatalog(query: Query) {
@@ -27,22 +47,20 @@ export function useCatalog(query: Query) {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    setState({ ...from, status: "loading", error: "" });
+    const { signal } = controller;
+    setState({ ...from, status: "loading" });
     try {
-      const next = await fetchPage(JSON.parse(key) as Query, from.page + 1, controller.signal);
-      if (controller.signal.aborted) return;
-      const known = new Set(from.anime.map((a) => a.id));
-      const loaded: State = {
-        anime: [...from.anime, ...next.anime.filter((a) => !known.has(a.id))],
-        page: from.page + 1,
-        hasMore: next.hasMore,
-        status: "ready",
-        error: "",
-      };
+      const asked = JSON.parse(key) as Query;
+      let loaded = from.page === 0 ? await saved(asked) : null;
+      if (!loaded && !signal.aborted) {
+        const next = await fetchWhenFree(asked, from.page + 1, signal);
+        loaded = { anime: addPage(from.anime, next.anime, asked), page: from.page + 1, hasMore: next.hasMore, status: "ready" };
+      }
+      if (signal.aborted || !loaded) return;
       cache.current.set(key, loaded);
       setState(loaded);
-    } catch (error) {
-      if (!controller.signal.aborted) setState({ ...from, status: "error", error: explain(error) });
+    } catch {
+      if (!signal.aborted) setState({ ...from, status: "error" });
     }
   }, [key]);
 

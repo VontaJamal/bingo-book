@@ -9,7 +9,8 @@
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "covers": "node --experimental-strip-types scripts/find-covers.ts"
+    "covers": "node --experimental-strip-types scripts/find-covers.ts",
+    "catalog": "node --experimental-strip-types scripts/save-catalog.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
