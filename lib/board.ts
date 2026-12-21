@@ -78,6 +78,9 @@ export const toRows = (board: Board): { grade: Grade; names: string[] }[] =>
       .sort((a, b) => a.localeCompare(b, "en")),
   }));
 
+/** Names from the board, highest first: the four, then every grade in order. */
+export const byRank = (board: Board): string[] => [...board.four, ...toRows(board).flatMap(({ names }) => names)];
+
 /**
  * Puts back a board that was saved in the browser. Shows added to the list since
  * then keep the list's grade, and shows that left the list are dropped.

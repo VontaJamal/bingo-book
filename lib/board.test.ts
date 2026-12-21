@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, move, restore, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, move, restore, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -60,4 +60,9 @@ describe("toSlug", () => {
     expect(toSlug("Hell's Paradise")).toBe("hells-paradise");
     expect(new Set(data.anime.map((s) => toSlug(s.name))).size).toBe(data.total);
   });
+});
+
+it("ranks the four first, then every grade in order", () => {
+  expect(byRank({ four: ["W", "X", "Y", "Z"], grades: { Late: "B", Second: "A+", First: "S" } }))
+    .toEqual(["W", "X", "Y", "Z", "First", "Second", "Late"]);
 });

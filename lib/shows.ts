@@ -8,6 +8,7 @@ export interface Show extends BoardShow {
   /** A whole franchise, not one series: every show and film counts. */
   isFranchise: boolean;
   note: string | null;
+  studio: string | null;
 }
 
 const COVERS: Record<string, Cover | undefined> = covers;
@@ -22,6 +23,7 @@ export const SHOWS: Show[] = list.anime.map((show) => {
     isFranchise: label !== show.name,
     cover: COVERS[show.name] ?? null,
     note: ("note" in show && show.note) || null,
+    studio: FACTS[show.name]?.studio ?? null,
   };
 });
 

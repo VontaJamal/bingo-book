@@ -2,6 +2,8 @@
  * The anime catalog. Everything that knows about AniList lives in this file, so
  * changing catalogs means rewriting `fetchPage` and nothing else.
  */
+import type { ShowFacts } from "./board";
+
 const ENDPOINT = "https://graphql.anilist.co";
 const PER_PAGE = 50; // AniList's maximum
 
@@ -126,9 +128,11 @@ export function toVariables(query: Query, page: number): Record<string, unknown>
   return { ...base, sort: ["POPULARITY_DESC"], ...category?.filter };
 }
 
+const toTitle = ({ title }: Pick<AniListMedia, "title">): string => title.english ?? title.romaji ?? "Untitled";
+
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
-  title: media.title.english ?? media.title.romaji ?? "Untitled",
+  title: toTitle(media),
   cover: media.coverImage.large,
   color: media.coverImage.color,
   year: media.startDate.year,
@@ -152,6 +156,24 @@ async function ask<Data>(query: string, variables: Record<string, unknown>, sign
   return body.data;
 }
 
+const wait = (seconds: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, seconds * 1000);
+    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); });
+  });
+
+/** AniList only takes so many requests a minute, so when it's busy, wait and ask again. */
+export async function whenFree<T>(request: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  for (;;) {
+    try {
+      return await request();
+    } catch (error) {
+      if (!(error instanceof CatalogBusyError) || signal.aborted) throw error;
+      await wait(error.retryAfterSeconds, signal);
+    }
+  }
+}
+
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
     QUERY,
@@ -159,6 +181,83 @@ export async function fetchPage(query: Query, page: number, signal?: AbortSignal
     signal,
   );
   return { anime: Page.media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
+}
+
+/** One anime with everything its page shows. */
+export interface AnimeDetails {
+  anime: Anime;
+  coverLarge: string;
+  facts: ShowFacts;
+  synopsis: string | null;
+}
+
+/** What `toFacts` reads. */
+export const FACTS_FIELDS = `
+  id type format title { english romaji } startDate { year } coverImage { large extraLarge color }
+  episodes genres bannerImage
+  studios(isMain: true) { nodes { name } }
+  relations { edges { relationType(version: 2) node { id type format title { english romaji } startDate { year } coverImage { large } } } }`;
+
+export interface CatalogEntry {
+  id: number;
+  type: string;
+  format: string | null;
+  title: { english: string | null; romaji: string | null };
+  startDate: { year: number | null };
+  coverImage: { large: string };
+}
+
+export interface CatalogFacts extends CatalogEntry {
+  coverImage: { large: string; extraLarge: string; color: string | null };
+  episodes: number | null;
+  genres: string[];
+  bannerImage: string | null;
+  studios: { nodes: { name: string }[] };
+  relations: { edges: { relationType: string; node: CatalogEntry }[] };
+}
+
+const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+const FORMATS: Record<string, string> = {
+  TV: "TV series", TV_SHORT: "TV shorts", MOVIE: "Movie", OVA: "OVA", ONA: "Web series", SPECIAL: "Special",
+};
+const toFormat = (format: string | null) => (format ? (FORMATS[format] ?? null) : null);
+
+/** The other seasons, films and spin-offs of an anime. */
+export const relationsOf = (media: CatalogFacts): CatalogEntry[] =>
+  media.relations.edges
+    .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
+    .map(({ node }) => node);
+
+export const toFacts = (media: CatalogFacts, related = relationsOf(media)): ShowFacts => ({
+  year: media.startDate.year,
+  episodes: media.episodes,
+  format: toFormat(media.format),
+  studio: media.studios.nodes[0]?.name ?? null,
+  genres: media.genres,
+  banner: media.bannerImage,
+  related: [...new Map(related.map((entry) => [entry.id, entry])).values()]
+    .sort((a, b) => (a.startDate.year ?? 9999) - (b.startDate.year ?? 9999))
+    .map((entry) => ({
+      id: entry.id,
+      title: toTitle(entry),
+      year: entry.startDate.year,
+      format: toFormat(entry.format),
+      cover: entry.coverImage.large,
+    })),
+});
+
+export async function fetchDetails(id: number, signal?: AbortSignal): Promise<AnimeDetails> {
+  const { Media } = await ask<{ Media: CatalogFacts & { description: string | null } }>(
+    `query ($id: Int) { Media(id: $id, type: ANIME, isAdult: false) { ${FACTS_FIELDS} description(asHtml: false) } }`,
+    { id },
+    signal,
+  );
+  return {
+    anime: toAnime(Media),
+    coverLarge: Media.coverImage.extraLarge,
+    facts: toFacts(Media),
+    synopsis: toPlainText(Media.description ?? "") || null,
+  };
 }
 
 /** What a show is about, in plain text, or null when the catalog doesn't say. */

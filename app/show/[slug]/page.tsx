@@ -3,7 +3,7 @@ import "@fontsource/barlow-condensed/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource-variable/archivo";
 import "../../board/board.css";
-import "./show.css";
+import "../show.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { factsFor, SHOWS, START } from "../../../lib/shows";

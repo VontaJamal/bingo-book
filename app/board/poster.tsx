@@ -1,6 +1,5 @@
 import { type CSSProperties, useState } from "react";
 import { isPicture } from "../../lib/cover";
-import type { Show } from "../../lib/shows";
 
 /** Letters in the longest word, which decides how big a title can be on its tile. */
 const longestWord = (label: string) => Math.max(...label.split(/[\s-]+/).map((word) => word.length));
@@ -15,7 +14,7 @@ export function NoCover({ label }: { label: string }) {
 }
 
 /** A show's cover, or the standard one when there's no picture or it won't load. */
-export function Poster({ show, big = false }: { show: Pick<Show, "label" | "cover">; big?: boolean }) {
+export function Poster({ show, big = false }: { show: { label: string; cover: { large: string; extraLarge: string } | null }; big?: boolean }) {
   const [broken, setBroken] = useState(false);
   const src = big ? show.cover?.extraLarge : show.cover?.large;
   if (!isPicture(src) || broken) return <NoCover label={show.label} />;
