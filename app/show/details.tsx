@@ -46,6 +46,8 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
     .filter((other) => facts?.studio && other.studio === facts.studio && other.label !== label)
     .sort((a, b) => rank.indexOf(a.name) - rank.indexOf(b.name))
     .slice(0, 2);
+  // The rankings open at this show, so nobody loses their place.
+  const ranked = shows.find((show) => show.label === label && rank.includes(show.name));
   // A franchise's cover belongs to one of its films, which has a page of its own.
   const pages = new Map(shows.filter((show) => !show.isFranchise && show.href.startsWith("/show/")).map((show) => [show.cover?.id, show.href]));
 
@@ -54,7 +56,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
     <SiteNav />
     <main ref={root} className="manga show">
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url("${facts.banner}")` } : undefined} />
-      <Link className="back" href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
+      <Link className="back" href={back?.href ?? (ranked ? `/#${encodeURIComponent(ranked.name)}` : "/")}>Back to {back?.label ?? "the rankings"}</Link>
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>

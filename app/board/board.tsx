@@ -3,10 +3,11 @@
 import { animate, stagger } from "animejs";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
+import { type Board, byRank, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
 import { useCollection } from "../collection";
+import { justGraded, setJustGraded } from "../grade/just-graded";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
@@ -47,7 +48,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const { shows, board, ungraded, place, undo } = useCollection(listed, start);
   const byName = new Map(shows.map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
-  const [last, setLast] = useState<Undoable | null>(null);
+  /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
+  const [fresh] = useState(justGraded);
+  const [last, setLast] = useState<Undoable | null>(
+    fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
+  );
   const moved = useRef("");
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
@@ -88,9 +93,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     if (show && !calm()) animate(show, { scale: [1.4, 1], duration: 450, ease: "outExpo" });
   }, [board, root]);
 
-  // Arriving from a show that was just graded: go to it and point it out.
+  useEffect(() => () => setJustGraded([]), []);
+
+  // Arriving from a show that was just graded, or from grading several: go to the best one and point it out.
   useEffect(() => {
-    const name = decodeURIComponent(location.hash.slice(1));
+    const name = byRank(board).find((name) => fresh.includes(name)) ?? decodeURIComponent(location.hash.slice(1));
     if (!name || arrived.current) return;
     const show = root.current?.querySelector(`[data-show="${CSS.escape(name)}"], .new[id="${CSS.escape(name)}"]`);
     if (!show) return;
@@ -106,7 +113,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
       {chunk(row, columns).map((line) => (
         <ul key={line[0]?.name}>
           {line.map((show) => (
-            <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
+            <li key={show.name} data-show={show.name} data-lifted={lifted(show)} data-fresh={fresh.includes(show.name) || undefined}>
               <Link href={show.href} draggable={false}>
                 <span className="art"><Poster show={show} /></span>
                 <span className="name">{show.label}</span>
@@ -141,7 +148,10 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
           {ungraded.length > 0 && (
             <section className="row new" id="new" aria-labelledby="not-graded">
               <h2 id="not-graded">Not graded yet</h2>
-              {strips(ungraded)}
+              <div>
+                <Link href="/grade" className="go">Grade these</Link>
+                {strips(ungraded)}
+              </div>
             </section>
           )}
           {toRows(board).filter((row) => row.names.length > 0 || drag).map(({ grade, names }) => (

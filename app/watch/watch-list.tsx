@@ -22,7 +22,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-3 sm:px-[3vw]">
+      <main className="px-5 pt-3">
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Watch list</h1>
         {watchList.length === 0 ? (
           <div className="mt-8 text-xl font-semibold">

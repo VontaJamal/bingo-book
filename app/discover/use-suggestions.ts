@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { type Board, byRank } from "../../lib/board";
-import { type Anime, fetchRecommendations, whenFree } from "../../lib/catalog";
+import { type Anime, fetchRecommendations, isLaterSeason, whenFree } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 
 const ASKED = 8; // shows to ask about, best first
@@ -20,7 +20,7 @@ const seedOf = (show: Show): number | undefined => (show.isFranchise ? show.incl
 const answers = new Map<string, Map<number, Anime[]>>();
 
 /** Anime that people with the same favorites liked, a few for each of the best shows on the board. */
-export function useSuggestions(shows: Show[], board: Board, isKnown: (id: number) => boolean): Suggestion[] {
+export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Anime) => boolean): Suggestion[] {
   const byName = new Map(shows.map((show) => [show.name, show]));
   const best = byRank(board)
     .flatMap((name) => byName.get(name) ?? [])
@@ -49,7 +49,7 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (id: number
   const rows: Suggestion[] = [];
   for (const because of best) {
     if (rows.length === ROWS) break;
-    const fresh = (answer?.get(seedOf(because) ?? 0) ?? []).filter(({ id }) => !isKnown(id) && !used.has(id)).slice(0, PER_ROW);
+    const fresh = (answer?.get(seedOf(because) ?? 0) ?? []).filter((anime) => !isKnown(anime) && !isLaterSeason(anime.title) && !used.has(anime.id)).slice(0, PER_ROW);
     if (fresh.length < WORTH_A_ROW) continue;
     for (const { id } of fresh) used.add(id);
     rows.push({ because, anime: fresh });

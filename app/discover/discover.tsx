@@ -1,7 +1,7 @@
 "use client";
 
 import type { Board } from "../../lib/board";
-import { type Anime, CATEGORIES, NEW_CATEGORIES } from "../../lib/catalog";
+import { type Anime, CATEGORIES, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { print } from "../board/grade-mark";
@@ -15,9 +15,9 @@ const because = (show: Show, grade: Grade | undefined) =>
 
 /** For finding something new, so nothing they've seen is here. */
 export function Discover({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, find, ranked, isOnWatchList, setWatch } = useCollection(listed, start);
+  const { shows, board, find, ranked, rankedShows, isOnWatchList, setWatch } = useCollection(listed, start);
   const seenOrRanked = (id: number) => ranked(id) ?? find(id);
-  const suggestions = useSuggestions(shows, board, (id) => !!seenOrRanked(id));
+  const suggestions = useSuggestions(shows, board, (anime) => !!seenOrRanked(anime.id) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   const tile = (anime: Anime) => {
     const isOnList = isOnWatchList(anime.id);

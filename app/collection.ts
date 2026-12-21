@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { type Board, type Drop, move, restore } from "../lib/board";
 import type { Anime } from "../lib/catalog";
+import type { Grade } from "../lib/rankings";
 import { nameOf, type Show, toShow } from "../lib/shows";
 import { save, useSaved } from "./saved";
 
@@ -45,7 +46,14 @@ export function useCollection(listed: Show[], start: Board) {
       const show = byId.get(id) ?? franchises.get(id);
       return show && isRanked(show.name) ? show : undefined;
     },
+    /** Everything with a grade or on Mt. Rushmore. */
+    rankedShows: shows.filter(({ name }) => isRanked(name)),
     place: (name: string, to: Drop) => save({ board: move(board, name, to) }),
+    /** A first grade, or a correction to it, so there's no older grade to go back to. */
+    firstGrade(name: string, grade: Grade) {
+      const { [name]: _, ...grades } = board.grades;
+      save({ board: move({ ...board, grades }, name, { grade }) });
+    },
     /** Puts back a board from before a change. */
     undo: (before: Board) => save({ board: before }),
     /** Marks anime as seen or not. One with a grade stays, so a stray tap can't lose it. */
@@ -54,10 +62,11 @@ export function useCollection(listed: Show[], start: Board) {
       if (isSeen) save({ seen: [...without(seen, ids), ...anime], watch: without(watch, ids) });
       else save({ seen: without(seen, ids.filter((id) => !isRanked(nameOf(id)))) });
     },
-    /** Takes an added anime back off the board, grade and all. */
-    forget(id: number) {
+    /** Takes an added anime back off the board, grade and all. What it returns puts the anime back. */
+    forget(id: number): () => void {
       const { [nameOf(id)]: _, ...grades } = board.grades;
       save({ board: { ...board, grades }, seen: without(seen, [id]) });
+      return () => save({ seen });
     },
     /** What they want to watch, newest first. */
     watchList: [...watch].reverse(),
