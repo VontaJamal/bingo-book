@@ -35,7 +35,20 @@ TypeScript · React · Next.js · Prisma · Tailwind CSS
 
 ## Status
 
-Early development. The foundation is being laid.
+Early development. The first page is here: one list, `data/anime_list.json`, shown as a Mt. Rushmore and a full set of grades. Profiles, comparing and community come later, and so does Prisma.
+
+## Run It
+
+Needs Node 22 or newer.
+
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm test         # checks every show lands on the page under its own grade
+npm run build    # static site in out/
+```
+
+To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 
 ---
 

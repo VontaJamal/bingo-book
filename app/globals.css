@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Dela Gothic One", "Arial Black", sans-serif;
+  --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-sky: #7cc4d8;
+  --color-rock: #d9a05b;
+  --color-rock-light: #edbd7c;
+  --color-rock-dark: #9c6231;
+  --color-carved: #6b3d1c;
+  --color-ink: #21160f;
+  --color-page: #fffaf0;
+  --color-roof: #c93a22;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-ink);
+}
+
+/* A name cut into the cliff: dark face, lit lower edge. */
+.carved {
+  color: #4a2710;
+  text-shadow: 0 2px 0 var(--color-rock-light);
+}
