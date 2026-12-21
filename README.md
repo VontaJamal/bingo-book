@@ -48,7 +48,13 @@ npm test         # checks every show lands on the page under its own grade
 npm run build    # static site in out/
 ```
 
-`/pick` is the first piece of the redesign: pick what you've seen from [AniList](https://docs.anilist.co/), by category or by name. The first pages of each category are saved in `data/catalog.json`, and `npm run catalog` refreshes them. Search and "Show more" ask AniList from the browser, so there's no key to set up. Picks are saved in that browser for now.
+The redesign lives at three addresses for now:
+
+- `/board`: the four and every grade. Drag a show to regrade it, or click it to open its page.
+- `/show/<name>`: one show, with its grade, seasons and films.
+- `/pick`: pick what you've seen, by category or by name.
+
+Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more" and synopses ask AniList from the browser, so there's no key to set up.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 

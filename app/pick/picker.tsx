@@ -3,13 +3,14 @@
 import { animate, stagger } from "animejs";
 import { useEffect, useRef, useState } from "react";
 import { type Anime, CATEGORIES, type CategoryId } from "../../lib/catalog";
-import { SITE_NAME } from "../../lib/site";
+import { isPicture } from "../../lib/cover";
+import { NoCover } from "../board/poster";
 import { useCatalog } from "./use-catalog";
 import { useSeen } from "./use-seen";
 
-const BUTTON = "min-h-12 shrink-0 cursor-pointer rounded-xl px-5 font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
-const LIGHT = `${BUTTON} bg-white text-navy hover:bg-sun`;
-const DARK = `${BUTTON} bg-navy text-white`;
+const BUTTON = "min-h-12 shrink-0 cursor-pointer px-5 font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
+const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
+const DARK = `${BUTTON} bg-paper text-page-dark`;
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -36,14 +37,14 @@ function Tile({ anime, picked, onToggle }: { anime: Anime; picked: boolean; onTo
       className="group flex min-w-0 cursor-pointer flex-col text-left"
     >
       <span
-        className={`relative block w-full aspect-[2/3] overflow-hidden rounded-[10px] bg-navy ${picked ? "outline-6 outline-sun" : ""}`}
+        className={`relative block w-full aspect-[2/3] overflow-hidden bg-white/10 ${picked ? "outline-6 outline-sun" : ""}`}
         style={anime.color ? { backgroundColor: anime.color } : undefined}
       >
-        {!broken && (
-          <img src={anime.cover} alt="" loading="lazy" onError={() => setBroken(true)} className="size-full object-cover" />
-        )}
+        {isPicture(anime.cover) && !broken
+          ? <img src={anime.cover} alt="" loading="lazy" onError={() => setBroken(true)} className="size-full object-cover" />
+          : <NoCover label={anime.title} />}
         {picked && (
-          <span className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-navy">
+          <span className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-page-dark">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffe45c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 11.5l5 5L18 6" />
             </svg>
@@ -77,12 +78,10 @@ export function Picker() {
   const allPicked = anime.length > 0 && anime.every((a) => seen.has(a.id));
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#2478dc] to-[#8fd3ff] to-[900px] pb-36 font-pick text-navy">
-      <header className="px-5 py-5 font-display text-2xl text-white sm:px-[3vw]">{SITE_NAME}</header>
-
+    <div className="min-h-screen bg-page-dark pt-6 pb-36 font-pick text-paper">
       <main className="px-5 sm:px-[3vw]">
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <h1 className="flex-[1_1_300px] font-display text-3xl leading-tight text-white sm:text-5xl">What have you seen?</h1>
+          <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">What have you seen?</h1>
           <label className="flex-[0_1_360px] font-bold max-sm:flex-[1_1_100%]">
             Search
             <input
@@ -90,7 +89,7 @@ export function Picker() {
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
               placeholder="Naruto, Bleach, Haikyu…"
-              className="mt-1 block h-[50px] w-full rounded-xl bg-white px-4 text-lg"
+              className="mt-1 block h-[50px] w-full bg-white px-4 text-lg text-page-dark"
             />
           </label>
         </div>
@@ -131,7 +130,7 @@ export function Picker() {
 
       </main>
 
-      <div aria-live="polite" className="fixed inset-x-0 bottom-0 bg-navy px-5 py-5 text-lg font-bold text-white sm:px-[3vw]">
+      <div aria-live="polite" className="fixed inset-x-0 bottom-0 bg-paper px-5 py-5 text-lg font-bold text-page-dark sm:px-[3vw]">
         {seen.size === 0 ? "Tap a cover to begin." : `${seen.size} picked. Saved on this device.`}
       </div>
     </div>

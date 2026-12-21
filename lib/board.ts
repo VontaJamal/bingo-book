@@ -21,6 +21,22 @@ export interface Board {
   grades: Record<string, Grade>;
 }
 
+/** What a show's own page says about it. `npm run shows` writes these. */
+export interface ShowFacts {
+  year: number | null;
+  episodes: number | null;
+  format: string | null;
+  studio: string | null;
+  genres: string[];
+  banner: string | null;
+  /** Other seasons, films and spin-offs, oldest first. */
+  related: { id: number; title: string; year: number | null; format: string | null; cover: string }[];
+}
+
+/** "Hunter x Hunter" => "hunter-x-hunter", for the address of a show's page. */
+export const toSlug = (name: string): string =>
+  name.replace(" (franchise)", "").toLowerCase().replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export type Drop = { four: number } | { grade: Grade };
 
 export const toBoard = (list: AnimeList): Board => ({
@@ -61,3 +77,21 @@ export const toRows = (board: Board): { grade: Grade; names: string[] }[] =>
       .filter((name) => board.grades[name] === grade)
       .sort((a, b) => a.localeCompare(b, "en")),
   }));
+
+/**
+ * Puts back a board that was saved in the browser. Shows added to the list since
+ * then keep the list's grade, and shows that left the list are dropped.
+ */
+export function restore(list: Board, saved: unknown): Board {
+  const { four, grades } = (saved ?? {}) as Partial<Board>;
+  const names = new Set([...list.four, ...Object.keys(list.grades)]);
+  if (!Array.isArray(four) || new Set(four).size !== 4 || !four.every((name) => names.has(name))) return list;
+
+  const restored: Record<string, Grade> = {};
+  for (const name of names) {
+    if (four.includes(name)) continue;
+    const grade = grades?.[name] ?? list.grades[name] ?? "S";
+    restored[name] = GRADES.includes(grade) ? grade : "S";
+  }
+  return { four, grades: restored };
+}
