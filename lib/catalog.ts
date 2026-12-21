@@ -16,6 +16,14 @@ export interface Anime {
   isSequel: boolean;
 }
 
+/** A category's first pages, saved in data/catalog.json by `npm run catalog`. */
+export interface SavedCategory {
+  anime: Anime[];
+  /** The last page that's in here. */
+  page: number;
+  hasMore: boolean;
+}
+
 export interface CatalogPage {
   anime: Anime[];
   hasMore: boolean;
@@ -76,8 +84,11 @@ interface AniListResponse {
 }
 
 export class CatalogBusyError extends Error {
-  constructor(readonly retryAfterSeconds: number) {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
     super("The catalog is busy");
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 

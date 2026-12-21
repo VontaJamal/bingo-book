@@ -59,7 +59,7 @@ export function Picker() {
   const [category, setCategory] = useState<CategoryId>("popular");
   const [typed, setTyped] = useState("");
   const search = useDebounced(typed.trim(), 350);
-  const { anime, status, error, hasMore, loadMore } = useCatalog(search ? { search } : { category });
+  const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
   const { seen, toggle, setAll } = useSeen();
   const grid = useRef<HTMLDivElement>(null);
   const animated = useRef(0);
@@ -124,12 +124,11 @@ export function Picker() {
         <div aria-live="polite" className="mt-6 text-lg font-bold">
           {status === "loading" && <p>Loading anime…</p>}
           {status === "ready" && anime.length === 0 && <p>Nothing by that name. Try the Japanese or English title.</p>}
-          {status === "error" && <p>{error}</p>}
+          {status === "error" && <p>The shows didn’t load. Check your connection.</p>}
         </div>
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
         {status === "ready" && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
 
-        <p className="mt-8">Anime data from <a className="underline" href="https://anilist.co">AniList</a></p>
       </main>
 
       <div aria-live="polite" className="fixed inset-x-0 bottom-0 bg-navy px-5 py-5 text-lg font-bold text-white sm:px-[3vw]">
