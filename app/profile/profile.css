@@ -2,7 +2,7 @@
 .me header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
 .me h1 { max-width: 100%; font: 400 clamp(52px, 9vw, 120px)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
 .me section { margin-top: 44px; }
-.me h2 { margin-bottom: 14px; font: 400 32px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.me section:not(.row) > h2 { margin-bottom: 14px; font: 400 32px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .me section p a, .me .all { text-decoration: underline; text-underline-offset: 5px; }
 .me .all { display: inline-flex; align-items: center; min-height: 48px; margin-top: 8px; }
 
@@ -27,4 +27,23 @@
   .me main { padding-inline: 12px; }
   .me .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .me .covers.best { --slant: 6vw; --rule: 3px; grid-template-columns: 1fr 1fr; }
+}
+
+.me .sharing { flex-basis: 100%; margin-top: 10px; }
+.me .sharing p a { text-decoration: underline; text-underline-offset: 5px; }
+.me .sharing div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 10px; }
+.me .sharing .go { min-height: 48px; padding: 0 22px; background: var(--line); color: var(--page); font-weight: 700; cursor: pointer; }
+.me .sharing label { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.me .sharing input { position: relative; width: 58px; height: 32px; margin: 0; appearance: none; background: #3a3a41; cursor: pointer; }
+.me .sharing input::after { position: absolute; inset: 4px auto 4px 4px; width: 24px; background: var(--line); content: ""; transition: transform 0.15s; }
+.me .sharing input:checked { background: #ffd84a; }
+.me .sharing input:checked::after { background: var(--page); transform: translateX(26px); }
+.me .naming p { flex-basis: 100%; }
+
+/* Every grade, on the page other people see */
+.me .row { margin-inline: -20px; }
+.me .private { padding-top: 20vh; text-align: center; }
+.me .private h1 { margin-bottom: 14px; }
+@media (max-width: 720px) {
+  .me .row { margin-inline: -12px; }
 }

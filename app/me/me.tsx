@@ -1,42 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import type { Board } from "../../lib/board";
-import type { Did } from "../../lib/saved-data";
+import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { signOut, useAccount } from "../account";
-import { authClient } from "../auth-client";
-import { print } from "../board/grade-mark";
-import { Poster } from "../board/poster";
 import { useCollection } from "../collection";
+import type { ProfileReply, ProfileRequest } from "../api/profile/types";
+import { Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { SiteNav } from "../site-nav";
 
-export interface Lately extends Pick<Did, "kind" | "show"> {
-  id: string;
-  at: string;
-}
-
 const NEXT = 6;
-const NEWS = 6;
 
-/** "today", "yesterday" or "Dec 3", by the clock of whoever is looking. */
-function when(at: string): string {
-  const day = (date: Date) => new Date(date).setHours(0, 0, 0, 0);
-  const days = Math.round((day(new Date()) - day(new Date(at))) / 86_400_000);
-  if (days <= 0) return "today";
-  return days === 1 ? "yesterday" : new Date(at).toLocaleDateString("en", { month: "short", day: "numeric" });
+/** Saves to the profile, or answers null when that didn't work. */
+async function change(body: ProfileRequest): Promise<ProfileReply | null> {
+  const response = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  return response?.ok ? ((await response.json()) as ProfileReply) : null;
 }
 
-function NameForm({ name, onDone }: { name: string; onDone: (name: string) => void }) {
+function NameForm({ name, onDone, children }: { name: string; onDone: (profile: ProfileReply) => void; children?: ReactNode }) {
   const [typed, setTyped] = useState(name);
   const [hasFailed, setHasFailed] = useState(false);
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    const next = typed.trim();
-    const { error } = await authClient.updateUser({ name: next }).catch(() => ({ error: true }));
-    if (error) setHasFailed(true);
-    else onDone(next);
+    const saved = await change({ name: typed.trim() });
+    if (saved) onDone(saved);
+    else setHasFailed(true);
   };
   return (
     <form className="naming" onSubmit={save}>
@@ -45,39 +35,67 @@ function NameForm({ name, onDone }: { name: string; onDone: (name: string) => vo
         <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={40} pattern=".*\S.*" autoComplete="nickname" autoFocus required />
       </label>
       <button type="submit">Save</button>
+      {children}
       {hasFailed && <p role="alert">That didn’t save. Try again.</p>}
     </form>
   );
 }
 
+/** The link to someone's profile, and who can open it. */
+function Sharing({ profile, onChange }: { profile: ProfileReply; onChange: (profile: ProfileReply) => void }) {
+  const [said, setSaid] = useState("");
+  const [isBusy, setIsBusy] = useState(false);
+  const href = profileHref(profile.handle);
+
+  const copy = () =>
+    navigator.clipboard.writeText(location.origin + href).then(
+      () => setSaid("Copied."),
+      () => setSaid(`Copy it from here: ${location.origin}${href}`),
+    );
+  const setPrivate = async (isPrivate: boolean) => {
+    setIsBusy(true);
+    const saved = await change({ isPrivate });
+    setIsBusy(false);
+    if (saved) onChange(saved);
+    setSaid(saved ? "" : "That didn’t save. Try again.");
+  };
+
+  return (
+    <div className="sharing">
+      <p>
+        {profile.isPrivate ? "Only you can see your profile." : "Anyone with the link can see your rankings and what you want to watch."}{" "}
+        <Link href={href}>See it</Link>
+      </p>
+      <div>
+        {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
+        <label>
+          <input type="checkbox" role="switch" checked={profile.isPrivate} disabled={isBusy} onChange={(event) => void setPrivate(event.target.checked)} />
+          Private
+        </label>
+        <span role="status">{said}</span>
+      </div>
+    </div>
+  );
+}
+
+interface Props {
+  /** Null until they've picked the name other people see. */
+  profile: ProfileReply | null;
+  /** What to suggest for it. */
+  suggested: string;
+  lately: Lately[];
+  listed: Show[];
+  start: Board;
+}
+
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
-export function Me({ name: savedName, lately, listed, start }: { name: string; lately: Lately[]; listed: Show[]; start: Board }) {
+export function Me({ profile: savedProfile, suggested, lately, listed, start }: Props) {
   const { shows, board, watchList } = useCollection(listed, start);
   const { status, email, isBehind } = useAccount();
-  const [name, setName] = useState(savedName);
-  const [isNaming, setIsNaming] = useState(!savedName);
+  const [profile, setProfile] = useState(savedProfile);
+  const [isNaming, setIsNaming] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
-
-  const byName = new Map(shows.map((show) => [show.name, show]));
-  const watching = new Map(watchList.map((anime) => [`anime-${anime.id}`, { label: anime.title, href: `/anime?id=${anime.id}&from=watch` }]));
-  const four = board.four.flatMap((one) => byName.get(one) ?? []);
-
-  // Only the last thing about each show, and only while it's still true.
-  const news = [...new Map([...lately].reverse().map((one) => [one.show, one])).values()]
-    .sort((a, b) => Number(b.id) - Number(a.id))
-    .flatMap(({ id, kind, show, at }) => {
-      const on = byName.get(show);
-      const grade = board.grades[show];
-      if (kind === "watch") {
-        const wanted = watching.get(show);
-        return wanted ? [{ id, at, ...wanted, text: "Put on your watch list" }] : [];
-      }
-      if (!on) return [];
-      const text = board.four.includes(show) ? "Put on Mt. Rushmore" : grade ? `Graded ${print(grade)}` : "Marked as seen";
-      return [{ id, at, label: on.label, href: on.href, text }];
-    })
-    .slice(0, NEWS);
 
   const leave = async () => {
     setIsLeaving(true);
@@ -94,12 +112,15 @@ export function Me({ name: savedName, lately, listed, start }: { name: string; l
       <SiteNav />
       <main>
         <header>
-          {isNaming ? (
-            <NameForm name={name} onDone={(next) => { setName(next); setIsNaming(false); }} />
+          {!profile || isNaming ? (
+            <NameForm name={profile?.name ?? suggested} onDone={(next) => { setProfile(next); setIsNaming(false); }}>
+              {!profile && <p>This is the name people see. Your profile gets a link anyone can open, and you can make it private.</p>}
+            </NameForm>
           ) : (
             <>
-              <h1>{name}</h1>
+              <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
+              <Sharing profile={profile} onChange={setProfile} />
             </>
           )}
         </header>
@@ -110,16 +131,7 @@ export function Me({ name: savedName, lately, listed, start }: { name: string; l
             <p>Nothing on your watch list yet. <Link href="/discover">Find something on Discover</Link></p>
           ) : (
             <>
-              <ul className="covers">
-                {watchList.slice(0, NEXT).map(({ id, title, cover }) => (
-                  <li key={id}>
-                    <Link href={`/anime?id=${id}&from=watch`}>
-                      <span className="art"><Poster show={{ label: title, cover: { large: cover, extraLarge: cover } }} /></span>
-                      <span className="name">{title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <Covers anime={watchList.slice(0, NEXT)} isMine />
               {watchList.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
             </>
           )}
@@ -127,35 +139,17 @@ export function Me({ name: savedName, lately, listed, start }: { name: string; l
 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>
-          {four.length === 0 ? (
+          {board.four.length === 0 ? (
             <p>Your best four go here. <Link href={shows.length > 0 ? "/" : "/pick"}>{shows.length > 0 ? "Pick them from your rankings" : "Add shows you’ve seen"}</Link></p>
           ) : (
             <>
-              <ul className="covers best">
-                {four.map((show) => (
-                  <li key={show.name}>
-                    <Link href={show.href}>
-                      <span className="art"><Poster show={show} big /></span>
-                      <span className="name">{show.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <Rushmore shows={shows} board={board} />
               <Link href="/" className="all">All your rankings</Link>
             </>
           )}
         </section>
 
-        {news.length > 0 && (
-          <section aria-labelledby="lately">
-            <h2 id="lately">Lately</h2>
-            <ul className="news">
-              {news.map(({ id, href, label, text, at }) => (
-                <li key={id}><Link href={href}>{label}</Link><span>{text}</span><time dateTime={at} suppressHydrationWarning>{when(at)}</time></li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <News lately={lately} shows={shows} board={board} watch={watchList} isMine />
 
         <footer>
           <p role="status">

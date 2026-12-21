@@ -15,6 +15,10 @@ model User {
   email         String   @unique
   emailVerified Boolean  @default(false)
   image         String?
+  /// The end of their profile's address. They get one when they pick a name, and keep it when they change it.
+  handle        String?  @unique
+  /// Only they see their profile. Once there are friends, friends see it too.
+  isPrivate     Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

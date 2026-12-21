@@ -57,6 +57,7 @@ The pages:
 - `/watch`: what you want to watch.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
+- `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, or put it on your watch list.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
