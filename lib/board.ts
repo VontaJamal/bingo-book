@@ -17,6 +17,7 @@ export interface BoardShow {
 }
 
 export interface Board {
+  /** Mt. Rushmore, which has room left until four shows are on it. */
   four: string[];
   grades: Record<string, Grade>;
   /** The grade a show had before its last change, so there's always a way back. */
@@ -41,6 +42,9 @@ export const toSlug = (name: string): string =>
 
 export type Drop = { four: number } | { grade: Grade };
 
+/** Where everyone starts who doesn't have a list yet. */
+export const EMPTY: Board = { four: [], grades: {}, was: {} };
+
 export const toBoard = (list: AnimeList): Board => ({
   four: list.mt_rushmore,
   grades: Object.fromEntries(
@@ -51,8 +55,8 @@ export const toBoard = (list: AnimeList): Board => ({
 
 /**
  * Moves a show. Dropping on a taken Rushmore spot swaps the two when both are
- * up there, and otherwise sends the show that was there down to S. A show can't
- * leave the four except by being swapped, because there are always four.
+ * up there, and otherwise sends the show that was there down to S. On an empty
+ * spot, it takes the next one. A show can't leave the four except by being swapped.
  */
 export function move(board: Board, name: string, to: Drop): Board {
   const from = board.four.indexOf(name);
@@ -68,7 +72,12 @@ export function move(board: Board, name: string, to: Drop): Board {
     };
   }
   const replaced = board.four[to.four];
-  if (replaced === undefined || replaced === name) return board;
+  if (replaced === undefined) {
+    if (from >= 0 || board.four.length >= 4) return board;
+    const { [name]: _, ...grades } = board.grades;
+    return { ...board, four: [...board.four, name], grades };
+  }
+  if (replaced === name) return board;
 
   const four = [...board.four];
   four[to.four] = name;
@@ -101,10 +110,8 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
   const { four: savedFour, grades: savedGrades, was: savedWas } = (saved ?? {}) as Partial<Board>;
   const listed = [...list.four, ...Object.keys(list.grades)];
   const names = new Set([...listed, ...added]);
-  const four =
-    Array.isArray(savedFour) && new Set(savedFour).size === 4 && savedFour.every((name) => names.has(name))
-      ? savedFour
-      : list.four;
+  const known = [...new Set(Array.isArray(savedFour) ? savedFour : [])].filter((name) => names.has(name)).slice(0, 4);
+  const four = known.length >= list.four.length ? known : list.four;
 
   const isGrade = (grade: Grade | undefined): grade is Grade => grade !== undefined && GRADES.includes(grade);
   const grades: Record<string, Grade> = {};

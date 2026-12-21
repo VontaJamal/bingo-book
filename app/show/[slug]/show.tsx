@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Board, ShowFacts } from "../../../lib/board";
 import { fetchSynopsis } from "../../../lib/catalog";
 import type { Show } from "../../../lib/shows";
+import { useAccount } from "../../account";
 import { useCollection } from "../../collection";
 import { Details } from "../details";
 import { GradeControl, RareActions } from "../grade-control";
@@ -29,10 +31,18 @@ interface Props {
 }
 
 export function ShowPage({ slug, show, facts, listed, start }: Props) {
-  const { shows, board, place } = useCollection(listed, start);
+  const { shows, board, place, hasList } = useCollection(listed, start);
   const synopsis = useSynopsis(show.isFranchise ? undefined : show.cover?.id);
+  const router = useRouter();
+  const { status } = useAccount();
+  // This page is about a show on the owner's list. Everyone else has the catalog's page for it.
+  const elsewhere = hasList || status === "loading" ? null : show.isFranchise || !show.cover ? "/" : `/anime?id=${show.cover.id}`;
+  useEffect(() => {
+    if (elsewhere) router.replace(elsewhere);
+  }, [elsewhere, router]);
   const grading = { show, shows, board, place };
 
+  if (!hasList) return <main className="manga" />;
   return (
     <Details {...show} facts={facts} synopsis={synopsis} shows={shows} board={board} from={slug} foot={<RareActions {...grading} />}>
       <GradeControl {...grading} />

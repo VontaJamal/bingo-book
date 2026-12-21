@@ -1,21 +1,12 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { Board } from "../lib/board";
 import type { Anime } from "../lib/catalog";
-
-/** Everything the site keeps for a person. */
-export interface Saved {
-  /** Their Mt. Rushmore and grades, or null until they change something. */
-  board: Board | null;
-  /** Anime they've seen that aren't on the starting list, oldest pick first. */
-  seen: Anime[];
-  /** Anime they want to watch, oldest pick first. */
-  watch: Anime[];
-}
+import type { Saved } from "../lib/saved-data";
 
 /*
- * This file is the only place that knows where that is. For now it's this browser,
- * under one key for each part. Accounts can replace what's below, as long as
- * `useSaved` and `save` keep working the same.
+ * What someone saves is always in this browser, under one key for each part, so
+ * pages open right away and work offline. For people with an account,
+ * app/account.ts keeps that copy and the one on the server the same.
  */
 const KEYS = { board: "board", seen: "seen-anime", watch: "watch-list" } as const satisfies Record<keyof Saved, string>;
 const PARTS = Object.keys(KEYS) as (keyof Saved)[];
@@ -56,17 +47,32 @@ const parse = (text: string | null): unknown => {
 
 const toList = (value: unknown): Anime[] => (Array.isArray(value) ? (value as Anime[]) : []);
 
+function toSaved(text: string): Saved {
+  const [board, seen, watch] = (JSON.parse(text) as (string | null)[]).map(parse);
+  return { board: (board ?? null) as Board | null, seen: toList(seen), watch: toList(watch) };
+}
+
 /** What's saved, kept up to date. Empty while the page is being built. */
 export function useSaved(): Saved {
   const text = useSyncExternalStore(subscribe, read, () => "[]");
-  return useMemo(() => {
-    const [board, seen, watch] = (JSON.parse(text) as (string | null)[]).map(parse);
-    return { board: (board ?? null) as Board | null, seen: toList(seen), watch: toList(watch) };
-  }, [text]);
+  return useMemo(() => toSaved(text), [text]);
 }
+
+/** What's saved right now. */
+export const readSaved = (): Saved => toSaved(read());
+
+let onSave = () => {};
+/** Calls back after every `save`, but not after `write`. */
+export const whenSaved = (callback: () => void) => { onSave = callback; };
 
 /** Saves the parts that changed, and updates every part of the page that shows them. */
 export function save(change: Partial<Saved>) {
+  write(change);
+  onSave();
+}
+
+/** Changes this browser's copy only. */
+export function write(change: Partial<Saved>) {
   for (const part of PARTS) {
     if (!(part in change)) continue;
     const text = JSON.stringify(change[part]);

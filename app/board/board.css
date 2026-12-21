@@ -42,6 +42,12 @@
 .four [data-show="Dragon Ball (franchise)"] .poster { object-position: 100% 22%; }
 /* Kurama is at the left edge of this one. */
 .four [data-show="Yu Yu Hakusho"] .poster { object-position: 0 14%; }
+/* Room left for someone who hasn't picked four yet. */
+.four .empty .art { --edge: #55555c; --rule: 3px; }
+.four .empty .poster { display: block; height: 100%; background: #17171b; }
+.four .empty[data-over] .art { --edge: #ffd84a; --rule: 5px; }
+.four .start { margin-top: 18px; font: 600 22px/1.3 "Barlow Condensed", sans-serif; }
+.four .start a { display: inline-flex; align-items: center; min-height: 48px; margin-right: 14px; padding: 0 22px; background: var(--line); color: var(--page); font-weight: 700; }
 
 /* The rankings */
 .rows { margin-top: 40px; }

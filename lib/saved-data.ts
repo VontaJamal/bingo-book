@@ -1,0 +1,110 @@
+import type { Board } from "./board";
+import type { Anime } from "./catalog";
+import { GRADES } from "./rankings";
+
+/** Everything someone keeps. */
+export interface Saved {
+  board: Board | null;
+  /** Anime they've seen, oldest pick first. */
+  seen: Anime[];
+  /** Anime they want to watch, oldest pick first. */
+  watch: Anime[];
+}
+
+export const NOTHING: Saved = { board: null, seen: [], watch: [] };
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+export function isSame(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((one, i) => isSame(one, b[i]));
+  if (isObject(a) && isObject(b)) {
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((key) => isSame(a[key], b[key]));
+  }
+  return (a ?? null) === (b ?? null);
+}
+
+type WithId = { id: number };
+const isListOfIds = (value: unknown): value is WithId[] =>
+  Array.isArray(value) && value.every((one) => isObject(one) && typeof one.id === "number");
+const byId = (list: unknown) => Object.fromEntries((isListOfIds(list) ? list : []).map((one) => [`${one.id}`, one]));
+
+/**
+ * Brings together two copies that both changed since `base`, the last one they
+ * shared. Where they disagree, `mine` wins, except that a change beats a removal,
+ * so nothing anyone added gets lost. Without a `base`, everything counts as added.
+ */
+export function merge<T>(base: T | null, mine: T, theirs: T): T;
+export function merge(base: unknown, mine: unknown, theirs: unknown): unknown {
+  if (isSame(mine, theirs) || isSame(base, theirs)) return mine;
+  if (isSame(base, mine)) return theirs;
+  if (isListOfIds(mine) && isListOfIds(theirs)) {
+    const merged = merge<Record<string, WithId>>(byId(base), byId(mine), byId(theirs));
+    // Number-like keys sort themselves, so the order comes from the lists.
+    const order = new Set([...theirs, ...mine].map(({ id }) => `${id}`));
+    return [...order].flatMap((id) => merged[id] ?? []);
+  }
+  if (isObject(mine) && isObject(theirs)) {
+    const before = isObject(base) ? base : {};
+    const keys = new Set([...Object.keys(theirs), ...Object.keys(mine)]);
+    return Object.fromEntries(
+      [...keys].map((key) => [key, merge(before[key], mine[key], theirs[key])]).filter(([, value]) => value !== undefined),
+    );
+  }
+  const isEmpty = mine == null || (Array.isArray(mine) && mine.length === 0);
+  return isEmpty ? theirs : mine;
+}
+
+const MOST_ANIME = 20_000;
+const isShort = (value: unknown): value is string => typeof value === "string" && value.length <= 500;
+const isGrades = (value: unknown) =>
+  isObject(value) &&
+  Object.keys(value).length <= MOST_ANIME &&
+  Object.entries(value).every(([name, grade]) => isShort(name) && (GRADES as readonly unknown[]).includes(grade));
+
+const isBoard = (value: unknown): value is Board =>
+  isObject(value) &&
+  Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
+  isGrades(value.grades) && isGrades(value.was ?? {});
+
+/** Other fields are kept as they are, so an entry can grow without changing this. */
+const isAnimeList = (value: unknown): value is Anime[] =>
+  isListOfIds(value) &&
+  value.length <= MOST_ANIME &&
+  (value as unknown as Record<string, unknown>[]).every(
+    ({ id, title, cover }) => Number.isSafeInteger(id) && isShort(title) && isShort(cover) && cover.startsWith("https://"),
+  );
+
+/** Reads what a browser sent, or null when it isn't something the site would save. */
+export function toSaved(value: unknown): Saved | null {
+  if (!isObject(value)) return null;
+  const { board, seen, watch } = value;
+  return (board === null || isBoard(board)) && isAnimeList(seen) && isAnimeList(watch) ? { board, seen, watch } : null;
+}
+
+export interface Did {
+  kind: "graded" | "rushmore" | "seen" | "watch";
+  /** The show's name on the board. */
+  show: string;
+  grade?: string;
+}
+
+/** What someone did between two saves. Taking things away isn't news. */
+export function whatChanged(before: Saved, after: Saved): Did[] {
+  const added = (kind: "seen" | "watch"): Did[] => {
+    const had = new Set(before[kind].map(({ id }) => id));
+    return after[kind].filter(({ id }) => !had.has(id)).map(({ id }) => ({ kind, show: `anime-${id}` }));
+  };
+  const { four = [], grades = {} } = before.board ?? {};
+  return [
+    ...added("seen"),
+    ...added("watch"),
+    ...Object.entries(after.board?.grades ?? {})
+      // A show that another one pushed off Mt. Rushmore lands on S by itself.
+      .filter(([show, grade]) => grades[show] !== grade && !four.includes(show))
+      .map(([show, grade]): Did => ({ kind: "graded", show, grade })),
+    ...(after.board?.four ?? [])
+      .filter((show) => show && !four.includes(show))
+      .map((show): Did => ({ kind: "rushmore", show })),
+  ];
+}

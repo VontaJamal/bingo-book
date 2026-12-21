@@ -35,7 +35,7 @@ TypeScript · React · Next.js · Prisma · Tailwind CSS
 
 ## Status
 
-Early development. The rankings, a page for every anime, Discover and a watch list work, starting from one list, `data/anime_list.json`. Profiles, comparing and community come later, and so does Prisma.
+Early development. The rankings, a page for every anime, Discover and a watch list work, starting from one list, `data/anime_list.json`. Accounts work once they're set up (see below). Comparing and community come later.
 
 ## Run It
 
@@ -45,7 +45,7 @@ Needs Node 22 or newer.
 npm install
 npm run dev      # http://localhost:3000
 npm test         # checks the list, the grades and the catalog
-npm run build    # static site in out/
+npm run build
 ```
 
 The pages:
@@ -55,11 +55,24 @@ The pages:
 - `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
 - `/watch`: what you want to watch.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
+- `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, or put it on your watch list.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
+
+### Accounts
+
+Without a database, there's no sign-in and everything stays in the browser, starting from `data/anime_list.json`. To turn accounts on:
+
+1. Copy `.env.example` to `.env.local` and fill in the first three lines. Never commit `.env.local`.
+2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
+3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
+
+Each way to sign in shows up once its lines in `.env.local` are filled in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
+
+What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 

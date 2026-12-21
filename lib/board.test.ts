@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, move, restore, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, move, restore, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -39,6 +39,13 @@ describe("move", () => {
   it("never leaves the mountain with fewer than four", () => {
     expect(move(board, "One", { grade: "A" })).toEqual(board);
     expect(move(board, "One", { four: 0 })).toEqual(board);
+  });
+
+  it("fills an empty mountain one spot at a time", () => {
+    const one = move({ ...EMPTY, grades: { "anime-1": "A" } }, "anime-1", { four: 3 });
+    expect(one).toEqual({ ...EMPTY, four: ["anime-1"] });
+    expect(move(one, "anime-1", { four: 2 })).toBe(one);
+    expect(restore(EMPTY, one, ["anime-1", "anime-2"])).toEqual(one);
   });
 });
 

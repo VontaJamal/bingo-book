@@ -22,11 +22,12 @@ html {
 .site-nav a { display: flex; align-items: center; min-height: 52px; border-block: 4px solid transparent; }
 .site-nav a:hover { border-bottom-color: #55555c; }
 .site-nav a[aria-current] { border-bottom-color: var(--color-paper); }
+.site-nav .mine { margin-left: auto; }
 
 /* The way back from a slip */
 .undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
 .undo p { display: flex; align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 20px/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; }
 .undo button { min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
 @media (max-width: 720px) {
-  .site-nav { gap: 20px; padding: 0 12px; font-size: 20px; }
+  .site-nav { gap: clamp(12px, 3.9vw, 20px); padding: 0 12px; font-size: clamp(17px, 4.8vw, 20px); }
 }

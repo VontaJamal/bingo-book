@@ -95,7 +95,7 @@ export function RareActions({ show, shows, board, place, onForget }: Props & { s
   return (
     <>
       <div className="foot">
-        <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
+        <button type="button" className="quiet" onClick={() => (board.four.length < 4 ? place(show.name, { four: board.four.length }) : setAsking(true))}>Put it on Mt. Rushmore</button>
         {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
       </div>
       {asking && (

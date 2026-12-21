@@ -1,8 +1,12 @@
 import { useMemo } from "react";
-import { type Board, type Drop, move, restore } from "../lib/board";
+import { type Board, type Drop, EMPTY, move, restore } from "../lib/board";
 import type { Anime } from "../lib/catalog";
 import { nameOf, type Show, toShow } from "../lib/shows";
+import { HAS_ACCOUNTS } from "../lib/site";
+import { useAccount } from "./account";
 import { save, useSaved } from "./saved";
+
+const NO_SHOWS: Show[] = [];
 
 const without = (anime: Anime[], ids: Iterable<number>): Anime[] => {
   const gone = new Set(ids);
@@ -12,8 +16,14 @@ const without = (anime: Anime[], ids: Iterable<number>): Anime[] => {
 /**
  * Everything someone keeps: the shows on the list, the ones they've added as seen,
  * and the ones they want to watch.
+ *
+ * With accounts, the list in data/ is only its owner's. Everyone else starts empty.
  */
-export function useCollection(listed: Show[], start: Board) {
+export function useCollection(ownersList: Show[], ownersBoard: Board) {
+  const { isOwner } = useAccount();
+  const hasList = !HAS_ACCOUNTS || isOwner;
+  const listed = hasList ? ownersList : NO_SHOWS;
+  const start = hasList ? ownersBoard : EMPTY;
   const { board: savedBoard, seen, watch } = useSaved();
 
   const { shows, board } = useMemo(() => {
@@ -36,6 +46,10 @@ export function useCollection(listed: Show[], start: Board) {
   return {
     shows,
     board,
+    /** The board they started from. */
+    start,
+    /** Whether the shows with a page of their own are on their list. */
+    hasList,
     /** Seen, but without a grade yet. */
     ungraded: shows.filter(({ name }) => !isRanked(name)),
     /** The show for a catalog anime, when they've seen it. */

@@ -43,8 +43,8 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
   requestAnimationFrame(() => element.scrollIntoView({ block: "center" }));
 };
 
-export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, ungraded, place, undo } = useCollection(listed, start);
+export function BoardPage(props: { listed: Show[]; start: Board }) {
+  const { shows, board, start, ungraded, place, undo } = useCollection(props.listed, props.start);
   const byName = new Map(shows.map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   const [last, setLast] = useState<Undoable | null>(null);
@@ -54,7 +54,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const { drag, area } = useDrag((name, to) => {
     const show = byName.get(name);
     // Taking a show off Mt. Rushmore is a big deal, so a drop there asks first.
-    if (show && "four" in to && !board.four.includes(name)) return setAsking({ show, spot: to.four });
+    if (show && "four" in to && board.four[to.four] && !board.four.includes(name)) return setAsking({ show, spot: to.four });
     drop(name, to);
   });
 
@@ -134,7 +134,19 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
                 </Link>
               </li>
             ))}
+            {Array.from({ length: 4 - board.four.length }, (_, i) => board.four.length + i).map((spot) => (
+              <li key={spot} className="empty" data-drop={`four:${spot}`} data-over={drag?.over === `four:${spot}` || undefined}>
+                <span className="art"><span className="poster" /></span>
+              </li>
+            ))}
           </ol>
+          {board.four.length < 4 && (
+            <p className="start">
+              {shows.length === 0
+                ? <><Link href="/pick">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
+                : "Drag a show up here, or open it and put it on Mt. Rushmore."}
+            </p>
+          )}
         </section>
 
         <div className="rows">
