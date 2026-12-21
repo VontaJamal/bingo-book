@@ -78,11 +78,6 @@ interface AniListMedia {
   relations: { edges: { relationType: string; node: { type: string } }[] };
 }
 
-interface AniListResponse {
-  data: { Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } } | null;
-  errors?: { message: string }[];
-}
-
 export class CatalogBusyError extends Error {
   readonly retryAfterSeconds: number;
 
@@ -140,20 +135,49 @@ const toAnime = (media: AniListMedia): Anime => ({
   isSequel: media.relations.edges.some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
 });
 
-export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
   const response = await fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query: QUERY, variables: toVariables(query, page) }),
+    body: JSON.stringify({ query, variables }),
     signal: signal ?? null,
   });
   if (response.status === 429) {
     throw new CatalogBusyError(Number(response.headers.get("Retry-After")) || 60);
   }
-  const body = (await response.json()) as AniListResponse;
+  const body = (await response.json()) as { data: Data | null; errors?: { message: string }[] };
   if (!response.ok || !body.data) {
     throw new Error(body.errors?.[0]?.message ?? `The catalog answered ${response.status}`);
   }
-
-  return { anime: body.data.Page.media.map(toAnime), hasMore: body.data.Page.pageInfo.hasNextPage };
+  return body.data;
 }
+
+export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
+    QUERY,
+    toVariables(query, page),
+    signal,
+  );
+  return { anime: Page.media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
+}
+
+/** What a show is about, in plain text, or null when the catalog doesn't say. */
+export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<string | null> {
+  const { Media } = await ask<{ Media: { description: string | null } }>(
+    "query ($id: Int) { Media(id: $id, type: ANIME) { description(asHtml: false) } }",
+    { id },
+    signal,
+  );
+  return toPlainText(Media.description ?? "") || null;
+}
+
+/** AniList writes descriptions with some HTML, a source credit and notes. */
+export const toPlainText = (description: string): string =>
+  description
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\(Source:[^)]*\)[\s\S]*$/i, "")
+    .replace(/\n\s*Notes?:[\s\S]*$/i, "")
+    .replace(/&quot;/g, '"').replace(/&#0?39;|&rsquo;/g, "'").replace(/&mdash;/g, "—").replace(/&amp;/g, "&")
+    .replace(/\n{2,}/g, "\n\n")
+    .trim();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchPage, isLaterSeason, toVariables } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchPage, isLaterSeason, toPlainText, toVariables } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -112,5 +112,12 @@ describe("addPage", () => {
     const seasons = [show(1, "Overlord"), show(2, "Overlord II", true)];
     expect(addPage(seasons, seasons, { search: "overlord" })).toEqual(seasons);
     expect(titles(addPage([], seasons, category))).toEqual(["Overlord"]);
+  });
+});
+
+describe("toPlainText", () => {
+  it("keeps the story and drops the markup, credit and notes", () => {
+    const text = 'One.<br><br>\n<i>Two</i> &amp; &quot;three&quot;.<br><br>(Source: Somewhere)<br><br><b>Note:</b> Aired early.';
+    expect(toPlainText(text)).toBe('One.\n\nTwo & "three".');
   });
 });
