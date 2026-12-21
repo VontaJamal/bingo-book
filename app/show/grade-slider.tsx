@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import { COLORS } from "../../lib/colors";
 import { type Grade, GRADES } from "../../lib/rankings";
 import { sayGrade } from "../board/grade-mark";
@@ -14,38 +14,35 @@ const TRACK = `linear-gradient(90deg, ${SCALE.map(
 ).join(", ")})`;
 
 interface Props {
-  grade: Grade;
-  /** While it's being dragged, before anything is saved. */
+  /** Undefined until it has one, and then the handle waits in the middle. */
+  grade: Grade | undefined;
+  /** The grade it has now, marked on the line while another is picked. */
+  old: Grade | undefined;
   onSlide: (grade: Grade) => void;
-  onChoose: (grade: Grade) => void;
 }
 
 /** The whole scale in one thin line, F to S+. */
-export function GradeSlider({ grade, onSlide, onChoose }: Props) {
-  const input = useRef<HTMLInputElement>(null);
-  const read = () => SCALE[Number(input.current?.value)] ?? grade;
-
-  // React's onChange fires for every step on the way. The browser's own fires once, on letting go.
-  useEffect(() => {
-    const element = input.current;
-    const choose = () => onChoose(read());
-    element?.addEventListener("change", choose);
-    return () => element?.removeEventListener("change", choose);
-  });
+export function GradeSlider({ grade, old, onSlide }: Props) {
+  const slide = (event: SyntheticEvent<HTMLInputElement>) => {
+    const chosen = SCALE[Number(event.currentTarget.value)];
+    if (chosen) onSlide(chosen);
+  };
 
   return (
     <div className="scale">
       <input
-        ref={input}
+        autoFocus
         type="range"
         min={0}
         max={LAST}
-        value={SCALE.indexOf(grade)}
-        onChange={() => onSlide(read())}
+        value={grade ? SCALE.indexOf(grade) : LAST / 2}
+        onChange={slide}
+        onClick={slide} // a click right where the handle waits changes nothing, but it still picks
         aria-label="Grade"
-        aria-valuetext={sayGrade(grade)}
+        aria-valuetext={grade ? sayGrade(grade) : "No grade yet"}
         style={{ "--track": TRACK } as CSSProperties}
       />
+      {old && <span className="old" aria-hidden="true" style={{ left: at(SCALE.indexOf(old)) }} />}
       <div className="letters" aria-hidden="true">
         {SCALE.map((letter, i) => letter.length === 1 && <span key={letter} style={{ left: at(i) }}>{letter}</span>)}
       </div>

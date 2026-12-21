@@ -13,15 +13,23 @@
 .show h1 { font: 400 clamp(46px, 7vw, 112px)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
 .show h1[data-long] { font-size: clamp(36px, 4.4vw, 68px); }
 .show .facts { margin-top: 16px; font: 700 25px/1.2 "Barlow Condensed", sans-serif; }
-.show .genres { margin-top: 4px; color: #c9c7c0; font: 600 21px/1.25 "Barlow Condensed", sans-serif; }
+.show .genres, .show .studio, .show .where { margin-top: 4px; color: #c9c7c0; font: 600 21px/1.25 "Barlow Condensed", sans-serif; }
+.show .studio strong { color: var(--line); font-weight: 700; }
+.show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
+.show .studio a:hover, .show .where a:hover { color: var(--line); }
+.show .where { min-height: 27px; margin-top: 12px; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
-.show .stamp { min-width: 178px; padding: 6px 44px 10px 26px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%); font: 400 108px/1.05 Anton, Impact, sans-serif; }
+.show .stamp { min-width: 178px; padding: 6px 44px 10px 26px; clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%); font: 400 108px/1.05 Anton, Impact, sans-serif; }
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 21px/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .seen { min-height: 50px; margin-top: 22px; padding: 0 22px; box-shadow: inset 0 0 0 3px var(--line); font: 700 22px/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
-.show .seen:hover, .show .seen[aria-pressed="true"] { background: var(--line); color: var(--page); }
+.show .seen:hover { background: var(--line); color: var(--page); }
+
+.show .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }
+.show .save { min-height: 48px; padding: 0 22px; background: var(--line); color: var(--page); font: 700 21px/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
+.show .save:disabled { background: none; color: #b3b1aa; box-shadow: inset 0 0 0 2px #55555c; cursor: default; }
 
 /* The grade scale: one thin line you slide along. */
-.show .scale { --handle: 16px; flex: 0 1 380px; min-width: 240px; }
+.show .scale { --handle: 16px; position: relative; flex: 0 1 380px; min-width: 240px; }
 .show .scale input { display: block; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: grab; }
 .show .scale input:active { cursor: grabbing; }
 .show .scale input::-webkit-slider-runnable-track { height: 10px; background: var(--track); }
@@ -31,15 +39,14 @@
 .show .scale input:focus-visible { outline: none; }
 .show .scale input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--page), 0 0 0 7px #ffd84a; }
 .show .scale input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--page), 0 0 0 7px #ffd84a; }
+/* Where the grade was before you started sliding. */
+.show .old { position: absolute; top: 4px; width: 0; height: 0; border: 7px solid transparent; border-top-color: var(--line); transform: translateX(-50%); pointer-events: none; }
 .show .letters { position: relative; height: 20px; color: #b3b1aa; font: 700 18px/1 "Barlow Condensed", sans-serif; }
 .show .letters span { position: absolute; transform: translateX(-50%); }
 
-.show .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; max-width: 1320px; margin: 54px auto 0; padding: 0 20px; }
+.show .body { max-width: 1320px; margin: 48px auto 0; padding: 0 20px; }
 .show h2 { margin-bottom: 14px; font: 400 32px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show .body p { max-width: 62ch; font-size: 17px; line-height: 1.6; white-space: pre-line; }
-.show .studio .name { font: 700 34px/1.1 "Barlow Condensed", sans-serif; }
-.show .studio .name + p { margin-top: 4px; }
-.show .studio a { text-decoration: underline; text-underline-offset: 4px; }
+.show .body p { max-width: 74ch; font-size: 17px; line-height: 1.6; white-space: pre-line; }
 .show .body .note { margin-bottom: 18px; font: 700 29px/1.2 "Barlow Condensed", sans-serif; }
 
 .show .related { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; }
@@ -52,9 +59,7 @@
 .show .related a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Hardly ever needed, so it stays quiet at the end of the page. */
-.show .foot { max-width: 1320px; margin: 64px auto 0; padding: 0 20px; }
-.show .foot button { min-height: 44px; color: #b3b1aa; font: 600 18px/1.2 "Barlow Condensed", sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.show .foot button:hover { color: var(--line); }
+.show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; max-width: 1320px; margin: 64px auto 0; padding: 0 20px; }
 .show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 26px/1.2 "Barlow Condensed", sans-serif; }
 
 @media (max-width: 720px) {
@@ -64,7 +69,7 @@
   .show .stamp { min-width: 128px; font-size: 76px; }
   .show .scale { flex-basis: 100%; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
-  .show .body { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 36px; padding: 0 14px; }
+  .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }
   .show .related ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 2px; }
   .show .related .name { padding-right: 16px; font-size: 17px; overflow-wrap: break-word; }

@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { isPicture } from "../../lib/cover";
 
 /** Letters in the longest word, which decides how big a title can be on its tile. */
@@ -13,10 +13,22 @@ export function NoCover({ label }: { label: string }) {
   );
 }
 
-/** A show's cover, or the standard one when there's no picture or it won't load. */
-export function Poster({ show, big = false }: { show: { label: string; cover: { large: string; extraLarge: string } | null }; big?: boolean }) {
-  const [broken, setBroken] = useState(false);
-  const src = big ? show.cover?.extraLarge : show.cover?.large;
-  if (!isPicture(src) || broken) return <NoCover label={show.label} />;
-  return <img className="poster" src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} onError={() => setBroken(true)} />;
+interface PosterProps {
+  show: { label: string; cover: { large: string; extraLarge: string } | null };
+  big?: boolean;
+}
+
+/** A show's cover, or the standard one when there's no picture or none will load. */
+export function Poster({ show: { label, cover }, big = false }: PosterProps) {
+  const [broken, setBroken] = useState<string[]>([]);
+  const src = (big ? [cover?.extraLarge, cover?.large] : [cover?.large]).find((url) => isPicture(url) && !broken.includes(url));
+
+  // A picture can fail before the page is ready to hear about it. Asking again makes it say so.
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (src && image.current?.complete && image.current.naturalWidth === 0) image.current.src = src;
+  }, [src]);
+
+  if (!src) return <NoCover label={label} />;
+  return <img ref={image} className="poster" src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} onError={() => setBroken([...broken, src])} />;
 }

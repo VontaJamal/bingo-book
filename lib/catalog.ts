@@ -2,6 +2,7 @@
  * The anime catalog. Everything that knows about AniList lives in this file, so
  * changing catalogs means rewriting `fetchPage` and nothing else.
  */
+import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -128,7 +129,8 @@ export function toVariables(query: Query, page: number): Record<string, unknown>
   return { ...base, sort: ["POPULARITY_DESC"], ...category?.filter };
 }
 
-const toTitle = ({ title }: Pick<AniListMedia, "title">): string => title.english ?? title.romaji ?? "Untitled";
+const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
+  decodeHTML(title.english ?? title.romaji ?? "Untitled");
 
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
@@ -270,13 +272,19 @@ export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<s
   return toPlainText(Media.description ?? "") || null;
 }
 
-/** AniList writes descriptions with some HTML, a source credit and notes. */
+/**
+ * AniList descriptions are typed by hand, so they mix HTML, HTML codes for letters,
+ * AniList's own markup, a source credit and notes. This keeps the story.
+ */
 export const toPlainText = (description: string): string =>
-  description
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/\(Source:[^)]*\)[\s\S]*$/i, "")
-    .replace(/\n\s*Notes?:[\s\S]*$/i, "")
-    .replace(/&quot;/g, '"').replace(/&#0?39;|&rsquo;/g, "'").replace(/&mdash;/g, "—").replace(/&amp;/g, "&")
+  decodeHTML(description.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""))
+    .replace(/<\/?[a-z][^>]*>/gi, "") // tags that were written as codes
+    .replace(/~!.*?!~/gs, "") // spoilers
+    .replace(/!?\[([^\]]*)\]\(https?:[^)]*\)/g, "$1") // links
+    .replace(/(\*\*|__|~~~)(.+?)\1/gs, "$2")
+    .replace(/\s*[([]\s*(?:Source|Written by)\b[^)\]]*[)\]][\s\S]*$/i, "")
+    .replace(/\n\s*(?:Source|Notes?)\s*:[\s\S]*$/i, "")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{2,}/g, "\n\n")
     .trim();

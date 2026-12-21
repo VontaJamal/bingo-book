@@ -6,9 +6,9 @@ import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { useBoard } from "../board/use-board";
-import { useSeen } from "../pick/use-seen";
+import { useCollection } from "../collection";
 import { Details } from "../show/details";
+import { GradeControl, RareActions } from "../show/grade-control";
 
 function useDetails(id: number) {
   const [details, setDetails] = useState<AnimeDetails | null>(null);
@@ -27,14 +27,12 @@ function useDetails(id: number) {
   return { details, failed, retry: () => setTries((n) => n + 1) };
 }
 
-export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
+export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const params = useSearchParams();
   const id = Number(params.get("id"));
-  const from = shows.find(({ slug }) => slug === params.get("from"));
-  const back = from && { href: `/show/${from.slug}`, label: from.label };
+  const from = listed.find(({ href }) => href === `/show/${params.get("from")}`);
   const { details, failed, retry } = useDetails(id);
-  const { board } = useBoard(start);
-  const { seen, toggle } = useSeen();
+  const { shows, board, find, place, setSeen, forget } = useCollection(listed, start);
 
   useEffect(() => {
     if (details) document.title = details.anime.title;
@@ -43,7 +41,7 @@ export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
   if (!details) {
     return (
       <main className="manga show">
-        <Link className="back" href={back?.href ?? "/board"}>Back to {back?.label ?? "the board"}</Link>
+        <Link className="back" href={from?.href ?? "/board"}>Back to {from?.label ?? "the board"}</Link>
         <div className="wait" role="status">
           <p>{failed ? "This one didn't load." : "Loading…"}</p>
           {failed && <button type="button" className="seen" onClick={retry}>Try again</button>}
@@ -53,7 +51,8 @@ export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
   }
 
   const { anime, coverLarge, facts, synopsis } = details;
-  const isSeen = seen.has(anime.id);
+  const show = find(anime.id);
+  const grading = show && { show, shows, board, place, ...(!listed.includes(show) && { onForget: () => forget(anime.id) }) };
   return (
     <Details
       key={anime.id}
@@ -63,12 +62,15 @@ export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
       synopsis={synopsis}
       shows={shows}
       board={board}
-      from={from?.slug}
-      back={back}
+      from={params.get("from") ?? undefined}
+      back={from}
+      foot={grading && <RareActions {...grading} />}
     >
-      <button type="button" className="seen" aria-pressed={isSeen} onClick={() => toggle(anime)}>
-        {isSeen ? "You've seen it" : "I've seen it"}
-      </button>
+      {grading ? (
+        <GradeControl {...grading} />
+      ) : (
+        <button type="button" className="seen" onClick={() => setSeen([anime], true)}>I’ve seen it</button>
+      )}
     </Details>
   );
 }

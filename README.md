@@ -50,9 +50,9 @@ npm run build    # static site in out/
 
 The redesign lives at four addresses for now:
 
-- `/board`: the four and every grade. Drag a show to regrade it, or click it to open its page.
-- `/show/<name>`: one show on the board, with its grade, studio, seasons and films.
-- `/anime?id=<AniList id>`: any other anime. Seasons and films that aren't on the board open here.
+- `/board`: the four and every grade. Drag a show to regrade it, with an undo, or click it to open its page. Shows without a grade yet wait at the top.
+- `/show/<name>`: one show from the list, with its grade, seasons and films.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen, grade it, and it joins the board.
 - `/pick`: pick what you've seen, by category or by name.
 
 Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses and `/anime` ask AniList from the browser, so there's no key to set up.

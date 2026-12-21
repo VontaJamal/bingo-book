@@ -1,6 +1,6 @@
 import { createTimeline, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
@@ -17,18 +17,14 @@ interface Props {
   board: Board;
   /** The show this page is about, or the one that led here, so the way back is one click. */
   from?: string | undefined;
-  back?: { href: string; label: string } | undefined;
-  /** [ground, text] of the page's grade. */
-  colors?: readonly [string, string];
+  back?: Pick<Show, "href" | "label"> | undefined;
   /** What you can do with it, under the title. */
   children: ReactNode;
   foot?: ReactNode;
 }
 
-const list = new Intl.ListFormat("en", { type: "conjunction" });
-
 /** One anime's page, whether it's on the board or not. */
-export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, colors, children, foot }: Props) {
+export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot }: Props) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -48,12 +44,12 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
   const alsoMade = shows
     .filter((other) => facts?.studio && other.studio === facts.studio && other.label !== label)
     .sort((a, b) => rank.indexOf(a.name) - rank.indexOf(b.name))
-    .slice(0, 3);
+    .slice(0, 2);
   // A franchise's cover belongs to one of its films, which has a page of its own.
-  const slugs = new Map(shows.filter((show) => show.cover && !show.isFranchise).map((show) => [show.cover?.id, show.slug]));
+  const pages = new Map(shows.filter((show) => !show.isFranchise && show.href.startsWith("/show/")).map((show) => [show.cover?.id, show.href]));
 
   return (
-    <main ref={root} className="manga show" style={(colors ? { "--c": colors[0], "--on": colors[1] } : {}) as CSSProperties}>
+    <main ref={root} className="manga show">
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url("${facts.banner}")` } : undefined} />
       <Link className="back" href={back?.href ?? "/board"}>Back to {back?.label ?? "the board"}</Link>
 
@@ -63,33 +59,24 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
           <h1 data-long={label.length > 26 || undefined}>{label}</h1>
           {line.length > 0 && <p className="facts">{line.join("  ·  ")}</p>}
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
+          {facts?.studio && (
+            <p className="studio">
+              Animation studio: <strong>{facts.studio}</strong>
+              {alsoMade.length > 0 && (
+                <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<Link href={other.href}>{other.label}</Link></Fragment>)}</>
+              )}
+            </p>
+          )}
           {children}
         </div>
       </header>
 
-      <div className="body">
-        {(note || synopsis) && (
-          <section aria-label="About">
-            {note && <p className="note">{note}</p>}
-            {synopsis && <p className="synopsis">{synopsis}</p>}
-          </section>
-        )}
-        {facts?.studio && (
-          <section className="studio" aria-labelledby="studio">
-            <h2 id="studio">Animation studio</h2>
-            <p className="name">{facts.studio}</p>
-            {alsoMade.length > 0 && (
-              <p>
-                Also made{" "}
-                {list.formatToParts(alsoMade.map(({ slug }) => slug)).map(({ type, value }) => {
-                  const made = type === "element" && alsoMade.find(({ slug }) => slug === value);
-                  return made ? <Link key={value} href={`/show/${made.slug}`}>{made.label}</Link> : value;
-                })}
-              </p>
-            )}
-          </section>
-        )}
-      </div>
+      {(note || synopsis) && (
+        <section className="body" aria-label="About">
+          {note && <p className="note">{note}</p>}
+          {synopsis && <p>{synopsis}</p>}
+        </section>
+      )}
 
       {facts && facts.related.length > 0 && (
         <section className="related" aria-labelledby="related">
@@ -97,7 +84,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
           <ul>
             {facts.related.map(({ id, title, year, format, cover: art }) => (
               <li key={id}>
-                <Link href={slugs.has(id) ? `/show/${slugs.get(id)}` : `/anime?id=${id}${from ? `&from=${from}` : ""}`}>
+                <Link href={pages.get(id) ?? `/anime?id=${id}${from ? `&from=${from}` : ""}`}>
                   <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
                   <span className="name">{title}</span>
                   <span className="when">{[year, format].filter(Boolean).join(", ")}</span>

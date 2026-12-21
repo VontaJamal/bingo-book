@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Anime" };
 export default function Page() {
   return (
     <Suspense>
-      <AnimePage shows={SHOWS} start={START} />
+      <AnimePage listed={SHOWS} start={START} />
     </Suspense>
   );
 }

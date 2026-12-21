@@ -3,14 +3,14 @@
 import { animate, stagger } from "animejs";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { type Board, toRows } from "../../lib/board";
+import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
+import { useCollection } from "../collection";
 import { calm } from "./calm";
-import { GradeMark, sayGrade } from "./grade-mark";
+import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
 import { SwapDialog } from "./swap-dialog";
-import { useBoard } from "./use-board";
 import { useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. */
@@ -33,23 +33,52 @@ function useColumns() {
 const chunk = <T,>(items: T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
-export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
-  const { board, place } = useBoard(start);
+/** A link to #changes opens the list, because a browser only scrolls to it. */
+const openWhenAsked = (element: HTMLDetailsElement | null) => {
+  if (!element || location.hash !== "#changes" || element.dataset.asked) return;
+  element.dataset.asked = "yes";
+  element.open = true;
+  requestAnimationFrame(() => element.scrollIntoView({ block: "center" }));
+};
+
+export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
+  const { shows, board, ungraded, place, undo } = useCollection(listed, start);
   const byName = new Map(shows.map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
+  const [last, setLast] = useState<{ text: string; before: Board } | null>(null);
   const moved = useRef("");
+  const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
   const { drag, area } = useDrag((name, to) => {
     const show = byName.get(name);
     // Taking a show off Mt. Rushmore is a big deal, so a drop there asks first.
     if (show && "four" in to && !board.four.includes(name)) return setAsking({ show, spot: to.four });
+    drop(name, to);
+  });
+
+  const drop = (name: string, to: Drop) => {
+    const label = byName.get(name)?.label;
+    const from = board.grades[name];
     moved.current = name;
     place(name, to);
-  });
+    if ("four" in to) {
+      if (board.four[to.four] !== name) setLast({ text: `${label} moved on Mt. Rushmore.`, before: board });
+    } else if (from !== to.grade && !board.four.includes(name)) {
+      setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, before: board });
+    }
+  };
+
+  // The way back stays up long enough to notice a slip.
+  useEffect(() => {
+    if (!last) return;
+    const timer = setTimeout(() => setLast(null), 15_000);
+    return () => clearTimeout(timer);
+  }, [last]);
 
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
+  const changes = changesSince(start, board);
 
   useEffect(() => {
     if (calm() || !root.current) return;
@@ -64,15 +93,47 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
     if (show && !calm()) animate(show, { scale: [1.4, 1], duration: 450, ease: "outExpo" });
   }, [board, root]);
 
+  // Arriving from a show that was just graded: go to it and point it out.
+  useEffect(() => {
+    const name = decodeURIComponent(location.hash.slice(1));
+    if (!name || arrived.current) return;
+    const show = root.current?.querySelector(`[data-show="${CSS.escape(name)}"], .new[id="${CSS.escape(name)}"]`);
+    if (!show) return;
+    arrived.current = true;
+    requestAnimationFrame(() => {
+      show.scrollIntoView({ block: "center" });
+      if (!calm()) animate(show, { scale: [1.15, 1], duration: 700, delay: 150, ease: "outExpo" });
+    });
+  }, [shows, root]);
+
+  const strips = (row: Show[]) => (
+    <div className="strips">
+      {chunk(row, columns).map((line) => (
+        <ul key={line[0]?.name}>
+          {line.map((show) => (
+            <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
+              <Link href={show.href} draggable={false}>
+                <span className="art"><Poster show={show} /></span>
+                <span className="name">{show.label}</span>
+              </Link>
+            </li>
+          ))}
+          {Array.from({ length: columns - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
+        </ul>
+      ))}
+    </div>
+  );
+
   return (
     <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area}>
       <main>
         <section className="four" aria-labelledby="four">
           <h1 id="four">Mt. Rushmore</h1>
+          <Link className="quiet add" href="/pick">Add anime you’ve seen</Link>
           <ol>
             {find(board.four).map((show, i) => (
               <li key={show.name} data-show={show.name} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
-                <Link href={`/show/${show.slug}`} draggable={false}>
+                <Link href={show.href} draggable={false}>
                   <span className="art"><Poster show={show} big /></span>
                   <h2>{show.label}</h2>
                 </Link>
@@ -82,6 +143,12 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
         </section>
 
         <div className="rows">
+          {ungraded.length > 0 && (
+            <section className="row new" id="new" aria-labelledby="not-graded">
+              <h2 id="not-graded">Not graded yet</h2>
+              {strips(ungraded)}
+            </section>
+          )}
           {toRows(board).filter((row) => row.names.length > 0 || drag).map(({ grade, names }) => (
             <section
               key={grade}
@@ -92,25 +159,35 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
               style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
             >
               <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
-              <div className="strips">
-                {chunk(find(names), columns).map((line) => (
-                  <ul key={line[0]?.name}>
-                    {line.map((show) => (
-                      <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
-                        <Link href={`/show/${show.slug}`} draggable={false}>
-                          <span className="art"><Poster show={show} /></span>
-                          <span className="name">{show.label}</span>
-                        </Link>
-                      </li>
-                    ))}
-                    {Array.from({ length: columns - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
-                  </ul>
-                ))}
-              </div>
+              {strips(find(names))}
             </section>
           ))}
         </div>
+
+        {changes.length > 0 && (
+          <details className="changes" id="changes" ref={openWhenAsked}>
+            <summary>Grades you’ve changed</summary>
+            <ul>
+              {changes.map(({ name, from, to }) => (
+                <li key={name}>
+                  <Link href={byName.get(name)?.href ?? "/board"}>{byName.get(name)?.label ?? name}</Link>
+                  <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, now {to ? print(to) : "on Mt. Rushmore"}</span>
+                  {from && to && <button type="button" className="quiet" onClick={() => drop(name, { grade: from })}>Put it back</button>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </main>
+
+      <div className="undo" role="status">
+        {last && (
+          <p>
+            {last.text}
+            <button type="button" onClick={() => { undo(last.before); setLast(null); }}>Undo</button>
+          </p>
+        )}
+      </div>
 
       {drag && dragged && (
         <div className="ghost" aria-hidden="true" style={{ transform: `translate(${drag.x - 52}px, ${drag.y - 74}px) rotate(3deg)` }}>
@@ -122,10 +199,7 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
           show={asking.show}
           four={find(board.four)}
           spot={asking.spot}
-          onSwap={(spot) => {
-            moved.current = asking.show.name;
-            place(asking.show.name, { four: spot });
-          }}
+          onSwap={(spot) => drop(asking.show.name, { four: spot })}
           onClose={() => setAsking(null)}
         />
       )}

@@ -10,5 +10,5 @@ import { BoardPage } from "./board";
 export const metadata: Metadata = { title: "My board" };
 
 export default function Page() {
-  return <BoardPage shows={SHOWS} start={START} />;
+  return <BoardPage listed={SHOWS} start={START} />;
 }

@@ -120,6 +120,18 @@ describe("toPlainText", () => {
     const text = 'One.<br><br>\n<i>Two</i> &amp; &quot;three&quot;.<br><br>(Source: Somewhere)<br><br><b>Note:</b> Aired early.';
     expect(toPlainText(text)).toBe('One.\n\nTwo & "three".');
   });
+
+  it.each([
+    ["the murderer of his fianc&eacute;.", "the murderer of his fiancé."],
+    ["Don&rsquo;t &mdash; it&#039;s caf&#xE9;&hellip;&nbsp;ok", "Don’t — it's café… ok"],
+    ["He is &lt;i&gt;here&lt;/i&gt;.", "He is here."],
+    ["The end.\n\n[Written by MAL Rewrite]", "The end."],
+    ["The end. (Source: Funimation, edited)\nMore about the release.", "The end."],
+    ["The end.\nSource: Someone", "The end."],
+    ["Read __this__ at [their site](https://example.com/a).", "Read this at their site."],
+    ["He wins. ~!Then he loses.!~", "He wins."],
+    ["The source: a well (note its depth) & more", "The source: a well (note its depth) & more"],
+  ])("cleans up %j", (messy, clean) => expect(toPlainText(messy)).toBe(clean));
 });
 
 describe("fetchDetails", () => {

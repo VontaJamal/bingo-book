@@ -1,18 +1,23 @@
 "use client";
 
 import { animate, stagger } from "animejs";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId } from "../../lib/catalog";
 import { isPicture } from "../../lib/cover";
+import { COLORS } from "../../lib/colors";
+import type { Grade } from "../../lib/rankings";
+import type { Show } from "../../lib/shows";
+import { calm } from "../board/calm";
+import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
+import { useCollection } from "../collection";
 import { useCatalog } from "./use-catalog";
-import { useSeen } from "./use-seen";
 
 const BUTTON = "min-h-12 shrink-0 cursor-pointer px-5 font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
 const DARK = `${BUTTON} bg-paper text-page-dark`;
-
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function useDebounced(value: string, ms: number): string {
   const [settled, setSettled] = useState(value);
@@ -23,27 +28,38 @@ function useDebounced(value: string, ms: number): string {
   return settled;
 }
 
-function Tile({ anime, picked, onToggle }: { anime: Anime; picked: boolean; onToggle: () => void }) {
-  const [broken, setBroken] = useState(false);
+/** Where a show already stands, in the corner of its cover. */
+function Badge({ grade }: { grade: Grade | undefined }) {
+  const [ground, text] = grade ? COLORS[grade] : ["#f3f1ea", "#0b0b0d"];
   return (
-    <button
-      type="button"
-      data-tile
-      aria-pressed={picked}
-      onClick={(event) => {
-        onToggle();
-        if (!calm()) animate(event.currentTarget, { scale: [0.86, 1], duration: 420, ease: "outElastic(1,.5)" });
-      }}
-      className="group flex min-w-0 cursor-pointer flex-col text-left"
-    >
+    <span className="absolute top-0 right-0 px-3 py-1 font-poster text-2xl leading-tight" style={{ background: ground, color: text }}>
+      {grade ? <GradeMark grade={grade} /> : "Mt. Rushmore"}
+    </span>
+  );
+}
+
+interface TileProps {
+  anime: Anime;
+  isPicked: boolean;
+  /** The show it is on the board, once it has a grade or a place on Mt. Rushmore. */
+  ranked: { show: Show; grade: Grade | undefined } | undefined;
+  onToggle: () => void;
+}
+
+/** One anime. Tapping it picks it, and once it's on the board, tapping it opens its page. */
+function Tile({ anime, isPicked, ranked, onToggle }: TileProps) {
+  const [broken, setBroken] = useState(false);
+  const inside = (
+    <>
       <span
-        className={`relative block w-full aspect-[2/3] overflow-hidden bg-white/10 ${picked ? "outline-6 outline-sun" : ""}`}
+        className={`relative block w-full aspect-[2/3] overflow-hidden bg-white/10 ${isPicked && !ranked ? "outline-6 outline-sun" : ""}`}
         style={anime.color ? { backgroundColor: anime.color } : undefined}
       >
         {isPicture(anime.cover) && !broken
           ? <img src={anime.cover} alt="" loading="lazy" onError={() => setBroken(true)} className="size-full object-cover" />
           : <NoCover label={anime.title} />}
-        {picked && (
+        {ranked && <Badge grade={ranked.grade} />}
+        {isPicked && !ranked && (
           <span className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-page-dark">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ffe45c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 11.5l5 5L18 6" />
@@ -52,16 +68,35 @@ function Tile({ anime, picked, onToggle }: { anime: Anime; picked: boolean; onTo
         )}
       </span>
       <span className="mt-2 line-clamp-2 leading-snug font-bold group-hover:underline">{anime.title}</span>
+    </>
+  );
+  const className = "group flex min-w-0 cursor-pointer flex-col text-left";
+  if (ranked) {
+    const place = ranked.grade ? `grade ${sayGrade(ranked.grade)}` : "on Mt. Rushmore";
+    return <Link data-tile href={ranked.show.href} aria-label={`${anime.title}, ${place}`} className={className}>{inside}</Link>;
+  }
+  return (
+    <button
+      type="button"
+      data-tile
+      aria-pressed={isPicked}
+      onClick={(event) => {
+        onToggle();
+        if (!calm()) animate(event.currentTarget, { scale: [0.86, 1], duration: 420, ease: "outElastic(1,.5)" });
+      }}
+      className={className}
+    >
+      {inside}
     </button>
   );
 }
 
-export function Picker() {
+export function Picker({ listed, start }: { listed: Show[]; start: Board }) {
   const [category, setCategory] = useState<CategoryId>("popular");
   const [typed, setTyped] = useState("");
   const search = useDebounced(typed.trim(), 350);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
-  const { seen, toggle, setAll } = useSeen();
+  const { ungraded, find, ranked, setSeen } = useCollection(listed, start);
   const grid = useRef<HTMLDivElement>(null);
   const animated = useRef(0);
 
@@ -75,7 +110,8 @@ export function Picker() {
     }
   }, [anime]);
 
-  const allPicked = anime.length > 0 && anime.every((a) => seen.has(a.id));
+  const open = anime.filter(({ id }) => !ranked(id));
+  const allPicked = open.length > 0 && open.every(({ id }) => find(id));
 
   return (
     <div className="min-h-screen bg-page-dark pt-6 pb-36 font-pick text-paper">
@@ -107,17 +143,18 @@ export function Picker() {
 
         <div className="my-4 flex flex-wrap items-center gap-3">
           <p className="text-lg font-bold">{search ? `Matches for “${search}”` : "Tap the ones you’ve watched."}</p>
-          {anime.length > 0 && (
-            <button type="button" className={LIGHT} onClick={() => setAll(anime, !allPicked)}>
+          {open.length > 0 && (
+            <button type="button" className={LIGHT} onClick={() => setSeen(open, !allPicked)}>
               {allPicked ? "Clear these" : "Seen all of these"}
             </button>
           )}
         </div>
 
         <div ref={grid} className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))]">
-          {anime.map((a) => (
-            <Tile key={a.id} anime={a} picked={seen.has(a.id)} onToggle={() => toggle(a)} />
-          ))}
+          {anime.map((one) => {
+            const isPicked = !!find(one.id);
+            return <Tile key={one.id} anime={one} isPicked={isPicked} ranked={ranked(one.id)} onToggle={() => setSeen([one], !isPicked)} />;
+          })}
         </div>
 
         <div aria-live="polite" className="mt-6 text-lg font-bold">
@@ -131,7 +168,9 @@ export function Picker() {
       </main>
 
       <div aria-live="polite" className="fixed inset-x-0 bottom-0 bg-paper px-5 py-5 text-lg font-bold text-page-dark sm:px-[3vw]">
-        {seen.size === 0 ? "Tap a cover to begin." : `${seen.size} picked. Saved on this device.`}
+        {ungraded.length === 0
+          ? <>Tap a cover to begin, or <Link href="/board" className="underline underline-offset-4">go to your board</Link>.</>
+          : <Link href="/board#new" className={`${BUTTON} inline-flex items-center bg-page-dark text-paper`}>Grade what you picked</Link>}
       </div>
     </div>
   );

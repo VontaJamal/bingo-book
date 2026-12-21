@@ -19,6 +19,8 @@ export interface BoardShow {
 export interface Board {
   four: string[];
   grades: Record<string, Grade>;
+  /** The grade a show had before its last change, so there's always a way back. */
+  was: Record<string, Grade>;
 }
 
 /** What a show's own page says about it. `npm run shows` writes these. */
@@ -44,6 +46,7 @@ export const toBoard = (list: AnimeList): Board => ({
   grades: Object.fromEntries(
     list.anime.filter((s) => s.grade !== RUSHMORE).map((s) => [s.name, s.grade as Grade]),
   ),
+  was: {},
 });
 
 /**
@@ -54,7 +57,15 @@ export const toBoard = (list: AnimeList): Board => ({
 export function move(board: Board, name: string, to: Drop): Board {
   const from = board.four.indexOf(name);
   if ("grade" in to) {
-    return from >= 0 ? board : { ...board, grades: { ...board.grades, [name]: to.grade } };
+    const old = board.grades[name];
+    if (from >= 0 || old === to.grade) return board;
+    // Going back to the grade before settles it, so there's nothing left to go back to.
+    const { [name]: before, ...was } = board.was;
+    return {
+      ...board,
+      grades: { ...board.grades, [name]: to.grade },
+      was: old && before !== to.grade ? { ...was, [name]: old } : was,
+    };
   }
   const replaced = board.four[to.four];
   if (replaced === undefined || replaced === name) return board;
@@ -66,7 +77,7 @@ export function move(board: Board, name: string, to: Drop): Board {
     return { ...board, four };
   }
   const { [name]: _, ...grades } = board.grades;
-  return { four, grades: { ...grades, [replaced]: "S" } };
+  return { ...board, four, grades: { ...grades, [replaced]: "S" } };
 }
 
 /** Every grade on the scale, best first, with the names that hold it. */
@@ -83,18 +94,47 @@ export const byRank = (board: Board): string[] => [...board.four, ...toRows(boar
 
 /**
  * Puts back a board that was saved in the browser. Shows added to the list since
- * then keep the list's grade, and shows that left the list are dropped.
+ * then keep the list's grade, and shows that left the list are dropped. The names
+ * in `added` aren't on the list, so they have no grade until someone gives them one.
  */
-export function restore(list: Board, saved: unknown): Board {
-  const { four, grades } = (saved ?? {}) as Partial<Board>;
-  const names = new Set([...list.four, ...Object.keys(list.grades)]);
-  if (!Array.isArray(four) || new Set(four).size !== 4 || !four.every((name) => names.has(name))) return list;
+export function restore(list: Board, saved: unknown, added: string[] = []): Board {
+  const { four: savedFour, grades: savedGrades, was: savedWas } = (saved ?? {}) as Partial<Board>;
+  const listed = [...list.four, ...Object.keys(list.grades)];
+  const names = new Set([...listed, ...added]);
+  const four =
+    Array.isArray(savedFour) && new Set(savedFour).size === 4 && savedFour.every((name) => names.has(name))
+      ? savedFour
+      : list.four;
 
-  const restored: Record<string, Grade> = {};
+  const isGrade = (grade: Grade | undefined): grade is Grade => grade !== undefined && GRADES.includes(grade);
+  const grades: Record<string, Grade> = {};
+  const was: Record<string, Grade> = {};
   for (const name of names) {
     if (four.includes(name)) continue;
-    const grade = grades?.[name] ?? list.grades[name] ?? "S";
-    restored[name] = GRADES.includes(grade) ? grade : "S";
+    const listGrade = list.grades[name];
+    const grade = savedGrades?.[name];
+    if (isGrade(grade)) grades[name] = grade;
+    else if (!added.includes(name)) grades[name] = listGrade ?? "S";
+
+    // Grades changed before `was` was kept still differ from the list.
+    const before = savedWas?.[name] ?? listGrade;
+    if (isGrade(before) && grades[name] && before !== grades[name]) was[name] = before;
   }
-  return { four, grades: restored };
+  return { four, grades, was };
+}
+
+export interface Change {
+  name: string;
+  /** Null when it came off Mt. Rushmore. */
+  from: Grade | null;
+  /** Null when it went up on Mt. Rushmore. */
+  to: Grade | null;
+}
+
+/** How a board differs from the list it started from, best show first. */
+export function changesSince(list: Board, board: Board): Change[] {
+  const listed = [...list.four, ...Object.keys(list.grades)];
+  return byRank(board)
+    .filter((name) => listed.includes(name) && list.grades[name] !== board.grades[name])
+    .map((name) => ({ name, from: list.grades[name] ?? null, to: board.grades[name] ?? null }));
 }

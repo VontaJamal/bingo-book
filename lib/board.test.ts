@@ -1,21 +1,34 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, move, restore, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, move, restore, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
   grades: { Bleach: "S", Baki: "C" },
+  was: {},
 };
 
 describe("move", () => {
   it("regrades a show", () => {
-    expect(move(board, "Baki", { grade: "C-" }).grades).toEqual({ Bleach: "S", Baki: "C-" });
+    const next = move(board, "Baki", { grade: "C-" });
+    expect(next.grades).toEqual({ Bleach: "S", Baki: "C-" });
+    expect(next.was).toEqual({ Baki: "C" });
+    expect(move(next, "Baki", { grade: "C" })).toEqual(board);
+  });
+
+  it("changes nothing when a show lands where it was", () => {
+    expect(move(board, "Baki", { grade: "C" })).toBe(board);
+  });
+
+  it("gives a first grade without a way back to one", () => {
+    expect(move(board, "anime-20", { grade: "A" })).toMatchObject({ grades: { "anime-20": "A" }, was: {} });
   });
 
   it("puts a show on the mountain and sends the old one to S", () => {
     expect(move(board, "Bleach", { four: 1 })).toEqual({
       four: ["One", "Bleach", "Three", "Four"],
       grades: { Baki: "C", Two: "S" },
+      was: {},
     });
   });
 
@@ -45,7 +58,19 @@ describe("restore", () => {
 
   it("keeps up with shows that were added or removed", () => {
     const saved = { four: board.four, grades: { Baki: "D", Gone: "A" } };
-    expect(restore(board, saved)).toEqual({ four: board.four, grades: { Bleach: "S", Baki: "D" } });
+    expect(restore(board, saved)).toEqual({ four: board.four, grades: { Bleach: "S", Baki: "D" }, was: { Baki: "C" } });
+  });
+
+  it("keeps picked anime, graded or not", () => {
+    const saved = { four: ["anime-1", "Two", "Three", "Four"], grades: { "anime-2": "A" } };
+    const restored = restore(board, saved, ["anime-1", "anime-2", "anime-3"]);
+    expect(restored.four).toEqual(saved.four);
+    expect(restored.grades).toEqual({ One: "S", Bleach: "S", Baki: "C", "anime-2": "A" });
+  });
+
+  it("knows what a grade was before, even when it changed before that was kept", () => {
+    expect(restore(board, { four: board.four, grades: { Baki: "D" } }).was).toEqual({ Baki: "C" });
+    expect(restore(board, { four: board.four, grades: { Baki: "D" }, was: { Baki: "F" } }).was).toEqual({ Baki: "F" });
   });
 
   it.each([null, {}, { four: ["One"] }, { four: ["One", "One", "Two", "Three"] }, { four: ["One", "Two", "Three", "Gone"] }])(
@@ -63,6 +88,16 @@ describe("toSlug", () => {
 });
 
 it("ranks the four first, then every grade in order", () => {
-  expect(byRank({ four: ["W", "X", "Y", "Z"], grades: { Late: "B", Second: "A+", First: "S" } }))
+  expect(byRank({ four: ["W", "X", "Y", "Z"], grades: { Late: "B", Second: "A+", First: "S" }, was: {} }))
     .toEqual(["W", "X", "Y", "Z", "First", "Second", "Late"]);
+});
+
+it("lists every change since the start, best first", () => {
+  const now = move(move(board, "Baki", { grade: "A" }), "Bleach", { four: 0 });
+  expect(changesSince(board, now)).toEqual([
+    { name: "Bleach", from: "S", to: null },
+    { name: "One", from: null, to: "S" },
+    { name: "Baki", from: "C", to: "A" },
+  ]);
+  expect(changesSince(board, board)).toEqual([]);
 });
