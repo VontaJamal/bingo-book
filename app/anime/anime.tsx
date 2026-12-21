@@ -51,7 +51,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       <>
       <SiteNav />
       <main className="manga show">
-        <Link className="back" href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
+        <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
         <div className="wait" role="status">
           <p>{failed ? "This one didn't load." : "Loading…"}</p>
           {failed && <button type="button" className="seen" onClick={retry}>Try again</button>}

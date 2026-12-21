@@ -26,16 +26,78 @@ html {
 @keyframes peek { from { opacity: 0; transform: translateX(-18px) rotate(-4deg) scale(0.9); } }
 @media (prefers-reduced-motion: reduce) { .peek-cover { animation: none; } }
 
-/* The way between pages */
-.site-nav { display: flex; gap: 26px; overflow-x: auto; padding: 0 20px; background: var(--color-page-dark); color: var(--color-paper); font: 700 21px/1 "Barlow Condensed", "Arial Narrow", sans-serif; white-space: nowrap; scrollbar-width: none; }
-.site-nav a { display: flex; align-items: center; min-height: 52px; border-block: 4px solid transparent; }
-.site-nav a:hover { border-bottom-color: #55555c; }
-.site-nav a[aria-current] { border-bottom-color: var(--color-paper); }
+/*
+ * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
+ * Every cut-out has its own shape, so the marker never looks stamped.
+ */
+.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 74px; font: 400 25px/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav::before { position: absolute; inset: 0 0 auto; height: 66px; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
+.site-nav nav { position: relative; display: flex; gap: 6px; height: 60px; padding: 0 12px; }
+.site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
+.site-nav span { position: relative; transform: skewX(-9deg); letter-spacing: 0.015em; }
+.site-nav a::before, .site-nav a::after { position: absolute; inset: 9px 4px 2px; clip-path: var(--cut); opacity: 0; transform: scaleX(0.2) rotate(-3deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+.site-nav a::before { background: #e8160c; translate: 5px 5px; }
+.site-nav a::after { background: var(--ink); }
+.site-nav a > span { z-index: 1; }
+.site-nav a:nth-child(2n) { --cut: polygon(0 0, 100% 10%, 95% 100%, 3% 90%); }
+.site-nav a:nth-child(3n) { --cut: polygon(2% 14%, 100% 0, 96% 92%, 0 100%); }
+.site-nav a:is(:hover, :focus-visible, [aria-current])::before, .site-nav a:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; transform: rotate(-3deg); }
+.site-nav a:is(:hover, :focus-visible, [aria-current]) { color: var(--color-paper); }
+.site-nav a:is(:hover, :focus-visible):not([aria-current])::after { background: #e8160c; }
+.site-nav a:is(:hover, :focus-visible):not([aria-current])::before { background: var(--ink); }
+.site-nav > button, .site-nav dialog:not([open]) { display: none; }
+
+/* On a phone, over the whole screen */
+.site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }
+.site-nav dialog nav { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; height: 100%; padding: 0 0 40px; }
+.site-nav dialog a { padding: 6px 34px 10px 26px; font-size: clamp(46px, 15vw, 74px); }
+.site-nav dialog a::before { translate: 8px 7px; background: var(--color-paper); }
+.site-nav dialog a:nth-child(even) { margin-left: 7vw; }
+.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
+
+@media (max-width: 720px) {
+  .site-nav { height: 62px; font-size: 24px; }
+  .site-nav::before { height: 56px; }
+  .site-nav > nav { display: none; }
+  .site-nav > button { display: flex; margin-left: -4px; }
+}
+
+/* From one page to the next: the new one is cut in behind a slash. See page-change.tsx. */
+.slash { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: cut-in 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
+::view-transition-group(slash) { top: 0; left: 0; width: 44vw; height: 100vh; background: linear-gradient(90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation: slash 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
+::view-transition-image-pair(slash) { display: none; }
+/* Going back cuts the other way. */
+html:active-view-transition-type(back)::view-transition-new(root) { animation-name: cut-back; }
+html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation-name: slash-back; }
+@keyframes cut-back {
+  from { clip-path: polygon(calc(100% + 22vh) 0, calc(100% + 22vh) 0, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, -22vh 100%); }
+}
+@keyframes slash-back {
+  from { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+}
+@keyframes cut-in {
+  from { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); }
+  to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
+}
+@keyframes slash {
+  from { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav *, .site-nav a::before, .site-nav a::after { transition: none; }
+  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
+  ::view-transition-group(slash) { display: none; }
+}
+
+/* Buttons lean like the words in the menu. */
+.site-button { transform: skewX(-9deg); transition: background-color 0.1s, color 0.1s; }
 
 /* The way back from a slip */
 .undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
-.undo p { display: flex; align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 20px/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; }
+.undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 20px/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; }
 .undo button { min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
-@media (max-width: 720px) {
-  .site-nav { gap: 20px; padding: 0 12px; font-size: 20px; }
-}

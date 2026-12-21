@@ -7,7 +7,7 @@ import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { useCatalog } from "./use-catalog";
 
-const BUTTON = "min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
+const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
 const DARK = `${BUTTON} bg-paper text-page-dark`;
 export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))]";
@@ -80,7 +80,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
       <SiteNav />
       <main
         ref={main}
-        className="px-5 pt-3"
+        className="px-5 pt-5"
         onClickCapture={(event) => {
           const link = (event.target as Element).closest("[data-tile] a");
           if (link) opened.set(title, { category, typed, left: link.getAttribute("href") ?? "" });
@@ -102,7 +102,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
 
         {!search && children}
 
-        <nav aria-label="Categories" className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+        <nav aria-label="Categories" className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {categories.map(({ id, name }) => {
             const on = !search && id === category;
             return (
