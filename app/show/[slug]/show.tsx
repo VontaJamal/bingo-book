@@ -48,6 +48,7 @@ export function ShowPage({ show, facts, shows, start }: { show: Show; facts: Sho
       synopsis={synopsis}
       shows={shows}
       board={board}
+      from={show.slug}
       {...(grade && { colors: COLORS[grade] })}
       foot={saved && (
         <p className="foot">

@@ -11,6 +11,7 @@
 .show .cover { --slant: 44px; --rule: 5px; aspect-ratio: 2 / 3; }
 .show .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
 .show h1 { font: 400 clamp(46px, 7vw, 112px)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
+.show h1[data-long] { font-size: clamp(36px, 4.4vw, 68px); }
 .show .facts { margin-top: 16px; font: 700 25px/1.2 "Barlow Condensed", sans-serif; }
 .show .genres { margin-top: 4px; color: #c9c7c0; font: 600 21px/1.25 "Barlow Condensed", sans-serif; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }

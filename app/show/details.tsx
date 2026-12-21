@@ -15,6 +15,9 @@ interface Props {
   isFranchise?: boolean;
   shows: Show[];
   board: Board;
+  /** The show this page is about, or the one that led here, so the way back is one click. */
+  from?: string | undefined;
+  back?: { href: string; label: string } | undefined;
   /** [ground, text] of the page's grade. */
   colors?: readonly [string, string];
   /** What you can do with it, under the title. */
@@ -25,7 +28,7 @@ interface Props {
 const list = new Intl.ListFormat("en", { type: "conjunction" });
 
 /** One anime's page, whether it's on the board or not. */
-export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, colors, children, foot }: Props) {
+export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, colors, children, foot }: Props) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -52,12 +55,12 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
   return (
     <main ref={root} className="manga show" style={(colors ? { "--c": colors[0], "--on": colors[1] } : {}) as CSSProperties}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url("${facts.banner}")` } : undefined} />
-      <Link className="back" href="/board">Back to the board</Link>
+      <Link className="back" href={back?.href ?? "/board"}>Back to {back?.label ?? "the board"}</Link>
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>
         <div className="words">
-          <h1>{label}</h1>
+          <h1 data-long={label.length > 26 || undefined}>{label}</h1>
           {line.length > 0 && <p className="facts">{line.join("  ·  ")}</p>}
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
           {children}
@@ -94,7 +97,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
           <ul>
             {facts.related.map(({ id, title, year, format, cover: art }) => (
               <li key={id}>
-                <Link href={slugs.has(id) ? `/show/${slugs.get(id)}` : `/anime?id=${id}`}>
+                <Link href={slugs.has(id) ? `/show/${slugs.get(id)}` : `/anime?id=${id}${from ? `&from=${from}` : ""}`}>
                   <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
                   <span className="name">{title}</span>
                   <span className="when">{[year, format].filter(Boolean).join(", ")}</span>

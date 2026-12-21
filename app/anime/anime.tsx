@@ -28,7 +28,10 @@ function useDetails(id: number) {
 }
 
 export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
-  const id = Number(useSearchParams().get("id"));
+  const params = useSearchParams();
+  const id = Number(params.get("id"));
+  const from = shows.find(({ slug }) => slug === params.get("from"));
+  const back = from && { href: `/show/${from.slug}`, label: from.label };
   const { details, failed, retry } = useDetails(id);
   const { board } = useBoard(start);
   const { seen, toggle } = useSeen();
@@ -40,7 +43,7 @@ export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
   if (!details) {
     return (
       <main className="manga show">
-        <Link className="back" href="/board">Back to the board</Link>
+        <Link className="back" href={back?.href ?? "/board"}>Back to {back?.label ?? "the board"}</Link>
         <div className="wait" role="status">
           <p>{failed ? "This one didn't load." : "Loading…"}</p>
           {failed && <button type="button" className="seen" onClick={retry}>Try again</button>}
@@ -60,6 +63,8 @@ export function AnimePage({ shows, start }: { shows: Show[]; start: Board }) {
       synopsis={synopsis}
       shows={shows}
       board={board}
+      from={from?.slug}
+      back={back}
     >
       <button type="button" className="seen" aria-pressed={isSeen} onClick={() => toggle(anime)}>
         {isSeen ? "You've seen it" : "I've seen it"}
