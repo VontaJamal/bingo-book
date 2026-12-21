@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-page font-sans text-ink antialiased">{children}</body>
+      {/* Browser extensions add attributes here before React starts. This hides that, and only on this tag. */}
+      <body className="bg-page font-sans text-ink antialiased" suppressHydrationWarning>{children}</body>
     </html>
   );
 }
