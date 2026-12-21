@@ -120,18 +120,26 @@ const startsWith = (title: string, start: string): boolean => {
 };
 
 /**
- * Whether an anime carries on a show's title: "Tokyo Ghoul √A" does, for "Tokyo Ghoul".
- * So does "Monster Musume" for "Monster", so this is for suggestions, where missing one is
- * better than suggesting a show they know.
+ * Whether an anime has a show's title in its own: "Super Dragon Ball Heroes" does, for
+ * "Dragon Ball". So does "Monster Musume" for "Monster", so this is for suggestions, where
+ * missing one is better than suggesting a show they know.
  */
-export const sharesTitle = (anime: Anime, show: { label: string }): boolean => startsWith(anime.title, show.label);
+export function sharesTitle(anime: Anime, show: { label: string }): boolean {
+  const title = words(anime.title);
+  const label = words(show.label);
+  return label.length > 0 && title.some((_, start) => label.every((word, i) => title[start + i] === word));
+}
 
 /**
  * Whether an anime is another season, film or remake of a show. "Fullmetal Alchemist" and
  * "Fullmetal Alchemist: Brotherhood" are linked too, but people grade those apart.
  */
 export const isPartOf = (anime: Anime, show: { label: string; related: number[] }): boolean =>
-  sharesTitle(anime, show) && (anime.isSequel || isLaterSeason(anime.title) || show.related.includes(anime.id));
+  startsWith(anime.title, show.label) &&
+  (anime.isSequel ||
+    isLaterSeason(anime.title) ||
+    show.related.includes(anime.id) ||
+    anime.title.toLowerCase().startsWith(`${show.label.toLowerCase()}:`));
 
 /**
  * Adds a page to what's already loaded. AniList lists every season separately,

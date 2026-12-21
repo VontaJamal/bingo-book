@@ -33,6 +33,9 @@
   .run .tap-scale button:hover { transform: translateY(-6px); }
 }
 
+/* At the top, where it can't cover the grades. */
+.run .undo { top: 52px; bottom: auto; }
+
 .run .typed { margin-top: 10px; color: #b3b1aa; font: 600 18px/1.2 "Barlow Condensed", sans-serif; }
 .run .moves { display: flex; gap: 36px; margin-top: 2px; }
 .run .moves .quiet { font-size: 21px; }
@@ -58,7 +61,8 @@
   .run .tap-scale > div:last-child button:last-child { flex-grow: 2.03; }
   .run .tap-scale button { height: min(47px, 5.8dvh); min-height: 44px; font-size: 25px; }
   .run .stamped { font-size: 74px; }
-  .run .before .stamped { font-size: 30px; }
+  /* Only the right edge of the last cover is on screen. */
+  .run .before .stamped { right: 0; left: auto; padding: 0 12px 3px 8px; clip-path: none; font-size: 28px; }
   .run .typed { display: none; }
   .run .moves { gap: 26px; }
 }

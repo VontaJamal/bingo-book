@@ -83,7 +83,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => {
     if (!isDone) return;
     setJustGraded(graded);
-    router.replace(graded.length > 0 ? "/" : "/#new");
+    router.replace("/");
   }, [isDone]);
 
   if (!isReady || isDone) return <div className="manga" />;

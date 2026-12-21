@@ -5,6 +5,7 @@ import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
 interface Props {
@@ -68,7 +69,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
             <p className="studio">
               Animation studio: <strong>{facts.studio}</strong>
               {alsoMade.length > 0 && (
-                <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<Link href={other.href}>{other.label}</Link></Fragment>)}</>
+                <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<ShowLink show={other} /></Fragment>)}</>
               )}
             </p>
           )}

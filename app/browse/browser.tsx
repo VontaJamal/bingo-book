@@ -1,9 +1,9 @@
 import { animate, stagger } from "animejs";
-import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
+import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { useCatalog } from "./use-catalog";
 
@@ -119,7 +119,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
             <p className="font-semibold text-paper/75">
               Already in your rankings:{" "}
               {onBoard.map((show, i) => (
-                <span key={show.name}>{i > 0 && ", "}<Link href={show.href} className="text-paper underline underline-offset-4">{show.label}</Link></span>
+                <span key={show.name}>{i > 0 && ", "}<ShowLink show={show} className="text-paper underline underline-offset-4" /></span>
               ))}
             </p>
           )}

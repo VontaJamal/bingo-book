@@ -213,6 +213,7 @@ describe("isPartOf", () => {
   it("finds seasons, films and remakes of a show", () => {
     expect(isPartOf(show(136, "Hunter x Hunter (1999)"), hunter)).toBe(true);
     expect(isPartOf(show(9, "Hunter x Hunter: The Last Mission", true), hunter)).toBe(true);
+    expect(isPartOf(show(11, "My Hero Academia: Two Heroes"), { label: "My Hero Academia", related: [] })).toBe(true);
     expect(isPartOf(show(10, "HUNTER×HUNTER Season 2"), { label: "Hunter×Hunter", related: [] })).toBe(true);
   });
 
@@ -220,6 +221,7 @@ describe("isPartOf", () => {
     expect(isPartOf(show(121, "Fullmetal Alchemist"), { label: "Fullmetal Alchemist: Brotherhood", related: [121] })).toBe(false);
     expect(isPartOf(show(3, "Monster Musume"), monster)).toBe(false);
     expect(sharesTitle(show(3, "Monster Musume"), monster)).toBe(true);
+    expect(sharesTitle(show(5, "Super Dragon Ball Heroes"), { label: "Dragon Ball" })).toBe(true);
     expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
   });
 });
