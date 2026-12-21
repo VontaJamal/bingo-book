@@ -12,6 +12,9 @@ const PAUSE_MS = 21_000; // AniList allows 30 lookups a minute, and counts every
 const SEARCH_FOR: Record<string, string> = {
   "Code Geass": "Code Geass: Hangyaku no Lelouch",
   "Demon Slayer": "Kimetsu no Yaiba",
+  // On Mt. Rushmore for the whole franchise, so not the first series' cover.
+  "Dragon Ball (franchise)": "Dragon Ball Super: Beerus",
+  "Naruto (franchise)": "Naruto Shippuden the Movie: Blood Prison",
   "Hunter x Hunter": "Hunter x Hunter (2011)",
   Saiyuki: "Saiyuki Gensoumaden",
   "Seraph of the End": "Owari no Seraph",

@@ -36,6 +36,8 @@
 .four li:last-child .art, .four li:last-child .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .four h2 { position: absolute; bottom: 26px; left: 22px; max-width: calc(100% - var(--slant) - 40px); padding: 7px 13px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(19px, 2.2vw, 34px)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four [data-over] .poster { opacity: 0.35; }
+/* Goku is at the right edge of this cover, where the slant would cut his face. */
+.four [data-show="Dragon Ball (franchise)"] .poster { object-position: 100% 22%; }
 
 /* The rankings */
 .rows { margin-top: 44px; }
