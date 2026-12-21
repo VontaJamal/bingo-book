@@ -40,10 +40,11 @@ export function ShowPage({ show, facts, shows, start }: { show: Show; facts: Sho
   useEffect(() => {
     if (!root.current || calm()) return;
     const at = (selector: string) => root.current?.querySelectorAll(selector) ?? [];
-    createTimeline({ defaults: { ease: "outExpo" } })
+    const timeline = createTimeline({ defaults: { ease: "outExpo" } })
       .add(at(".cover"), { translateX: [-140, 0], opacity: [0, 1], duration: 620 }, 0)
-      .add(at("h1"), { translateX: [90, 0], opacity: [0, 1], duration: 620 }, 90)
-      .add(at(".related li"), { translateY: [40, 0], opacity: [0, 1], delay: stagger(45), duration: 520 }, 260);
+      .add(at("h1"), { translateX: [90, 0], opacity: [0, 1], duration: 620 }, 90);
+    const others = at(".related li");
+    if (others.length > 0) timeline.add(others, { translateY: [40, 0], opacity: [0, 1], delay: stagger(45), duration: 520 }, 260);
   }, []);
 
   // The stamp lands on arrival, and again each time the grade changes.
@@ -76,37 +77,42 @@ export function ShowPage({ show, facts, shows, start }: { show: Show; facts: Sho
       </header>
 
       <div className="body">
-        <section aria-labelledby="grade">
-          <h2 id="grade">{spot >= 0 ? "Swap it off Mt. Rushmore" : "Change the grade"}</h2>
-          {spot < 0 && (
-            <div className="grades">
-              {GRADES.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  aria-label={sayGrade(g)}
-                  aria-pressed={g === grade}
-                  style={{ "--c": COLORS[g][0], "--on": COLORS[g][1] } as CSSProperties}
-                  onClick={() => place(show.name, { grade: g })}
-                >
-                  <GradeMark grade={g} />
-                </button>
-              ))}
+        <section className="change" aria-labelledby="grade">
+          {spot >= 0 ? (
+            <div>
+              <h2 id="grade">Swap it off Mt. Rushmore</h2>
+              <p>There are always four, so open the show that should take its place and put it up there.</p>
             </div>
-          )}
-          {spot < 0 ? (
+          ) : (
             <>
-              <h3>Or put it on Mt. Rushmore in place of</h3>
-              <div className="swap">
-                {board.four.map((name, i) => (
-                  <button key={name} type="button" onClick={() => place(show.name, { four: i })}>
-                    {shows.find((other) => other.name === name)?.label ?? name}
-                  </button>
-                ))}
+              <div>
+                <h2 id="grade">Change the grade</h2>
+                <div className="grades">
+                  {GRADES.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-label={sayGrade(g)}
+                      aria-pressed={g === grade}
+                      style={{ "--c": COLORS[g][0], "--on": COLORS[g][1] } as CSSProperties}
+                      onClick={() => place(show.name, { grade: g })}
+                    >
+                      <GradeMark grade={g} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3>Or put it on Mt. Rushmore in place of</h3>
+                <div className="swap">
+                  {board.four.map((name, i) => (
+                    <button key={name} type="button" onClick={() => place(show.name, { four: i })}>
+                      {shows.find((other) => other.name === name)?.label ?? name}
+                    </button>
+                  ))}
+                </div>
               </div>
             </>
-          ) : (
-            <p>There are always four, so open the show that should take its place and put it up there.</p>
           )}
         </section>
 

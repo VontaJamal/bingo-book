@@ -2,7 +2,7 @@
 
 import { animate, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { type Board, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
@@ -42,13 +42,11 @@ const chunk = <T,>(items: T[], size: number): T[][] =>
 export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
   const { board, place } = useBoard(start);
   const [layout, setLayout] = useState<Layout>("panels");
-  const [peek, setPeek] = useState<Show | null>(null);
-  const peekBox = useRef<HTMLDivElement>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
   const moved = useRef("");
   const { ref: root, columns } = useColumns();
   const { drag, area } = useDrag((name, to) => {
     moved.current = name;
-    setPeek(null);
     place(name, to);
   });
 
@@ -56,6 +54,9 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
+  const rows = toRows(board);
+  // The names layout always has a cover up: the last name pointed at, or the top of the list.
+  const peek = byName.get(pointed ?? rows.find((row) => row.names.length > 0)?.names[0] ?? "");
 
   useEffect(() => {
     const asked = LAYOUTS.find((l) => l.id === location.hash.slice(1));
@@ -72,23 +73,14 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
     if (show && !calm()) animate(show, { scale: [1.4, 1], duration: 450, ease: "outExpo" });
   }, [board, root]);
 
+  useEffect(() => {
+    const art = pointed && root.current?.querySelector(".peek .art");
+    if (art && !calm()) animate(art, { translateX: [46, 0], opacity: [0.2, 1], duration: 340, ease: "outExpo" });
+  }, [pointed, root]);
+
   const choose = (next: Layout) => {
     setLayout(next);
-    setPeek(null);
     history.replaceState(null, "", `#${next}`);
-  };
-
-  /** In the names layout, a show's cover comes up beside its name. */
-  const peekAt = (show: Show, event: PointerEvent) => {
-    const box = peekBox.current;
-    if (!box || event.pointerType === "touch") return;
-    const name = event.currentTarget.getBoundingClientRect();
-    const fits = name.right + 20 + box.offsetWidth < innerWidth;
-    const x = fits ? name.right + 20 : Math.max(0, name.left - 20 - box.offsetWidth);
-    const y = Math.min(Math.max(12, name.top + name.height / 2 - box.offsetHeight / 2), innerHeight - box.offsetHeight - 12);
-    setPeek(show);
-    if (peek && !calm()) animate(box, { translateX: x, translateY: y, duration: 280, ease: "outExpo" });
-    else animate(box, { translateX: x, translateY: y, duration: 0 });
   };
 
   return (
@@ -108,47 +100,55 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
           </ol>
         </section>
 
-        <div className="rows" onPointerLeave={() => setPeek(null)}>
-          {toRows(board).filter((row) => row.names.length > 0 || drag).map(({ grade, names }) => (
-            <section
-              key={grade}
-              className="row"
-              data-grade={grade}
-              data-drop={grade}
-              data-over={drag?.over === grade || undefined}
-              style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
-            >
-              <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
-              {layout === "panels" ? (
-                <div className="strips">
-                  {chunk(find(names), columns).map((line) => (
-                    <ul key={line[0]?.name}>
-                      {line.map((show) => (
-                        <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
-                          <Link href={`/show/${show.slug}`} draggable={false}>
-                            <span className="art"><Poster show={show} /></span>
-                            <span className="name">{show.label}</span>
-                          </Link>
-                        </li>
-                      ))}
-                      {Array.from({ length: columns - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
-                    </ul>
-                  ))}
-                </div>
-              ) : (
-                <ul className="credits">
-                  {find(names).map((show) => (
-                    <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
-                      <Link href={`/show/${show.slug}`} draggable={false} onPointerEnter={(event) => peekAt(show, event)}>{show.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+        <nav className="switch" aria-label="Rankings layout">
+          {LAYOUTS.map(({ id, name }) => (
+            <button key={id} type="button" aria-pressed={layout === id} onClick={() => choose(id)}>{name}</button>
           ))}
-          <div ref={peekBox} className="peek" aria-hidden="true" data-on={(peek && !drag) || undefined}>
-            {peek && <Poster key={peek.name} show={peek} />}
+        </nav>
+
+        <div className="rows">
+          <div>
+            {rows.filter((row) => row.names.length > 0 || drag).map(({ grade, names }) => (
+              <section
+                key={grade}
+                className="row"
+                data-grade={grade}
+                data-drop={grade}
+                data-over={drag?.over === grade || undefined}
+                style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
+              >
+                <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
+                {layout === "panels" ? (
+                  <div className="strips">
+                    {chunk(find(names), columns).map((line) => (
+                      <ul key={line[0]?.name}>
+                        {line.map((show) => (
+                          <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
+                            <Link href={`/show/${show.slug}`} draggable={false}>
+                              <span className="art"><Poster show={show} /></span>
+                              <span className="name">{show.label}</span>
+                            </Link>
+                          </li>
+                        ))}
+                        {Array.from({ length: columns - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
+                      </ul>
+                    ))}
+                  </div>
+                ) : (
+                  <ul className="credits">
+                    {find(names).map((show) => (
+                      <li key={show.name} data-show={show.name} data-lifted={lifted(show)}>
+                        <Link href={`/show/${show.slug}`} draggable={false} onPointerEnter={() => setPointed(show.name)} onFocus={() => setPointed(show.name)}>{show.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
           </div>
+          {layout === "names" && peek && (
+            <div className="peek" aria-hidden="true"><span className="art"><Poster key={peek.name} show={peek} big /></span></div>
+          )}
         </div>
       </main>
 
@@ -157,12 +157,6 @@ export function BoardPage({ shows, start }: { shows: Show[]; start: Board }) {
           <Poster show={dragged} />
         </div>
       )}
-
-      <nav className="switch" aria-label="Rankings layout">
-        {LAYOUTS.map(({ id, name }) => (
-          <button key={id} type="button" aria-pressed={layout === id} onClick={() => choose(id)}>{name}</button>
-        ))}
-      </nav>
     </div>
   );
 }

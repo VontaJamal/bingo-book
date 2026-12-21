@@ -77,6 +77,31 @@ const toRelated = (entries: Entry[]): ShowFacts["related"] =>
       cover: entry.coverImage.large,
     }));
 
+const relationsOf = (media: Media): Entry[] =>
+  media.relations.edges
+    .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
+    .map(({ node }) => node);
+
+/** Every series and film with the franchise's name. Search misses some, so their relations fill the gaps. */
+async function findFranchise(base: string): Promise<Media[]> {
+  const belongs = (entry: Entry) =>
+    (entry.format === "TV" || entry.format === "MOVIE") &&
+    `${entry.title.english} ${entry.title.romaji}`.toLowerCase().includes(base.toLowerCase());
+  const byId = (ids: number[]) => ask<Media>(SHOWS, { ids, page: 1 });
+
+  const hits = await byId((await ask<Entry>(FRANCHISE, { search: base })).filter(belongs).map(({ id }) => id));
+  const known = new Set(hits.map(({ id }) => id));
+  const missed = [...new Set(hits.flatMap(relationsOf).filter(belongs).map(({ id }) => id))].filter((id) => !known.has(id));
+  return missed.length > 0 ? [...hits, ...(await byId(missed))] : hits;
+}
+
+/** The genres at least half of a franchise shares. */
+function commonGenres(entries: Media[]): string[] {
+  const counts = new Map<string, number>();
+  for (const genre of entries.flatMap(({ genres }) => genres)) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  return [...counts].filter(([, count]) => count * 2 >= entries.length).sort((a, b) => b[1] - a[1]).map(([genre]) => genre);
+}
+
 const covers = JSON.parse(await readFile(file("covers.json"), "utf8")) as Record<string, Cover>;
 const ids = Object.values(covers).map((cover) => cover.id);
 const found = new Map<number, Media>();
@@ -93,21 +118,15 @@ for (const [name, { id }] of Object.entries(covers)) {
     continue;
   }
   const base = name.replace(" (franchise)", "");
-  const isFranchise = base !== name;
-  const related = isFranchise
-    ? (await ask<Entry>(FRANCHISE, { search: base })).filter((entry) =>
-        `${entry.title.english} ${entry.title.romaji}`.toLowerCase().includes(base.toLowerCase()),
-      )
-    : media.relations.edges
-        .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
-        .map(({ node }) => node);
+  const franchise = base === name ? null : await findFranchise(base);
+  const related = franchise ?? relationsOf(media);
 
   shows[name] = {
     year: media.startDate.year,
     episodes: media.episodes,
     format: toFormat(media.format),
     studio: media.studios.nodes[0]?.name ?? null,
-    genres: media.genres,
+    genres: franchise ? commonGenres(franchise) : media.genres,
     banner: media.bannerImage,
     related: toRelated(related),
   };

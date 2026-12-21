@@ -1,7 +1,9 @@
 .show { position: relative; padding-bottom: 80px; }
 .show .banner { height: min(52vh, 470px); background: #1b1b20 url("/no-cover.svg") 50% 38% / cover; clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); }
+/* Black and white like a manga page, so any artwork sits behind the cover instead of fighting it. */
+.show .banner:not([data-plain]) { filter: grayscale(1) contrast(1.15); }
+.show .banner:not([data-plain])::after { display: block; height: 100%; background: linear-gradient(#0b0b0d80, #0b0b0dd9); content: ""; }
 .show .banner[data-plain] { filter: invert(1); }
-.show .banner:not([data-plain])::after { display: block; height: 100%; background: linear-gradient(#0b0b0d4d, #0b0b0dd9); content: ""; }
 .show .back { position: absolute; top: 18px; left: 20px; padding: 11px 18px; background: var(--page); font: 700 19px/1.2 "Barlow Condensed", sans-serif; box-shadow: 0 0 0 3px var(--line); }
 .show .back:hover { background: var(--line); color: var(--page); }
 
@@ -15,8 +17,10 @@
 .show .stamp[data-long] { font-size: 58px; text-transform: uppercase; }
 
 .show .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; max-width: 1320px; margin: 54px auto 0; padding: 0 20px; }
+.show .change { display: grid; gap: 24px; align-content: start; }
+.show .change:only-child { grid-column: 1 / -1; grid-template-columns: inherit; gap: 48px; }
 .show h2 { margin-bottom: 14px; font: 400 32px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show h3 { margin: 24px 0 10px; font: 700 21px/1.2 "Barlow Condensed", sans-serif; }
+.show h3 { margin: 0 0 10px; font: 700 21px/1.2 "Barlow Condensed", sans-serif; }
 .show .grades { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .show .grades button { min-height: 54px; background: var(--c); color: var(--on); font: 400 25px/1 Anton, Impact, sans-serif; cursor: pointer; }
 .show .grades button:hover { box-shadow: 0 0 0 3px var(--line); }
@@ -40,7 +44,9 @@
   .show .cover { --slant: 26px; width: 58%; }
   .show .stamp { font-size: 76px; }
   .show .stamp[data-long] { font-size: 40px; }
+  .show .change:only-child { gap: 24px; }
   .show .body { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 36px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }
-  .show .related ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .show .related ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 2px; }
+  .show .related .name { padding-right: 16px; font-size: 17px; overflow-wrap: break-word; }
 }
