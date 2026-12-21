@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CatalogBusyError, fetchPage, isLaterSeason, toVariables } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchPage, isLaterSeason, toVariables } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
   title: { english, romaji },
   coverImage: { large: `https://covers.test/${id}.jpg`, color: null },
   startDate: { year: 2020 },
+  relations: { edges: [] },
+});
+
+const show = (id: number, title: string, isSequel = false): Anime => ({
+  id, title, isSequel, cover: "", color: null, year: null,
 });
 
 const answer = (items: unknown[], hasNextPage = false) =>
@@ -28,6 +33,7 @@ describe("isLaterSeason", () => {
     "Overlord II",
     "Mob Psycho 100 II",
     "KONOSUBA 2",
+    "Date A Live V",
   ])("hides %s", (title) => expect(isLaterSeason(title)).toBe(true));
 
   it.each([
@@ -64,12 +70,14 @@ describe("fetchPage", () => {
     expect(page.hasMore).toBe(true);
   });
 
-  it("hides later seasons in a category but not in a search", async () => {
-    const seasons = [media(1, "Attack on Titan"), media(2, "Attack on Titan Season 2")];
-    stubFetch(answer(seasons));
-    expect((await fetchPage({ category: "action" }, 1)).anime).toHaveLength(1);
-    stubFetch(answer(seasons));
-    expect((await fetchPage({ search: "attack on titan" }, 1)).anime).toHaveLength(2);
+  it("knows a sequel by the anime that comes before it", async () => {
+    const edge = (relationType: string, type: string) => ({ relationType, node: { type } });
+    stubFetch(answer([
+      { ...media(1, "Dr. STONE New World"), relations: { edges: [edge("PREQUEL", "ANIME")] } },
+      { ...media(2, "Dr. STONE"), relations: { edges: [edge("SEQUEL", "ANIME"), edge("PREQUEL", "MANGA")] } },
+    ]));
+    const page = await fetchPage({ category: "popular" }, 1);
+    expect(page.anime.map((a) => a.isSequel)).toEqual([true, false]);
   });
 
   it("says how long to wait when the catalog is busy", async () => {
@@ -82,5 +90,27 @@ describe("fetchPage", () => {
   it("passes on the catalog's own error", async () => {
     stubFetch(Response.json({ data: null, errors: [{ message: "Bad query" }] }, { status: 400 }));
     await expect(fetchPage({ category: "popular" }, 1)).rejects.toThrow("Bad query");
+  });
+});
+
+describe("addPage", () => {
+  const category = { category: "popular" } as const;
+  const titles = (list: Anime[]) => list.map((a) => a.title);
+
+  it("hides a sequel once its show is loaded, whatever the page", () => {
+    const first = addPage([], [show(1, "Tokyo Ghoul"), show(2, "HAIKYU!! TO THE TOP", true)], category);
+    const both = addPage(first, [show(3, "HAIKYU!!"), show(4, "Tokyo Ghoul √A", true)], category);
+    expect(titles(both)).toEqual(["Tokyo Ghoul", "HAIKYU!!"]);
+  });
+
+  it("keeps shows that only share a first word, and sequels with their own name", () => {
+    const list = [show(1, "Monster"), show(2, "Monster Musume"), show(3, "Fate/Zero"), show(4, "Fate/stay night: Unlimited Blade Works", true)];
+    expect(addPage([], list, category)).toEqual(list);
+  });
+
+  it("shows every season in a search, once", () => {
+    const seasons = [show(1, "Overlord"), show(2, "Overlord II", true)];
+    expect(addPage(seasons, seasons, { search: "overlord" })).toEqual(seasons);
+    expect(titles(addPage([], seasons, category))).toEqual(["Overlord"]);
   });
 });

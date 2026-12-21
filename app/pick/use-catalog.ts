@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type Anime, CatalogBusyError, fetchPage, type Query } from "../../lib/catalog";
+import { addPage, type Anime, CatalogBusyError, fetchPage, type Query } from "../../lib/catalog";
 
 interface State {
   anime: Anime[];
@@ -29,11 +29,11 @@ export function useCatalog(query: Query) {
     request.current = controller;
     setState({ ...from, status: "loading", error: "" });
     try {
-      const next = await fetchPage(JSON.parse(key) as Query, from.page + 1, controller.signal);
+      const query = JSON.parse(key) as Query;
+      const next = await fetchPage(query, from.page + 1, controller.signal);
       if (controller.signal.aborted) return;
-      const known = new Set(from.anime.map((a) => a.id));
       const loaded: State = {
-        anime: [...from.anime, ...next.anime.filter((a) => !known.has(a.id))],
+        anime: addPage(from.anime, next.anime, query),
         page: from.page + 1,
         hasMore: next.hasMore,
         status: "ready",
