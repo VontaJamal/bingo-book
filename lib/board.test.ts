@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import data from "../data/anime_list.json";
+import { type Board, move, toBoard, toRows } from "./board";
+
+const board: Board = {
+  four: ["One", "Two", "Three", "Four"],
+  grades: { Bleach: "S", Baki: "C" },
+};
+
+describe("move", () => {
+  it("regrades a show", () => {
+    expect(move(board, "Baki", { grade: "C-" }).grades).toEqual({ Bleach: "S", Baki: "C-" });
+  });
+
+  it("puts a show on the mountain and sends the old one to S", () => {
+    expect(move(board, "Bleach", { four: 1 })).toEqual({
+      four: ["One", "Bleach", "Three", "Four"],
+      grades: { Baki: "C", Two: "S" },
+    });
+  });
+
+  it("swaps two of the four", () => {
+    expect(move(board, "One", { four: 3 }).four).toEqual(["Four", "Two", "Three", "One"]);
+  });
+
+  it("never leaves the mountain with fewer than four", () => {
+    expect(move(board, "One", { grade: "A" })).toEqual(board);
+    expect(move(board, "One", { four: 0 })).toEqual(board);
+  });
+});
+
+describe("toRows", () => {
+  it("keeps every graded show, with plus, plain and minus apart", () => {
+    const rows = toRows(toBoard(data));
+    expect(rows.flatMap((r) => r.names)).toHaveLength(data.total - 4);
+    expect(rows.slice(3, 6).map((r) => [r.grade, r.names.length])).toEqual([["A+", 0], ["A", 19], ["A-", 2]]);
+  });
+});
