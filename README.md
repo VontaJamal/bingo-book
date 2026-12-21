@@ -35,7 +35,7 @@ TypeScript · React · Next.js · Prisma · Tailwind CSS
 
 ## Status
 
-Early development. The first page is here: one list, `data/anime_list.json`, shown as a Mt. Rushmore and a full set of grades. Profiles, comparing and community come later, and so does Prisma.
+Early development. The rankings, a page for every anime, Discover and a watch list work, starting from one list, `data/anime_list.json`. Profiles, comparing and community come later, and so does Prisma.
 
 ## Run It
 
@@ -44,18 +44,22 @@ Needs Node 22 or newer.
 ```sh
 npm install
 npm run dev      # http://localhost:3000
-npm test         # checks every show lands on the page under its own grade
+npm test         # checks the list, the grades and the catalog
 npm run build    # static site in out/
 ```
 
-The redesign lives at four addresses for now:
+The pages:
 
-- `/board`: the four and every grade. Drag a show to regrade it, with an undo, or click it to open its page. Shows without a grade yet wait at the top.
+- `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. Shows without a grade yet wait at the top.
+- `/pick`: add shows you've seen, by category or by name. The ones you've graded aren't here.
+- `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
+- `/watch`: what you want to watch.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
-- `/anime?id=<AniList id>`: any other anime. Mark it as seen, grade it, and it joins the board.
-- `/pick`: pick what you've seen, by category or by name.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, or put it on your watch list.
 
-Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses and `/anime` ask AniList from the browser, so there's no key to set up.
+What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
+
+Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 

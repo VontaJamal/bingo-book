@@ -15,11 +15,8 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "@fontsource-variable/m-plus-2": "^5.3.2",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
-    "@fontsource/dela-gothic-one": "^5.3.1",
     "animejs": "^5.1.0",
     "entities": "^9.0.0",
     "next": "^16.5.3",

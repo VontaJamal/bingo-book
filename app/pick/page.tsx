@@ -1,5 +1,4 @@
-import "@fontsource/anton/latin.css";
-import "@fontsource-variable/m-plus-2";
+import "../fonts";
 import type { Metadata } from "next";
 import { SHOWS, START } from "../../lib/shows";
 import { Picker } from "./picker";

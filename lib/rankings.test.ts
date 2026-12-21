@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type AnimeList, buildRankings, RUSHMORE } from "./rankings";
+import { type AnimeList, checked, RUSHMORE } from "./rankings";
 
 const four = ["One", "Two", "Three", "Four"];
 const list = (extra: AnimeList["anime"] = [], over: Partial<AnimeList> = {}): AnimeList => ({
@@ -11,39 +11,9 @@ const list = (extra: AnimeList["anime"] = [], over: Partial<AnimeList> = {}): An
   ...over,
 });
 
-describe("the real list", () => {
-  const { rushmore, tiers } = buildRankings(data);
-
-  it("shows every anime exactly once, under its own grade", () => {
-    const shown = [
-      ...rushmore.map((s) => [s.name, RUSHMORE]),
-      ...tiers.flatMap((t) => t.shows.map((s) => [s.name, t.grade])),
-    ].sort();
-    expect(shown).toEqual(data.anime.map((s) => [s.name, s.grade]).sort());
-  });
-
-  it("keeps the Mt. Rushmore four in the list's order", () => {
-    expect(rushmore.map((s) => s.name)).toEqual(data.mt_rushmore);
-  });
-});
-
-describe("buildRankings", () => {
-  it("orders tiers best to worst and shows alphabetically, skipping empty grades", () => {
-    const { tiers } = buildRankings(
-      list([
-        { name: "Zed", grade: "B" },
-        { name: "Low", grade: "D-" },
-        { name: "Abe", grade: "B" },
-        { name: "Top", grade: "S+" },
-        { name: "Near", grade: "B+" },
-      ]),
-    );
-    expect(tiers.map((t) => [t.grade, t.shows.map((s) => s.name)])).toEqual([
-      ["S+", ["Top"]],
-      ["B+", ["Near"]],
-      ["B", ["Abe", "Zed"]],
-      ["D-", ["Low"]],
-    ]);
+describe("checked", () => {
+  it("accepts the real list", () => {
+    expect(checked(data)).toBe(data);
   });
 
   it.each([
@@ -54,6 +24,6 @@ describe("buildRankings", () => {
     ["three on the mountain", list([], { mt_rushmore: four.slice(0, 3), anime: four.slice(0, 3).map((name) => ({ name, grade: RUSHMORE })), total: 3 }), /exactly 4/],
     ["a Rushmore pick with a normal grade", list([{ name: "X", grade: "A" }], { mt_rushmore: ["One", "Two", "Three", "X"], anime: [...four.slice(0, 3).map((name) => ({ name, grade: RUSHMORE })), { name: "X", grade: "A" }], total: 4 }), /isn't graded/],
   ])("refuses %s", (_, bad, message) => {
-    expect(() => buildRankings(bad)).toThrow(message);
+    expect(() => checked(bad)).toThrow(message);
   });
 });

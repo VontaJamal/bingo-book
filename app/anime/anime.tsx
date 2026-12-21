@@ -9,6 +9,7 @@ import type { Show } from "../../lib/shows";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
+import { SiteNav } from "../site-nav";
 
 function useDetails(id: number) {
   const [details, setDetails] = useState<AnimeDetails | null>(null);
@@ -27,12 +28,19 @@ function useDetails(id: number) {
   return { details, failed, retry: () => setTries((n) => n + 1) };
 }
 
+/** The pages an anime can be opened from, besides a show's own. */
+const PLACES: Record<string, { href: string; label: string } | undefined> = {
+  discover: { href: "/discover", label: "Discover" },
+  watch: { href: "/watch", label: "your watch list" },
+};
+
 export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const params = useSearchParams();
   const id = Number(params.get("id"));
-  const from = listed.find(({ href }) => href === `/show/${params.get("from")}`);
+  const from = params.get("from") ?? undefined;
+  const back = PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
-  const { shows, board, find, place, setSeen, forget } = useCollection(listed, start);
+  const { shows, board, find, place, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
 
   useEffect(() => {
     if (details) document.title = details.anime.title;
@@ -40,13 +48,16 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
 
   if (!details) {
     return (
+      <>
+      <SiteNav />
       <main className="manga show">
-        <Link className="back" href={from?.href ?? "/board"}>Back to {from?.label ?? "the board"}</Link>
+        <Link className="back" href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
         <div className="wait" role="status">
           <p>{failed ? "This one didn't load." : "Loading…"}</p>
           {failed && <button type="button" className="seen" onClick={retry}>Try again</button>}
         </div>
       </main>
+      </>
     );
   }
 
@@ -62,14 +73,23 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       synopsis={synopsis}
       shows={shows}
       board={board}
-      from={params.get("from") ?? undefined}
-      back={from}
+      from={from}
+      back={back}
       foot={grading && <RareActions {...grading} />}
     >
       {grading ? (
         <GradeControl {...grading} />
       ) : (
-        <button type="button" className="seen" onClick={() => setSeen([anime], true)}>I’ve seen it</button>
+        <div className="keep">
+          <button type="button" className="seen" onClick={() => setSeen([anime], true)}>I’ve seen it</button>
+          {isOnWatchList(anime.id) ? (
+            <p className="where" role="status">
+              On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={() => setWatch(anime, false)}>Take it off</button>
+            </p>
+          ) : (
+            <button type="button" className="seen" onClick={() => setWatch(anime, true)}>I want to watch it</button>
+          )}
+        </div>
       )}
     </Details>
   );

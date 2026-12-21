@@ -7,6 +7,8 @@ import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
 import { useCollection } from "../collection";
+import { SiteNav } from "../site-nav";
+import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
@@ -45,7 +47,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const { shows, board, ungraded, place, undo } = useCollection(listed, start);
   const byName = new Map(shows.map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
-  const [last, setLast] = useState<{ text: string; before: Board } | null>(null);
+  const [last, setLast] = useState<Undoable | null>(null);
   const moved = useRef("");
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
@@ -62,18 +64,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     moved.current = name;
     place(name, to);
     if ("four" in to) {
-      if (board.four[to.four] !== name) setLast({ text: `${label} moved on Mt. Rushmore.`, before: board });
+      if (board.four[to.four] !== name) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
     } else if (from !== to.grade && !board.four.includes(name)) {
-      setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, before: board });
+      setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, undo: () => undo(board) });
     }
   };
-
-  // The way back stays up long enough to notice a slip.
-  useEffect(() => {
-    if (!last) return;
-    const timer = setTimeout(() => setLast(null), 15_000);
-    return () => clearTimeout(timer);
-  }, [last]);
 
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
@@ -126,10 +121,10 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
 
   return (
     <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area}>
+      <SiteNav />
       <main>
         <section className="four" aria-labelledby="four">
           <h1 id="four">Mt. Rushmore</h1>
-          <Link className="quiet add" href="/pick">Add anime you’ve seen</Link>
           <ol>
             {find(board.four).map((show, i) => (
               <li key={show.name} data-show={show.name} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
@@ -170,7 +165,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
             <ul>
               {changes.map(({ name, from, to }) => (
                 <li key={name}>
-                  <Link href={byName.get(name)?.href ?? "/board"}>{byName.get(name)?.label ?? name}</Link>
+                  <Link href={byName.get(name)?.href ?? "/"}>{byName.get(name)?.label ?? name}</Link>
                   <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, now {to ? print(to) : "on Mt. Rushmore"}</span>
                   {from && to && <button type="button" className="quiet" onClick={() => drop(name, { grade: from })}>Put it back</button>}
                 </li>
@@ -180,14 +175,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
         )}
       </main>
 
-      <div className="undo" role="status">
-        {last && (
-          <p>
-            {last.text}
-            <button type="button" onClick={() => { undo(last.before); setLast(null); }}>Undo</button>
-          </p>
-        )}
-      </div>
+      <UndoBar last={last} onDone={() => setLast(null)} />
 
       {drag && dragged && (
         <div className="ghost" aria-hidden="true" style={{ transform: `translate(${drag.x - 52}px, ${drag.y - 74}px) rotate(3deg)` }}>

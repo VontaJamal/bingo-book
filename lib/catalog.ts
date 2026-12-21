@@ -37,6 +37,7 @@ interface Filter {
   tag_in?: string[];
   /** AniList dates are numbers like 20001231. */
   startDate_lesser?: number;
+  status?: "RELEASING" | "NOT_YET_RELEASED";
 }
 
 export const CATEGORIES = [
@@ -57,13 +58,20 @@ export const CATEGORIES = [
   { id: "classics", name: "Before 2000", filter: { startDate_lesser: 20000101 } },
 ] as const satisfies readonly { id: string; name: string; filter: Filter }[];
 
-export type CategoryId = (typeof CATEGORIES)[number]["id"];
+/** For finding something to watch. These change every week, so they aren't saved with the site. */
+export const NEW_CATEGORIES = [
+  { id: "airing", name: "Airing now", filter: { status: "RELEASING" } },
+  { id: "coming", name: "Coming soon", filter: { status: "NOT_YET_RELEASED" } },
+] as const satisfies readonly { id: string; name: string; filter: Filter }[];
+
+const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
+export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
 export type Query = { category: CategoryId } | { search: string };
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $startDate_lesser: FuzzyDateInt) {
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ANIME, isAdult: false, format_in: [TV, TV_SHORT, MOVIE, OVA, ONA], sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, startDate_lesser: $startDate_lesser) {
+    media(type: ANIME, isAdult: false, format_in: [TV, TV_SHORT, MOVIE, OVA, ONA], sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, startDate_lesser: $startDate_lesser, status: $status) {
       id
       title { english romaji }
       coverImage { large color }
@@ -78,7 +86,7 @@ interface AniListMedia {
   title: { english: string | null; romaji: string | null };
   coverImage: { large: string; color: string | null };
   startDate: { year: number | null };
-  relations: { edges: { relationType: string; node: { type: string } }[] };
+  relations?: { edges: { relationType: string; node: { type: string } }[] };
 }
 
 export class CatalogBusyError extends Error {
@@ -107,12 +115,13 @@ const startsWith = (title: string, start: string): boolean => {
  * Adds a page to what's already loaded. AniList lists every season separately,
  * but people grade the show, so a category hides a sequel when the show it
  * continues is there too: "Dr. STONE New World" goes, "Monster Musume" stays
- * even with "Monster" on the page. A search shows everything.
+ * even with "Monster" on the page. A search shows everything, and so do new
+ * shows, because there a new season is news.
  */
 export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   const known = new Set(loaded.map((a) => a.id));
   const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
-  if ("search" in query) return all;
+  if ("search" in query || NEW_CATEGORIES.some(({ id }) => id === query.category)) return all;
   return all.filter(
     (anime) =>
       !isLaterSeason(anime.title) &&
@@ -125,7 +134,7 @@ export function toVariables(query: Query, page: number): Record<string, unknown>
   if ("search" in query) {
     return { ...base, search: query.search, sort: ["SEARCH_MATCH", "POPULARITY_DESC"] };
   }
-  const category = CATEGORIES.find((c) => c.id === query.category);
+  const category = ALL_CATEGORIES.find((c) => c.id === query.category);
   return { ...base, sort: ["POPULARITY_DESC"], ...category?.filter };
 }
 
@@ -138,7 +147,7 @@ const toAnime = (media: AniListMedia): Anime => ({
   cover: media.coverImage.large,
   color: media.coverImage.color,
   year: media.startDate.year,
-  isSequel: media.relations.edges.some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
+  isSequel: (media.relations?.edges ?? []).some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
 });
 
 async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
@@ -260,6 +269,38 @@ export async function fetchDetails(id: number, signal?: AbortSignal): Promise<An
     facts: toFacts(Media),
     synopsis: toPlainText(Media.description ?? "") || null,
   };
+}
+
+/** What people who liked these also liked, best first, by the id it goes with. */
+export async function fetchRecommendations(ids: number[], signal?: AbortSignal): Promise<Map<number, Anime[]>> {
+  interface Recommended extends AniListMedia {
+    type: string;
+    isAdult: boolean;
+  }
+  const { Page } = await ask<{
+    Page: { media: { id: number; recommendations: { nodes: { mediaRecommendation: Recommended | null }[] } }[] };
+  }>(
+    `query ($ids: [Int]) {
+      Page(perPage: 25) {
+        media(id_in: $ids, type: ANIME) {
+          id
+          recommendations(sort: [RATING_DESC], perPage: 20) {
+            nodes { mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
+          }
+        }
+      }
+    }`,
+    { ids },
+    signal,
+  );
+  return new Map(
+    Page.media.map(({ id, recommendations }) => [
+      id,
+      recommendations.nodes.flatMap(({ mediaRecommendation: one }) =>
+        one && one.type === "ANIME" && !one.isAdult ? [toAnime(one)] : [],
+      ),
+    ]),
+  );
 }
 
 /** What a show is about, in plain text, or null when the catalog doesn't say. */

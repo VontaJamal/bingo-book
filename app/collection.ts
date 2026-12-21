@@ -2,32 +2,36 @@ import { useMemo } from "react";
 import { type Board, type Drop, move, restore } from "../lib/board";
 import type { Anime } from "../lib/catalog";
 import { nameOf, type Show, toShow } from "../lib/shows";
-import { savedAs } from "./saved";
+import { save, useSaved } from "./saved";
 
-const boards = savedAs("board");
-const picks = savedAs("seen-anime");
+const without = (anime: Anime[], ids: Iterable<number>): Anime[] => {
+  const gone = new Set(ids);
+  return anime.filter(({ id }) => !gone.has(id));
+};
 
 /**
- * Everything someone has seen: the shows on the list, and the ones they've picked
- * from the catalog. Kept in the browser until there are accounts.
+ * Everything someone keeps: the shows on the list, the ones they've added as seen,
+ * and the ones they want to watch.
  */
 export function useCollection(listed: Show[], start: Board) {
-  const savedPicks = picks.useSaved();
-  const savedBoard = boards.useSaved();
+  const { board: savedBoard, seen, watch } = useSaved();
 
   const { shows, board } = useMemo(() => {
     const onList = new Set(listed.filter((show) => !show.isFranchise).map((show) => show.cover?.id));
-    const added = (Array.isArray(savedPicks) ? (savedPicks as Anime[]) : []).filter(({ id }) => !onList.has(id));
+    const added = seen.filter(({ id }) => !onList.has(id));
     const shows = [...listed, ...added.map(toShow)];
     return { shows, board: restore(start, savedBoard, added.map(({ id }) => nameOf(id))) };
-  }, [listed, start, savedPicks, savedBoard]);
+  }, [listed, start, seen, savedBoard]);
 
   const byId = useMemo(
     () => new Map(shows.filter((show) => show.cover && !show.isFranchise).map((show) => [show.cover?.id, show])),
     [shows],
   );
+  const franchises = useMemo(
+    () => new Map(listed.flatMap((show) => show.includes.map((id) => [id, show] as const))),
+    [listed],
+  );
   const isRanked = (name: string) => name in board.grades || board.four.includes(name);
-  const kept = Array.isArray(savedPicks) ? (savedPicks as Anime[]) : [];
 
   return {
     shows,
@@ -36,28 +40,28 @@ export function useCollection(listed: Show[], start: Board) {
     ungraded: shows.filter(({ name }) => !isRanked(name)),
     /** The show for a catalog anime, when they've seen it. */
     find: (id: number) => byId.get(id),
-    /** Where a catalog anime stands on the board, by itself or as part of a franchise. */
+    /** The show on the board that covers a catalog anime, by itself or as part of a franchise. */
     ranked(id: number) {
-      const show = byId.get(id) ?? shows.find(({ includes }) => includes.includes(id));
-      return show && isRanked(show.name) ? { show, grade: board.grades[show.name] } : undefined;
+      const show = byId.get(id) ?? franchises.get(id);
+      return show && isRanked(show.name) ? show : undefined;
     },
-    place: (name: string, to: Drop) => boards.save(move(board, name, to)),
+    place: (name: string, to: Drop) => save({ board: move(board, name, to) }),
     /** Puts back a board from before a change. */
-    undo: (before: Board) => boards.save(before),
+    undo: (before: Board) => save({ board: before }),
     /** Marks anime as seen or not. One with a grade stays, so a stray tap can't lose it. */
     setSeen(anime: Anime[], isSeen: boolean) {
-      const next = new Map(kept.map((one) => [one.id, one]));
-      for (const one of anime) {
-        if (isSeen) next.set(one.id, one);
-        else if (!isRanked(nameOf(one.id))) next.delete(one.id);
-      }
-      picks.save([...next.values()]);
+      const ids = anime.map(({ id }) => id);
+      if (isSeen) save({ seen: [...without(seen, ids), ...anime], watch: without(watch, ids) });
+      else save({ seen: without(seen, ids.filter((id) => !isRanked(nameOf(id)))) });
     },
-    /** Takes a picked anime back off the board, grade and all. */
+    /** Takes an added anime back off the board, grade and all. */
     forget(id: number) {
       const { [nameOf(id)]: _, ...grades } = board.grades;
-      boards.save({ ...board, grades });
-      picks.save(kept.filter((one) => one.id !== id));
+      save({ board: { ...board, grades }, seen: without(seen, [id]) });
     },
+    /** What they want to watch, newest first. */
+    watchList: [...watch].reverse(),
+    isOnWatchList: (id: number) => watch.some((one) => one.id === id),
+    setWatch: (anime: Anime, isOn: boolean) => save({ watch: isOn ? [...without(watch, [anime.id]), anime] : without(watch, [anime.id]) }),
   };
 }

@@ -5,6 +5,7 @@ import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { SiteNav } from "../site-nav";
 
 interface Props {
   label: string;
@@ -49,9 +50,11 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
   const pages = new Map(shows.filter((show) => !show.isFranchise && show.href.startsWith("/show/")).map((show) => [show.cover?.id, show.href]));
 
   return (
+    <>
+    <SiteNav />
     <main ref={root} className="manga show">
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url("${facts.banner}")` } : undefined} />
-      <Link className="back" href={back?.href ?? "/board"}>Back to {back?.label ?? "the board"}</Link>
+      <Link className="back" href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>
@@ -96,5 +99,6 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
       )}
       {foot}
     </main>
+    </>
   );
 }

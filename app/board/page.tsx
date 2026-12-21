@@ -1,14 +1,11 @@
-import "@fontsource/anton/latin.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource-variable/archivo";
-import "./board.css";
-import type { Metadata } from "next";
-import { SHOWS, START } from "../../lib/shows";
-import { BoardPage } from "./board";
+"use client";
 
-export const metadata: Metadata = { title: "My board" };
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
+/** The rankings used to be here. This sends old links on, along with the part after the #. */
 export default function Page() {
-  return <BoardPage listed={SHOWS} start={START} />;
+  const router = useRouter();
+  useEffect(() => router.replace(`/${location.hash}`), [router]);
+  return null;
 }

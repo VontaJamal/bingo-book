@@ -18,12 +18,14 @@ async function saved(query: Query): Promise<State | null> {
   return category ? { ...category, status: "ready" } : null;
 }
 
-/** Loads a category or search page by page, and remembers what it has loaded. */
+/** What has loaded, kept while someone moves around the site, so going back shows the same list. */
+const cache = new Map<string, State>();
+
+/** Loads a category or search page by page. */
 export function useCatalog(query: Query) {
   const key = JSON.stringify(query);
-  const cache = useRef(new Map<string, State>());
   const request = useRef<AbortController | null>(null);
-  const [state, setState] = useState<State>(EMPTY);
+  const [state, setState] = useState<State>(() => cache.get(key) ?? EMPTY);
 
   const load = useCallback(async (from: State) => {
     request.current?.abort();
@@ -39,7 +41,7 @@ export function useCatalog(query: Query) {
         loaded = { anime: addPage(from.anime, next.anime, asked), page: from.page + 1, hasMore: next.hasMore, status: "ready" };
       }
       if (signal.aborted || !loaded) return;
-      cache.current.set(key, loaded);
+      cache.set(key, loaded);
       setState(loaded);
     } catch {
       if (!signal.aborted) setState({ ...from, status: "error" });
@@ -47,7 +49,7 @@ export function useCatalog(query: Query) {
   }, [key]);
 
   useEffect(() => {
-    const cached = cache.current.get(key);
+    const cached = cache.get(key);
     if (cached) {
       request.current?.abort();
       setState(cached);

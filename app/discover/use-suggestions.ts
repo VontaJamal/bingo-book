@@ -1,0 +1,58 @@
+import { useEffect, useState } from "react";
+import { type Board, byRank } from "../../lib/board";
+import { type Anime, fetchRecommendations, whenFree } from "../../lib/catalog";
+import type { Show } from "../../lib/shows";
+
+const ASKED = 8; // shows to ask about, best first
+const ROWS = 3;
+const PER_ROW = 9;
+const WORTH_A_ROW = 4;
+
+export interface Suggestion {
+  because: Show;
+  anime: Anime[];
+}
+
+/** The anime to ask about for a show. A whole franchise goes by its first series. */
+const seedOf = (show: Show): number | undefined => (show.isFranchise ? show.includes[0] : show.cover?.id);
+
+/** What has been answered, so that coming back to the page doesn't ask again. */
+const answers = new Map<string, Map<number, Anime[]>>();
+
+/** Anime that people with the same favorites liked, a few for each of the best shows on the board. */
+export function useSuggestions(shows: Show[], board: Board, isKnown: (id: number) => boolean): Suggestion[] {
+  const byName = new Map(shows.map((show) => [show.name, show]));
+  const best = byRank(board)
+    .flatMap((name) => byName.get(name) ?? [])
+    .filter(seedOf)
+    .slice(0, ASKED);
+  const key = JSON.stringify(best.map(seedOf));
+  const [answer, setAnswer] = useState(() => answers.get(key));
+
+  useEffect(() => {
+    const known = answers.get(key);
+    if (known) return setAnswer(known);
+    const controller = new AbortController();
+    const { signal } = controller;
+    // Without suggestions, the page still has every category, so a failure stays quiet.
+    whenFree(() => fetchRecommendations(JSON.parse(key) as number[], signal), signal).then(
+      (found) => {
+        answers.set(key, found);
+        setAnswer(found);
+      },
+      () => {},
+    );
+    return () => controller.abort();
+  }, [key]);
+
+  const used = new Set<number>();
+  const rows: Suggestion[] = [];
+  for (const because of best) {
+    if (rows.length === ROWS) break;
+    const fresh = (answer?.get(seedOf(because) ?? 0) ?? []).filter(({ id }) => !isKnown(id) && !used.has(id)).slice(0, PER_ROW);
+    if (fresh.length < WORTH_A_ROW) continue;
+    for (const { id } of fresh) used.add(id);
+    rows.push({ because, anime: fresh });
+  }
+  return rows;
+}

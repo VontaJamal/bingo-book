@@ -79,7 +79,7 @@ export function GradeControl({ show, board, place, onForget }: Props) {
         </div>
       )}
       <p className="where" role="status">
-        {justSaved === "new" && !isOpen && <>It’s on your board. <Link href={`/board#${encodeURIComponent(show.name)}`}>See it there</Link></>}
+        {justSaved === "new" && !isOpen && <>It’s in your rankings. <Link href={`/#${encodeURIComponent(show.name)}`}>See it there</Link></>}
         {was && !isOpen && (
           <>It was {print(was)} before. <button type="button" className="quiet" onClick={() => save(was)}>Put it back</button></>
         )}
@@ -96,7 +96,7 @@ export function RareActions({ show, shows, board, place, onForget }: Props & { s
     <>
       <div className="foot">
         <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
-        {onForget && <button type="button" className="quiet" onClick={onForget}>Take it off my board</button>}
+        {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
       </div>
       {asking && (
         <SwapDialog

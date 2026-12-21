@@ -1,7 +1,4 @@
-import "@fontsource/anton/latin.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource-variable/archivo";
+import "../fonts";
 import "../board/board.css";
 import "../show/show.css";
 import type { Metadata } from "next";

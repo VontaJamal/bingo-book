@@ -3,6 +3,7 @@ import covers from "../data/covers.json";
 import facts from "../data/shows.json";
 import { type Board, type BoardShow, type Cover, type ShowFacts, toBoard, toSlug } from "./board";
 import type { Anime } from "./catalog";
+import { checked } from "./rankings";
 
 export interface Show extends BoardShow {
   /** The address of its page. */
@@ -49,4 +50,4 @@ export const toShow = ({ id, title, cover, color }: Anime): Show => ({
 });
 
 export const factsFor = (name: string): ShowFacts | null => FACTS[name] ?? null;
-export const START: Board = toBoard(list);
+export const START: Board = toBoard(checked(list));

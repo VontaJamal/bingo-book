@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -184,4 +184,24 @@ describe("whenFree", () => {
   it("passes on any other error", async () => {
     await expect(whenFree(() => Promise.reject(new Error("Not Found.")), new AbortController().signal)).rejects.toThrow("Not Found.");
   });
+});
+
+describe("fetchRecommendations", () => {
+  it("keeps the anime, by the show they go with", async () => {
+    const node = (id: number, type = "ANIME", isAdult = false) => {
+      const { relations: _, ...rest } = media(id, `Show ${id}`);
+      return { mediaRecommendation: { ...rest, type, isAdult } };
+    };
+    stubFetch(Response.json({ data: { Page: { media: [
+      { id: 1, recommendations: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), { mediaRecommendation: null }, node(8)] } },
+    ] } } }));
+    const found = await fetchRecommendations([1]);
+    expect(found.get(1)?.map(({ id }) => id)).toEqual([5, 8]);
+  });
+});
+
+it("keeps new seasons among the shows that are airing", () => {
+  const season = show(2, "Dr. STONE Season 4", true);
+  expect(addPage([], [season], { category: "airing" })).toEqual([season]);
+  expect(addPage([], [season], { category: "popular" })).toEqual([]);
 });
