@@ -29,11 +29,17 @@ export function GradeControl({ show, board, place, onForget }: Props) {
   const [picked, setPicked] = useState<Grade | null>(null);
   const [justSaved, setJustSaved] = useState<"new" | "changed" | null>(null);
   const stamp = useRef<HTMLParagraphElement>(null);
+  const choose = useRef<HTMLDivElement>(null);
 
   // The stamp lands on arrival, and again each time a new grade is saved.
   useEffect(() => {
     if (stamp.current && !calm()) animate(stamp.current, { scale: [1.6, 1], opacity: [0, 1], duration: 380, ease: "outExpo" });
   }, [saved]);
+
+  // On a phone, the buttons can open below the screen.
+  useEffect(() => {
+    if (isChanging) choose.current?.scrollIntoView({ block: "nearest" });
+  }, [isChanging]);
 
   if (board.four.includes(show.name)) return <p className="on-four">On Mt. Rushmore</p>;
 
@@ -64,9 +70,9 @@ export function GradeControl({ show, board, place, onForget }: Props) {
         )}
       </div>
       {isOpen && (
-        <div className="choose">
+        <div ref={choose} className="choose">
           <button type="button" className="save" disabled={!picked || picked === saved} onClick={() => picked && save(picked)}>
-            {picked && picked !== saved ? `Save ${print(picked)}` : "Slide to pick a grade"}
+            {picked && picked !== saved ? `Save ${print(picked)}` : "Pick a grade"}
           </button>
           {saved && <button type="button" className="quiet" onClick={close}>Keep {print(saved)}</button>}
           {!saved && onForget && <button type="button" className="quiet" onClick={onForget}>I haven’t seen it</button>}

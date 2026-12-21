@@ -130,6 +130,7 @@ describe("toPlainText", () => {
     ["The end.\nSource: Someone", "The end."],
     ["Read __this__ at [their site](https://example.com/a).", "Read this at their site."],
     ["He wins. ~!Then he loses.!~", "He wins."],
+    ["\u200bOne evil.  (Aired\ttwice.) \nTwo.", "One evil. (Aired twice.)\nTwo."],
     ["The source: a well (note its depth) & more", "The source: a well (note its depth) & more"],
   ])("cleans up %j", (messy, clean) => expect(toPlainText(messy)).toBe(clean));
 });

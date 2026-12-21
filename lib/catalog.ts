@@ -284,7 +284,8 @@ export const toPlainText = (description: string): string =>
     .replace(/(\*\*|__|~~~)(.+?)\1/gs, "$2")
     .replace(/\s*[([]\s*(?:Source|Written by)\b[^)\]]*[)\]][\s\S]*$/i, "")
     .replace(/\n\s*(?:Source|Notes?)\s*:[\s\S]*$/i, "")
-    .replace(/\u00a0/g, " ")
-    .replace(/[ \t]+\n/g, "\n")
+    .replace(/[\u200b\ufeff]/g, "")
+    .replace(/[ \t\u00a0]+/g, " ")
+    .replace(/ \n/g, "\n")
     .replace(/\n{2,}/g, "\n\n")
     .trim();

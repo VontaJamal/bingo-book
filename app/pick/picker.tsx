@@ -32,7 +32,7 @@ function useDebounced(value: string, ms: number): string {
 function Badge({ grade }: { grade: Grade | undefined }) {
   const [ground, text] = grade ? COLORS[grade] : ["#f3f1ea", "#0b0b0d"];
   return (
-    <span className="absolute top-0 right-0 px-3 py-1 font-poster text-2xl leading-tight" style={{ background: ground, color: text }}>
+    <span className={`absolute top-0 right-0 font-poster leading-tight whitespace-nowrap ${grade ? "px-3 py-1 text-2xl" : "px-2 py-1 text-sm uppercase"}`} style={{ background: ground, color: text }}>
       {grade ? <GradeMark grade={grade} /> : "Mt. Rushmore"}
     </span>
   );
