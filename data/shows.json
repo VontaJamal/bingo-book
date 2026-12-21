@@ -829,13 +829,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/894-9eA7z7CyNMms.jpg"
    },
    {
-    "id": 896,
-    "title": "Dragon Ball Z: The Tree of Might",
-    "year": 1990,
-    "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/896.jpg"
-   },
-   {
     "id": 895,
     "title": "Dragon Ball Z: The World's Strongest",
     "year": 1990,
@@ -843,11 +836,11 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/895-GuuZOIRCBHhI.jpg"
    },
    {
-    "id": 898,
-    "title": "Dragon Ball Z: Cooler's Revenge",
-    "year": 1991,
+    "id": 896,
+    "title": "Dragon Ball Z: The Tree of Might",
+    "year": 1990,
     "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/898.jpg"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/896.jpg"
    },
    {
     "id": 897,
@@ -857,11 +850,11 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/897-XgUEvu807MpG.jpg"
    },
    {
-    "id": 900,
-    "title": "Dragon Ball Z: Super Android 13!",
-    "year": 1992,
+    "id": 898,
+    "title": "Dragon Ball Z: Cooler's Revenge",
+    "year": 1991,
     "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/900-cNaooAiGtuYv.jpg"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/898.jpg"
    },
    {
     "id": 899,
@@ -871,11 +864,11 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx899-iFXl5a1uH0IV.png"
    },
    {
-    "id": 902,
-    "title": "Dragon Ball Z: Bojack Unbound",
-    "year": 1993,
+    "id": 900,
+    "title": "Dragon Ball Z: Super Android 13!",
+    "year": 1992,
     "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/902-OC9WhTInSUvU.jpg"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/900-cNaooAiGtuYv.jpg"
    },
    {
     "id": 901,
@@ -885,11 +878,11 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/901-gB41PQJWFXjp.jpg"
    },
    {
-    "id": 904,
-    "title": "Dragon Ball Z: Bio-Broly",
-    "year": 1994,
+    "id": 902,
+    "title": "Dragon Ball Z: Bojack Unbound",
+    "year": 1993,
     "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/904-nuPbNMkv1uX2.jpg"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/902-OC9WhTInSUvU.jpg"
    },
    {
     "id": 903,
@@ -899,11 +892,11 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/903.jpg"
    },
    {
-    "id": 906,
-    "title": "Dragon Ball Z: Wrath of the Dragon",
-    "year": 1995,
+    "id": 904,
+    "title": "Dragon Ball Z: Bio-Broly",
+    "year": 1994,
     "format": "Movie",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/906-TmrkEiLnm9nR.jpg"
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/904-nuPbNMkv1uX2.jpg"
    },
    {
     "id": 905,
@@ -911,6 +904,13 @@
     "year": 1995,
     "format": "Movie",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/905-T97prwPOeyxm.jpg"
+   },
+   {
+    "id": 906,
+    "title": "Dragon Ball Z: Wrath of the Dragon",
+    "year": 1995,
+    "format": "Movie",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/906-TmrkEiLnm9nR.jpg"
    },
    {
     "id": 225,
@@ -948,18 +948,18 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20635-gUYy4KZfYRb0.jpg"
    },
    {
-    "id": 21175,
-    "title": "Dragon Ball Super",
-    "year": 2015,
-    "format": "TV series",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg"
-   },
-   {
     "id": 20778,
     "title": "Dragon Ball Z: Resurrection 'F'",
     "year": 2015,
     "format": "Movie",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20778-HYEes09iv8fJ.jpg"
+   },
+   {
+    "id": 21175,
+    "title": "Dragon Ball Super",
+    "year": 2015,
+    "format": "TV series",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg"
    },
    {
     "id": 101302,
@@ -1930,7 +1930,7 @@
   "genres": [
    "Action",
    "Adventure",
-   "Mystery"
+   "Comedy"
   ],
   "banner": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/10589-s5r2dzqohuU7.jpg",
   "related": [
@@ -1940,6 +1940,13 @@
     "year": 2002,
     "format": "TV series",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg"
+   },
+   {
+    "id": 442,
+    "title": "Naruto the Movie: Ninja Clash in the Land of Snow",
+    "year": 2004,
+    "format": "Movie",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx442-VJbmIVTgmne3.png"
    },
    {
     "id": 936,

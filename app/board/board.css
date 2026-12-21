@@ -37,6 +37,8 @@
 .four [data-over] .poster { opacity: 0.35; }
 /* Goku is at the right edge of this cover, where the slant would cut his face. */
 .four [data-show="Dragon Ball (franchise)"] .poster { object-position: 100% 22%; }
+/* Kurama is at the left edge of this one. */
+.four [data-show="Yu Yu Hakusho"] .poster { object-position: 0 14%; }
 
 /* The rankings */
 .rows { margin-top: 34px; }
