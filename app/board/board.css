@@ -13,13 +13,13 @@
 .manga ol, .manga ul { margin: 0; padding: 0; list-style: none; }
 .manga li { min-width: 0; }
 .manga :focus-visible { outline: 4px solid #ffd84a; outline-offset: 3px; }
-.manga .poster { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.manga img.poster { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
 
 /* A slanted panel: the line colour behind, the picture cut slightly smaller on top. */
 .manga .art { display: block; padding: var(--rule, 3px); background: var(--edge, var(--line)); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .manga .art .poster { clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 
-.board { padding-bottom: 110px; user-select: none; }
+.board { padding-bottom: 70px; user-select: none; }
 .board.dragging, .board.dragging a { cursor: grabbing; }
 .board [data-lifted] { opacity: 0.25; }
 .board .ghost { position: fixed; z-index: 20; top: 0; left: 0; width: 104px; aspect-ratio: 2 / 3; pointer-events: none; box-shadow: 0 0 0 3px var(--line), 0 18px 40px #000; }
@@ -31,73 +31,82 @@
 .four li { position: relative; flex: 1 1 0; margin-left: calc(12px - var(--slant)); transition: flex-grow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .four li:first-child { margin-left: 0; }
 .four a, .four .art { display: block; height: 100%; }
-.four .poster { transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .four li:first-child .art, .four li:first-child .poster { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .four li:last-child .art, .four li:last-child .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .four h2 { position: absolute; bottom: 26px; left: 22px; max-width: calc(100% - var(--slant) - 40px); padding: 7px 13px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(19px, 2.2vw, 34px)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four [data-over] .poster { opacity: 0.35; }
 
 /* The rankings */
-.rows { margin-top: 44px; }
-.row { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 22px; padding: 0 20px; }
+.rows { margin-top: 34px; }
+.row { position: relative; display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 22px; padding: 0 20px; }
 .row + .row { margin-top: 34px; }
-.row > h2 { --cut: 26px; min-height: 96px; margin-left: -20px; padding: 10px 26px 12px 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font: 400 84px/1.05 Anton, Impact, sans-serif; white-space: nowrap; }
-.row > h2 .mark { position: sticky; top: 14px; }
+/* The grade stays in view while its row scrolls by, and the bar shows how far the row goes. */
+.row::before { position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--c); content: ""; }
+.row > h2 { --cut: 26px; position: sticky; top: 14px; align-self: start; margin-left: -20px; padding: 10px 26px 12px 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font: 400 84px/1.05 Anton, Impact, sans-serif; white-space: nowrap; }
 .manga .sign { margin-left: 0.03em; font-size: 1.42em; line-height: 0; vertical-align: -0.1em; }
 .row[data-over] { outline: 4px solid var(--c); outline-offset: 10px; }
 
-/* 1. Panels: strips of slanted covers. The one you point at opens up. */
+/* 1. Panels: strips of slanted covers. The one you point at jumps up and shows its whole cover. */
 .strips { display: grid; gap: 22px; }
 .strips ul { display: flex; }
-.strips li { flex: 1 1 0; margin-left: calc(8px - var(--slant)); transition: flex-grow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+.strips li { position: relative; flex: 1 1 0; margin-left: calc(8px - var(--slant)); transition: flex-grow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
 .strips li:first-child { margin-left: 0; }
 .strips a { display: block; }
-.strips .art { height: 212px; }
+.strips .art { height: 212px; transition: height 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), margin-top 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .strips .name { display: block; width: calc(100% - var(--slant)); margin-top: 9px; padding-right: 6px; color: #fff; font: 700 20px/1.08 "Barlow Condensed", sans-serif; letter-spacing: 0.01em; text-wrap: balance; }
 
 @media (hover: hover) {
   .board:not(.dragging) .four li:hover { flex-grow: 1.4; }
-  .board:not(.dragging) .four li:hover .poster { scale: 1.05; }
-  .board:not(.dragging) .strips li:not(.gap):hover { flex-grow: 1.7; }
+  .board:not(.dragging) .strips li:not(.gap):hover { z-index: 5; flex-grow: 1.3; }
+  .board:not(.dragging) .strips li:hover .art { height: 312px; margin-top: -100px; }
   .board:not(.dragging) .strips ul:has(li:not(.gap):hover) li:not(:hover) { opacity: 0.45; }
   .strips li:hover .art { --edge: var(--c); --rule: 5px; }
   .strips li:hover .name { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 }
 
-/* 2. Names: the titles are the design, and the cover follows the mouse. */
-.credits { display: flex; flex-wrap: wrap; gap: 6px 22px; align-content: center; font: 700 40px/1.06 "Barlow Condensed", sans-serif; }
-.credits li:not(:last-child)::after { content: "/"; margin-left: 22px; color: var(--c); }
+/* 2. Names: the titles are the design, with the cover of the one you point at alongside. */
+.credits { --gap: 50px; display: flex; flex-wrap: wrap; row-gap: 6px; align-content: center; min-width: 0; font: 700 40px/1.06 "Barlow Condensed", sans-serif; clip-path: inset(-10px -10px -10px -8px); }
+/* Every name brings the slash before it, and the ones that start a line fall outside the edge. */
+.credits li { position: relative; left: calc(-1 * var(--gap)); max-width: calc(100% + var(--gap)); padding-left: var(--gap); }
+.credits li::before { position: absolute; left: 0; width: var(--gap); color: var(--c); text-align: center; content: "/"; }
 .row[data-grade^="S"] .credits { font: 400 58px/1.12 Anton, Impact, sans-serif; }
 .row[data-grade^="A"] .credits { font-size: 48px; }
 .row[data-grade^="C"] .credits { font-size: 33px; }
 .row[data-grade^="D"] .credits, .row[data-grade^="F"] .credits { font-size: 28px; }
 .credits a { transition: color 0.15s; }
 .credits:has(a:hover) li a:not(:hover) { color: #85858d; }
-.peek { position: fixed; z-index: 10; top: 0; left: 0; width: 230px; height: 340px; background: var(--line); padding: 4px; pointer-events: none; opacity: 0; clip-path: polygon(30px 0, 100% 0, calc(100% - 30px) 100%, 0 100%); transition: opacity 0.15s; }
-.peek .poster { clip-path: polygon(30px 0, 100% 0, calc(100% - 30px) 100%, 0 100%); }
-.peek[data-on] { opacity: 1; }
+.names .rows { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.peek { --slant: 40px; --rule: 5px; position: sticky; top: calc(50vh - 205px); width: 270px; height: 410px; margin-bottom: 20px; }
+.peek .art { height: 100%; }
 
-.switch { position: fixed; z-index: 30; bottom: 16px; left: 50%; display: flex; gap: 4px; padding: 5px; transform: translateX(-50%); background: #fff; box-shadow: 0 8px 30px #000; border-radius: 10px; font: 600 15px/1 "Archivo Variable", sans-serif; }
-.switch button { min-height: 44px; padding: 0 16px; color: #111; white-space: nowrap; border-radius: 7px; cursor: pointer; }
-.switch button[aria-pressed="true"] { background: #111; color: #fff; }
+/* Only here while there are two layouts to choose from. */
+.switch { display: flex; gap: 4px; width: fit-content; margin: 30px 20px 0; padding: 4px; background: #232328; font: 700 20px/1 "Barlow Condensed", sans-serif; }
+.switch button { min-height: 44px; padding: 0 18px; color: var(--line); white-space: nowrap; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--line); color: var(--page); }
+
+@media (max-width: 1000px), (hover: none) {
+  .names .rows { display: block; }
+  .peek { display: none; }
+}
 
 @media (max-width: 720px) {
   .manga { --slant: 16px; }
   .four { padding: 14px 12px 0; }
   .four ol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 0; height: auto; --slant: 6vw; --rule: 3px; }
-  .four a, .four .art { height: 64vw; }
+  .four a, .four .art { height: 70vw; }
   .four li:nth-child(odd) { margin-left: 0; }
   .four li:nth-child(odd) .art, .four li:nth-child(odd) .poster { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .four li:nth-child(even) .art, .four li:nth-child(even) .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
-  .four h2 { bottom: 14px; left: 14px; box-shadow: 0 0 0 3px var(--line); }
+  .four h2 { bottom: 10px; left: 10px; max-width: calc(100% - var(--slant) - 16px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); font-size: 17px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 12px; }
-  .row > h2 { width: 128px; min-height: 0; margin-left: -12px; padding: 6px 22px 8px 14px; font-size: 52px; }
+  .row::before { content: none; }
+  .row > h2 { position: static; width: 128px; margin-left: -12px; padding: 6px 22px 8px 14px; font-size: 52px; }
   .strips .art { height: 158px; }
   .strips .name { font-size: 18px; }
-  .credits, .row[data-grade^="A"] .credits { font-size: 32px; gap: 6px 14px; }
+  .credits, .row[data-grade^="A"] .credits { --gap: 38px; font-size: 32px; }
   .row[data-grade^="S"] .credits { font-size: 38px; }
   .row[data-grade^="C"] .credits, .row[data-grade^="D"] .credits, .row[data-grade^="F"] .credits { font-size: 27px; }
-  .credits li:not(:last-child)::after { margin-left: 14px; }
+  .switch { margin: 22px 12px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
