@@ -2,7 +2,8 @@ import { useEffect } from "react";
 
 export interface Undoable {
   text: string;
-  undo: () => void;
+  /** Left out when it only says what happened. */
+  undo?: () => void;
 }
 
 /** Says what just changed and offers the way back, long enough to notice a slip. */
@@ -19,7 +20,7 @@ export function UndoBar({ last, onDone }: { last: Undoable | null; onDone: () =>
       {last && (
         <p>
           {last.text}
-          <button type="button" onClick={() => { last.undo(); onDone(); }}>Undo</button>
+          {last.undo && <button type="button" onClick={() => { last.undo?.(); onDone(); }}>Undo</button>}
         </p>
       )}
     </div>

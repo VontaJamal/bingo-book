@@ -12,6 +12,8 @@ export interface Show extends BoardShow {
   isFranchise: boolean;
   /** Catalog ids of everything in the franchise. */
   includes: number[];
+  /** Catalog ids of its other seasons, films and remakes. */
+  related: number[];
   note: string | null;
   studio: string | null;
 }
@@ -21,12 +23,14 @@ const FACTS: Record<string, ShowFacts | undefined> = facts;
 
 export const SHOWS: Show[] = list.anime.map((show) => {
   const label = show.name.replace(" (franchise)", "");
+  const related = FACTS[show.name]?.related.map(({ id }) => id) ?? [];
   return {
     name: show.name,
     label,
     href: `/show/${toSlug(show.name)}`,
     isFranchise: label !== show.name,
-    includes: label === show.name ? [] : (FACTS[show.name]?.related.map(({ id }) => id) ?? []),
+    includes: label === show.name ? [] : related,
+    related,
     cover: COVERS[show.name] ?? null,
     note: ("note" in show && show.note) || null,
     studio: FACTS[show.name]?.studio ?? null,
@@ -43,6 +47,7 @@ export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   href: `/anime?id=${id}`,
   isFranchise: false,
   includes: [],
+  related: [],
   // The catalog keeps the bigger picture at the same address, one folder over.
   cover: { id, title, large: cover, extraLarge: cover.replace("/cover/medium/", "/cover/large/"), color },
   note: null,

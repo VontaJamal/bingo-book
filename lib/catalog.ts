@@ -103,13 +103,35 @@ const LATER_SEASON =
 
 export const isLaterSeason = (title: string): boolean => LATER_SEASON.test(title);
 
-const words = (title: string): string[] => title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const split = new Map<string, string[]>();
+/** The words of a title. Every show on a page is checked against every other, so they're kept. */
+function words(title: string): string[] {
+  const known = split.get(title);
+  if (known) return known;
+  const found = title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  split.set(title, found);
+  return found;
+}
 
 const startsWith = (title: string, start: string): boolean => {
   const all = words(title);
   const first = words(start);
   return first.length > 0 && first.every((word, i) => all[i] === word);
 };
+
+/**
+ * Whether an anime carries on a show's title: "Tokyo Ghoul √A" does, for "Tokyo Ghoul".
+ * So does "Monster Musume" for "Monster", so this is for suggestions, where missing one is
+ * better than suggesting a show they know.
+ */
+export const sharesTitle = (anime: Anime, show: { label: string }): boolean => startsWith(anime.title, show.label);
+
+/**
+ * Whether an anime is another season, film or remake of a show. "Fullmetal Alchemist" and
+ * "Fullmetal Alchemist: Brotherhood" are linked too, but people grade those apart.
+ */
+export const isPartOf = (anime: Anime, show: { label: string; related: number[] }): boolean =>
+  sharesTitle(anime, show) && (anime.isSequel || isLaterSeason(anime.title) || show.related.includes(anime.id));
 
 /**
  * Adds a page to what's already loaded. AniList lists every season separately,

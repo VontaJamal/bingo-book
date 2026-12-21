@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isPartOf, sharesTitle, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -204,4 +204,22 @@ it("keeps new seasons among the shows that are airing", () => {
   const season = show(2, "Dr. STONE Season 4", true);
   expect(addPage([], [season], { category: "airing" })).toEqual([season]);
   expect(addPage([], [season], { category: "popular" })).toEqual([]);
+});
+
+describe("isPartOf", () => {
+  const monster = { label: "Monster", related: [] };
+  const hunter = { label: "Hunter x Hunter", related: [136] };
+
+  it("finds seasons, films and remakes of a show", () => {
+    expect(isPartOf(show(136, "Hunter x Hunter (1999)"), hunter)).toBe(true);
+    expect(isPartOf(show(9, "Hunter x Hunter: The Last Mission", true), hunter)).toBe(true);
+    expect(isPartOf(show(10, "HUNTER×HUNTER Season 2"), { label: "Hunter×Hunter", related: [] })).toBe(true);
+  });
+
+  it("leaves another show alone, even when it's linked or the title starts the same", () => {
+    expect(isPartOf(show(121, "Fullmetal Alchemist"), { label: "Fullmetal Alchemist: Brotherhood", related: [121] })).toBe(false);
+    expect(isPartOf(show(3, "Monster Musume"), monster)).toBe(false);
+    expect(sharesTitle(show(3, "Monster Musume"), monster)).toBe(true);
+    expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
+  });
 });
