@@ -3,6 +3,9 @@
 @theme {
   --font-display: "Dela Gothic One", "Arial Black", sans-serif;
   --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-pick: "M PLUS 2 Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-navy: #0d1b46;
+  --color-sun: #ffe45c;
   --color-sky: #7cc4d8;
   --color-rock: #d9a05b;
   --color-rock-light: #edbd7c;

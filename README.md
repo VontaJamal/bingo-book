@@ -48,6 +48,8 @@ npm test         # checks every show lands on the page under its own grade
 npm run build    # static site in out/
 ```
 
+`/pick` is the first piece of the redesign: pick what you've seen from [AniList](https://docs.anilist.co/), by category or by name. Your browser asks AniList directly, so there's no key to set up. Picks are saved in that browser for now.
+
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 
 ---
