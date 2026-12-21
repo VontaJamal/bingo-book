@@ -6,11 +6,18 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const BATCH = 10;
-const PAUSE_MS = 2500; // AniList allows 30 requests a minute
+const PAUSE_MS = 21_000; // AniList allows 30 lookups a minute, and counts every show in a batch
 
 /** Shows that AniList knows by another name. */
 const SEARCH_FOR: Record<string, string> = {
+  "Code Geass": "Code Geass: Hangyaku no Lelouch",
+  "Demon Slayer": "Kimetsu no Yaiba",
+  "Hunter x Hunter": "Hunter x Hunter (2011)",
+  Saiyuki: "Saiyuki Gensoumaden",
+  "Seraph of the End": "Owari no Seraph",
   "The Legend of Sinbad": "Magi: Adventure of Sinbad",
+  "Ushio & Tora": "Ushio and Tora (TV)",
+  "Yu-Gi-Oh!": "Yu☆Gi☆Oh! Duel Monsters",
 };
 
 interface Media {
