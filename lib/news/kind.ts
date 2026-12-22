@@ -14,6 +14,8 @@ const OTHER = new RegExp(
     "recaps?", "rankings?", "box office", "billion", "million", "revenue", "sales", "puzzles?", "quiz", "interview", "reviews?", "watch order", "preview$",
     "episode \\d+", "^(?:the )?\\d+ (?:best|most|weakest|strongest|anime|manga|new)", "ranked", "explained", "disappoint(?:s|ing)?", "every", "fans", "stage play", "exhibition", "figures?", "trading cards?", "birthdays?", "(?:mobile|smartphone|video|console) games?", "rumble",
     "games? (?:adds|reveals|launches|gets|ends|announces)", "hiatus", "dies", "passes away", "manga (?:platform|app|ai|ends)", "novel ends", "(?:u\\.?s\\.?|uk) theaters", "in india", "explains", "rights", "studio tour", "cafe",
+    // Opinions: "Needs to Avoid Its Biggest Mistake".
+    "(?:needs?|has|have) to", "should(?:n['’]t)? (?:be|have|avoid|learn|follow|copy)", "mistakes?", "(?:best|worst|biggest|greatest|smartest)(?: \\S+){0,2} (?:ideas?|problems?|tricks?|tropes?)", "proves", "better than",
   ].map((words) => `\\b${words}(?!\\w)`).join("|"),
   "i",
 );
