@@ -86,7 +86,9 @@ export function readRss(xml: string, source: Source, now: number): Story[] {
     const title = shorten(toText(raw(item.title?.[0])), LONGEST.title);
     const href = toHref(raw(item.link?.[0]), source.site);
     const at = Date.parse(raw(item.pubDate?.[0]));
-    if (!title || !href || Number.isNaN(at)) return [];
+    const topics = (item.category ?? []).slice(0, MOST_TOPICS).map((topic) => toText(raw(topic)).slice(0, LONGEST.topic)).filter(Boolean);
+    const isAd = topics.some((topic) => /^(?:sponsored|advert)/i.test(topic));
+    if (!title || !href || Number.isNaN(at) || isAd) return [];
     return {
       href,
       source: source.name,
@@ -94,7 +96,7 @@ export function readRss(xml: string, source: Source, now: number): Story[] {
       summary: shorten(toText(raw(item.description?.[0])), LONGEST.summary) || null,
       picture: picturesIn(item).map((address) => toPicture(address, source.pictures)).find((url) => url !== null) ?? null,
       at: Math.min(at, now), // a clock that's ahead can't keep a story on top
-      topics: (item.category ?? []).slice(0, MOST_TOPICS).map((topic) => toText(raw(topic)).slice(0, LONGEST.topic)).filter(Boolean),
+      topics,
     };
   });
 }

@@ -3,21 +3,48 @@ import type { Story } from "./story";
 
 /** Names that are also ordinary words. */
 const ORDINARY = new Set([
-  ..."backflip bleach bubble charlotte claymore cyberpunk drifters erased gamers listeners medalist monster nana orange overlord paprika pluto plunderer redline shiki".split(" "),
+  ..."backflip bubble charlotte cyberpunk drifters erased gamers listeners medalist monster nana orange overlord paprika pluto plunderer redline shiki".split(" "),
   "your name", "golden time", "golden boy", "ghost stories", "baby steps", "black cat", "heroic age", "prison school", "blue box", "wolf children",
 ]);
 /** So ordinary that a headline never settles it: "gets another season". Only what a story is filed under does. */
 const TOO_ORDINARY = new Set("another blood days gate given hundred magi memories".split(" "));
 /** After an ordinary word, these say that it's the name of a show. */
-const SAYS_SHOW = new Set("anime manga season movie film tybw episode ova sequel remake reboot thousand volume chapter spinoff".split(" "));
+const SAYS_SHOW = new Set("anime manga season movie film episode ova sequel remake reboot volume chapter spinoff franchise creator author".split(" "));
 
+/** Some sites use the Japanese name of a show that people here know by another one. */
+const IN_JAPANESE: Record<string, string> = {
+  "apothecary diaries": "Kusuriya no Hitorigoto",
+  "attack on titan": "Shingeki no Kyojin",
+  "black butler": "Kuroshitsuji",
+  "blue box": "Ao no Hako",
+  "blue exorcist": "Ao no Exorcist",
+  "demon slayer": "Kimetsu no Yaiba",
+  "fire force": "Enen no Shouboutai",
+  "food wars": "Shokugeki no Souma",
+  "fullmetal alchemist": "Hagane no Renkinjutsushi",
+  "hell paradise": "Jigokuraku",
+  "my hero academia": "Boku no Hero Academia",
+  "rising of the shield hero": "Tate no Yuusha no Nariagari",
+  "seraph of the end": "Owari no Seraph",
+  "seven deadly sins": "Nanatsu no Taizai",
+  "that time i got reincarnated as a slime": "Tensei shitara Slime Datta Ken",
+};
+
+/** The words of a name or a headline. "Titan's" counts as "Titan". */
 const toWords = (text: string): string[] =>
   text
     .normalize("NFKD")
     .replaceAll("×", "x")
+    .replace(/['’]s\b/gi, "")
     .replace(/\p{M}|['’‘]/gu, "")
     .toLowerCase()
     .match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** News often leaves out the "The" a name starts with. */
+function toName(title: string): string[] {
+  const words = toWords(title);
+  return words.length > 2 && words[0] === "the" ? words.slice(1) : words;
+}
 
 export interface Named<T> {
   show: T;
@@ -29,7 +56,8 @@ export interface Named<T> {
 export function namesOf(title: string): string[][] {
   const whole = withoutSeason(title);
   const start = whole.split(/:\s|\s[-–—]/)[0] ?? whole;
-  const all = [whole, start].map(toWords).filter((words) => words.join("").length > 2);
+  const inJapanese = IN_JAPANESE[toName(start).join(" ")];
+  const all = [toName(whole), toName(start), toWords(inJapanese ?? "")].filter((words) => words.join("").length > 2);
   return all.filter((words, i) => all.findIndex((other) => other.join(" ") === words.join(" ")) === i);
 }
 

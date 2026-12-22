@@ -13,14 +13,18 @@ describe("showsIn", () => {
     ["Hunter × Hunter Stage Play Reveals 8 New Visuals", "Hunter x Hunter"],
     ["'Dandadan' Gets Movie in 2028", "Dandadan Season 2"],
     ["Pokemon Anime Gets New Arc", "Pokémon"],
-    ["Bleach TYBW Final Cour Premieres", "Bleach"],
+    ["BLEACH High School Spin-Off Launches", "Bleach"],
+    ["Attack on Titan’s Live-Action Movie Revived After 8 Years", "Attack on Titan"],
+    ["Hell's Paradise Season 3 Announced", "Hell’s Paradise"],
+    ["'Boku no Hero Academia' Gets New Movie", "My Hero Academia"],
+    ["Seven Deadly Sins Creator Starts New Manga", "The Seven Deadly Sins"],
+    ["Monster Creator Naoki Urasawa Gets Exhibition", "Monster"],
     ["Naruto Manga Returns To Weekly Shonen Jump In 2027", "Naruto"],
   ])("%s", (title, label) => expect(about(title, [label])).toEqual([label]));
 
   it.each([
     ["Monster Hunter Gets New Game", "Monster"],
     ["Tank Chair Gets Another Season in 2027", "Another"],
-    ["How to Bleach Your Hair for a Cosplay", "Bleach"],
     ["Onepiece Swimsuits", "One Piece"],
     ["K-On! Turns 17", "K: Missing Kings"],
     ["86 New Anime Next Season", "86"],

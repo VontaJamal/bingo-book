@@ -30,6 +30,10 @@ describe("readRss", () => {
     )).toEqual([]);
   });
 
+  it("leaves out ads", () => {
+    expect(read(item("<category>News</category><category>Sponsored Post</category>"))).toEqual([]);
+  });
+
   it("takes stories on a part of the site, over https", () => {
     expect(read(item("", { link: "http://www.site.test/a?b=1&amp;c=2" }))[0]?.href).toBe("https://www.site.test/a?b=1&c=2");
   });
