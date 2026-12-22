@@ -4,12 +4,12 @@ import { animate, stagger } from "animejs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { useAccount } from "./account";
 import { AccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 import { SearchButton } from "./search/search-button";
 
 const PAGES = [
-  { href: "/", name: "Rankings" },
   { href: "/pick", name: "Add seen" },
   { href: "/discover", name: "Discover" },
   { href: "/news", name: "News" },
@@ -20,7 +20,12 @@ const PAGES = [
 export function SiteNav() {
   const here = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const links = PAGES.map(({ href, name }) => (
+  const isOut = useAccount().status === "out";
+  // The main address is the landing page for visitors, and the rankings for everyone else.
+  const first = isOut
+    ? [{ href: "/", name: "Home" }, { href: "/rankings", name: "Rankings" }]
+    : [{ href: here === "/rankings" ? here : "/", name: "Rankings" }];
+  const links = [...first, ...PAGES].map(({ href, name }) => (
     <Link key={href} href={href} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
       <span>{name}</span>
     </Link>

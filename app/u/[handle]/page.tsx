@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
       <SiteNav />
       <main className="private">
         <h1>This profile is private</h1>
-        <Link href="/" className="all">Go to your own rankings</Link>
+        <Link href="/rankings" className="all">Go to your own rankings</Link>
       </main>
     </div>
   );

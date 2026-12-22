@@ -4,6 +4,7 @@ import type { Anime } from "../../lib/catalog";
 import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { Cross } from "./cross";
 import { flyFrom } from "./fly";
 import { clearSword, drawSword, FIRST, HEIGHT, LAST, loadSword, WIDTH } from "./sword";
 import { Tray } from "./tray";
@@ -25,6 +26,8 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   const sword = useRef<HTMLCanvasElement>(null);
   /** Where the last cover was tapped, so that it can fly from there. */
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
+  /** Four that were already here when the page opened don't get the sword. */
+  const hasJustPicked = useRef(false);
   const picked = four.flatMap((anime) => anime ?? []);
   const isFull = picked.length === 4;
   const next = four.indexOf(null);
@@ -42,7 +45,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   // The fourth one gets the sword: it crosses the frames, and they jump.
   useEffect(() => {
     const canvas = sword.current;
-    if (!isFull || !canvas || calm()) return;
+    if (!isFull || !hasJustPicked.current || !canvas || calm()) return;
     const at = { frame: FIRST };
     const jump = (offset: number) => ({ y: [0, offset, 0], duration: 420, ease: "outQuad" });
     const [odd, even] = [0, 1].map((side) => [...(frames.current?.querySelectorAll("li > button") ?? [])].filter((_, i) => i % 2 === side));
@@ -59,6 +62,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   }, [isFull]);
 
   const pick = (anime: Anime, tile: Element) => {
+    hasJustPicked.current = true;
     from.current = { id: anime.id, box: tile.getBoundingClientRect() };
     onPick(anime);
   };
@@ -76,7 +80,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
                   <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${anime.title} off`}>
                     <span className="art"><Poster show={toShow(anime)} big /></span>
                     <span className="plate">{anime.title}</span>
-                    <span className="off" aria-hidden="true">Take it off</span>
+                    <span className="off" aria-hidden="true"><Cross /><span>Take it off</span></span>
                   </button>
                 ) : (
                   <span className="tease" data-next={spot === next || undefined} aria-hidden="true">

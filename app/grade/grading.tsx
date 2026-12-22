@@ -96,7 +96,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => {
     if (!isDone) return;
     setJustGraded(graded);
-    router.replace("/");
+    router.replace("/rankings");
   }, [isDone]);
 
   if (!isReady || isDone) return <div className="manga" />;
@@ -104,7 +104,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <div className="manga run-empty">
         <h1>Everything you picked has a grade</h1>
-        <p><Link href="/pick" className="go">Add more you’ve seen</Link> <Link href="/" className="quiet">See your rankings</Link></p>
+        <p><Link href="/pick" className="go">Add more you’ve seen</Link> <Link href="/rankings" className="quiet">See your rankings</Link></p>
       </div>
     );
   }
@@ -114,7 +114,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     <div className="manga run">
       <header>
         <p>{run.past.length + 1} of {total}</p>
-        <Link href="/" className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>
+        <Link href="/rankings" className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>
         <progress max={total} value={run.past.length} aria-label="Shows done" />
       </header>
       <main>

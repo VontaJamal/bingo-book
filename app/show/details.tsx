@@ -47,7 +47,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
     <SiteNav />
     <main className="manga show" data-late={isLate || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
-      <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/#${encodeURIComponent(ranked.name)}` : "/")}>Back to {back?.label ?? "the rankings"}</Link>
+      <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings")}>Back to {back?.label ?? "the rankings"}</Link>
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>

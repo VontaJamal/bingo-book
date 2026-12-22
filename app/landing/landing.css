@@ -17,7 +17,7 @@
 .pitch em::before, .pitch em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: var(--red); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .pitch em::before { background: var(--line); translate: 0.07em 0.07em; }
 .pitch p { max-width: 27em; font-size: clamp(1.25rem, 1.9vw, 1.6875rem); font-weight: 600; line-height: 1.22; text-wrap: pretty; }
-.pitch p:has(.go) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+.pitch p:has(.go) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 
 .spots { position: relative; display: grid; flex: 1; min-height: 260px; margin-top: 6px; padding: 0 24px; }
 .spots ol { --slant: 5vw; --rule: 5px; display: flex; }
@@ -29,10 +29,14 @@
 .spots li:last-child :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 /* One line, so it covers as little of the picture as it can. */
 .spots .plate { position: absolute; bottom: 16px; left: 16px; max-width: calc(100% - var(--slant) - 30px); padding: 4px 11px 6px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(1rem, 1.45vw, 1.375rem)/1.15 Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
-.spots .off { position: absolute; top: 16px; left: calc(var(--slant) + 16px); padding: 5px 12px 6px; transform: skewX(-9deg); background: var(--red); color: #fff; font-size: 1.1875rem; font-weight: 700; opacity: 0; }
-.spots li:first-child .off { left: 16px; }
+/* Every cover someone put up has a cross on it. In the frames it says what it does when you point at it. */
+.off { position: absolute; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 10px; transform: skewX(-9deg); background: var(--page); color: #f4f1ea; font-size: 1.1875rem; font-weight: 700; }
+.off > span { display: none; }
+button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
+.spots .off { top: 14px; left: calc(var(--slant) + 12px); }
+.spots li:first-child .off { left: 14px; }
 .spots button:is(:hover, :focus-visible) .art { --edge: var(--red); }
-.spots button:is(:hover, :focus-visible) .off { opacity: 1; }
+.spots button:is(:hover, :focus-visible) .off > span { display: inline; }
 .spots canvas { position: absolute; z-index: 6; top: 50%; left: 50%; width: min(116vw, 1900px); max-width: none; translate: -50% -50%; pointer-events: none; }
 
 /* Covers whose faces sit low, under the edge of the frame or the name: Attack on Titan, ONE PIECE, Fullmetal Alchemist: Brotherhood, Death Note, JUJUTSU KAISEN. */
@@ -139,8 +143,10 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .after { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; min-height: 3.25rem; margin-top: 16px; font-size: 1.375rem; font-weight: 600; }
 .after strong { font-weight: 700; }
 
-.landing .shelf { --slant: 16px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: 36px; }
+.landing .shelf { --slant: 16px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 26px 0; margin-top: 36px; }
 .landing .shelf li { position: relative; }
+.shelf li > button { display: block; width: 100%; }
+.shelf .off { top: 7px; right: 7px; height: 28px; padding: 0 7px; }
 .shelf .art { --edge: var(--c, #c9c6bc); height: clamp(130px, 15vw, 218px); }
 .shelf [data-shelf] .art { --rule: 5px; }
 .shelf [aria-hidden] .poster { display: block; height: 100%; background: #e9e6dc; }
@@ -206,14 +212,18 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 
 @media (max-width: 720px) {
   .landing .site-nav nav { height: 3.25rem; padding: 0 4px; }
-  .landing .site-nav :is(nav, .mine) > a { padding: 0 14px; }
-  .landing .site-nav nav > p { padding: 0 8px 0 10px; }
+  .landing .site-nav :is(nav, .mine) > a { padding: 0 9px; }
+  .landing .site-nav nav > p { padding: 0 7px 0 9px; }
+  .landing .site-nav { font-size: 1.1875rem; }
   .hero { min-height: calc(100svh - 3.875rem); padding-bottom: 12px; }
   .pitch { gap: 4px; min-height: 0; padding: 0 14px; }
   .pitch h1 { font-size: 14.2vw; }
   .pitch h1[data-full] { font-size: 12.4vw; }
   .pitch p { min-height: 2.6em; font-size: 1.1875rem; }
   .pitch p:has(.go) { min-height: 48px; }
+  .pitch button.quiet { display: none; }
+  .shelf .off { top: 4px; right: 4px; height: 22px; padding: 0 4px; }
+  .shelf .off svg { width: 13px; }
   .spots { padding: 0 12px; }
   .spots { min-height: 330px; }
   .spots ol { --slant: 6vw; --rule: 3px; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 1fr 1fr; gap: 6px 0; }
@@ -221,7 +231,9 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .spots li:nth-child(odd) :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .spots li:nth-child(even) :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
   .spots .plate { bottom: 8px; left: 8px; max-width: calc(100% - var(--slant) - 12px); padding: 2px 7px 4px; box-shadow: 0 0 0 3px var(--line); font-size: 0.9375rem; }
-  .spots .off { display: none; }
+  .spots .off { top: 9px; height: 32px; }
+  .spots li:nth-child(odd) .off { left: 9px; }
+  .spots button .off > span { display: none !important; }
   .spots canvas { width: 190vw; rotate: -12deg; }
   .tray { margin-top: 10px; }
   .tray .tools { padding: 0 12px; }
@@ -258,6 +270,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .tier li { width: 52px; }
   .tier .art { height: 60px; }
 }
+
+@media (max-width: 370px) { .landing .site-nav a[href="/news"] { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .tease .roll { animation: none; }

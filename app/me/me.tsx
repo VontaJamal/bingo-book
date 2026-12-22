@@ -114,11 +114,11 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start }: 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>
           {board.four.length === 0 ? (
-            <p>Your best four go here. <Link href={shows.length > 0 ? "/" : "/pick"}>{shows.length > 0 ? "Pick them from your rankings" : "Add shows you’ve seen"}</Link></p>
+            <p>Your best four go here. <Link href={shows.length > 0 ? "/rankings" : "/pick"}>{shows.length > 0 ? "Pick them from your rankings" : "Add shows you’ve seen"}</Link></p>
           ) : (
             <>
               <Rushmore shows={shows} board={board} />
-              <Link href="/" className="all">All your rankings</Link>
+              <Link href="/rankings" className="all">All your rankings</Link>
             </>
           )}
         </section>

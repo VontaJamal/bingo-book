@@ -190,8 +190,9 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
           {isOut && (
             <div className="signed-out" data-over-frames={board.four.length === 0 || undefined}>
               <h2>You’re not signed in</h2>
-              <p>Sign in to see your own rankings. Anything you grade before that joins them.</p>
+              <p>{shows.length > 0 ? "These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have." : "Sign in to see your own rankings. Anything you grade before that joins them."}</p>
               <Link href="/sign-in" className="go">Sign in</Link>
+              {board.four.length > 0 && <Link href="/" className="quiet">Change your four</Link>}
             </div>
           )}
           {board.four.length < 4 && (
@@ -238,7 +239,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
             <ul>
               {changes.map(({ name, from, to }) => (
                 <li key={name}>
-                  <ShowLink show={byName.get(name) ?? { href: "/", label: name, cover: null }} />
+                  <ShowLink show={byName.get(name) ?? { href: "/rankings", label: name, cover: null }} />
                   <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, now {to ? print(to) : "on Mt. Rushmore"}</span>
                   {from && to && <button type="button" className="quiet" onClick={() => drop(name, { grade: from })}>Put it back</button>}
                 </li>
