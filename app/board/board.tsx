@@ -14,6 +14,7 @@ import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
+import { TakeOff } from "./cross";
 import { Ghost, GHOST } from "./ghost";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
@@ -54,23 +55,28 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 };
 
 export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, ungraded, place, add, undo } = useCollection(listed, start);
-  const byName = new Map(shows.map((show) => [show.name, show]));
+  const { shows, board, ungraded, place, add, takeOut, undo } = useCollection(listed, start);
+  /** With the ones they took out, which can come back. */
+  const byName = new Map([...listed, ...shows].map((show) => [show.name, show]));
   /** The grade someone is adding a show to. */
   const [adding, setAdding] = useState<Grade | null>(null);
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
   const [fresh] = useState(justGraded);
-  const [last, setLast] = useState<Undoable | null>(
+  const [last, setLast] = useState<(Undoable & { out?: number }) | null>(
     fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
   );
+  /** Touch screens show the crosses on graded covers only while someone is clearing out. */
+  const [isClearing, setIsClearing] = useState(false);
   /** What just changed places, and where it was let go. */
   const moved = useRef<{ name: string; at?: Point | undefined } | null>(null);
+  /** Where the covers were before one was taken off, so the others can slide into the gap. */
+  const places = useRef<Map<string | undefined, DOMRect> | null>(null);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
   const { drag, pointer, area } = useDrag((name, to, at) => {
     const show = byName.get(name);
-    // Taking a show off Mt. Rushmore is a big deal, so a drop there asks first.
+    // Going up on Mt. Rushmore is a big deal, so a drop there asks first.
     if (show && "four" in to && !board.four.includes(name)) {
       // Once the mouse button is up, or letting go would count as a click outside the question and close it.
       setTimeout(() => setAsking({ show, spot: to.four }));
@@ -85,8 +91,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     moved.current = { name, at };
     place(name, to);
     if ("four" in to) {
-      if (board.four[to.four] !== name) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
-    } else if (from !== to.grade && !board.four.includes(name)) {
+      const other = board.four[to.four];
+      if (other !== name && (other || !board.four.includes(name))) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
+    } else if (board.four.includes(name)) {
+      setLast({ text: `${label} is off Mt. Rushmore and in ${print(to.grade)} now.`, undo: () => undo(board) });
+    } else if (from !== to.grade) {
       setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, undo: () => undo(board) });
     }
   };
@@ -98,10 +107,35 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     setLast({ text: `${anime.title} got ${print(grade)}.`, undo: add(anime, grade) });
   };
 
+  const covers = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
+  const slide = (change: () => void) => {
+    places.current = new Map(covers().map((cover) => [cover.dataset.show, cover.getBoundingClientRect()]));
+    change();
+  };
+
+  const takeOff = ({ name, label }: Show, isByKey: boolean) => slide(() => {
+    if (board.four.includes(name)) {
+      moved.current = { name };
+      place(name, { grade: "S" });
+      setLast({ text: `${label} is off Mt. Rushmore and in S now.`, undo: () => slide(() => undo(board)), isByKey });
+      return;
+    }
+    const putBack = takeOut(name);
+    // Several in a row come back together.
+    const out = (last?.out ?? 0) + 1;
+    setLast({
+      out,
+      text: out === 1 ? `${label} is out of your rankings.` : `${out} shows are out of your rankings.`,
+      undo: (last?.out && last.undo) || (() => slide(putBack)),
+      isByKey,
+    });
+  });
+
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
   const changes = changesSince(start, board);
+  const hasGrades = Object.keys(board.grades).length > 0;
 
   // Layout effects run before the page is seen. The others wait for the slash, and what they move would jump.
   useLayoutEffect(() => {
@@ -129,6 +163,20 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     });
   }, [board, root]);
 
+  useLayoutEffect(() => {
+    const before = places.current;
+    places.current = null;
+    if (!before || calm()) return;
+    for (const cover of covers()) {
+      const from = before.get(cover.dataset.show);
+      const to = cover.getBoundingClientRect();
+      const [x, y] = from ? [from.x - to.x, from.y - to.y] : [0, 0];
+      // The one that changed rows lands by itself, and nobody sees the ones off screen.
+      if ((!x && !y) || Math.abs(y) > innerHeight || to.top > innerHeight || to.bottom < 0) continue;
+      animate(cover, { x: [x, 0], y: [y, 0], duration: 340, ease: "outExpo", onComplete: () => void (cover.style.cssText = "") });
+    }
+  }, [board]);
+
   useEffect(() => () => setJustGraded([]), []);
 
   // Arriving from a show that was just graded: go to it and point it out. After grading several, the page stays at the top.
@@ -153,6 +201,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
                 <span className="art"><Poster show={show} /></span>
                 <span className="name">{show.label}</span>
               </Link>
+              <TakeOff label={`Take ${show.label} out of your rankings`} onClick={(isByKey) => takeOff(show, isByKey)} />
             </li>
           ))}
           {Array.from({ length: (columns ?? 8) - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
@@ -177,13 +226,31 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
                     {show.isFranchise && <p>Whole franchise</p>}
                   </div>
                 </Link>
+                <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />
+              </li>
+            ))}
+            {Array.from({ length: 4 - board.four.length }, (_, i) => board.four.length + i).map((spot) => (
+              <li key={spot} className="empty" data-drop={`four:${spot}`} data-over={drag?.over === `four:${spot}` || undefined}>
+                <span className="art"><span className="poster" /></span>
               </li>
             ))}
           </ol>
+          {board.four.length < 4 && (
+            <p className="start">
+              {shows.length === 0
+                ? <><Link href="/pick" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
+                : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
+            </p>
+          )}
         </section>
 
-        <div className="rows">
-          {Object.keys(board.grades).length > 0 && <p className="hint">Drag a cover to change its grade.</p>}
+        <div className="rows" data-clearing={isClearing || undefined}>
+          {hasGrades && (
+            <>
+              <p className="hint">Drag a cover to change its grade. The cross in its corner takes it out.</p>
+              <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : "Take shows out"}</button>
+            </>
+          )}
           {ungraded.length > 0 && (
             <section className="row new" id="new" aria-labelledby="not-graded">
               <div className="tag"><h2 id="not-graded">Not graded yet</h2></div>
@@ -193,13 +260,14 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
               </div>
             </section>
           )}
-          {toRows(board).filter((row) => row.names.length > 0 || drag).map(({ grade, names }) => (
+          {(hasGrades || drag) && toRows(board).map(({ grade, names }) => (
             <section
               key={grade}
               className="row"
               data-grade={grade}
               data-drop={grade}
               data-over={drag?.over === grade || undefined}
+              data-empty={names.length === 0 || undefined}
               style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
             >
               <div className="tag">
@@ -218,8 +286,8 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
               {changes.map(({ name, from, to }) => (
                 <li key={name}>
                   <ShowLink show={byName.get(name) ?? { href: "/", label: name, cover: null }} />
-                  <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, now {to ? print(to) : "on Mt. Rushmore"}</span>
-                  {from && to && <button type="button" className="quiet" onClick={() => drop(name, { grade: from })}>Put it back</button>}
+                  <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, {to === "out" ? "taken out" : `now ${to ? print(to) : "on Mt. Rushmore"}`}</span>
+                  {(from || to === "out") && <button type="button" className="quiet" onClick={() => drop(name, { grade: from ?? "S" })}>Put it back</button>}
                 </li>
               ))}
             </ul>

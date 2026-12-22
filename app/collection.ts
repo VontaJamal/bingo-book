@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { type Board, type Drop, move, standFor, type Whole } from "../lib/board";
+import { type Board, type Drop, move, standFor, takeOut, type Whole } from "../lib/board";
 import type { Anime } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { collect, nameOf, type Show } from "../lib/shows";
@@ -49,6 +49,12 @@ export function useCollection(listed: Show[], start: Board) {
     add(anime: Anime, grade: Grade): () => void {
       save({ seen: [...without(seen, [anime.id]), anime], watch: without(watch, [anime.id]), board: move(board, nameOf(anime.id), { grade }) });
       return () => save({ seen, watch, board });
+    },
+    /** Takes a show out of the rankings, grade and all. What it returns puts it back. */
+    takeOut(name: string): () => void {
+      const isListed = listed.some((show) => show.name === name);
+      save({ board: takeOut(board, name, isListed), ...(!isListed && { seen: seen.filter(({ id }) => nameOf(id) !== name) }) });
+      return () => save({ board, seen });
     },
     /** Puts back a board from before a change. */
     undo: (before: Board) => save({ board: before }),
