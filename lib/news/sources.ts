@@ -14,8 +14,8 @@ export interface Source {
  * Where the news comes from. To add or drop a site, change this list, and restart the site
  * so that next.config.ts lets its pictures in.
  *
- * Something that isn't RSS, like posts from X, needs its own reader next to rss.ts that
- * makes the same `Story`, and a line in lib/server/news.ts. The page stays as it is.
+ * Something that isn't RSS needs its own reader next to rss.ts that makes the same `Story`,
+ * and a line in lib/server/news.ts. The page stays as it is.
  */
 export const SOURCES: Source[] = [
   { name: "Crunchyroll", feed: "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss", site: "crunchyroll.com", pictures: [{ host: "a.storyblok.com", folder: "/f/178900/" }] },
