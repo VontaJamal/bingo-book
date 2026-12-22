@@ -1,6 +1,7 @@
 /* The search, over any page. The box leans like the menu it came from. */
 .search { width: min(760px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 20px 22px; overflow: hidden; background: none; color: var(--color-paper); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
-.search[open] { display: flex; flex-direction: column; }
+.search { flex-direction: column; }
+.search[open] { display: flex; }
 .search::backdrop { overflow: hidden; background: #0b0b0df2; }
 .search, .search::backdrop, .search .found { overscroll-behavior: contain; }
 

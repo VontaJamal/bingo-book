@@ -59,8 +59,9 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   const isAnswered = asked === text && status !== "loading";
 
   useEffect(() => {
-    if (isOpen) dialog.current?.showModal();
-    else dialog.current?.close();
+    if (!isOpen) return dialog.current?.close();
+    setTyped("");
+    dialog.current?.showModal();
   }, [isOpen]);
 
   const { mine, others } = useMemo(() => {
@@ -77,6 +78,10 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   }, [text, asked, answer, shows, board, hasSaved]);
 
   const close = () => dialog.current?.close();
+  /** Another page cuts this away along with the old one. Only a link within the page has to close it. */
+  const leave = (href: string) => {
+    if (new URL(href, location.href).pathname === location.pathname) close();
+  };
   const pick = (picked: { anime: Anime } | { show: Show }) => {
     onPick?.(picked);
     close();
@@ -108,7 +113,7 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
       className="search"
       aria-label={grade ? `Add a show to ${sayGrade(grade)}` : "Search anime"}
       onKeyDown={onKeyDown}
-      onClose={() => { setTyped(""); onClose(); }}
+      onClose={onClose}
     >
       {grade && <p className="to">Add to <strong style={{ background: COLORS[grade][0], color: COLORS[grade][1] }}><GradeMark grade={grade} /></strong></p>}
       <form
@@ -133,17 +138,18 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
               <li key={show.name}>
                 {onPick && !mark
                   ? <button type="button" onClick={() => pick({ show })}><Result {...about} /></button>
-                  : <Link href={show.href} onClick={close}><Result {...about} /></Link>}
+                  : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
               </li>
             );
           })}
           {others.map((anime) => {
+            const href = `/anime?id=${anime.id}`;
             const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year };
             return (
               <li key={anime.id}>
                 {onPick
                   ? <button type="button" onClick={() => pick({ anime })}><Result {...about} /></button>
-                  : <Link href={`/anime?id=${anime.id}`} onClick={() => { remember(anime); close(); }}><Result {...about} /></Link>}
+                  : <Link href={href} onClick={() => { remember(anime); leave(href); }}><Result {...about} /></Link>}
               </li>
             );
           })}
