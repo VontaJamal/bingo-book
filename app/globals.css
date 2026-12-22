@@ -113,15 +113,22 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
 .site-nav dialog { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); transition: clip-path 0.3s cubic-bezier(0.5, 0, 0.3, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; }
 .site-nav dialog[open] { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
 @starting-style { .site-nav dialog[open] { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); } }
-.site-nav dialog nav { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; height: 100%; padding: 0 0 40px; }
+/* The words shrink on a short screen, so all of them fit under "Close" and nothing here has to scroll. A finger can't scroll the page behind either. */
+.site-nav dialog { overscroll-behavior: contain; touch-action: pinch-zoom; }
+.site-nav dialog nav { flex-direction: column; align-items: flex-start; justify-content: center; gap: min(10px, 1.4dvh); height: 100%; padding: 56px 0 24px; }
 /* Here the word leans with its cut-out, or a long one would stick out of it. */
-.site-nav dialog a { rotate: -3deg; padding: 8px 34px 14px 26px; font-size: clamp(2.875rem, 15vw, 4.625rem); }
+.site-nav dialog a { rotate: -3deg; padding: 8px 34px 14px 26px; font-size: clamp(2rem, min(15vw, 8.8dvh), 4.625rem); }
 .site-nav dialog a:nth-child(n) { --cut: polygon(2% 6%, 98% 0, 100% 92%, 0 100%); }
 .site-nav dialog a::before, .site-nav dialog a::after { inset: 0 4px; }
 .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::before, .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::after { transform: none; }
 .site-nav dialog a::before { translate: 8px 7px; background: var(--color-paper); }
 .site-nav dialog a:nth-child(even) { margin-left: 7vw; }
 .site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
+/* A phone on its side */
+@media (max-height: 30rem) and (min-width: 30rem) {
+  .site-nav dialog nav { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 6px 4vw; }
+  .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
+}
 
 @media (max-width: 57.5rem) {
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
