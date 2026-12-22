@@ -37,8 +37,11 @@ describe("gather", () => {
     expect(ids(1, bleach, war, crossover)).not.toContain(6);
   });
 
-  it("takes a vague link only to an anime with the franchise's name", () => {
+  it("takes a vague link only to a series or film with the franchise's name", () => {
     const vague = entry(1, ["OTHER", 3], ["OTHER", 6]);
+    expect(ids(1, vague)).toEqual([1, 3]);
+    const trailer = { relationType: "OTHER", node: node(4, "ONA") };
+    vague.relations.edges.push(trailer);
     expect(ids(1, vague)).toEqual([1, 3]);
   });
 
