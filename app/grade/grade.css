@@ -1,9 +1,9 @@
 /* One show at a time. It all fits on the screen, and the scale never moves between shows. */
 .run { display: flex; flex-direction: column; height: 100dvh; min-height: 620px; overflow: clip; touch-action: manipulation; }
-.run header { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 20px 0; font: 700 24px/1.2 "Barlow Condensed", sans-serif; }
+.run header { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 20px 0; font: 700 1.5rem/1.2 "Barlow Condensed", sans-serif; }
 .run progress { grid-column: 1 / -1; width: 100%; height: 6px; margin-top: 4px; appearance: none; background: #2a2a2f; border: 0; }
 .run progress::-webkit-progress-bar { background: #2a2a2f; }
-.run progress::-webkit-progress-value { background: var(--line); transition: width 0.3s; }
+.run progress::-webkit-progress-value { background: var(--line); transition: width var(--soft); }
 .run progress::-moz-progress-bar { background: var(--line); }
 .run main { display: flex; flex: 1; flex-direction: column; align-items: center; min-height: 0; padding: 22px 20px 14px; }
 
@@ -16,53 +16,53 @@
 .run .before { justify-content: flex-end; }
 .run .before button { position: relative; height: 100%; cursor: pointer; }
 .run .before button:hover .art { opacity: 0.8; }
-.run .stamped { position: absolute; bottom: 9%; left: -4px; padding: 2px 34px 8px 20px; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); font: 400 clamp(64px, 13vh, 132px)/1.05 Anton, Impact, sans-serif; }
-.run .before .stamped { bottom: 6%; padding: 0 22px 4px 12px; font-size: 44px; }
+.run .stamped { position: absolute; bottom: 9%; left: -4px; rotate: -5deg; padding: 2px 34px 8px 20px; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); font: 400 clamp(4rem, 13vh, 8.25rem)/1.05 Anton, Impact, sans-serif; }
+.run .before .stamped { bottom: 6%; padding: 0 22px 4px 12px; font-size: 2.75rem; }
 
-.run h1 { display: grid; align-content: center; width: 100%; height: 92px; margin-top: 8px; overflow: hidden; font: 400 clamp(30px, 3.6vw, 52px)/1.02 Anton, Impact, sans-serif; text-align: center; text-transform: uppercase; text-wrap: balance; }
-.run h1[data-long] { font-size: clamp(20px, 2.2vw, 30px); line-height: 1.12; }
+.run h1 { display: grid; align-content: center; width: 100%; height: 5.75rem; margin-top: 8px; overflow: hidden; font: 400 clamp(1.875rem, 3.6vw, 3.25rem)/1.02 Anton, Impact, sans-serif; text-align: center; text-transform: uppercase; text-wrap: balance; }
+.run h1[data-long] { font-size: clamp(1.25rem, 2.2vw, 1.875rem); line-height: 1.12; }
 
 .run .tap-scale { display: flex; gap: 14px; width: 100%; max-width: 1240px; margin-top: 8px; }
 .run .tap-scale > div { display: flex; flex: 3 1 0; gap: 3px; transition: opacity 0.15s; }
 .run .tap-scale > div:last-child { flex-grow: 2; }
-.run .tap-scale button { flex: 1 1 0; min-width: 0; height: 74px; background: var(--c); color: var(--on); font: 400 34px/1 Anton, Impact, sans-serif; cursor: pointer; transition: transform 0.12s; }
-.run .tap-scale button:active { transform: scale(0.94); }
+.run .tap-scale button { flex: 1 1 0; min-width: 0; height: 74px; background: var(--c); color: var(--on); font: 400 2.125rem/1 Anton, Impact, sans-serif; cursor: pointer; transition: transform var(--snap); }
+.run .tap-scale button:active { transform: scale(0.94); transition-duration: 0.05s; }
 .run .tap-scale [aria-pressed="true"] { box-shadow: 0 0 0 4px var(--page), 0 0 0 8px var(--line); }
 .run .tap-scale[data-typing] > div:not([data-on]) { opacity: 0.25; }
 @media (hover: hover) {
-  .run .tap-scale button:hover { transform: translateY(-6px); }
+  .run .tap-scale button:hover { transform: translateY(-7px) rotate(-2deg); }
 }
 
 /* At the top, where it can't cover the grades. */
 .run .undo { top: 52px; bottom: auto; }
 
-.run .typed { margin-top: 10px; color: #b3b1aa; font: 600 18px/1.2 "Barlow Condensed", sans-serif; }
+.run .typed { margin-top: 10px; color: #b3b1aa; font: 600 1.125rem/1.2 "Barlow Condensed", sans-serif; }
 .run .moves { display: flex; gap: 36px; margin-top: 2px; }
-.run .moves .quiet { font-size: 21px; }
+.run .moves .quiet { font-size: 1.3125rem; }
 .run .moves .quiet:disabled { visibility: hidden; }
 @media (hover: none) {
   .run .typed { display: none; }
 }
 
 .run-empty { display: grid; align-content: center; justify-items: center; gap: 22px; padding: 20px; text-align: center; }
-.run-empty h1 { font: 400 clamp(32px, 5vw, 60px)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; }
+.run-empty h1 { font: 400 clamp(2rem, 5vw, 3.75rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; }
 .run-empty p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 26px; }
 
 @media (max-width: 720px) {
-  .run header { padding: 2px 12px 0; font-size: 21px; }
+  .run header { padding: 2px 12px 0; font-size: 1.3125rem; }
   .run main { padding: 12px 12px 8px; }
   .run .stage { gap: 12px; }
   .run .now { --slant: 20px; --rule: 4px; }
-  .run h1 { height: 66px; margin-top: 4px; font-size: 27px; }
-  .run h1[data-long] { font-size: 18px; }
+  .run h1 { height: 4.125rem; margin-top: 4px; font-size: 1.6875rem; }
+  .run h1[data-long] { font-size: 1.125rem; }
   /* Three across: plus, plain, minus. */
   .run .tap-scale { flex-direction: column; gap: 4px; margin-top: 4px; }
   .run .tap-scale > div { flex: none; gap: 4px; }
   .run .tap-scale > div:last-child button:last-child { flex-grow: 2.03; }
-  .run .tap-scale button { height: min(47px, 5.8dvh); min-height: 44px; font-size: 25px; }
-  .run .stamped { font-size: 74px; }
+  .run .tap-scale button { height: min(47px, 5.8dvh); min-height: 44px; font-size: 1.5625rem; }
+  .run .stamped { font-size: 4.625rem; }
   /* Only the right edge of the last cover is on screen. */
-  .run .before .stamped { right: 0; left: auto; padding: 0 12px 3px 8px; clip-path: none; font-size: 28px; }
+  .run .before .stamped { right: 0; rotate: 0deg; left: auto; padding: 0 12px 3px 8px; clip-path: none; font-size: 1.75rem; }
   .run .typed { display: none; }
   .run .moves { gap: 26px; }
 }

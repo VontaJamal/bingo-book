@@ -35,6 +35,24 @@ const PLACES: Record<string, { href: string; label: string } | undefined> = {
   watch: { href: "/watch", label: "your watch list" },
 };
 
+/** The page's own shapes, so nothing moves when the anime arrives. */
+function Waiting() {
+  return (
+    <>
+      <div className="banner" />
+      <header>
+        <div className="cover art"><span className="poster blank" /></div>
+        <div className="words">
+          <p className="sr-only" role="status">Loading…</p>
+          <span className="blank line big" />
+          <span className="blank line" />
+          <span className="blank line" />
+        </div>
+      </header>
+    </>
+  );
+}
+
 export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const params = useSearchParams();
   const id = Number(params.get("id"));
@@ -54,10 +72,14 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       <SiteNav />
       <main className="manga show">
         <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
-        <div className="wait" role="status">
-          <p>{failed ? "This one didn't load." : "Loading…"}</p>
-          {failed && <button type="button" className="seen" onClick={retry}>Try again</button>}
-        </div>
+        {failed ? (
+          <div className="wait" role="status">
+            <p>This one didn’t load.</p>
+            <button type="button" className="seen" onClick={retry}>Try again</button>
+          </div>
+        ) : (
+          <Waiting />
+        )}
       </main>
       </>
     );

@@ -29,6 +29,8 @@ const config: NextConfig = {
   env: { HAS_ACCOUNTS: process.env.DATABASE_URL ? "yes" : "no" },
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }],
+  // Its button sits on top of the page. Errors still show.
+  devIndicators: false,
 };
 
 export default config;

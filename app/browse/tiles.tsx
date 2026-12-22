@@ -1,9 +1,9 @@
-import { animate } from "animejs";
+import { animate, spring } from "animejs";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
-import { isPicture } from "../../lib/cover";
+import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
 import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -14,28 +14,27 @@ const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 function Cover({ anime, isMarked = false, children }: { anime: Anime; isMarked?: boolean; children?: ReactNode }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span
-      className={`relative block aspect-[2/3] w-full overflow-hidden bg-white/10 ${isMarked ? "outline-6 outline-sun" : ""}`}
-      style={anime.color ? { backgroundColor: anime.color } : undefined}
-    >
-      {isPicture(anime.cover) && !broken
-        ? <img src={anime.cover} alt="" loading="lazy" onError={() => setBroken(true)} className="size-full object-cover" />
-        : <NoCover label={anime.title} />}
-      {children}
+    <span className="cover-box">
+      <span className={`relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
+        {isPicture(anime.cover) && !broken
+          ? <img src={anime.cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="size-full object-cover" />
+          : <NoCover label={anime.title} />}
+        {children}
+      </span>
     </span>
   );
 }
 
 function Tick() {
   return (
-    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 11.5l5 5L18 6" />
     </svg>
   );
 }
 
 const pop = (element: Element) => {
-  if (!calm()) animate(element, { scale: [0.86, 1], duration: 420, ease: "outElastic(1,.5)" });
+  if (!calm()) animate(element, { scale: [0.88, 1], ease: spring({ stiffness: 420, damping: 18 }) });
 };
 
 /** An anime to tap when you've seen it. */
@@ -52,7 +51,7 @@ export function SeenTile({ anime, isSeen, onToggle }: { anime: Anime; isSeen: bo
       className="group flex min-w-0 cursor-pointer flex-col text-left"
     >
       <Cover anime={anime} isMarked={isSeen}>
-        {isSeen && <span className="absolute top-2 right-2 grid size-10 place-items-center rounded-full bg-page-dark text-sun"><Tick /></span>}
+        {isSeen && <span className="absolute top-0 right-0 grid h-11 w-14 place-items-center bg-sun pl-2 text-page-dark [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)]"><Tick /></span>}
       </Cover>
       <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
     </button>
@@ -117,4 +116,11 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
       </Link>
     </div>
   );
+}
+
+/** Empty covers in the places the real ones will take. */
+export function Blanks({ count = 12 }: { count?: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <span key={i} aria-hidden="true" className="blank mb-12 block aspect-[2/3]" />
+  ));
 }

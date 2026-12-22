@@ -28,6 +28,7 @@ export function ShowLink({ show, className }: { show: Pick<Show, "href" | "label
         onPointerLeave={() => setAt(null)}
         onFocus={(event) => event.currentTarget.matches(":focus-visible") && open(event.currentTarget)}
         onBlur={() => setAt(null)}
+        onKeyDown={(event) => event.key === "Escape" && setAt(null)}
       >
         {show.label}
       </Link>

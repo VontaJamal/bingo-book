@@ -4,7 +4,7 @@ import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { DARK, GRID, LIGHT, Loading } from "../browse/browser";
-import { FindTile, KnownTile } from "../browse/tiles";
+import { Blanks, FindTile, KnownTile } from "../browse/tiles";
 import { useCatalog } from "../browse/use-catalog";
 import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
@@ -52,13 +52,16 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         <p className="text-xl font-semibold text-paper/75">Animation studio</p>
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">{studio}</h1>
 
-        <nav aria-label="Genres" className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <nav aria-label="Genres" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
           {[{ id: null, name: "Everything" }, ...GENRES].map(({ id, name }) => (
             <button key={name} type="button" aria-pressed={id === genre} className={id === genre ? DARK : LIGHT} onClick={() => setGenre(id)}>{name}</button>
           ))}
         </nav>
 
-        <div className={`${GRID} mt-6`}>{showing.map(tile)}</div>
+        <div className={`${GRID} mt-6`}>
+          {showing.map(tile)}
+          {status === "loading" && anime.length === 0 && <Blanks />}
+        </div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">
           {(status === "loading" || isFilling) && <Loading />}

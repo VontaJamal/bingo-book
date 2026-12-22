@@ -50,7 +50,7 @@ function Find({ listed, start }: Props) {
       {suggestions.map(({ because: show, anime }) => (
         <section key={show.name} className="mt-7">
           <h2 className="text-2xl leading-tight font-bold">{because(show, board.grades[show.name])}</h2>
-          <div className="-mx-5 mt-3 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-[158px] sm:px-0">
+          <div className="sideways -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:mx-0 sm:auto-cols-[158px] sm:px-0">
             {anime.map(tile)}
           </div>
         </section>

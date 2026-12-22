@@ -13,13 +13,28 @@ html {
   background: var(--color-page-dark);
 }
 
+/* Springs, for anything that moves under a pointer. `linear()` draws them, and older browsers get a curve that's close. */
+:root { --snap: 0.46s cubic-bezier(0.3, 1.4, 0.5, 1); --soft: 0.53s cubic-bezier(0.3, 1.2, 0.5, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* stiffness 420, damping 26 */
+    --snap: 0.46s linear(0, .007 1.2%, .03 2.8%, .068 4.2%, .116 5.8%, .235 8.8%, .506 14.8%, .624 17.5%, .73 20.2%, .822 23.0%, .892 25.5%, .954 28.2%, 1.001 31.0%, 1.035 33.8%, 1.068 38.5%, 1.076 43.8%, 1.066 49.2%, 1.018 64.2%, 1.002 72.2%, .994 84.8%, 1);
+    /* stiffness 190, damping 20 */
+    --soft: 0.53s linear(0, .006 1.5%, .025 3.2%, .062 5.2%, .109 7.2%, .218 11.0%, .564 21.8%, .663 25.2%, .744 28.5%, .809 31.5%, .868 34.8%, .916 38.0%, .956 41.5%, .988 45.2%, 1.012 49.2%, 1.028 53.8%, 1.035 58.8%, 1.034 68.0%, 1);
+  }
+}
+
+:focus-visible { outline: 4px solid #ffd84a; outline-offset: 3px; }
+/* Focus lands here after a page change, so the next Tab starts in the page. It isn't a control. */
+main:focus { outline: none; }
+
 /* The standard cover, for any show without a picture. */
 .no-cover { display: grid; width: 100%; height: 100%; place-items: center; container-type: size; background: url("/no-cover.svg") 50% 30% / cover; }
 .no-cover span { max-width: 74cqw; margin-top: -21cqh; color: #0b0b0d; font: 400 min(17cqw, 146cqw / var(--letters))/1.02 Anton, Impact, sans-serif; text-align: center; text-transform: uppercase; }
 
 /* A show's cover, next to its name in a line of text */
 .peek { position: relative; display: inline-block; }
-.peek-cover { position: absolute; z-index: 25; bottom: calc(100% + 10px); padding: 4px; background: var(--color-paper); clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); pointer-events: none; animation: peek 0.18s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.peek-cover { position: absolute; z-index: 25; bottom: calc(100% + 10px); padding: 4px; background: var(--color-paper); clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); pointer-events: none; animation: peek var(--snap); }
 .peek-cover[data-below] { top: calc(100% + 10px); bottom: auto; }
 .peek-cover > span { display: block; height: 100%; background: var(--color-page-dark); clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
 .peek-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -27,13 +42,15 @@ html {
 @media (prefers-reduced-motion: reduce) { .peek-cover { animation: none; } }
 
 /* Studios, each with what they're known for */
-.studios { display: flex; gap: 18px; margin: 12px -20px 0; padding: 0 20px 10px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
+.studios { display: flex; gap: 18px; margin: 12px -20px 0; padding: 0 20px 10px; overflow-x: auto; }
 .studios a { flex: none; width: 196px; }
 .studios .pair { display: flex; height: 132px; padding: 3px; background: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
 .studios .pair > span { flex: 1 1 0; min-width: 0; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
 .studios .pair > span + span { margin-left: -12px; }
 .studios img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-.studios .name { display: block; margin-top: 8px; font-size: 21px; font-weight: 700; line-height: 1.1; }
+.studios .pair { transition: translate var(--snap); }
+.studios a:hover .pair { translate: 0 -5px; }
+.studios .name { display: block; margin-top: 8px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; }
 .studios a:hover .pair, .studios a:focus-visible .pair { background: #e8160c; }
 .studios a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
@@ -41,9 +58,9 @@ html {
  * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
  * Every cut-out has its own shape, so the marker never looks stamped.
  */
-.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 74px; font: 400 25px/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.site-nav::before { position: absolute; inset: 0 0 auto; height: 66px; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
-.site-nav nav { position: relative; display: flex; gap: 6px; height: 60px; padding: 0 12px; }
+.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav::before { position: absolute; inset: 0 0 auto; height: 4.125rem; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
+.site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; padding: 0 12px; }
 .site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
 .site-nav span { position: relative; transform: skewX(-9deg); letter-spacing: 0.015em; }
 .site-nav a::before, .site-nav a::after { position: absolute; inset: 9px 4px 2px; clip-path: var(--cut); opacity: 0; transform: scaleX(0.2) rotate(-3deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
@@ -57,13 +74,18 @@ html {
 .site-nav a:is(:hover, :focus-visible):not([aria-current])::after { background: #e8160c; }
 .site-nav a:is(:hover, :focus-visible):not([aria-current])::before { background: var(--ink); }
 .site-nav > nav .mine { margin-left: auto; }
+.site-nav :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
 .site-nav > button, .site-nav dialog:not([open]) { display: none; }
 
 /* On a phone, over the whole screen */
 .site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }
+/* It cuts in and out like a page does. */
+.site-nav dialog { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); transition: clip-path 0.3s cubic-bezier(0.5, 0, 0.3, 1), display 0.3s, overlay 0.3s; transition-behavior: allow-discrete; }
+.site-nav dialog[open] { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
+@starting-style { .site-nav dialog[open] { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); } }
 .site-nav dialog nav { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; height: 100%; padding: 0 0 40px; }
 /* Here the word leans with its cut-out, or a long one would stick out of it. */
-.site-nav dialog a { rotate: -3deg; padding: 8px 34px 14px 26px; font-size: clamp(46px, 15vw, 74px); }
+.site-nav dialog a { rotate: -3deg; padding: 8px 34px 14px 26px; font-size: clamp(2.875rem, 15vw, 4.625rem); }
 .site-nav dialog a:nth-child(n) { --cut: polygon(2% 6%, 98% 0, 100% 92%, 0 100%); }
 .site-nav dialog a::before, .site-nav dialog a::after { inset: 0 4px; }
 .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::before, .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::after { transform: none; }
@@ -72,48 +94,113 @@ html {
 .site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
 
 @media (max-width: 720px) {
-  .site-nav { height: 62px; font-size: 24px; }
-  .site-nav::before { height: 56px; }
+  .site-nav { height: 3.875rem; font-size: 1.5rem; }
+  .site-nav::before { height: 3.5rem; }
   .site-nav > nav { display: none; }
   .site-nav > button { display: flex; margin-left: -4px; }
 }
 
-/* From one page to the next: the new one is cut in behind a slash. See page-change.tsx. */
+/*
+ * From one page to the next: the new one is cut in behind a slash. See page-change.tsx.
+ * A flash is a jump from dark to light and back, and more than three a second can cause a
+ * seizure. The slash only gets lighter and then darker once as it passes, and it never
+ * passes twice in the same second.
+ */
 .slash { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+html { --slash: 32vw; --slash-time: 0.62s cubic-bezier(0.5, 0, 0.3, 1) both; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { mix-blend-mode: normal; animation: cut-in 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
-::view-transition-group(slash) { top: 0; left: 0; width: 44vw; height: 100vh; background: linear-gradient(90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation: slash 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: cut-in var(--slash-time); }
+::view-transition-group(slash) { top: 0; left: 0; width: var(--slash); height: 100vh; background: linear-gradient(90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation: slash var(--slash-time); }
 ::view-transition-image-pair(slash) { display: none; }
 /* Going back cuts the other way. */
 html:active-view-transition-type(back)::view-transition-new(root) { animation-name: cut-back; }
-html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation-name: slash-back; }
+html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation-name: slash-back; }
 @keyframes cut-back {
   from { clip-path: polygon(calc(100% + 22vh) 0, calc(100% + 22vh) 0, 100% 100%, 100% 100%); }
   to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, -22vh 100%); }
 }
 @keyframes slash-back {
   from { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
-  to { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
 }
 @keyframes cut-in {
   from { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); }
   to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
 }
 @keyframes slash {
-  from { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+  from { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
   to { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
 }
+/* A short fade instead, for a quick click through pages. */
+html[data-quick]::view-transition-new(root) { animation: fade-in 0.16s ease-out both; }
+html[data-quick]::view-transition-group(slash) { display: none; }
+@keyframes fade-in { from { opacity: 0; } }
+/* And for anyone who asked their device for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .site-nav *, .site-nav a::before, .site-nav a::after { transition: none; }
-  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
+  .site-nav *, .site-nav dialog, .site-nav a::before, .site-nav a::after { transition: none; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-new(root) { animation: fade-in 0.2s ease-out both !important; }
   ::view-transition-group(slash) { display: none; }
 }
 
 /* Buttons lean like the words in the menu. */
-.site-button { transform: skewX(-9deg); transition: background-color 0.1s, color 0.1s; }
+.site-button { position: relative; transform: skewX(-9deg); }
+
+/* They lift off a hard shadow when you point at them, and press down when you click. */
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo button) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
+.go { --pop: var(--color-paper); }
+@media (hover: hover) {
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo button):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
+  /* The button moved away from the pointer. This keeps its old edge, so it doesn't drop and lift again. */
+  :is(.site-button, .go, .save, .seen, .actions button, .undo button):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
+}
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo button):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
+
+/* A cover to tap: the menu's red cut-out swings in behind it. */
+[data-tile] { isolation: isolate; }
+[data-tile] .cover-box { position: relative; display: block; transition: translate var(--snap); }
+[data-tile] .cover-box::before { position: absolute; z-index: -1; inset: 2px -7px -5px -5px; background: #e8160c; clip-path: polygon(0 3%, 97% 0, 100% 98%, 3% 100%); opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+@media (hover: hover) {
+  [data-tile]:hover .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
+}
+[data-tile] :focus-visible .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
+[data-tile] :active .cover-box { translate: 0 3px; transition-duration: 0.05s; }
+.tick path { stroke-dasharray: 24; animation: tick 0.28s 0.08s ease-out backwards; }
+@keyframes tick { from { stroke-dashoffset: 24; } }
+
+/* Where covers are about to be */
+.blank { background: #1d1d22; animation: blank 0.9s ease-in-out infinite alternate; }
+.blank:nth-child(3n + 2) { animation-delay: -0.3s; }
+.blank:nth-child(3n) { animation-delay: -0.6s; }
+@keyframes blank { to { background: #2a2a31; } }
+
+/* A row that scrolls sideways fades out where there's more. */
+.sideways { scrollbar-width: none; }
+@media (hover: hover) { .sideways { scrollbar-width: thin; scrollbar-color: #55555c transparent; } }
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .sideways { mask-image: linear-gradient(90deg, #0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000); animation: fade-ends linear both; animation-timeline: scroll(self inline); }
+}
+@keyframes fade-ends {
+  0% { --fade-start: 0px; --fade-end: 44px; }
+  12%, 88% { --fade-start: 44px; --fade-end: 44px; }
+  100% { --fade-start: 44px; --fade-end: 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo button, .studios .pair, [data-tile] .cover-box, [data-tile] .cover-box::before) { transition: none; }
+  .blank, .tick path, .undo p { animation: none !important; }
+}
+/* Someone's own high contrast colours remove the backgrounds that mark these. */
+@media (forced-colors: active) {
+  :is(.site-button, .go, .save, .seen, .actions button, .undo button) { border: 2px solid; }
+  .site-nav [aria-current], [aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
 
 /* The way back from a slip */
 .undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
-.undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 20px/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; }
-.undo button { min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
+.undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
+@keyframes arrive { from { opacity: 0; translate: -40px 0; } }
+.undo button { position: relative; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }

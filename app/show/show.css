@@ -4,31 +4,31 @@
 .show .banner:not([data-plain]) { filter: grayscale(1) contrast(1.15); }
 .show .banner:not([data-plain])::after { display: block; height: 100%; background: linear-gradient(#0b0b0d80, #0b0b0dd9); content: ""; }
 .show .banner[data-plain] { filter: invert(1); }
-.show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 19px/1.2 "Barlow Condensed", sans-serif; box-shadow: 0 0 0 3px var(--line); }
+.show .back { --rim: 0 0 0 3px var(--line); position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
 .show .back:hover { background: var(--line); color: var(--page); }
 
 .show header { position: relative; display: grid; grid-template-columns: minmax(220px, 350px) minmax(0, 1fr); gap: 34px; max-width: 1320px; margin: -290px auto 0; padding: 0 20px; }
 .show .cover { --slant: 44px; --rule: 5px; aspect-ratio: 2 / 3; }
 .show .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
-.show h1 { font: 400 clamp(46px, 7vw, 112px)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
-.show h1[data-long] { font-size: clamp(36px, 4.4vw, 68px); }
-.show .facts { margin-top: 16px; font: 700 25px/1.2 "Barlow Condensed", sans-serif; }
-.show .genres, .show .studio, .show .where { margin-top: 4px; color: #c9c7c0; font: 600 21px/1.25 "Barlow Condensed", sans-serif; }
+.show h1 { font: 400 clamp(2.875rem, 7vw, 7rem)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
+.show h1[data-long] { font-size: clamp(2.25rem, 4.4vw, 4.25rem); }
+.show .facts { margin-top: 16px; font: 700 1.5625rem/1.2 "Barlow Condensed", sans-serif; }
+.show .genres, .show .studio, .show .where { margin-top: 4px; color: #c9c7c0; font: 600 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
 .show .studio strong { color: var(--line); font-weight: 700; }
 .show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
 .show .studio a:hover, .show .where a:hover { color: var(--line); }
 .show .where { min-height: 27px; margin-top: 12px; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
-.show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 58px/1.05 Anton, Impact, sans-serif; }
-.show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 21px/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
+.show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
 .show .keep .where { margin: 0; }
-.show .seen { min-height: 50px; transform: skewX(-9deg); padding: 0 22px; box-shadow: inset 0 0 0 3px var(--line); font: 700 22px/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
+.show .seen { --rim: inset 0 0 0 3px var(--line); position: relative; min-height: 50px; transform: skewX(-9deg); padding: 0 22px; font: 700 1.375rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
 .show .seen:hover { background: var(--line); color: var(--page); }
 
 .show .choose { scroll-margin-bottom: 90px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }
-.show .save { min-height: 48px; transform: skewX(-9deg); padding: 0 22px; background: var(--line); color: var(--page); font: 700 21px/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
-.show .save:disabled { background: none; color: #b3b1aa; box-shadow: inset 0 0 0 2px #55555c; cursor: default; }
+.show .save { position: relative; min-height: 48px; transform: skewX(-9deg); padding: 0 22px; background: var(--line); color: var(--page); font: 700 1.3125rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
+.show .save:disabled { --rim: inset 0 0 0 2px #55555c; background: none; color: #b3b1aa; cursor: default; }
 
 /* The grade scale: one thin line you slide along. */
 .show .scale { --handle: 16px; position: relative; flex: 0 1 380px; min-width: 240px; }
@@ -43,36 +43,40 @@
 .show .scale input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--page), 0 0 0 7px #ffd84a; }
 /* Where the grade was before you started sliding. */
 .show .old { position: absolute; top: 4px; width: 0; height: 0; border: 7px solid transparent; border-top-color: var(--line); transform: translateX(-50%); pointer-events: none; }
-.show .letters { position: relative; height: 20px; color: #b3b1aa; font: 700 18px/1 "Barlow Condensed", sans-serif; }
+.show .letters { position: relative; height: 20px; color: #b3b1aa; font: 700 1.125rem/1 "Barlow Condensed", sans-serif; }
 .show .letters span { position: absolute; transform: translateX(-50%); }
 
 .show .body { max-width: 1320px; margin: 48px auto 0; padding: 0 20px; }
-.show h2 { margin-bottom: 14px; font: 400 32px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show .body p { max-width: 74ch; font-size: 17px; line-height: 1.6; white-space: pre-line; }
-.show .body .note { margin-bottom: 18px; font: 700 29px/1.2 "Barlow Condensed", sans-serif; }
+.show h2 { margin-bottom: 14px; font: 400 2rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.show .body p { max-width: 74ch; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
+.show .body .note { margin-bottom: 18px; font: 700 1.8125rem/1.2 "Barlow Condensed", sans-serif; }
 
 .show .related { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; }
 .show .related ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 26px 4px; }
 .show .related a { display: block; }
-.show .related a:hover .art { --rule: 5px; --edge: #ffd84a; }
+.show .related .art { transition: translate var(--snap); }
+.show .related a:hover .art { --rule: 5px; --edge: #ffd84a; translate: 0 -6px; }
 .show .related .art { aspect-ratio: 3 / 4; }
-.show .related .name { display: block; margin-top: 9px; padding-right: 28px; font: 700 20px/1.1 "Barlow Condensed", sans-serif; }
-.show .related .when { display: block; margin-top: 3px; color: #b3b1aa; font: 600 17px/1.2 "Barlow Condensed", sans-serif; }
+.show .related .name { display: block; margin-top: 9px; padding-right: 28px; font: 700 1.25rem/1.1 "Barlow Condensed", sans-serif; }
+.show .related .when { display: block; margin-top: 3px; color: #b3b1aa; font: 600 1.0625rem/1.2 "Barlow Condensed", sans-serif; }
 .show .related a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Hardly ever needed, so it stays quiet at the end of the page. */
 .show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; max-width: 1320px; margin: 64px auto 0; padding: 0 20px; }
-.show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 26px/1.2 "Barlow Condensed", sans-serif; }
+.show .poster.blank { display: block; height: 100%; }
+.show .line { width: min(320px, 70%); height: 1.25rem; margin-top: 12px; }
+.show .line.big { width: min(620px, 100%); height: clamp(2.875rem, 7vw, 6rem); }
+.show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 1.625rem/1.2 "Barlow Condensed", sans-serif; }
 
 @media (max-width: 720px) {
   .show .banner { height: 300px; }
   .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; padding: 0 14px; }
   .show .cover { --slant: 26px; width: 58%; }
-  .show .stamp { min-width: 84px; font-size: 50px; }
+  .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }
   .show .related ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 2px; }
-  .show .related .name { padding-right: 16px; font-size: 17px; overflow-wrap: break-word; }
+  .show .related .name { padding-right: 16px; font-size: 1.0625rem; overflow-wrap: break-word; }
 }

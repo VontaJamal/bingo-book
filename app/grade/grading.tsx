@@ -1,6 +1,6 @@
 "use client";
 
-import { animate } from "animejs";
+import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -66,7 +66,12 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
 
   useEffect(() => {
     if (!isStamped || !show) return;
-    if (stamp.current && !calm()) animate(stamp.current, { scale: [1.9, 1], opacity: [0, 1], duration: 260, ease: "outExpo" });
+    if (stamp.current && !calm()) {
+      animate(stamp.current, { scale: [2.1, 1], rotate: [-11, 0], opacity: { to: [0, 1], duration: 80, ease: "linear" }, duration: 200, ease: "out(4)" });
+      // The cover takes the hit as the stamp lands.
+      const cover = stage.current?.querySelector(".now .art");
+      if (cover) animate(cover, { scale: [0.955, 1], delay: 90, ease: spring({ stiffness: 520, damping: 14 }) });
+    }
     const timer = setTimeout(() => {
       setRun((now) => pass(now, show.name));
       setIsStamped(false);
@@ -76,7 +81,9 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
 
   useEffect(() => {
     const cover = stage.current?.querySelector(".now");
-    if (cover && !calm()) animate(cover, { x: [70, 0], opacity: [0, 1], duration: 300, ease: "outExpo" });
+    if (cover && !calm()) {
+      animate(cover, { x: [90, 0], rotate: [3, 0], opacity: { to: [0, 1], duration: 120, ease: "linear" }, ease: spring({ stiffness: 340, damping: 24 }) });
+    }
   }, [show?.name]);
 
   // After the last one, the rankings are next, with everything in place.

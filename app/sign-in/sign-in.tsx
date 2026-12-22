@@ -106,7 +106,7 @@ export function SignIn({ ways, hasFailed }: { ways: Record<Way | "email", boolea
           <>
             <p>Your rankings and watch list come with you, on every device.</p>
             {providers.map(({ way, name, mark }) => (
-              <button key={way} type="button" className="provider" disabled={isBusy} onClick={() => void goTo(way)}>{mark}Continue with {name}</button>
+              <button key={way} type="button" className="provider site-button" disabled={isBusy} onClick={() => void goTo(way)}>{mark}Continue with {name}</button>
             ))}
             {ways.email && (
               <form onSubmit={submit(send)} data-after={providers.length > 0 || undefined}>
