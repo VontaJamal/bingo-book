@@ -37,6 +37,8 @@ export interface CatalogPage {
 interface Filter {
   genre_in?: string[];
   tag_in?: string[];
+  /** More than this many percent of voters have to agree with every tag. */
+  minimumTagRank?: number;
   /** AniList dates are numbers like 20001231. */
   startDate_lesser?: number;
   status?: "RELEASING" | "NOT_YET_RELEASED";
@@ -47,10 +49,10 @@ export const CATEGORIES = [
   { id: "shonen", name: "Shonen", filter: { tag_in: ["Shounen"] } },
   { id: "action", name: "Action", filter: { genre_in: ["Action"] } },
   { id: "fantasy", name: "Fantasy", filter: { genre_in: ["Fantasy"] } },
-  { id: "isekai", name: "Isekai", filter: { tag_in: ["Isekai"] } },
+  { id: "isekai", name: "Isekai", filter: { tag_in: ["Isekai"], minimumTagRank: 69 } },
   { id: "mecha", name: "Mecha", filter: { genre_in: ["Mecha"] } },
-  { id: "swords", name: "Swords", filter: { tag_in: ["Swordplay"] } },
-  { id: "mind-games", name: "Mind games", filter: { genre_in: ["Psychological"] } },
+  { id: "swords", name: "Swords", filter: { tag_in: ["Swordplay"], minimumTagRank: 79 } },
+  { id: "mind-games", name: "Psychological", filter: { genre_in: ["Psychological"] } },
   { id: "sci-fi", name: "Sci-fi", filter: { genre_in: ["Sci-Fi"] } },
   { id: "horror", name: "Horror", filter: { genre_in: ["Horror"] } },
   { id: "sports", name: "Sports", filter: { genre_in: ["Sports"] } },
@@ -59,6 +61,12 @@ export const CATEGORIES = [
   { id: "comedy", name: "Comedy", filter: { genre_in: ["Comedy"] } },
   { id: "classics", name: "Before 2000", filter: { startDate_lesser: 20000101 } },
 ] as const satisfies readonly { id: string; name: string; filter: Filter }[];
+
+/** Shows that belong in a category even though too few voters say so. */
+export const ALSO: Partial<Record<string, number[]>> = {
+  // Black Clover, Akame ga Kill!, Inuyasha and Fate/stay night: Unlimited Blade Works
+  swords: [97940, 20613, 249, 19603],
+};
 
 /** For finding something to watch. These change every week, so they aren't saved with the site. */
 export const NEW_CATEGORIES = [
@@ -70,10 +78,10 @@ const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
 export type Query = { category: CategoryId } | { search: string } | { studio: string };
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ANIME, isAdult: false, format_in: [TV, TV_SHORT, MOVIE, OVA, ONA], sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, startDate_lesser: $startDate_lesser, status: $status) {
+    media(type: ANIME, isAdult: false, format_in: [TV, TV_SHORT, MOVIE, OVA, ONA], sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, startDate_lesser: $startDate_lesser, status: $status) {
       id
       title { english romaji }
       coverImage { large color }
@@ -235,8 +243,8 @@ export async function whenFree<T>(request: () => Promise<T>, signal: AbortSignal
   }
 }
 
-/** AniList counts a tag on an anime when at least this many percent of voters agree. */
-const TAG_COUNTS_FROM = 18;
+/** What AniList does without a `minimumTagRank`. */
+const TAG_COUNTS_ABOVE = 17;
 
 interface StudioMedia extends AniListMedia {
   type: string;
@@ -246,13 +254,14 @@ interface StudioMedia extends AniListMedia {
 }
 
 /** The categories an anime is in, worked out here because AniList can't filter a studio's anime. */
-export const kindsOf = ({ genres, tags, startDate }: Pick<StudioMedia, "genres" | "tags" | "startDate">): CategoryId[] =>
-  CATEGORIES.filter(({ filter }: { filter: Filter }) => {
+export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" | "genres" | "tags" | "startDate">): CategoryId[] =>
+  CATEGORIES.filter(({ id: category, filter }: { id: CategoryId; filter: Filter }) => {
+    if (ALSO[category]?.includes(id)) return true;
     if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
-    if (filter.tag_in) return tags.some(({ name, rank }) => rank >= TAG_COUNTS_FROM && filter.tag_in?.includes(name));
+    if (filter.tag_in) return tags.some(({ name, rank }) => rank > (filter.minimumTagRank ?? TAG_COUNTS_ABOVE) && filter.tag_in?.includes(name));
     if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
     return false;
-  }).map(({ id }) => id);
+  }).map((category) => category.id);
 
 export interface Studio {
   id: number;
@@ -286,6 +295,12 @@ async function fetchStudioPage(name: string, page: number, signal?: AbortSignal)
       .map((media) => ({ ...toAnime(media), kinds: kindsOf(media) })),
     hasMore: Studio.media.pageInfo.hasNextPage,
   };
+}
+
+/** These anime, most popular first. */
+export async function fetchByIds(ids: number[]): Promise<Anime[]> {
+  const { Page } = await ask<{ Page: { media: AniListMedia[] } }>(QUERY, { page: 1, perPage: PER_PAGE, sort: ["POPULARITY_DESC"], id_in: ids });
+  return Page.media.map(toAnime);
 }
 
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
