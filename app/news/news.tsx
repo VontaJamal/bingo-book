@@ -25,7 +25,7 @@ interface CardProps {
   onWatch?: (anime: Anime, isOn: boolean) => void;
 }
 
-function Card({ card: { news, also, shows, because }, isLead = false, isOnWatchList = false, onWatch }: CardProps) {
+function Card({ card: { news, shows, because }, isLead = false, isOnWatchList = false, onWatch }: CardProps) {
   const { href, title, summary, picture, source, at, kind, coming } = news;
   const [broken, setBroken] = useState(false);
   const hasPicture = picture !== null && !broken;
@@ -51,9 +51,6 @@ function Card({ card: { news, also, shows, because }, isLead = false, isOnWatchL
         </h3>
         {summary && (isLead || !hasPicture) && <p className="summary">{summary}</p>}
         <p className="from"><strong>{source}</strong> <Ago at={at} /></p>
-        {also.length > 0 && (
-          <p className="also">Also on {also.map((other, i) => <span key={other.href}>{i > 0 && ", "}<a href={other.href} target="_blank" rel="noopener noreferrer">{other.source}<span className="sr-only"> (opens in a new tab)</span></a></span>)}</p>
-        )}
         {because.length > 0 && onWatch && <p className="because">You like {because.join(" and ").toLowerCase()}</p>}
         {coming && onWatch && (
           <button type="button" aria-pressed={isOnWatchList} className={`watch ${isOnWatchList ? DARK : LIGHT}`} onClick={() => onWatch(coming.anime, !isOnWatchList)}>
