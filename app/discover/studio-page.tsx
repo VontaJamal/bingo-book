@@ -22,7 +22,7 @@ const opened = new Map<string, CategoryId | null>();
 
 /** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. */
 export function StudioPage({ studio, listed, start }: { studio: string; listed: Show[]; start: Board }) {
-  const { board, find, ranked, isOnWatchList, setWatch } = useCollection(listed, start);
+  const { board, find, ranked, isOnWatchList, episodeOf, setWatch } = useCollection(listed, start);
   const [genre, setGenre] = useState<CategoryId | null>(() => opened.get(studio) ?? null);
   const { anime, page, status, hasMore, loadMore } = useCatalog({ studio });
   const place = usePlace(`studio:${studio}`);
@@ -42,7 +42,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
     const show = ranked(one.id) ?? find(one.id);
     if (show) return <KnownTile key={one.id} anime={one} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
     const isOnList = isOnWatchList(one.id);
-    return <FindTile key={one.id} anime={one} from={`studio:${studio}`} isOnList={isOnList} onToggle={() => setWatch(one, !isOnList)} />;
+    return <FindTile key={one.id} anime={one} from={`studio:${studio}`} isOnList={isOnList} isStarted={episodeOf(one.id) !== undefined} onToggle={() => setWatch(one, !isOnList)} />;
   };
 
   return (

@@ -32,13 +32,13 @@ const ROW = "suggested sideways -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col ga
 
 /** For finding something new, so nothing they've seen is here. */
 function Find({ listed, start }: Props) {
-  const { shows, board, find, ranked, rankedShows, isOnWatchList, setWatch } = useCollection(listed, start);
+  const { shows, board, find, ranked, rankedShows, isOnWatchList, episodeOf, setWatch } = useCollection(listed, start);
   const seenOrRanked = (id: number) => ranked(id) ?? find(id);
   const { rows: suggestions, coming } = useSuggestions(shows, board, (anime) => !!seenOrRanked(anime.id) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   const tile = (anime: Anime) => {
     const isOnList = isOnWatchList(anime.id);
-    return <FindTile key={anime.id} anime={anime} from="discover" isOnList={isOnList} onToggle={() => setWatch(anime, !isOnList)} />;
+    return <FindTile key={anime.id} anime={anime} from="discover" isOnList={isOnList} isStarted={episodeOf(anime.id) !== undefined} onToggle={() => setWatch(anime, !isOnList)} />;
   };
 
   return (

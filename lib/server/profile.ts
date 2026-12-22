@@ -6,6 +6,7 @@ import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
+import { isWatching } from "../watching";
 
 const RECENT = 30;
 
@@ -50,7 +51,10 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
     shows,
     board: inPublic,
     // Field by field, so nothing that's added for its owner ends up in public.
-    watch: saved.watch.map(({ id, title, cover, color, year, isSequel }) => ({ id, title, cover, color, year, isSequel })).reverse(),
+    watch: saved.watch.map((one) => {
+      const { id, title, cover, color, year, isSequel } = one;
+      return { id, title, cover, color, year, isSequel, isStarted: isWatching(one) };
+    }).reverse(),
     lately: await latelyOf(user.id),
   };
 }

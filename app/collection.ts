@@ -4,19 +4,20 @@ import type { Anime } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { collect, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
+import { isWatching, type Listed, withoutEpisode } from "../lib/watching";
 import { useAccount } from "./account";
-import { save, useSaved } from "./saved";
+import { readSaved, save, useSaved } from "./saved";
 
 const NO_SHOWS: Show[] = [];
 
-const without = (anime: Anime[], ids: Iterable<number>): Anime[] => {
+const without = <T extends Anime>(anime: T[], ids: Iterable<number>): T[] => {
   const gone = new Set(ids);
   return anime.filter(({ id }) => !gone.has(id));
 };
 
 /**
  * Everything someone keeps: the shows on the list, the ones they've added as seen,
- * and the ones they want to watch.
+ * and the ones they're watching or want to watch.
  *
  * With accounts, the list in data/ is only its owner's. Everyone else starts empty.
  */
@@ -32,6 +33,14 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   const byId = useMemo(() => new Map(shows.flatMap((show) => (show.id === null ? [] : [[show.id, show] as const]))), [shows]);
   const franchises = useMemo(() => new Map(shows.flatMap((show) => show.includes.map((id) => [id, show] as const))), [shows]);
   const isRanked = (name: string) => name in board.grades || board.four.includes(name);
+
+  /** Puts one anime on the watch list back as it is now. The others may have changed by then, so they stay. */
+  const putBack = (id: number) => {
+    const at = watch.findIndex((one) => one.id === id);
+    const before = watch[at];
+    const now = without<Listed>(readSaved().watch, [id]);
+    save({ watch: before ? now.toSpliced(at, 0, before) : now });
+  };
 
   return {
     shows,
@@ -75,7 +84,7 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     /** Marks anime as seen or not. One with a grade stays, so a stray tap can't lose it. */
     setSeen(anime: Anime[], isSeen: boolean) {
       const ids = anime.map(({ id }) => id);
-      if (isSeen) save({ seen: [...without(seen, ids), ...anime], watch: without(watch, ids) });
+      if (isSeen) save({ seen: [...without(seen, ids), ...anime.map(withoutEpisode)], watch: without(watch, ids) });
       else save({ seen: without(seen, ids.filter((id) => !isRanked(nameOf(id)))) });
     },
     /** Takes an added anime back off the board, grade and all. What it returns puts the anime back. */
@@ -84,9 +93,26 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
       save({ board: { ...board, grades }, seen: without(seen, [id]) });
       return () => save({ seen });
     },
-    /** What they want to watch, newest first. */
+    /** What they've started and what they want to watch, newest first. */
     watchList: [...watch].reverse(),
+    /** Only what they've started, the last one they started first. */
+    watching: watch.filter(isWatching).reverse(),
+    /** Only what they haven't started. */
+    wanted: watch.filter((one) => !isWatching(one)).reverse(),
     isOnWatchList: (id: number) => watch.some((one) => one.id === id),
-    setWatch: (anime: Anime, isOn: boolean) => save({ watch: isOn ? [...without(watch, [anime.id]), anime] : without(watch, [anime.id]) }),
+    /** The last episode they watched, or undefined for a show they haven't started. */
+    episodeOf: (id: number) => watch.find((one) => one.id === id)?.episode,
+    /** Puts an anime on the watch list or takes it off. What it returns puts it back as it was, episode and all. */
+    setWatch(anime: Anime, isOn: boolean): () => void {
+      const others = without(watch, [anime.id]);
+      save({ watch: isOn ? [...others, { ...watch.find(({ id }) => id === anime.id), ...anime }] : others });
+      return () => putBack(anime.id);
+    },
+    /** Marks an anime as started, whether it was on the watch list or not. What it returns undoes that. */
+    startWatching(anime: Anime): () => void {
+      save({ watch: [...without(watch, [anime.id]), { ...anime, episode: 0 }] });
+      return () => putBack(anime.id);
+    },
+    setEpisode: (id: number, episode: number) => save({ watch: watch.map((one) => (one.id === id ? { ...one, episode } : one)) }),
   };
 }

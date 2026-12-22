@@ -1,6 +1,7 @@
 import "../fonts";
 import "../board/board.css";
 import "../show/show.css";
+import "../watch/watch.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SHOWS, START } from "../../lib/shows";

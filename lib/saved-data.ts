@@ -1,14 +1,15 @@
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
 import { GRADES, readGrade } from "./rankings";
+import { isWatching, type Listed, MOST_EPISODES } from "./watching";
 
 /** Everything someone keeps. */
 export interface Saved {
   board: Board | null;
   /** Anime they've seen, oldest pick first. */
   seen: Anime[];
-  /** Anime they want to watch, oldest pick first. */
-  watch: Anime[];
+  /** Anime they want to watch or have started, oldest pick first. */
+  watch: Listed[];
 }
 
 export const NOTHING: Saved = { board: null, seen: [], watch: [] };
@@ -106,12 +107,16 @@ const isAnimeList = (value: unknown): value is Anime[] =>
     ({ id, title, cover }) => Number.isSafeInteger(id) && isShort(title) && isAddress(cover),
   );
 
+const isWatchList = (value: unknown): value is Listed[] =>
+  isAnimeList(value) &&
+  (value as Listed[]).every(({ episode }) => episode === undefined || (Number.isSafeInteger(episode) && episode >= 0 && episode <= MOST_EPISODES));
+
 /** Reads what a browser sent, or null when it isn't something the site would save. */
 export function toSaved(value: unknown): Saved | null {
   if (!isObject(value)) return null;
   const { seen, watch } = value;
   const board = withGradesOfToday(value.board);
-  return (board === null || isBoard(board)) && isAnimeList(seen) && isAnimeList(watch) ? { board, seen, watch } : null;
+  return (board === null || isBoard(board)) && isAnimeList(seen) && isWatchList(watch) ? { board, seen, watch } : null;
 }
 
 /** Reads what the database has, which was checked when it was saved. */
@@ -119,7 +124,7 @@ export const fromRow = ({ board, seen, watch }: Record<keyof Saved, unknown>): S
   ({ board: withGradesOfToday(board), seen, watch }) as Saved;
 
 export interface Did {
-  kind: "graded" | "rushmore" | "seen" | "watch";
+  kind: "graded" | "rushmore" | "seen" | "watch" | "started";
   /** The show's name on the board. */
   show: string;
   grade?: string;
@@ -127,14 +132,15 @@ export interface Did {
 
 /** What someone did between two saves. Taking things away isn't news. */
 export function whatChanged(before: Saved, after: Saved): Did[] {
-  const added = (kind: "seen" | "watch"): Did[] => {
-    const had = new Set(before[kind].map(({ id }) => id));
-    return after[kind].filter(({ id }) => !had.has(id)).map(({ id }) => ({ kind, show: `anime-${id}` }));
+  const added = (kind: Did["kind"], had: Anime[], has: Anime[]): Did[] => {
+    const ids = new Set(had.map(({ id }) => id));
+    return has.filter(({ id }) => !ids.has(id)).map(({ id }) => ({ kind, show: `anime-${id}` }));
   };
   const { four = [], grades = {} } = before.board ?? {};
   return [
-    ...added("seen"),
-    ...added("watch"),
+    ...added("seen", before.seen, after.seen),
+    ...added("watch", before.watch, after.watch.filter((one) => !isWatching(one))),
+    ...added("started", before.watch.filter(isWatching), after.watch.filter(isWatching)),
     ...Object.entries(after.board?.grades ?? {})
       // A show that another one pushed off Mt. Rushmore lands on S by itself.
       .filter(([show, grade]) => grades[show] !== grade && !four.includes(show))
