@@ -18,6 +18,7 @@ const PAGES: Page[] = [
   { href: "/", name: "Rankings" },
   { href: "/pick", name: "Add seen" },
   { href: "/discover", name: "Discover" },
+  { href: "/news", name: "News" },
   { href: "/watch", name: "Watch list" },
 ];
 
