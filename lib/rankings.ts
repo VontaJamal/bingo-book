@@ -7,7 +7,7 @@ export const GRADES = [
   "B+", "B", "B-",
   "C+", "C", "C-",
   "D+", "D", "D-",
-  "F+", "F",
+  "F",
 ] as const;
 
 export type Grade = (typeof GRADES)[number];
@@ -26,8 +26,14 @@ export interface AnimeList {
   anime: Show[];
 }
 
-const isGrade = (grade: string): grade is Grade =>
-  (GRADES as readonly string[]).includes(grade);
+const isGrade = (grade: unknown): grade is Grade =>
+  (GRADES as readonly unknown[]).includes(grade);
+
+/** Reads a saved grade. F had a plus until December 21, 2026, so any kind of F counts as F. */
+export function readGrade(saved: unknown): Grade | undefined {
+  if (saved === "F+" || saved === "F-") return "F";
+  return isGrade(saved) ? saved : undefined;
+}
 
 /** Throws when a list contradicts itself, so a bad edit fails the build instead of dropping a show. */
 export function checked(list: AnimeList): AnimeList {

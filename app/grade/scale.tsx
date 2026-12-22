@@ -14,7 +14,7 @@ interface Props {
   onSkip: () => void;
 }
 
-/** The whole scale, S+ to F, where one tap is the grade. It can be typed too: A, then +, − or Enter. */
+/** The whole scale, S+ to F, where one tap is the grade. It can be typed too: A, then +, − or Enter, and F by itself. */
 export function Scale({ current, onGrade, onBack, onSkip }: Props) {
   const [letter, setLetter] = useState("");
 
@@ -23,7 +23,11 @@ export function Scale({ current, onGrade, onBack, onSkip }: Props) {
   press.current = (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     const { key } = event;
-    if (LETTERS.includes(key.toUpperCase())) return setLetter(key.toUpperCase());
+    const typed = key.toUpperCase();
+    if (LETTERS.includes(typed)) {
+      const [only, another] = GRADES.filter((grade) => grade.startsWith(typed));
+      return only && !another ? onGrade(only) : setLetter(typed);
+    }
     if (key === "ArrowLeft") return onBack();
     if (key === "ArrowRight") return onSkip();
     if (key === "Escape") return setLetter("");

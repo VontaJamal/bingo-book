@@ -24,7 +24,8 @@
 
 .run .tap-scale { display: flex; gap: 14px; width: 100%; max-width: 1240px; margin-top: 8px; }
 .run .tap-scale > div { display: flex; flex: 3 1 0; gap: 3px; transition: opacity 0.15s; }
-.run .tap-scale > div:last-child { flex-grow: 2; }
+/* F is on its own. */
+.run .tap-scale > div:last-child { flex-grow: 1; }
 .run .tap-scale button { flex: 1 1 0; min-width: 0; height: 74px; background: var(--c); color: var(--on); font: 400 2.125rem/1 Anton, Impact, sans-serif; cursor: pointer; transition: transform var(--snap); }
 .run .tap-scale button:active { transform: scale(0.94); transition-duration: 0.05s; }
 .run .tap-scale [aria-pressed="true"] { box-shadow: 0 0 0 4px var(--page), 0 0 0 8px var(--line); }
@@ -58,7 +59,7 @@
   /* Three across: plus, plain, minus. */
   .run .tap-scale { flex-direction: column; gap: 4px; margin-top: 4px; }
   .run .tap-scale > div { flex: none; gap: 4px; }
-  .run .tap-scale > div:last-child button:last-child { flex-grow: 2.03; }
+  .run .tap-scale > div:last-child button { flex: 0 0 calc((100% - 8px) / 3); margin: 0 auto; }
   .run .tap-scale button { height: min(47px, 5.8dvh); min-height: 44px; font-size: 1.5625rem; }
   .run .stamped { font-size: 4.625rem; }
   /* Only the right edge of the last cover is on screen. */

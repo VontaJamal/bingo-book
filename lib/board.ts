@@ -1,4 +1,4 @@
-import { type AnimeList, type Grade, GRADES, RUSHMORE } from "./rankings";
+import { type AnimeList, type Grade, GRADES, readGrade, RUSHMORE } from "./rankings";
 
 /** A show's cover, as `scripts/find-covers.ts` found it. */
 export interface Cover {
@@ -125,19 +125,18 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
       ? savedFour
       : list.four;
 
-  const isGrade = (grade: Grade | undefined): grade is Grade => grade !== undefined && GRADES.includes(grade);
   const grades: Record<string, Grade> = {};
   const was: Record<string, Grade> = {};
   for (const name of names) {
     if (four.includes(name)) continue;
     const listGrade = list.grades[name];
-    const grade = savedGrades?.[name];
-    if (isGrade(grade)) grades[name] = grade;
+    const grade = readGrade(savedGrades?.[name]);
+    if (grade) grades[name] = grade;
     else if (!added.includes(name)) grades[name] = listGrade ?? "S";
 
     // Grades changed before `was` was kept still differ from the list.
-    const before = savedWas?.[name] ?? listGrade;
-    if (isGrade(before) && grades[name] && before !== grades[name]) was[name] = before;
+    const before = readGrade(savedWas?.[name] ?? listGrade);
+    if (before && grades[name] && before !== grades[name]) was[name] = before;
   }
   return four.reduce((board, name) => {
     const whole = savedWhole?.[name];
