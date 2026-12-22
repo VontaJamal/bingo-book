@@ -2,12 +2,10 @@
 
 import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, lazy, type MouseEvent, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
-import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
-import type { Grade } from "../../lib/rankings";
-import { nameOf, type Show } from "../../lib/shows";
+import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
@@ -21,8 +19,6 @@ import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
 import { type Point, useDrag } from "./use-drag";
-
-const SearchDialog = lazy(async () => ({ default: (await import("../search/search-dialog")).SearchDialog }));
 
 /** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
 function useColumns() {
@@ -59,12 +55,10 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 const SETTLE_MS = 700;
 
 export function BoardPage(props: { listed: Show[]; start: Board }) {
-  const { shows, board, start, ungraded, place, add, takeOut, undo } = useCollection(props.listed, props.start);
+  const { shows, board, start, ungraded, place, takeOut, undo } = useCollection(props.listed, props.start);
   const isOut = useAccount().status === "out";
   /** With the ones they took out, which can come back. */
   const byName = new Map([...props.listed, ...shows].map((show) => [show.name, show]));
-  /** The grade someone is adding a show to. */
-  const [adding, setAdding] = useState<Grade | null>(null);
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
   const [fresh] = useState(justGraded);
@@ -105,13 +99,6 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
     } else if (from !== to.grade) {
       setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, undo: () => undo(board) });
     }
-  };
-
-  const addTo = (grade: Grade, picked: { anime: Anime } | { show: Show }) => {
-    if ("show" in picked) return drop(picked.show.name, { grade });
-    const { anime } = picked;
-    moved.current = { name: nameOf(anime.id) };
-    setLast({ text: `${anime.title} got ${print(grade)}.`, undo: add(anime, grade) });
   };
 
   const covers = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
@@ -263,7 +250,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
           {board.four.length < 4 && (
             <p className="start">
               {shows.length === 0
-                ? <><Link href="/pick" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
+                ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
                 : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
             </p>
           )}
@@ -295,10 +282,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
               data-empty={names.length === 0 || undefined}
               style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
             >
-              <div className="tag">
-                <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
-                <button type="button" aria-label={`Add a show to ${sayGrade(grade)}`} onClick={() => setAdding(grade)}><span aria-hidden="true">+</span> Add</button>
-              </div>
+              <div className="tag"><h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2></div>
               {strips(find(names))}
             </section>
           ))}
@@ -324,11 +308,6 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
 
       {drag && dragged && (
         <Ghost show={dragged} from={drag.from} pointer={pointer} />
-      )}
-      {adding && (
-        <Suspense fallback={null}>
-          <SearchDialog isOpen grade={adding} onPick={(picked) => addTo(adding, picked)} onClose={() => setAdding(null)} />
-        </Suspense>
       )}
       {asking && (
         <RushmoreDialog
