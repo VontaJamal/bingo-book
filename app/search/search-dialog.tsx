@@ -15,20 +15,27 @@ import { useCatalog } from "../browse/use-catalog";
 import { useCollection } from "../collection";
 import { Glass } from "./glass";
 
-/** The most results to show: from someone's own list, and from everything else. */
+/** The most results to show, and how many of someone's own go before everything else. */
+const MOST = 16;
 const MINE = 5;
-const OTHERS = 12;
 
+/** A show of their own, or an anime they don't have. */
+type Found = { show: Show } | { anime: Anime };
+const keyOf = (one: Found) => ("show" in one ? one.show.name : one.anime.id);
+const titleOf = (one: Found) => ("show" in one ? one.show.label : one.anime.title);
+
+/** The best known shows, which come with the site. */
+const famous = new Map<number, Anime>();
 /** Every anime there's been an answer about, so typing one more letter doesn't empty the list. */
-const loaded = new Map<number, Anime>();
+const answered = new Map<number, Anime>();
 
-/** Starts that off with the shows that come with the site, and says when they're in. */
+/** Loads the shows that come with the site, and says when they're in. */
 function useSavedShows(): boolean {
   const [isIn, setIsIn] = useState(false);
   useEffect(() => {
     void import("../../data/catalog.json").then(({ default: categories }) => {
       for (const { anime } of Object.values(categories) as SavedCategory[]) {
-        for (const one of anime) loaded.set(one.id, one);
+        for (const one of anime) famous.set(one.id, one);
       }
       setIsIn(true);
     });
@@ -42,10 +49,10 @@ interface Props {
   /** Gives a show this grade instead of opening its page. */
   grade?: Grade;
   /** Called with an anime that isn't on the list yet, or with a show that is but has no grade. */
-  onPick?: (picked: { anime: Anime } | { show: Show }) => void;
+  onPick?: (picked: Found) => void;
 }
 
-/** Finds any anime by name. Their own shows come first, with the grade they gave them. */
+/** Finds any anime by name. Their own shows come with the grade they gave them. */
 export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -64,18 +71,23 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
     dialog.current?.showModal();
   }, [isOpen]);
 
-  const { mine, others } = useMemo(() => {
-    for (const one of answer) loaded.set(one.id, one);
-    if (!text) return { mine: [], others: answer.filter(({ id }) => !(onPick && ranked(id))).slice(0, OTHERS) };
-    // The catalog knows titles in every language and which show is the most popular, so its answer goes first.
-    const names = [...loaded.values()].filter(({ title }) => matches(title, text));
-    const found = new Map([...(asked === text ? answer : []), ...names].map((one) => [one.id, one]));
-    const own = ({ id }: Anime) => find(id) ?? (onPick && ranked(id));
-    const mine = new Set([...shows.filter(({ label }) => matches(label, text)), ...[...found.values()].flatMap((one) => own(one) ?? [])]);
-    return {
-      mine: exactFirst([...mine], text, ({ label }) => label).slice(0, MINE),
-      others: exactFirst([...found.values()].filter((one) => !own(one)), text, ({ title }) => title).slice(0, OTHERS),
+  const results = useMemo(() => {
+    for (const one of answer) answered.set(one.id, one);
+    const own = ({ id }: Anime) => find(id) ?? (grade && ranked(id));
+    const toFound = (anime: Anime): Found => {
+      const show = own(anime);
+      return show ? { show } : { anime };
     };
+    if (!text) return answer.filter(({ id }) => !(grade && ranked(id))).map(toFound).slice(0, MOST);
+    const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
+    // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
+    const found = [
+      ...shows.filter(({ label }) => matches(label, text)).slice(0, MINE).map((show) => ({ show })),
+      ...named(famous),
+      ...(asked === text ? answer.map(toFound) : []),
+      ...named(answered),
+    ];
+    return exactFirst([...new Map(found.map((one) => [keyOf(one), one])).values()], text, titleOf).slice(0, MOST);
   }, [text, asked, answer, shows, board, hasSaved]);
 
   const close = () => dialog.current?.close();
@@ -83,7 +95,7 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   const leave = (href: string) => {
     if (new URL(href, location.href).pathname === location.pathname) close();
   };
-  const pick = (picked: { anime: Anime } | { show: Show }) => {
+  const pick = (picked: Found) => {
     onPick?.(picked);
     close();
   };
@@ -105,7 +117,6 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   };
 
   const markOf = ({ name }: Show): Grade | "four" | undefined => (board.four.includes(name) ? "four" : board.grades[name]);
-  const total = mine.length + others.length;
 
   return createPortal(
     <dialog
@@ -132,33 +143,35 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
       <div className="found">
         {!text && <h2>Popular</h2>}
         <ul ref={list} data-typed={text !== "" || undefined}>
-          {mine.map((show) => {
+          {results.map((one) => {
+            if ("anime" in one) {
+              const { anime } = one;
+              const href = `/anime?id=${anime.id}`;
+              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year };
+              return (
+                <li key={anime.id}>
+                  {onPick
+                    ? <button type="button" onClick={() => pick(one)}><Result {...about} /></button>
+                    : <Link href={href} onClick={() => { remember(anime); leave(href); }}><Result {...about} /></Link>}
+                </li>
+              );
+            }
+            const { show } = one;
             const mark = markOf(show);
             const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
-                {onPick && !mark
-                  ? <button type="button" onClick={() => pick({ show })}><Result {...about} /></button>
+                {grade && onPick && !mark
+                  ? <button type="button" onClick={() => pick(one)}><Result {...about} /></button>
                   : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
-              </li>
-            );
-          })}
-          {others.map((anime) => {
-            const href = `/anime?id=${anime.id}`;
-            const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year };
-            return (
-              <li key={anime.id}>
-                {onPick
-                  ? <button type="button" onClick={() => pick({ anime })}><Result {...about} /></button>
-                  : <Link href={href} onClick={() => { remember(anime); leave(href); }}><Result {...about} /></Link>}
               </li>
             );
           })}
         </ul>
         <p role="status">
-          {text && !isAnswered && total < 4 && "Looking…"}
+          {text && !isAnswered && results.length < 4 && "Looking…"}
           {text && isAnswered && status === "error" && "The catalog didn’t answer. Check your connection."}
-          {text && isAnswered && status === "ready" && total === 0 && "Nothing by that name. Try the Japanese or English title."}
+          {text && isAnswered && status === "ready" && results.length === 0 && "Nothing by that name. Try the Japanese or English title."}
         </p>
       </div>
     </dialog>,
