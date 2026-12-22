@@ -14,8 +14,15 @@
 .story:not([data-lead]) .summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .story .from { margin-top: 8px; color: #b3b1aa; font-size: 1.125rem; font-weight: 600; line-height: 1.25; }
 .story .from strong { margin-right: 6px; color: var(--color-paper); font-weight: 700; }
-/* A tag on the card's top edge. It isn't known until the page runs, so it can't take room from anything. */
-.story .about { position: absolute; z-index: 2; top: -15px; left: 14px; max-width: calc(100% - 50px); padding: 3px 14px 4px 12px; background: var(--color-sun); color: var(--color-page-dark); font-size: 1.125rem; font-weight: 700; line-height: 1.3; rotate: -1.5deg; }
+/*
+ * A tag that pops up on the card's top edge while someone points at the card or tabs into it.
+ * It's only see-through until then, so the keyboard and screen readers can still reach its
+ * links. Touch screens go without, because "Your shows" and the headline already say it.
+ */
+.story .about { position: absolute; z-index: 2; bottom: calc(100% - 16px); left: 14px; max-width: calc(100% - 50px); padding: 3px 14px 4px 12px; background: var(--color-sun); color: var(--color-page-dark); font-size: 1.125rem; font-weight: 700; line-height: 1.3; opacity: 0; pointer-events: none; rotate: -1.5deg; translate: 0 8px; transition: opacity 0.12s, translate 0.18s ease-out; }
+.story:has(:focus-visible) .about { opacity: 1; pointer-events: auto; translate: none; }
+@media (hover: hover) { .story:hover .about { opacity: 1; pointer-events: auto; translate: none; } }
+.story:hover, .story:has(:focus-visible) { z-index: 1; }
 .story:has(.peek-cover) { z-index: 3; }
 
 .story .kind { margin-bottom: 5px; color: var(--color-sun); font: 400 1.0625rem/1 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
@@ -58,5 +65,5 @@
   .story[data-lead] .words { padding: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) { .story[data-plain]::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .story[data-plain]::before, .story .about { transition: none; } }
 @media (forced-colors: active) { .story[data-plain] { border: 2px solid; } }
