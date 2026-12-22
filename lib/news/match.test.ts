@@ -23,6 +23,13 @@ describe("showsIn", () => {
   ])("%s", (title, label) => expect(about(title, [label])).toEqual([label]));
 
   it.each([
+    ["Solo Leveling: Beyond the System Reveals Trailer", "Solo Leveling Season 2: Arise from the Shadow"],
+    ["Infinity Castle Part 2 Gets Release Date", "Demon Slayer: Kimetsu no Yaiba"],
+    ["One Piece Film God Valley Opens in Japan", "One Piece"],
+    ["Naruto Shadow Rising Manga Reveals 2027 Release", "Naruto: Shippuden"],
+  ])("new in a franchise: %s", (title, label) => expect(about(title, [label])).toEqual([label]));
+
+  it.each([
     ["Monster Hunter Gets New Game", "Monster"],
     ["Tank Chair Gets Another Season in 2027", "Another"],
     ["Onepiece Swimsuits", "One Piece"],

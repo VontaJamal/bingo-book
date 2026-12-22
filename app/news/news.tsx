@@ -2,33 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 import type { Board } from "../../lib/board";
-import { nameAll, showsIn } from "../../lib/news/match";
-import type { Story } from "../../lib/news/story";
-import { type Show, toShow } from "../../lib/shows";
+import type { Anime } from "../../lib/catalog";
+import { KINDS } from "../../lib/news/kind";
+import type { News as Story } from "../../lib/news/story";
+import type { Show } from "../../lib/shows";
 import { DARK, LIGHT } from "../browse/browser";
 import { useCollection } from "../collection";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { Ago } from "./ago";
+import { type FeedCard, useFeed } from "./use-feed";
 
-const AT_FIRST = 25;
-const MORE = 24;
-/** The big story is the newest one with a picture, unless that means going this far down. */
-const LEAD_WITHIN = 8;
+const AT_FIRST = 24;
 const MOST_SHOWS = 2;
 
-const ALL = "All news";
-const MINE = "Your shows";
-
 interface CardProps {
-  story: Story;
-  shows: Show[];
+  card: FeedCard;
   isLead?: boolean;
+  isOnWatchList?: boolean;
+  onWatch?: (anime: Anime, isOn: boolean) => void;
 }
 
-function Card({ story: { href, title, summary, picture, source, at }, shows, isLead = false }: CardProps) {
+function Card({ card: { news, also, shows, because }, isLead = false, isOnWatchList = false, onWatch }: CardProps) {
+  const { href, title, summary, picture, source, at, kind, coming } = news;
   const [broken, setBroken] = useState(false);
   const hasPicture = picture !== null && !broken;
   return (
@@ -47,18 +45,42 @@ function Card({ story: { href, title, summary, picture, source, at }, shows, isL
         </div>
       )}
       <div className="words">
-        <h2>
+        <p className="kind">{KINDS[kind]}</p>
+        <h3>
           <a href={href} target="_blank" rel="noopener noreferrer">{title}<span className="sr-only"> (opens in a new tab)</span></a>
-        </h2>
+        </h3>
         {summary && (isLead || !hasPicture) && <p className="summary">{summary}</p>}
         <p className="from"><strong>{source}</strong> <Ago at={at} /></p>
+        {also.length > 0 && (
+          <p className="also">Also on {also.map((other, i) => <span key={other.href}>{i > 0 && ", "}<a href={other.href} target="_blank" rel="noopener noreferrer">{other.source}<span className="sr-only"> (opens in a new tab)</span></a></span>)}</p>
+        )}
+        {because.length > 0 && onWatch && <p className="because">You like {because.join(" and ").toLowerCase()}</p>}
+        {coming && onWatch && (
+          <button type="button" aria-pressed={isOnWatchList} className={`watch ${isOnWatchList ? DARK : LIGHT}`} onClick={() => onWatch(coming.anime, !isOnWatchList)}>
+            {isOnWatchList ? "On your watch list" : "Add to watch list"}<span className="sr-only">: {coming.anime.title}</span>
+          </button>
+        )}
         {shows.length > 0 && (
-          <p className="about">On your lists: {shows.map((show, i) => <span key={show.name}>{i > 0 && ", "}<ShowLink show={show} /></span>)}</p>
+          <p className="about">On your lists: {shows.slice(0, MOST_SHOWS).map((show, i) => <span key={show.name}>{i > 0 && ", "}<ShowLink show={show} /></span>)}</p>
         )}
       </div>
     </article>
   );
 }
+
+function Section({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
+  return (
+    <section className="news-section">
+      <h2>{title}</h2>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </section>
+  );
+}
+
+const never = () => () => {};
+/** False while the page is being built, when nobody's lists are known yet. */
+const useIsHere = () => useSyncExternalStore(never, () => true, () => false);
 
 interface Props {
   stories: Story[];
@@ -66,22 +88,31 @@ interface Props {
   start: Board;
 }
 
-/** The latest news, newest first. Every story opens on the site that wrote it. */
+/** News about someone's shows first, then what they might like. Every story opens on the site that wrote it. */
 export function News({ stories, listed, start }: Props) {
-  const { shows, watchList } = useCollection(listed, start);
-  const [filter, setFilter] = useState(ALL);
+  const isHere = useIsHere();
+  const collection = useCollection(listed, start);
+  const { everything, mine, maybe, manga, hasLists, keepPlace } = useFeed(stories, collection.board, collection);
+  const [wantsAll, setWantsAll] = useState(false);
   const [most, setMost] = useState(AT_FIRST);
 
-  const about = useMemo(() => {
-    const named = nameAll([...shows, ...watchList.map(toShow)]);
-    return new Map(stories.map((story) => [story.href, showsIn(story, named).slice(0, MOST_SHOWS)]));
-  }, [stories, shows, watchList]);
-  const showsFor = ({ href }: Story) => about.get(href) ?? [];
-
-  const matching = stories.filter((story) => filter === ALL || (filter === MINE ? showsFor(story).length > 0 : story.source === filter));
-  const lead = matching.slice(0, LEAD_WITHIN).find(({ picture }) => picture);
-  const rest = matching.filter((story) => story !== lead);
-  const sources = [...new Set(stories.map(({ source }) => source))].sort();
+  const isAll = wantsAll || !hasLists;
+  const lead = mine.find(({ news }) => news.picture);
+  const cardFor = (card: FeedCard) => <Card key={card.news.href} card={card} />;
+  const maybeFor = (card: FeedCard) => {
+    const id = card.news.coming?.anime.id;
+    return (
+      <Card
+        key={card.news.href}
+        card={card}
+        isOnWatchList={id !== undefined && collection.isOnWatchList(id)}
+        onWatch={(anime, isOn) => {
+          keepPlace(anime.id);
+          collection.setWatch(anime, isOn);
+        }}
+      />
+    );
+  };
 
   return (
     <div className="news min-h-screen bg-page-dark pb-32 font-pick text-paper">
@@ -90,26 +121,45 @@ export function News({ stories, listed, start }: Props) {
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Anime news</h1>
         {stories.length === 0 ? (
           <p className="mt-8 text-xl font-semibold">The news didn’t load. It’s tried again every few minutes, so come back soon.</p>
+        ) : !isHere ? (
+          <div className="stories" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span key={i} className="blank block aspect-[4/3]" />)}</div>
         ) : (
           <>
-            <nav aria-label="Which news" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
-              {[ALL, MINE, ...sources].map((name) => (
-                <button key={name} type="button" aria-pressed={name === filter} className={name === filter ? DARK : LIGHT} onClick={() => { setFilter(name); setMost(AT_FIRST); }}>{name}</button>
-              ))}
-            </nav>
-            <p className="sr-only" aria-live="polite">{matching.length} {matching.length === 1 ? "story" : "stories"}</p>
-
-            {matching.length === 0 && (
-              <div className="mt-8 text-xl font-semibold">
-                <p>{shows.length + watchList.length > 0 ? "Nothing about your shows right now." : "News about shows you’ve seen or want to watch goes here."}</p>
+            {hasLists ? (
+              <div className="mt-4 flex flex-wrap gap-2 py-2" role="group" aria-label="Which news">
+                <button type="button" aria-pressed={!isAll} className={isAll ? LIGHT : DARK} onClick={() => setWantsAll(false)}>For you</button>
+                <button type="button" aria-pressed={isAll} className={isAll ? DARK : LIGHT} onClick={() => setWantsAll(true)}>Every show</button>
+              </div>
+            ) : (
+              <div className="mt-6 text-xl font-semibold">
+                <p>This is news about every show. Add yours, and the page picks out what’s for you.</p>
                 <Link href="/pick" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Add shows you’ve seen</Link>
               </div>
             )}
-            {lead && <Card key={lead.href} story={lead} shows={showsFor(lead)} isLead />}
-            <div className="stories">
-              {rest.slice(0, most).map((story) => <Card key={story.href} story={story} shows={showsFor(story)} />)}
-            </div>
-            {rest.length > most && <button type="button" className={`${LIGHT} mt-10`} onClick={() => setMost(most + MORE)}>Show more</button>}
+
+            {isAll ? (
+              <>
+                <h2 className="sr-only">Every show</h2>
+                <div className="stories">{everything.slice(0, most).map(cardFor)}</div>
+                {everything.length > most && <button type="button" className={`${LIGHT} mt-10`} onClick={() => setMost(most + AT_FIRST)}>Show more</button>}
+              </>
+            ) : (
+              <>
+                <Section title="Your shows">
+                  {mine.length === 0 && <p className="lead">Nothing new about your shows in the last few days.</p>}
+                  {lead && <Card key={lead.news.href} card={lead} isLead />}
+                  <div className="stories">{mine.filter((card) => card !== lead).map(cardFor)}</div>
+                </Section>
+                {maybe && maybe.length > 0 && (
+                  <Section title="You might watch this" lead="Coming up, and close to what you grade highly. Put one on your watch list to follow its news.">
+                    <div className="stories">{maybe.map(maybeFor)}</div>
+                  </Section>
+                )}
+                {manga.length > 0 && (
+                  <Section title="New manga"><div className="stories">{manga.map(cardFor)}</div></Section>
+                )}
+              </>
+            )}
           </>
         )}
       </main>

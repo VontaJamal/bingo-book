@@ -23,4 +23,5 @@ export const SOURCES: Source[] = [
   { name: "MyAnimeList", feed: "https://myanimelist.net/rss/news.xml", site: "myanimelist.net", pictures: [{ host: "cdn.myanimelist.net", folder: "/s/common/uploaded_files/" }] },
   { name: "Anime Corner", feed: "https://animecorner.me/feed/", site: "animecorner.me", pictures: [] },
   { name: "Anime Hunch", feed: "https://animehunch.com/feed/", site: "animehunch.com", pictures: [{ host: "animehunch.com", folder: "/wp-content/" }] },
+  { name: "ComicBook", feed: "https://comicbook.com/category/anime/feed/", site: "comicbook.com", pictures: [{ host: "comicbook.com", folder: "/wp-content/" }] },
 ];
