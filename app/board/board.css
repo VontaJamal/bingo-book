@@ -12,7 +12,7 @@
 }
 .manga ol, .manga ul { margin: 0; padding: 0; list-style: none; }
 .manga li { min-width: 0; }
-.manga img.poster { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
+.manga img.poster { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 14%); background-position: var(--at, 50% 14%); background-size: cover; }
 
 .manga .quiet { display: inline-flex; align-items: center; min-height: 44px; color: #b3b1aa; font: 600 1.1875rem/1.2 "Barlow Condensed", sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .manga .quiet:hover { color: var(--line); }
@@ -43,9 +43,9 @@
 .four h2 { font: 400 clamp(1.1875rem, 2.2vw, 2.125rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four [data-over] .poster { opacity: 0.35; }
 /* Goku is at the right edge of this cover, where the slant would cut his face. */
-.four [data-cover="206814"] .poster { object-position: 100% 22%; }
+.four [data-cover="206814"] .poster { --at: 100% 22%; }
 /* Kurama is at the left edge of this one. */
-.four [data-cover="392"] .poster { object-position: 0 14%; }
+.four [data-cover="392"] .poster { --at: 0 14%; }
 
 /* The rankings */
 .rows { margin-top: 40px; }

@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { isPicture, toTint } from "../../lib/cover";
 
 /** Letters in the longest word, which decides how big a title can be on its tile. */
@@ -30,5 +31,9 @@ export function Poster({ show: { label, cover }, big = false }: PosterProps) {
   }, [src]);
 
   if (!src) return <NoCover label={label} />;
-  return <img ref={image} className="poster" style={{ backgroundColor: toTint(cover?.color) }} src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} fetchPriority={big ? "high" : "auto"} decoding="async" onError={() => setBroken([...broken, src])} />;
+  // A big cover takes seconds on a slow connection, so the small one stands behind it until then.
+  const small = big && src !== cover?.large && isPicture(cover?.large) && !broken.includes(cover.large) ? cover.large : null;
+  if (small) preload(small, { as: "image", fetchPriority: "high" });
+  const behind = { backgroundColor: toTint(cover?.color), ...(small && { backgroundImage: `url(${JSON.stringify(small)})` }) };
+  return <img ref={image} className="poster" style={behind} src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} fetchPriority={small ? "low" : "auto"} decoding="async" onError={() => setBroken([...broken, src])} />;
 }
