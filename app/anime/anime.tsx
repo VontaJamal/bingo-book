@@ -10,8 +10,10 @@ import { Poster } from "../board/poster";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
+import { useTakeOff } from "../show/use-take-off";
 import { studioHref } from "../discover/studios";
 import { SiteNav } from "../site-nav";
+import { UndoBar } from "../undo-bar";
 import { recall } from "./known";
 
 function useDetails(id: number) {
@@ -67,7 +69,9 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const studio = from?.startsWith("studio:") ? from.slice(7) : null;
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
-  const { shows, board, find, place, stand, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
+  const collection = useCollection(listed, start);
+  const { shows, board, find, place, stand, setSeen, isOnWatchList, setWatch } = collection;
+  const { bar, takeOut, takeDown } = useTakeOff(collection);
 
   useEffect(() => {
     if (details) document.title = details.anime.title;
@@ -94,8 +98,9 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
 
   const { anime, coverLarge, facts, synopsis } = details;
   const show = find(anime.id);
-  const grading = show && { show, shows, board, place, stand, ...(!listed.some(({ name }) => name === show.name) && { onForget: () => forget(anime.id) }) };
+  const grading = show && { show, shows, board, place, stand, onTakeDown: () => takeDown(show), onForget: () => takeOut(show) };
   return (
+    <>
     <Details
       key={anime.id}
       label={anime.title}
@@ -124,5 +129,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
         </div>
       )}
     </Details>
+    <UndoBar {...bar} />
+    </>
   );
 }

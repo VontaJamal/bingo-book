@@ -63,12 +63,14 @@ export const toShow = ({ id, title, cover, color }: Anime): Show => ({
 export const factsFor = (name: string): ShowFacts | null => FACTS[name] ?? null;
 export const START: Board = toBoard(checked(list));
 
-/** Everything someone has, from what they saved. Shows that stand for a franchise carry its name and cover. */
+/** Everything someone has, from what they saved. Shows that stand for a franchise carry its name and cover, and the ones they took out are left out. */
 export function collect(listed: Show[], start: Board, saved: { board: unknown; seen: Anime[] }): { shows: Show[]; board: Board } {
-  const onList = new Set(listed.map(({ id }) => id));
+  const { out } = restore(start, saved.board);
+  const kept = listed.filter(({ name }) => !out?.[name]);
+  const onList = new Set(kept.map(({ id }) => id));
   const added = saved.seen.filter(({ id }) => !onList.has(id));
   const board = restore(start, saved.board, added.map(({ id }) => nameOf(id)));
-  const shows = [...listed, ...added.map(toShow)].map((show) => {
+  const shows = [...kept, ...added.map(toShow)].map((show) => {
     const whole = board.whole?.[show.name];
     return whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
   });

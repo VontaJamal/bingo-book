@@ -13,7 +13,8 @@ interface Props {
   board: Board;
   place: (name: string, to: Drop) => void;
   stand: (name: string, as: Whole | null) => void;
-  /** Only for anime picked from the catalog. The shows on the list stay on it. */
+  onTakeDown: () => void;
+  /** Takes it out of the rankings. */
   onForget?: () => void;
 }
 
@@ -21,7 +22,7 @@ interface Props {
  * A show's grade. It stays put until someone asks to change it, and nothing is
  * saved until they say so. An anime without a grade starts out asking for one.
  */
-export function GradeControl({ show, board, place, stand, onForget }: Props) {
+export function GradeControl({ show, board, place, stand, onTakeDown, onForget }: Props) {
   const saved = board.grades[show.name];
   const was = board.was[show.name];
   const [isChanging, setIsChanging] = useState(false);
@@ -34,7 +35,7 @@ export function GradeControl({ show, board, place, stand, onForget }: Props) {
     if (isChanging) choose.current?.scrollIntoView({ block: "nearest" });
   }, [isChanging]);
 
-  if (board.four.includes(show.name)) return <OnRushmore show={show} board={board} stand={stand} />;
+  if (board.four.includes(show.name)) return <OnRushmore show={show} board={board} stand={stand} onTakeDown={onTakeDown} />;
 
   const isOpen = isChanging || !saved;
   const grade = (isOpen && picked) || saved;
@@ -82,7 +83,7 @@ export function GradeControl({ show, board, place, stand, onForget }: Props) {
 }
 
 /** What a show on Mt. Rushmore is there for, and a way to change that. */
-function OnRushmore({ show, board, stand }: Pick<Props, "show" | "board" | "stand">) {
+function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "board" | "stand" | "onTakeDown">) {
   const [asking, setAsking] = useState(false);
   const whole = board.whole?.[show.name];
   const isWhole = whole || show.id === null;
@@ -91,7 +92,8 @@ function OnRushmore({ show, board, stand }: Pick<Props, "show" | "board" | "stan
       <p className="on-four">On Mt. Rushmore</p>
       <p className="where">
         {isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
-        <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>
+        <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>{" "}
+        <button type="button" className="quiet" onClick={onTakeDown}>Take it off</button>
       </p>
       {asking && <RushmoreDialog show={show} four={[]} whole={whole} onStand={(as) => stand(show.name, as)} onClose={() => setAsking(false)} />}
     </>
@@ -99,7 +101,7 @@ function OnRushmore({ show, board, stand }: Pick<Props, "show" | "board" | "stan
 }
 
 /** What hardly ever gets used, as small links at the end of the page. */
-export function RareActions({ show, shows, board, place, onForget }: Props & { shows: Show[] }) {
+export function RareActions({ show, shows, board, place, onForget }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[] }) {
   const [asking, setAsking] = useState(false);
   const [justUp, setJustUp] = useState(false);
   if (justUp && board.four.includes(show.name)) {

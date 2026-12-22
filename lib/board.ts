@@ -33,6 +33,8 @@ export interface Board {
   was: Record<string, Grade>;
   /** Names on Mt. Rushmore that stand for a franchise. The others are one anime. */
   whole?: Record<string, Whole>;
+  /** Shows on the list they started from that they took out of their rankings. */
+  out?: Record<string, true>;
 }
 
 /** What a show's own page says about it. `npm run shows` writes these. */
@@ -75,19 +77,23 @@ export function standFor({ whole, ...board }: Board, name: string, as: Whole | n
 /**
  * Moves a show. Dropping on a taken Rushmore spot swaps the two when both are
  * up there, and otherwise sends the show that was there down to S. On an empty
- * spot, it takes the next one. A show can't leave the four except by being swapped.
+ * spot, it takes the next one. Giving one of the four a grade takes it down.
  */
-export function move(board: Board, name: string, to: Drop): Board {
+export function move(before: Board, name: string, to: Drop): Board {
+  const board = settle(before, name);
   const from = board.four.indexOf(name);
   if ("grade" in to) {
+    if (from >= 0) {
+      return standFor({ ...board, four: board.four.filter((one) => one !== name), grades: { ...board.grades, [name]: to.grade } }, name, null);
+    }
     const old = board.grades[name];
-    if (from >= 0 || old === to.grade) return board;
+    if (old === to.grade) return board;
     // Going back to the grade before settles it, so there's nothing left to go back to.
-    const { [name]: before, ...was } = board.was;
+    const { [name]: older, ...was } = board.was;
     return {
       ...board,
       grades: { ...board.grades, [name]: to.grade },
-      was: old && before !== to.grade ? { ...was, [name]: old } : was,
+      was: old && older !== to.grade ? { ...was, [name]: old } : was,
     };
   }
   const replaced = board.four[to.four];
@@ -108,6 +114,21 @@ export function move(board: Board, name: string, to: Drop): Board {
   return standFor(standFor({ ...board, four, grades: { ...grades, [replaced]: "S" } }, replaced, null), name, to.as ?? null);
 }
 
+/** Takes a show out of the rankings. One from the list has to be remembered, or the list would put it back. */
+export function takeOut(board: Board, name: string, isListed: boolean): Board {
+  const { [name]: _, ...grades } = board.grades;
+  const { [name]: __, ...was } = board.was;
+  const next = standFor({ ...board, four: board.four.filter((one) => one !== name), grades, was }, name, null);
+  return isListed ? { ...next, out: { ...board.out, [name]: true } } : next;
+}
+
+/** A show that gets a place isn't out anymore. */
+function settle(board: Board, name: string): Board {
+  if (!board.out?.[name]) return board;
+  const { out: { [name]: _, ...others }, ...rest } = board;
+  return Object.keys(others).length > 0 ? { ...rest, out: others } : rest;
+}
+
 /** Every grade on the scale, best first, with the names that hold it. */
 export const toRows = (board: Board): { grade: Grade; names: string[] }[] =>
   GRADES.map((grade) => ({
@@ -126,18 +147,25 @@ export const byRank = (board: Board): string[] => [...board.four, ...toRows(boar
  * in `added` aren't on the list, so they have no grade until someone gives them one.
  */
 export function restore(list: Board, saved: unknown, added: string[] = []): Board {
-  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole } = (saved ?? {}) as Partial<Board>;
+  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole, out: savedOut } = (saved ?? {}) as Partial<Board>;
   const listed = [...list.four, ...Object.keys(list.grades)];
   const names = new Set([...listed, ...added]);
   const known = [...new Set(Array.isArray(savedFour) ? savedFour : [])].filter((name) => names.has(name)).slice(0, 4);
-  const four = known.length >= list.four.length ? known : list.four;
+  // With fewer than the list has, the missing ones have to be somewhere else, or the save was never about this list.
+  const isSettled = list.four.every((name) => known.includes(name) || readGrade(savedGrades?.[name]) || savedOut?.[name]);
+  const four = known.length >= list.four.length || isSettled ? known : list.four;
 
   const grades: Record<string, Grade> = {};
   const was: Record<string, Grade> = {};
+  const out: Record<string, true> = {};
   for (const name of names) {
     if (four.includes(name)) continue;
     const listGrade = list.grades[name];
     const grade = readGrade(savedGrades?.[name]);
+    if (!grade && savedOut?.[name] && !added.includes(name)) {
+      out[name] = true;
+      continue;
+    }
     if (grade) grades[name] = grade;
     else if (!added.includes(name)) grades[name] = listGrade ?? "S";
 
@@ -148,7 +176,7 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
   return four.reduce((board, name) => {
     const whole = savedWhole?.[name];
     return whole && typeof whole.label === "string" && Array.isArray(whole.ids) ? standFor(board, name, whole) : board;
-  }, { four, grades, was } as Board);
+  }, { four, grades, was, ...(Object.keys(out).length > 0 && { out }) } as Board);
 }
 
 export interface Change {
@@ -156,13 +184,16 @@ export interface Change {
   /** Null when it came off Mt. Rushmore. */
   from: Grade | null;
   /** Null when it went up on Mt. Rushmore. */
-  to: Grade | null;
+  to: Grade | "out" | null;
 }
 
-/** How a board differs from the list it started from, best show first. */
+/** How a board differs from the list it started from, best show first, then the ones that were taken out. */
 export function changesSince(list: Board, board: Board): Change[] {
   const listed = [...list.four, ...Object.keys(list.grades)];
-  return byRank(board)
-    .filter((name) => listed.includes(name) && list.grades[name] !== board.grades[name])
-    .map((name) => ({ name, from: list.grades[name] ?? null, to: board.grades[name] ?? null }));
+  return [
+    ...byRank(board)
+      .filter((name) => listed.includes(name) && list.grades[name] !== board.grades[name])
+      .map((name) => ({ name, from: list.grades[name] ?? null, to: board.grades[name] ?? null })),
+    ...Object.keys(board.out ?? {}).map((name) => ({ name, from: list.grades[name] ?? null, to: "out" as const })),
+  ];
 }

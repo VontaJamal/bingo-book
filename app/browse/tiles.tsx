@@ -118,10 +118,3 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
     </div>
   );
 }
-
-/** Empty covers in the places the real ones will take. */
-export function Blanks({ count = 12 }: { count?: number }) {
-  return Array.from({ length: count }, (_, i) => (
-    <span key={i} aria-hidden="true" className="blank mb-12 block aspect-[2/3]" />
-  ));
-}

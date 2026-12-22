@@ -36,6 +36,13 @@ describe("merge, on two devices", () => {
     expect(ids(both.watch)).toEqual([2, 3]);
   });
 
+  it("keeps a show out that one of them took out, and Mt. Rushmore empty", () => {
+    const four = saved({ board: board({ a: "A", b: "B" }, ["c"]) });
+    const phone = saved({ board: { ...board({ b: "B", c: "S" }), out: { a: true } } });
+    const laptop = saved({ board: board({ a: "A", b: "B+" }, ["c"]) });
+    expect(merge(four, phone, laptop).board).toMatchObject({ four: [], grades: { b: "B+", c: "S" }, out: { a: true } });
+  });
+
   it("keeps a change when the other one removed it", () => {
     const phone = saved({ ...base, watch: [anime(1, { episode: 4 }), anime(2)] });
     expect(merge(base, phone, saved({ ...base, watch: [anime(2)] })).watch).toHaveLength(2);
@@ -57,6 +64,11 @@ describe("toSaved", () => {
     expect(toSaved(franchise({ cover: null }))).toEqual(franchise({ cover: null }));
   });
 
+  it("keeps what was taken out of the rankings", () => {
+    const one = saved({ board: { ...board({ a: "A" }), out: { b: true } } });
+    expect(toSaved(JSON.parse(JSON.stringify(one)))).toEqual(one);
+  });
+
   it("reads F+ and F- from before as F", () => {
     const old = { board: { four: [], grades: { a: "F+", b: "A" }, was: { b: "F-" } }, seen: [], watch: [] };
     const today = saved({ board: { four: [], grades: { a: "F", b: "A" }, was: { b: "F" } } });
@@ -69,6 +81,7 @@ describe("toSaved", () => {
     ["a missing part", { board: null, seen: [] }],
     ["a grade that isn't on the scale", saved({ board: board({ a: "Z" as "A" }) })],
     ["five on Mt. Rushmore", saved({ board: board({}, ["a", "b", "c", "d", "e"]) })],
+    ["something else in what was taken out", saved({ board: { ...board({}), out: { a: "yes" as unknown as true } } })],
     ["a cover that isn't a web address", saved({ seen: [anime(1, { cover: "javascript:alert(1)" })] })],
     ["a cover from somewhere else", saved({ watch: [anime(1, { cover: "https://s4.anilist.co.example.com/1.jpg" })] })],
     ["a franchise without its anime", franchise({ ids: "1, 2" })],
