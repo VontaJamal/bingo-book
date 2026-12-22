@@ -1,4 +1,6 @@
 /* The corner of a cover. A plus asks where someone is with the show, and turns into the way out. */
+/* What slides in here starts past the edge of the screen, and a phone would make the whole page wider for it. */
+.stands .corner, .choices { overflow: clip; }
 .stands .corner { position: absolute; z-index: 2; top: 0; right: 0; display: grid; min-width: 44px; height: 44px; justify-items: end; cursor: pointer; }
 .stands .plus { display: grid; width: 44px; height: 44px; place-items: center; background: #0b0b0dd9; color: var(--color-paper); clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%); transition: background-color 0.1s, color 0.1s; }
 .stands .plus::before { width: 22px; height: 22px; background: linear-gradient(currentColor, currentColor) 50% / 100% 5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 5px 100% no-repeat; content: ""; transition: rotate var(--snap); }
