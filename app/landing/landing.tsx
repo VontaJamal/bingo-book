@@ -7,6 +7,7 @@ import type { Anime } from "../../lib/catalog";
 import { type Genre, type Picks, toGrade, withPicks } from "../../lib/landing";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
 import { useAccount } from "../account";
+import { AccountMenu } from "../account-menu";
 import { calm } from "../board/calm";
 import { readSaved, save } from "../saved";
 import { cutTo } from "./cut-to";
@@ -89,9 +90,8 @@ export function Landing({ popular, genres, onEnter }: Props) {
         <nav aria-label="Site">
           <p><span>{SITE_NAME}</span></p>
           <Link href="/discover" onClick={keep}><span>Discover</span></Link>
-          {isMember && <Link href="/me" className="mine"><span>Profile</span></Link>}
-          {canSignIn && <Link href="/sign-in" className="mine" onClick={keep}><span>Sign in</span></Link>}
         </nav>
+        <AccountMenu onSignIn={keep} />
       </header>
 
       <main>
