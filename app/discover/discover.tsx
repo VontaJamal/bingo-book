@@ -6,8 +6,9 @@ import { type Anime, CATEGORIES, NEW_CATEGORIES, sharesTitle } from "../../lib/c
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { print } from "../board/grade-mark";
+import { Blanks } from "../browse/blanks";
 import { Browser } from "../browse/browser";
-import { Blanks, FindTile } from "../browse/tiles";
+import { FindTile } from "../browse/tiles";
 import { useCollection } from "../collection";
 import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
