@@ -37,6 +37,11 @@ describe("gather", () => {
     expect(ids(1, bleach, war, crossover)).not.toContain(6);
   });
 
+  it("takes a vague link only to an anime with the franchise's name", () => {
+    const vague = entry(1, ["OTHER", 3], ["OTHER", 6]);
+    expect(ids(1, vague)).toEqual([1, 3]);
+  });
+
   it("finds the first show from a later one", () => {
     const found = gather(3, new Map([[3, entry(3, ["PREQUEL", 2])], [2, war], [1, bleach]]));
     expect(found.label).toBe("Bleach");

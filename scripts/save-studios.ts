@@ -8,7 +8,7 @@ const NAMES = [
   "MADHOUSE", "MAPPA", "ufotable", "bones", "Kyoto Animation", "WIT STUDIO", "Studio Ghibli", "Toei Animation",
   "Studio Pierrot", "A-1 Pictures", "CloverWorks", "Production I.G", "Sunrise", "TRIGGER", "GAINAX", "J.C.STAFF",
   "Shaft", "P.A.WORKS", "WHITE FOX", "david production", "TMS Entertainment", "GONZO", "Studio DEEN", "OLM",
-  "Science SARU", "CoMix Wave Films", "Kinema Citrus", "Brain's Base", "Studio Gallop", "Satelight",
+  "Science SARU", "CoMix Wave", "Kinema Citrus", "Brain's Base", "Studio Gallop", "Satelight",
 ];
 const BATCH = 5;
 const PAUSE_MS = 12_000; // AniList allows 30 lookups a minute, and counts every studio in a batch
