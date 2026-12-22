@@ -14,7 +14,7 @@ export function NoCover({ label }: { label: string }) {
 }
 
 interface PosterProps {
-  show: { label: string; cover: { large: string; extraLarge: string } | null };
+  show: { label: string; cover: { large: string; extraLarge: string; color?: string | null } | null };
   big?: boolean;
 }
 
@@ -30,5 +30,5 @@ export function Poster({ show: { label, cover }, big = false }: PosterProps) {
   }, [src]);
 
   if (!src) return <NoCover label={label} />;
-  return <img ref={image} className="poster" src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} onError={() => setBroken([...broken, src])} />;
+  return <img ref={image} className="poster" style={{ backgroundColor: cover?.color ?? "#1b1b20" }} src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} onError={() => setBroken([...broken, src])} />;
 }

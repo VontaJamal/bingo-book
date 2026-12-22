@@ -87,7 +87,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => {
     if (calm() || !root.current) return;
     animate(root.current.querySelectorAll(".four .poster"), {
-      scale: [1.25, 1], opacity: [0, 1], delay: stagger(110), duration: 700, ease: "outExpo",
+      scale: [1.25, 1], delay: stagger(110), duration: 700, ease: "outExpo",
     });
   }, [root]);
 
