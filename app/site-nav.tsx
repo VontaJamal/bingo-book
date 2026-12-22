@@ -4,17 +4,10 @@ import { animate, stagger } from "animejs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { HAS_ACCOUNTS } from "../lib/site";
-import { useAccount } from "./account";
+import { AccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 
-interface Page {
-  href: string;
-  name: string;
-  className?: string;
-}
-
-const PAGES: Page[] = [
+const PAGES = [
   { href: "/", name: "Rankings" },
   { href: "/pick", name: "Add seen" },
   { href: "/discover", name: "Discover" },
@@ -25,11 +18,8 @@ const PAGES: Page[] = [
 export function SiteNav() {
   const here = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const { status, isMember } = useAccount();
-  const mine: Page[] = !HAS_ACCOUNTS || (!isMember && status !== "out") ? []
-    : [isMember ? { href: "/me", name: "Profile", className: "mine" } : { href: "/sign-in", name: "Sign in", className: "mine" }];
-  const links = [...PAGES, ...mine].map(({ href, name, className }) => (
-    <Link key={href} href={href} className={className} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
+  const links = PAGES.map(({ href, name }) => (
+    <Link key={href} href={href} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
       <span>{name}</span>
     </Link>
   ));
@@ -48,6 +38,7 @@ export function SiteNav() {
         <button type="button" onClick={() => menu.current?.close()}><span>Close</span></button>
         <nav aria-label="Site">{links}</nav>
       </dialog>
+      <AccountMenu />
     </header>
   );
 }

@@ -33,11 +33,6 @@
 .me .sharing p a { text-decoration: underline; text-underline-offset: 5px; }
 .me .sharing div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 10px; }
 .me .sharing .go { cursor: pointer; }
-.me .sharing label { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
-.me .sharing input { position: relative; width: 58px; height: 32px; margin: 0; appearance: none; background: #3a3a41; cursor: pointer; }
-.me .sharing input::after { position: absolute; inset: 4px auto 4px 4px; width: 24px; background: var(--line); content: ""; transition: transform 0.15s; }
-.me .sharing input:checked { background: #e8160c; }
-.me .sharing input:checked::after { transform: translateX(26px); }
 .me .naming p { flex-basis: 100%; }
 
 /* Every grade, on the page other people see */
