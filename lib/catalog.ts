@@ -74,10 +74,12 @@ export const NOT: Partial<Record<string, number[]>> = {
   // Re:CREATORS, Miss Kobayashi's Dragon Maid and BOFURI
   isekai: [97980, 21776, 106479],
   // Tales of Wedding Rings, The Most Heretical Last Boss Queen, Alderamin on the Sky, Absolute Duo,
-  // Agents of the Four Seasons, Magical Girl Raising Project, Valkyrie Drive, The Slayers and New Panty & Stocking
-  swords: [160389, 156040, 21410, 20785, 190143, 21340, 21116, 534, 151799],
-  // Kaguya-sama, Call of the Night, Mob Psycho 100, To Your Eternity, Arifureta, The Garden of Words and Maquia
-  "mind-games": [101921, 141391, 21507, 114535, 100668, 16782, 99457],
+  // Agents of the Four Seasons, Magical Girl Raising Project, Valkyrie Drive, The Slayers, New Panty & Stocking
+  // and The Eminence in Shadow
+  swords: [160389, 156040, 21410, 20785, 190143, 21340, 21116, 534, 151799, 130298],
+  // Kaguya-sama, Call of the Night, Mob Psycho 100, To Your Eternity, Arifureta, The Garden of Words, Maquia,
+  // DARLING in the FRANXX, Cyberpunk: Edgerunners and BEASTARS
+  "mind-games": [101921, 141391, 21507, 114535, 100668, 16782, 99457, 99423, 120377, 107660],
 };
 
 /** For finding something to watch. These change every week, so they aren't saved with the site. */
