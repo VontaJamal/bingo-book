@@ -59,3 +59,19 @@ it("puts everything about an anime that isn't out yet on one card", () => {
   ].map((story) => ({ ...story, coming: { anime, genres: [] } }));
   expect(titles(stories, ["Kagurabachi"])).toHaveLength(1);
 });
+
+it.each([
+  ["Naruto", [
+    "Naruto Shadow Rising Reveals First Story Details for Original Creator’s Manga Return",
+    "Naruto Creator Confirms New Manga Will Reveal a Missing Piece of the Timeline",
+    "Naruto Officially Returning in 2027 With New Manga From Original Creator – Watch Trailer",
+    "Naruto Manga Returns To Weekly Shonen Jump In 2027",
+  ]],
+  ["My Hero Academia", [
+    "My Hero Academia to Return in New Movie With Missing Story From Original Creator",
+    "My Hero Academia Gets New Movie Telling The Story Of Deku Losing One For All",
+    "Fifth 'Boku no Hero Academia' Anime Movie Announced",
+  ]],
+])("puts all the ways to say it on one card: %s", (show, headlines) => {
+  expect(group(headlines.map((title, i) => news(title, `Site ${i}`)), () => [show])).toHaveLength(1);
+});
