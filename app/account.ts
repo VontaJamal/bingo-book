@@ -19,7 +19,7 @@ interface Kept {
   version: number;
 }
 
-interface Account {
+export interface Account {
   /** "out" is a visitor, or someone whose sign-in ran out. */
   status: "loading" | "in" | "out";
   name: string;

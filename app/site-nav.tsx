@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { useAccount } from "./account";
-import { AccountMenu } from "./account-menu";
+import { AccountMenu, hasAccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 import { SearchButton } from "./search/search-button";
 
@@ -19,7 +19,8 @@ const PAGES = [
 export function SiteNav() {
   const here = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const isOut = useAccount().status === "out";
+  const account = useAccount();
+  const isOut = account.status === "out";
   // The main address is the landing page for visitors, and the rankings for everyone else.
   const first = isOut
     ? [{ href: "/", name: "Home" }, { href: "/rankings", name: "Rankings" }]
@@ -37,7 +38,7 @@ export function SiteNav() {
   };
 
   return (
-    <header className="site-nav">
+    <header className="site-nav" data-mine={hasAccountMenu(account) || undefined}>
       <nav aria-label="Site">{links}</nav>
       <button type="button" onClick={open}><span>Menu</span></button>
       <dialog ref={menu} aria-label="Menu">

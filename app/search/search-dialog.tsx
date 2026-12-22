@@ -135,7 +135,8 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
         <button type="button" onClick={close} aria-label="Close"><span aria-hidden="true">✕</span></button>
       </form>
 
-      <div className="found">
+      {/* An iPhone doesn't scroll the results while its keyboard is up, so a finger that starts to scroll puts the keyboard away. */}
+      <div className="found" onTouchMove={() => dialog.current?.querySelector("input")?.blur()}>
         {!text && <h2>Popular</h2>}
         <ul ref={list} data-typed={text !== "" || undefined}>
           {results.map((one) => {

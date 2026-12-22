@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
-import { useAccount } from "./account";
+import { type Account, useAccount } from "./account";
 import { PrivateSwitch } from "./profile/private-switch";
 import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";
+
+/** Nothing is there until it's known whether someone is signed in. */
+export const hasAccountMenu = ({ status, isMember }: Pick<Account, "status" | "isMember">) => HAS_ACCOUNTS && (isMember || status === "out");
 
 /** The right end of the menu: signing in, or everything about someone's own account. */
 export function AccountMenu() {
@@ -16,7 +19,7 @@ export function AccountMenu() {
   const panel = useRef<HTMLDivElement>(null);
   const { status, isMember, name, email, profile } = useAccount();
   const { leave, isLeaving, isStuck } = useSignOut();
-  if (!HAS_ACCOUNTS || (!isMember && status !== "out")) return null;
+  if (!hasAccountMenu({ status, isMember })) return null;
 
   if (!isMember) {
     return (
