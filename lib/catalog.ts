@@ -17,6 +17,8 @@ export interface Anime {
   year: number | null;
   /** AniList knows an anime that comes before this one. */
   isSequel: boolean;
+  /** The categories it's in. Only known for a studio's anime. */
+  kinds?: CategoryId[];
 }
 
 /** A category's first pages, saved in data/catalog.json by `npm run catalog`. */
@@ -66,7 +68,7 @@ export const NEW_CATEGORIES = [
 
 const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
-export type Query = { category: CategoryId } | { search: string };
+export type Query = { category: CategoryId } | { search: string } | { studio: string };
 
 const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
   Page(page: $page, perPage: $perPage) {
@@ -77,6 +79,23 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: St
       coverImage { large color }
       startDate { year }
       relations { edges { relationType(version: 2) node { type } } }
+    }
+  }
+}`;
+
+const STUDIO_QUERY = `query ($id: Int, $page: Int) {
+  Studio(id: $id) {
+    name
+    media(isMain: true, sort: [POPULARITY_DESC], page: $page, perPage: ${PER_PAGE}) {
+      pageInfo { hasNextPage }
+      nodes {
+        id type isAdult genres
+        tags { name rank }
+        title { english romaji }
+        coverImage { large color }
+        startDate { year }
+        relations { edges { relationType(version: 2) node { type } } }
+      }
     }
   }
 }`;
@@ -152,7 +171,7 @@ export const isPartOf = (anime: Anime, show: { label: string; related: number[] 
 export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   const known = new Set(loaded.map((a) => a.id));
   const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
-  if ("search" in query || NEW_CATEGORIES.some(({ id }) => id === query.category)) return all;
+  if ("search" in query || ("category" in query && NEW_CATEGORIES.some(({ id }) => id === query.category))) return all;
   return all.filter(
     (anime) =>
       !isLaterSeason(anime.title) &&
@@ -160,7 +179,7 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   );
 }
 
-export function toVariables(query: Query, page: number): Record<string, unknown> {
+export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
   if ("search" in query) {
     return { ...base, search: query.search, sort: ["SEARCH_MATCH", "POPULARITY_DESC"] };
@@ -216,7 +235,61 @@ export async function whenFree<T>(request: () => Promise<T>, signal: AbortSignal
   }
 }
 
+/** AniList counts a tag on an anime when at least this many percent of voters agree. */
+const TAG_COUNTS_FROM = 18;
+
+interface StudioMedia extends AniListMedia {
+  type: string;
+  isAdult: boolean;
+  genres: string[];
+  tags: { name: string; rank: number }[];
+}
+
+/** The categories an anime is in, worked out here because AniList can't filter a studio's anime. */
+export const kindsOf = ({ genres, tags, startDate }: Pick<StudioMedia, "genres" | "tags" | "startDate">): CategoryId[] =>
+  CATEGORIES.filter(({ filter }: { filter: Filter }) => {
+    if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
+    if (filter.tag_in) return tags.some(({ name, rank }) => rank >= TAG_COUNTS_FROM && filter.tag_in?.includes(name));
+    if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
+    return false;
+  }).map(({ id }) => id);
+
+export interface Studio {
+  id: number;
+  name: string;
+}
+
+/** Animation studios by name, best match first. */
+export async function fetchStudios(search: string, signal?: AbortSignal): Promise<Studio[]> {
+  const { Page } = await ask<{ Page: { studios: (Studio & { isAnimationStudio: boolean })[] } }>(
+    "query ($search: String) { Page(perPage: 10) { studios(search: $search, sort: [SEARCH_MATCH]) { id name isAnimationStudio } } }",
+    { search },
+    signal,
+  );
+  return Page.studios.filter(({ isAnimationStudio }) => isAnimationStudio).map(({ id, name }) => ({ id, name }));
+}
+
+const studioIds = new Map<string, number>();
+
+/** What a studio made, most popular first. The name has to be the studio's whole name. */
+async function fetchStudioPage(name: string, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  const key = name.toLowerCase();
+  if (!studioIds.has(key)) {
+    for (const studio of await fetchStudios(name, signal)) studioIds.set(studio.name.toLowerCase(), studio.id);
+  }
+  const id = studioIds.get(key);
+  if (id === undefined) return { anime: [], hasMore: false };
+  const { Studio } = await ask<{ Studio: { media: { pageInfo: { hasNextPage: boolean }; nodes: StudioMedia[] } } }>(STUDIO_QUERY, { id, page }, signal);
+  return {
+    anime: Studio.media.nodes
+      .filter(({ type, isAdult }) => type === "ANIME" && !isAdult)
+      .map((media) => ({ ...toAnime(media), kinds: kindsOf(media) })),
+    hasMore: Studio.media.pageInfo.hasNextPage,
+  };
+}
+
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  if ("studio" in query) return fetchStudioPage(query.studio, page, signal);
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
     QUERY,
     toVariables(query, page),

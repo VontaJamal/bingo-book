@@ -5,6 +5,7 @@ import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { studioHref } from "../discover/studios";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
@@ -67,7 +68,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
           {facts?.studio && (
             <p className="studio">
-              Animation studio: <strong>{facts.studio}</strong>
+              Animation studio: <Link href={studioHref(facts.studio)}><strong>{facts.studio}</strong></Link>
               {alsoMade.length > 0 && (
                 <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<ShowLink show={other} /></Fragment>)}</>
               )}

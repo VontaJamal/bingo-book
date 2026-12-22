@@ -6,14 +6,15 @@ import { calm } from "../board/calm";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { useCatalog } from "./use-catalog";
+import { usePlace } from "./use-place";
 
 const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
-const DARK = `${BUTTON} bg-paper text-page-dark`;
+export const DARK = `${BUTTON} bg-paper text-page-dark`;
 export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))]";
 
-/** What was open on each page, and the show someone left for, so coming back continues there. */
-const opened = new Map<string, { category: CategoryId; typed: string; left?: string }>();
+/** What was open on each page, so coming back continues there. */
+const opened = new Map<string, { category: CategoryId; typed: string }>();
 
 function useDebounced(value: string, ms: number): string {
   const [settled, setSettled] = useState(value);
@@ -34,32 +35,24 @@ interface Props {
   tile: (anime: Anime) => ReactNode;
   /** Shown above the categories, except during a search. */
   children?: ReactNode;
+  /** Shown above what a search found. */
+  alsoFound?: (search: string) => ReactNode;
   /** The line above the covers. */
   lead: (showing: Anime[]) => ReactNode;
 }
 
 /** A page of anime by category or by name, without the ones that are on the board. */
-export function Browser({ title, categories, ranked, isLeftOut, tile, children, lead }: Props) {
+export function Browser({ title, categories, ranked, isLeftOut, tile, children, alsoFound, lead }: Props) {
   const before = opened.get(title);
   const [category, setCategory] = useState<CategoryId>(before?.category ?? categories[0]?.id ?? "popular");
   const [typed, setTyped] = useState(before?.typed ?? "");
   const search = useDebounced(typed.trim(), 350);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
-  const main = useRef<HTMLElement>(null);
+  const place = usePlace(title);
   const grid = useRef<HTMLDivElement>(null);
   const animated = useRef(0);
 
   useEffect(() => void opened.set(title, { category, typed }), [title, category, typed]);
-
-  useEffect(() => {
-    const left = before?.left;
-    if (!left) return;
-    const frame = requestAnimationFrame(() => {
-      delete before.left;
-      main.current?.querySelector(`[data-tile] a[href="${CSS.escape(left)}"]`)?.scrollIntoView({ block: "center", inline: "center" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   // Only the tiles that just arrived bounce in.
   useEffect(() => {
@@ -78,14 +71,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main
-        ref={main}
-        className="px-5 pt-5"
-        onClickCapture={(event) => {
-          const link = (event.target as Element).closest("[data-tile] a");
-          if (link) opened.set(title, { category, typed, left: link.getAttribute("href") ?? "" });
-        }}
-      >
+      <main className="px-5 pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
           <label className="flex-[0_1_360px] text-lg font-bold max-sm:flex-[1_1_100%]">
@@ -125,6 +111,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
           )}
         </div>
 
+        {search && alsoFound?.(search)}
         <div ref={grid} className={GRID}>{showing.map(tile)}</div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">

@@ -2,8 +2,11 @@ import { animate } from "animejs";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import type { Anime } from "../../lib/catalog";
+import { COLORS } from "../../lib/colors";
 import { isPicture } from "../../lib/cover";
+import type { Grade } from "../../lib/rankings";
 import { calm } from "../board/calm";
+import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
 
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
@@ -58,8 +61,8 @@ export function SeenTile({ anime, isSeen, onToggle }: { anime: Anime; isSeen: bo
 
 interface FindTileProps {
   anime: Anime;
-  /** The page it was found on, which its own page links back to. */
-  from: "discover" | "watch";
+  /** The page it was found on, which its own page links back to: "discover", "watch" or "studio:MADHOUSE". */
+  from: string;
   /** Left out on the watch list, where everything is on it. */
   isOnList?: boolean;
   onToggle?: () => void;
@@ -70,7 +73,7 @@ interface FindTileProps {
 export function FindTile({ anime, from, isOnList = false, onToggle, children }: FindTileProps) {
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${from}`} className="group flex flex-col">
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} className="group flex flex-col">
         <Cover anime={anime} />
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
         {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
@@ -91,6 +94,27 @@ export function FindTile({ anime, from, isOnList = false, onToggle, children }: 
         </button>
       )}
       {children}
+    </div>
+  );
+}
+
+/** An anime they know already, with the grade they gave it. */
+export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; grade: Grade | "four" | undefined }) {
+  const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
+  return (
+    <div data-tile className="relative min-w-0">
+      <Link href={href} className="group flex flex-col">
+        <Cover anime={anime}>
+          <span
+            className={`absolute top-0 right-0 py-0.5 pr-2.5 pl-4 font-poster [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)] ${grade && grade !== "four" ? "text-4xl leading-tight" : "text-sm whitespace-nowrap uppercase sm:text-lg"}`}
+            style={{ background, color }}
+          >
+            {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : "Seen"}
+          </span>
+        </Cover>
+        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
+      </Link>
     </div>
   );
 }

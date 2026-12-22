@@ -54,13 +54,14 @@ The pages:
 - `/pick`: add shows you've seen, by category or by name. The ones you've graded aren't here.
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
 - `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
+- `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/watch`: what you want to watch.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, or put it on your watch list.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
+Changes are saved in the browser until there are accounts. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 
