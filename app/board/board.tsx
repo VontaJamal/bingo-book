@@ -14,7 +14,7 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
-import { SwapDialog } from "./swap-dialog";
+import { RushmoreDialog } from "./rushmore-dialog";
 import { useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. */
@@ -138,10 +138,13 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
           <h1 id="four">Mt. Rushmore</h1>
           <ol>
             {find(board.four).map((show, i) => (
-              <li key={show.name} data-show={show.name} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
+              <li key={show.name} data-show={show.name} data-cover={show.cover?.id} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
                 <Link href={show.href} draggable={false}>
                   <span className="art"><Poster show={show} big /></span>
-                  <h2>{show.label}</h2>
+                  <div className="plate">
+                    <h2>{show.label}</h2>
+                    {show.isFranchise && <p>Whole franchise</p>}
+                  </div>
                 </Link>
               </li>
             ))}
@@ -197,11 +200,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
         </div>
       )}
       {asking && (
-        <SwapDialog
+        <RushmoreDialog
           show={asking.show}
           four={find(board.four)}
           spot={asking.spot}
-          onSwap={(spot) => drop(asking.show.name, { four: spot })}
+          onSwap={(spot, as) => drop(asking.show.name, { four: spot, as })}
           onClose={() => setAsking(null)}
         />
       )}

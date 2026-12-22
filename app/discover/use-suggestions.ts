@@ -14,7 +14,7 @@ export interface Suggestion {
 }
 
 /** The anime to ask about for a show. A whole franchise goes by its first series. */
-const seedOf = (show: Show): number | undefined => (show.isFranchise ? show.includes[0] : show.cover?.id);
+const seedOf = (show: Show): number | undefined => show.id ?? show.includes[0];
 
 /** What has been answered, so that coming back to the page doesn't ask again. */
 const answers = new Map<string, Map<number, Anime[]>>();

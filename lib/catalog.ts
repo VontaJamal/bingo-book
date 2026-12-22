@@ -102,6 +102,7 @@ const LATER_SEASON =
   /\b(?:season|part|cour)\s*(?:[2-9]|1\d)\b|\b(?:[2-9]|1\d)(?:nd|rd|th) (?:season|part|cour)\b|\b(?:second|third|fourth|final) season\b|\s(?:II|III|IV|V)$|(?<!No\.)\s[2-6]$/i;
 
 export const isLaterSeason = (title: string): boolean => LATER_SEASON.test(title);
+export const withoutSeason = (title: string): string => title.replace(LATER_SEASON, "").trim();
 
 const split = new Map<string, string[]>();
 /** The words of a title. Every show on a page is checked against every other, so they're kept. */
@@ -113,7 +114,7 @@ function words(title: string): string[] {
   return found;
 }
 
-const startsWith = (title: string, start: string): boolean => {
+export const startsWith = (title: string, start: string): boolean => {
   const all = words(title);
   const first = words(start);
   return first.length > 0 && first.every((word, i) => all[i] === word);
@@ -168,7 +169,7 @@ export function toVariables(query: Query, page: number): Record<string, unknown>
   return { ...base, sort: ["POPULARITY_DESC"], ...category?.filter };
 }
 
-const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
+export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
   decodeHTML(title.english ?? title.romaji ?? "Untitled");
 
 const toAnime = (media: AniListMedia): Anime => ({
@@ -180,7 +181,7 @@ const toAnime = (media: AniListMedia): Anime => ({
   isSequel: (media.relations?.edges ?? []).some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
 });
 
-async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
+export async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
   const response = await fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -257,11 +258,11 @@ export interface CatalogFacts extends CatalogEntry {
   relations: { edges: { relationType: string; node: CatalogEntry }[] };
 }
 
-const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+export const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
 const FORMATS: Record<string, string> = {
   TV: "TV series", TV_SHORT: "TV shorts", MOVIE: "Movie", OVA: "OVA", ONA: "Web series", SPECIAL: "Special",
 };
-const toFormat = (format: string | null) => (format ? (FORMATS[format] ?? null) : null);
+export const toFormat = (format: string | null) => (format ? (FORMATS[format] ?? null) : null);
 
 /** The other seasons, films and spin-offs of an anime. */
 export const relationsOf = (media: CatalogFacts): CatalogEntry[] =>

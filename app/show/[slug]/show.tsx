@@ -29,12 +29,12 @@ interface Props {
 }
 
 export function ShowPage({ slug, show, facts, listed, start }: Props) {
-  const { shows, board, place } = useCollection(listed, start);
-  const synopsis = useSynopsis(show.isFranchise ? undefined : show.cover?.id);
-  const grading = { show, shows, board, place };
+  const { shows, board, place, stand } = useCollection(listed, start);
+  const synopsis = useSynopsis(show.id ?? undefined);
+  const grading = { show, shows, board, place, stand };
 
   return (
-    <Details {...show} facts={facts} synopsis={synopsis} shows={shows} board={board} from={slug} foot={<RareActions {...grading} />}>
+    <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} shows={shows} board={board} from={slug} foot={<RareActions {...grading} />}>
       <GradeControl {...grading} />
     </Details>
   );

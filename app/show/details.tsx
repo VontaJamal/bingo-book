@@ -50,7 +50,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
   // The rankings open at this show, so nobody loses their place.
   const ranked = shows.find((show) => show.label === label && rank.includes(show.name));
   // A franchise's cover belongs to one of its films, which has a page of its own.
-  const pages = new Map(shows.filter((show) => !show.isFranchise && show.href.startsWith("/show/")).map((show) => [show.cover?.id, show.href]));
+  const pages = new Map(shows.filter((show) => show.id !== null && show.href.startsWith("/show/")).map((show) => [show.id, show.href]));
 
   return (
     <>
