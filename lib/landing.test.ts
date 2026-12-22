@@ -41,7 +41,8 @@ test("an empty browser gets the landing page, and any pick counts as something",
 test("the real catalog fills every part of the page", () => {
   const { popular, genres } = forLanding(catalog as unknown as Record<string, SavedCategory>);
   expect(popular).toHaveLength(48);
-  expect(genres.every(({ anime }) => anime.length === 5)).toBe(true);
+  expect(genres.every(({ anime }) => anime.length === 4)).toBe(true);
+  expect(genres.find(({ id }) => id === "isekai")?.anime.map(({ title }) => title)).not.toContain("Bleach");
   const ids = genres.flatMap(({ anime }) => anime.map(({ id }) => id));
   expect(new Set(ids).size).toBe(ids.length);
   const next = toGrade(popular, popular.slice(0, 4));

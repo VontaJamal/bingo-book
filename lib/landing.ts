@@ -10,7 +10,9 @@ const TO_GRADE = 8;
 
 /** The genres on the landing page, by their id in the catalog. */
 const GENRES = ["shonen", "isekai", "mecha", "swords", "mind-games", "horror", "sports", "romance"] as const;
-const PER_GENRE = 5;
+const PER_GENRE = 4;
+/** Shows the catalog tags with a genre that fans wouldn't: Bleach as isekai, Mob Psycho 100 as swords. */
+const MISFITS: Record<string, number[]> = { isekai: [269], swords: [21507] };
 
 export interface Genre {
   id: string;
@@ -31,7 +33,7 @@ export function forLanding(catalog: Record<string, SavedCategory>): { popular: A
   // Each cover shows up under one genre only, or the same few hits would be in all of them.
   const used = new Set<number>();
   const genres = GENRES.map((id) => {
-    const anime = (catalog[id]?.anime ?? []).filter((one) => !used.has(one.id)).slice(0, PER_GENRE);
+    const anime = (catalog[id]?.anime ?? []).filter((one) => !used.has(one.id) && !MISFITS[id]?.includes(one.id)).slice(0, PER_GENRE);
     for (const one of anime) used.add(one.id);
     return { id, anime };
   });

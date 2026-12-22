@@ -34,7 +34,7 @@ export function Genres({ genres, onLeave }: { genres: Genre[]; onLeave: () => vo
         {genres.find(({ id }) => id === on)?.anime.map((anime) => (
           <li key={anime.id}>
             <Link href={`/anime?id=${anime.id}&from=discover`} onClick={onLeave}>
-              <span className="art"><Poster show={toShow(anime)} /></span>
+              <span className="art"><Poster show={toShow(anime)} big isLazy /></span>
               <span className="name">{anime.title}</span>
             </Link>
           </li>
