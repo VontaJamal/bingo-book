@@ -235,7 +235,7 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .suggested > .blank { margin-bottom: 5.03125rem; }
 
 /* A row that scrolls sideways fades out where there's more. */
-.sideways { scrollbar-width: none; }
+.sideways { scroll-padding-inline: 44px; scrollbar-width: none; }
 @media (hover: hover) { .sideways { scrollbar-width: thin; scrollbar-color: #55555c transparent; } }
 @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }

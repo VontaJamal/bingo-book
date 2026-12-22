@@ -2,6 +2,7 @@ import "./choose.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Status } from "../../lib/status";
+import { calm } from "../board/calm";
 import { setUpFirst } from "../grade/up-first";
 
 const CHOICES: { status: Status; choice: string; tag: string }[] = [
@@ -31,11 +32,14 @@ export function Choose({ title, status, name, onChoose }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const corner = useRef<HTMLButtonElement>(null);
+  const choices = useRef<HTMLDivElement>(null);
   const openedAt = useRef(-DOUBLE_MS);
   const chosenAt = useRef(-DOUBLE_MS);
 
   useEffect(() => {
     if (!isOpen) return;
+    // Near the bottom of the screen, some of them would be out of sight.
+    choices.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: calm() ? "instant" : "smooth" });
     const onPointer = ({ target }: PointerEvent) => root.current?.contains(target as Node) || setIsOpen(false);
     const onKey = ({ key }: KeyboardEvent) => {
       if (key !== "Escape") return;
@@ -92,7 +96,7 @@ export function Choose({ title, status, name, onChoose }: Props) {
         {status && !isOpen ? <StatusTag key={status} status={status} /> : <span className="plus" aria-hidden="true" />}
       </button>
       {isOpen && (
-        <div className="choices" role="group" aria-label={title}>
+        <div ref={choices} className="choices" role="group" aria-label={title}>
           {status === "seen" ? (
             <>
               <Link href="/grade" onClick={() => setUpFirst(name)}>Grade it</Link>

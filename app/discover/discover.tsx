@@ -46,7 +46,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
   const { rows: suggestions, coming } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   const toGrade = ungraded.length;
-  const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : `Grade all ${toGrade}` };
+  const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
   const stop = () => {
     setIsMarking(false);
     setLast(toGrade > 0 ? { text: `${toGrade === 1 ? "1 show doesn’t" : `${toGrade} shows don’t`} have a grade yet.`, link: gradeThem } : null);
@@ -95,7 +95,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
     </Browser>
     {isMarking && (
       <div className="marking font-pick">
-        <p role="status">{toGrade === 0 ? "Tap every show you’ve seen." : `${toGrade} seen, no grade yet.`}</p>
+        <p role="status">{toGrade === 0 ? "Tap every show you’ve seen." : `${toGrade} to grade`}</p>
         {toGrade > 0 && <Link href={gradeThem.href} className={`${DARK} inline-flex items-center !bg-page-dark !text-paper`}>{gradeThem.text}</Link>}
         <button type="button" className={`${DARK} !bg-page-dark/12 !text-page-dark`} onClick={stop}>Done</button>
       </div>
