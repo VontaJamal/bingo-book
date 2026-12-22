@@ -8,11 +8,15 @@ import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
+import { Cross } from "./cross";
 import { flyFrom } from "./fly";
 
 type Graded = Picks["graded"][number];
 
 const LETTERS = [...new Set(GRADES.map((grade) => grade.charAt(0)))];
+
+/** How many places the shelf starts with. */
+const SHELF = 8;
 
 /** What the page says back, by letter. */
 const REACTIONS: Record<string, string> = {
@@ -27,12 +31,13 @@ interface Props {
   graded: Graded[];
   onGrade: (anime: Anime, grade: Grade) => void;
   onSkip: (anime: Anime) => void;
+  onTakeOff: (anime: Anime) => void;
   /** What to do next, under the shelf. */
   children: ReactNode;
 }
 
 /** A few shows to grade. Each one flies onto a shelf that stays sorted, best first. */
-export function GradeSome({ queue, graded, onGrade, onSkip, children }: Props) {
+export function GradeSome({ queue, graded, onGrade, onSkip, onTakeOff, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
   const [last, setLast] = useState<Graded | null>(null);
@@ -91,11 +96,14 @@ export function GradeSome({ queue, graded, onGrade, onSkip, children }: Props) {
       <ol className="shelf" aria-label="What you’ve graded, best first">
         {shelf.map(({ anime, grade }) => (
           <li key={anime.id} data-shelf={anime.id} style={color(grade)}>
-            <span className="art"><Poster show={toShow(anime)} /></span>
+            <button type="button" onClick={() => { setLast(null); onTakeOff(anime); }} aria-label={`Take ${anime.title} off`}>
+              <span className="art"><Poster show={toShow(anime)} /></span>
+              <span className="off" aria-hidden="true"><Cross /></span>
+            </button>
             <span className="tag"><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}, {anime.title}</span></span>
           </li>
         ))}
-        {queue.map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
+        {queue.slice(0, Math.max(0, SHELF - graded.length)).map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
       </ol>
       {children}
     </div>

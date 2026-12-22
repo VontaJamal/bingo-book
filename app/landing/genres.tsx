@@ -10,7 +10,7 @@ import { Poster } from "../board/poster";
 const nameOf = (id: string | undefined) => CATEGORIES.find((category) => category.id === id)?.name;
 
 /** Genres as a big slanted menu. Pointing at one deals its covers. */
-export function Genres({ genres, onLeave }: { genres: Genre[]; onLeave: () => void }) {
+export function Genres({ genres }: { genres: Genre[] }) {
   const [on, setOn] = useState(genres[0]?.id);
   const hand = useRef<HTMLUListElement>(null);
   const dealt = useRef(on);
@@ -33,7 +33,7 @@ export function Genres({ genres, onLeave }: { genres: Genre[]; onLeave: () => vo
       <ul key={on} ref={hand} className="hand" aria-label={nameOf(on)}>
         {genres.find(({ id }) => id === on)?.anime.map((anime) => (
           <li key={anime.id}>
-            <Link href={`/anime?id=${anime.id}&from=discover`} onClick={onLeave}>
+            <Link href={`/anime?id=${anime.id}&from=discover`}>
               <span className="art"><Poster show={toShow(anime)} big isLazy /></span>
               <span className="name">{anime.title}</span>
             </Link>

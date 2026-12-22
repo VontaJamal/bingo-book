@@ -5,8 +5,6 @@ import { isSame, merge, NOTHING, type Saved } from "../lib/saved-data";
 import { HAS_ACCOUNTS } from "../lib/site";
 import type { ProfileReply, ProfileRequest } from "./api/profile/types";
 import type { AccountReply, SaveRequest } from "./api/saved/types";
-import { rememberList } from "./has-list";
-import { dropPicks } from "./landing/unfinished";
 import { readSaved, whenSaved, write } from "./saved";
 
 /** Whose copy is in this browser, and what the server had when they last matched. */
@@ -96,6 +94,25 @@ function takeIn({ user, isOwner, profile, saved, version, start }: AccountReply)
   return kept;
 }
 
+/**
+ * The server doesn't know this browser anymore. If the account has everything that's here,
+ * it leaves with them, the same as signing out. Anything the account never got stays.
+ */
+function runOut() {
+  status = "out";
+  const kept = readKept();
+  if (!kept || !isSame(readSaved(), kept.base)) return;
+  write(NOTHING);
+  keep(null);
+}
+
+/** Empties this browser for a visitor. An account it was used with before keeps everything it has. */
+export function startOver() {
+  if (status === "in") return;
+  keep(null);
+  write(NOTHING);
+}
+
 /** Sends what's here until the server has all of it. Someone can keep changing things meanwhile. */
 async function send(kept: Kept): Promise<void> {
   for (;;) {
@@ -109,7 +126,7 @@ async function send(kept: Kept): Promise<void> {
     } else if (response.status === 409) {
       kept = takeIn((await response.json()) as AccountReply);
     } else if (response.status === 401) {
-      status = "out";
+      runOut();
       return;
     } else {
       throw new Error(`The account answered ${response.status}`);
@@ -120,7 +137,7 @@ async function send(kept: Kept): Promise<void> {
 async function sync() {
   const response = await ask();
   if (response.status === 401) {
-    status = "out";
+    runOut();
     return;
   }
   if (!response.ok) throw new Error(`The account answered ${response.status}`);
@@ -166,8 +183,6 @@ export async function signOut(): Promise<boolean> {
     if (!response.ok) throw new Error(`Signing out answered ${response.status}`);
     status = "out";
     write(NOTHING);
-    dropPicks();
-    rememberList(false);
     keep(null);
   });
 }

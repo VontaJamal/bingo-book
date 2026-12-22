@@ -72,7 +72,7 @@ export function GradeControl({ show, board, place, stand, onForget }: Props) {
         </div>
       )}
       <p className="where" role="status">
-        {justSaved === "new" && !isOpen && <>It’s in your rankings. <Link href={`/#${encodeURIComponent(show.name)}`}>See it there</Link></>}
+        {justSaved === "new" && !isOpen && <>It’s in your rankings. <Link href={`/rankings#${encodeURIComponent(show.name)}`}>See it there</Link></>}
         {was && !isOpen && (
           <>It was {print(was)} before. <button type="button" className="quiet" onClick={() => save(was)}>Put it back</button></>
         )}
@@ -103,7 +103,7 @@ export function RareActions({ show, shows, board, place, onForget }: Props & { s
   const [asking, setAsking] = useState(false);
   const [justUp, setJustUp] = useState(false);
   if (justUp && board.four.includes(show.name)) {
-    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/">See it there</Link></p></div>;
+    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p></div>;
   }
   if (!board.grades[show.name]) return null;
   return (

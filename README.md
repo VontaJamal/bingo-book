@@ -67,7 +67,7 @@ Changes are saved in the browser, and in someone's account once they sign in. Pi
 
 ### The landing page
 
-With accounts on, visitors who aren't signed in and have nothing saved get the landing page at `/`. It's always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
+With accounts on, anyone who isn't signed in gets the landing page at `/`, with whatever they've picked so far, and their rankings at `/rankings`. For people who are signed in, `/` is their rankings. The landing page is always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
 
 ### Accounts
 

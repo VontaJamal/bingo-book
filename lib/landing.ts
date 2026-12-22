@@ -1,4 +1,4 @@
-import { EMPTY, move } from "./board";
+import { EMPTY, restore } from "./board";
 import type { Anime, SavedCategory } from "./catalog";
 import type { Grade } from "./rankings";
 import type { Saved } from "./saved-data";
@@ -51,22 +51,36 @@ export function toGrade(popular: Anime[], four: Anime[]): Anime[] {
     .slice(0, TO_GRADE);
 }
 
-/** Whether there's anything in this browser worth showing instead of the landing page. */
-export const hasSomething = ({ board, seen, watch }: Saved): boolean =>
-  seen.length > 0 || watch.length > 0 || (!!board && (board.four.length > 0 || Object.keys(board.grades).length > 0));
+/** What someone has on Mt. Rushmore and graded, as the landing page shows it. */
+export function picksOf(saved: Saved): Picks {
+  const known = new Map(saved.seen.map((anime) => [nameOf(anime.id), anime]));
+  const { four, grades } = restore(EMPTY, saved.board, [...known.keys()]);
+  return {
+    four: four.flatMap((name) => known.get(name) ?? []),
+    graded: Object.entries(grades).flatMap(([name, grade]) => {
+      const anime = known.get(name);
+      return anime ? [{ anime, grade }] : [];
+    }),
+  };
+}
 
-/** Adds what someone picked on the landing page to what they have. It never replaces a pick or a grade from before. */
-export function withPicks(saved: Saved, { four, graded }: Picks): Saved {
-  let board = saved.board ?? EMPTY;
-  for (const { id } of four) {
-    const name = nameOf(id);
-    if (!board.four.includes(name) && board.four.length < 4) board = move(board, name, { four: board.four.length });
-  }
-  for (const { anime, grade } of graded) {
-    const name = nameOf(anime.id);
-    if (!board.four.includes(name) && !board.grades[name]) board = move(board, name, { grade });
-  }
+/** Saves the landing page's picks. What was taken off there leaves the list, and nothing else in it changes. */
+export function savePicks(saved: Saved, { four, graded }: Picks): Saved {
+  const before = picksOf(saved);
+  const all = [...four, ...graded.map(({ anime }) => anime)];
+  const kept = new Set(all.map(({ id }) => id));
+  const gone = new Set([...before.four, ...before.graded.map(({ anime }) => anime)].flatMap(({ id }) => (kept.has(id) ? [] : id)));
   const known = new Set(saved.seen.map(({ id }) => id));
-  const added = [...four, ...graded.map(({ anime }) => anime)].filter(({ id }) => !known.has(id) && known.add(id));
-  return { ...saved, board, seen: [...saved.seen, ...added] };
+  const seen = [...saved.seen.filter(({ id }) => !gone.has(id)), ...all.filter(({ id }) => !known.has(id))];
+
+  const old = restore(EMPTY, saved.board, saved.seen.map(({ id }) => nameOf(id)));
+  const only = <T,>(values: Record<string, T> | undefined, names: string[]) => Object.fromEntries(Object.entries(values ?? {}).filter(([name]) => names.includes(name)));
+  const names = four.map(({ id }) => nameOf(id));
+  const grades = Object.fromEntries(graded.map(({ anime, grade }) => [nameOf(anime.id), grade]));
+  const whole = only(old.whole, names);
+  return {
+    seen,
+    watch: saved.watch.filter(({ id }) => !kept.has(id)),
+    board: { four: names, grades, was: only(old.was, Object.keys(grades)), ...(Object.keys(whole).length > 0 && { whole }) },
+  };
 }
