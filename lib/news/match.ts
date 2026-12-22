@@ -11,14 +11,14 @@ const TOO_ORDINARY = new Set("another blood days gate given hundred magi memorie
 /** After an ordinary word, these say that it's the name of a show. */
 const SAYS_SHOW = new Set("anime manga season movie film episode ova sequel remake reboot volume chapter spinoff franchise creator author".split(" "));
 
-/** Some sites use the Japanese name of a show that people here know by another one. */
-const IN_JAPANESE: Record<string, string> = {
+/** What some headlines call a show instead: its Japanese name, or the name of its films. */
+const OTHER_NAMES: Record<string, string | string[]> = {
   "apothecary diaries": "Kusuriya no Hitorigoto",
   "attack on titan": "Shingeki no Kyojin",
   "black butler": "Kuroshitsuji",
   "blue box": "Ao no Hako",
   "blue exorcist": "Ao no Exorcist",
-  "demon slayer": "Kimetsu no Yaiba",
+  "demon slayer": ["Kimetsu no Yaiba", "Infinity Castle"],
   "fire force": "Enen no Shouboutai",
   "food wars": "Shokugeki no Souma",
   "fullmetal alchemist": "Hagane no Renkinjutsushi",
@@ -31,7 +31,7 @@ const IN_JAPANESE: Record<string, string> = {
 };
 
 /** The words of a name or a headline. "Titan's" counts as "Titan". */
-const toWords = (text: string): string[] =>
+export const toWords = (text: string): string[] =>
   text
     .normalize("NFKD")
     .replaceAll("×", "x")
@@ -56,14 +56,15 @@ export interface Named<T> {
 export function namesOf(title: string): string[][] {
   const whole = withoutSeason(title);
   const start = whole.split(/:\s|\s[-–—]/)[0] ?? whole;
-  const inJapanese = IN_JAPANESE[toName(start).join(" ")];
-  const all = [toName(whole), toName(start), toWords(inJapanese ?? "")].filter((words) => words.join("").length > 2);
+  const others = [OTHER_NAMES[toName(start).join(" ")] ?? []].flat();
+  const all = [whole, start, ...others].map(toName).filter((words) => words.join("").length > 2);
   return all.filter((words, i) => all.findIndex((other) => other.join(" ") === words.join(" ")) === i);
 }
 
 export const nameAll = <T extends { label: string }>(shows: T[]): Named<T>[] => shows.map((show) => ({ show, names: namesOf(show.label) }));
 
-function mentions(headline: string[], words: string[]): boolean {
+/** Whether a headline, or a longer title, has a name in it. */
+export function mentions(headline: string[], words: string[]): boolean {
   const name = words.join(" ");
   if (name.length < 4 || TOO_ORDINARY.has(name)) return false;
   return headline.some((_, start) =>

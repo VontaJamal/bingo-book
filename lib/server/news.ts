@@ -1,12 +1,16 @@
 import { unstable_cache } from "next/cache";
+import catalog from "../../data/catalog.json";
+import { kindOf } from "../news/kind";
+import { nameAll, showsIn } from "../news/match";
 import { readRss } from "../news/rss";
 import { type Source, SOURCES } from "../news/sources";
-import type { Story } from "../news/story";
+import type { News, Story } from "../news/story";
+import { fetchUpcoming, upcomingIn } from "../news/upcoming";
 
 const FRESH_SECONDS = 15 * 60;
 const WAIT_MS = 8_000;
 const MOST_BYTES = 3_000_000;
-const MOST_PER_SOURCE = 40;
+const MOST_PER_SOURCE = 60;
 const OLDEST_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** A feed's text. Throws when it's over the limit, so no site can fill up the memory. */
@@ -40,11 +44,23 @@ const storiesFrom = (source: Source) =>
     { revalidate: FRESH_SECONDS },
   )();
 
-/** The latest from every source, newest first. A source that never answered is left out. */
-export async function latestNews(): Promise<Story[]> {
-  const answers = await Promise.allSettled(SOURCES.map(storiesFrom));
-  for (const answer of answers) if (answer.status === "rejected") console.error("News:", answer.reason);
+/** Announced anime, asked for a few times a day. */
+const upcoming = unstable_cache(() => fetchUpcoming(AbortSignal.timeout(WAIT_MS * 2)), ["upcoming"], { revalidate: 6 * 60 * 60 });
+
+const WELL_KNOWN = nameAll([...new Set(Object.values(catalog).flatMap(({ anime }) => anime.map(({ title }) => title)))].map((label) => ({ label })));
+
+/** The latest from every source, newest first, of the kinds people come for. A source that never answered is left out. */
+export async function latestNews(): Promise<News[]> {
+  const [announced, ...answers] = await Promise.allSettled([upcoming(), ...SOURCES.map(storiesFrom)]);
+  for (const answer of [announced, ...answers]) if (answer.status === "rejected") console.error("News:", answer.reason);
+  const coming = announced.status === "fulfilled" ? announced.value : [];
   const stories = answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value : []));
-  const byHref = new Map(stories.map((story) => [story.href, story]));
-  return [...byHref.values()].filter(({ at }) => at > Date.now() - OLDEST_MS).sort((a, b) => b.at - a.at);
+  const byHref = new Map(stories.map((story: Story) => [story.href, story]));
+  return [...byHref.values()]
+    .filter(({ at }) => at > Date.now() - OLDEST_MS)
+    .sort((a, b) => b.at - a.at)
+    .flatMap((story) => {
+      const kind = kindOf(story.title);
+      return kind ? { ...story, kind, names: showsIn(story, WELL_KNOWN).map(({ label }) => label), coming: upcomingIn(story, coming) } : [];
+    });
 }
