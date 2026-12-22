@@ -27,7 +27,8 @@
 .spots .art { height: 100%; }
 .spots li:first-child :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .spots li:last-child :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
-.spots .plate { position: absolute; bottom: 20px; left: 18px; display: -webkit-box; max-width: calc(100% - var(--slant) - 36px); padding: 6px 12px 0; border-bottom: 8px solid var(--page); background: var(--page); box-shadow: 0 0 0 4px var(--line); -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 400 clamp(1.0625rem, 1.7vw, 1.625rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+/* One line, so it covers as little of the picture as it can. */
+.spots .plate { position: absolute; bottom: 16px; left: 16px; max-width: calc(100% - var(--slant) - 30px); padding: 4px 11px 6px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(1rem, 1.45vw, 1.375rem)/1.15 Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
 .spots .off { position: absolute; top: 16px; left: calc(var(--slant) + 16px); padding: 5px 12px 6px; transform: skewX(-9deg); background: var(--red); color: #fff; font-size: 1.1875rem; font-weight: 700; opacity: 0; }
 .spots li:first-child .off { left: 16px; }
 .spots button:is(:hover, :focus-visible) .art { --edge: var(--red); }
@@ -44,7 +45,7 @@
 .spots .tease { --edge: #7a7871; }
 .tease .plate { color: #c9c6bc; box-shadow: 0 0 0 4px #7a7871; }
 .tease[data-next] { --edge: var(--line); }
-.tease[data-next] .plate { border-color: var(--line); background: var(--line); box-shadow: 0 0 0 4px var(--page); color: var(--page); }
+.tease[data-next] .plate { background: var(--line); box-shadow: 0 0 0 4px var(--page); color: var(--page); }
 .tease .window { display: block; height: 100%; overflow: hidden; background: #160302; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .tease .roll { display: block; height: 400%; }
 .tease .roll .poster { height: 25%; clip-path: none !important; }
@@ -58,6 +59,8 @@
 .tray label { flex: 0 1 560px; }
 .tray input { width: 100%; height: 48px; padding: 0 16px; background: #fff; color: var(--page); font-size: 1.25rem; font-weight: 600; }
 .tray input::placeholder { color: #5c5a55; }
+.tray input:disabled { background: #1c1c21; }
+.tray input:disabled::placeholder { color: #a9a69e; }
 .tray .steps { display: flex; gap: 8px; }
 .tray .steps .go { min-width: 56px; justify-content: center; padding: 0 12px; }
 .tray ul { --slant: 18px; display: flex; gap: 4px; padding: 14px 24px 8px; overflow-x: auto; overscroll-behavior-x: contain; }
@@ -169,7 +172,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 
 /* Red: a small copy of the page they'd get */
 .yours { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: calc(5vw + 64px) 48px 96px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
-.yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); }
+.yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); line-height: 1.12; }
 .yours > div > p { max-width: 22em; margin: 26px 0 28px; font-size: clamp(1.375rem, 2.1vw, 1.75rem); font-weight: 700; line-height: 1.2; }
 .yours .go:hover { background: var(--page); }
 .card { position: relative; display: grid; gap: 14px; margin: 0; padding: 26px 26px 30px; rotate: 1.5deg; background: var(--page); box-shadow: 0 0 0 4px var(--line), 14px 16px 0 #0b0b0d; }
@@ -177,7 +180,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .card .top { --slant: 2.4vw; --rule: 4px; display: flex; margin-top: 8px; }
 .card .top li { flex: 1 1 0; margin-left: calc(6px - var(--slant)); }
 .card .top li:first-child { margin-left: 0; }
-.card .top .art { height: clamp(170px, 18vw, 270px); }
+.card .top .art { height: clamp(150px, 15vw, 220px); }
 .card .top span.poster { display: block; height: 100%; background: #1c1c21; }
 .tier { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; }
 .tier .tag { display: grid; place-items: center; height: 100%; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 2rem/1 Anton, Impact, sans-serif; }
@@ -213,7 +216,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .spots li:nth-child(odd) { margin-left: 0; }
   .spots li:nth-child(odd) :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .spots li:nth-child(even) :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
-  .spots .plate { bottom: 9px; left: 9px; max-width: calc(100% - var(--slant) - 14px); padding: 3px 7px 0; border-bottom-width: 5px; box-shadow: 0 0 0 3px var(--line); font-size: 1rem; }
+  .spots .plate { bottom: 8px; left: 8px; max-width: calc(100% - var(--slant) - 12px); padding: 2px 7px 4px; box-shadow: 0 0 0 3px var(--line); font-size: 0.9375rem; }
   .spots .off { display: none; }
   .spots canvas { width: 190vw; rotate: -12deg; }
   .tray { margin-top: 10px; }
@@ -245,8 +248,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .hand .art { height: 66vw; }
   .yours { gap: 48px; padding: 72px 14px 64px; }
   .card { margin-right: 10px; padding: 24px 14px 20px; }
-  .card .top { --slant: 5vw; }
-  .card .top .art { height: 36vw; }
+  .card .top { --slant: 3vw; }
+  .card .top .art { height: 31vw; }
   .tier { grid-template-columns: 58px minmax(0, 1fr); }
   .tier li { width: 52px; }
   .tier .art { height: 60px; }

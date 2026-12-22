@@ -30,7 +30,7 @@ export function Tray({ popular, ...rest }: Props) {
       <div className="tools">
         <label>
           <span className="sr-only">Search for an anime</span>
-          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Search any anime" />
+          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={rest.isFull ? "Take one off to swap it" : "Search any anime"} disabled={rest.isFull} />
         </label>
         <div className="steps">
           <Step row={row} way={-1} label="Earlier covers" />

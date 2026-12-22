@@ -90,7 +90,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
                   <span className="tease" data-next={spot === next || undefined} aria-hidden="true">
                     <span className="art"><span className="window">
                       <span className="roll">
-                        {Array.from({ length: ROLL }, (_, i) => popular[spot + i * 4]).map((one) => one && <Poster key={one.id} show={toShow(one)} />)}
+                        {Array.from({ length: ROLL }, (_, i) => popular[spot + i * 4]).map((one, i) => one && <Poster key={one.id} show={toShow(one)} big={i === 0} isLazy />)}
                       </span>
                     </span></span>
                     <span className="plate">{spot === next ? `Pick ${spot + 1} goes here` : `Pick ${spot + 1}`}</span>
