@@ -5,6 +5,8 @@ import { isSame, merge, NOTHING, type Saved } from "../lib/saved-data";
 import { HAS_ACCOUNTS } from "../lib/site";
 import type { ProfileReply, ProfileRequest } from "./api/profile/types";
 import type { AccountReply, SaveRequest } from "./api/saved/types";
+import { rememberList } from "./has-list";
+import { dropPicks } from "./landing/unfinished";
 import { readSaved, whenSaved, write } from "./saved";
 
 /** Whose copy is in this browser, and what the server had when they last matched. */
@@ -164,6 +166,8 @@ export async function signOut(): Promise<boolean> {
     if (!response.ok) throw new Error(`Signing out answered ${response.status}`);
     status = "out";
     write(NOTHING);
+    dropPicks();
+    rememberList(false);
     keep(null);
   });
 }

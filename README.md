@@ -65,6 +65,10 @@ What people save goes through `app/saved.ts`, and nothing else knows where it's 
 
 Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
 
+### The landing page
+
+With accounts on, visitors who aren't signed in and have nothing saved get the landing page at `/`. It's always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
+
 ### Accounts
 
 Without a database, there's no sign-in and everything stays in the browser, starting from `data/anime_list.json`. To turn accounts on:

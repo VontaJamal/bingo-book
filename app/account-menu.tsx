@@ -10,8 +10,13 @@ import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";
 
+interface Props {
+  /** Runs before someone leaves to sign in. */
+  onSignIn?: () => void;
+}
+
 /** The right end of the menu: signing in, or everything about someone's own account. */
-export function AccountMenu() {
+export function AccountMenu({ onSignIn }: Props) {
   const here = usePathname();
   const panel = useRef<HTMLDivElement>(null);
   const { status, isMember, name, email, profile } = useAccount();
@@ -21,7 +26,7 @@ export function AccountMenu() {
   if (!isMember) {
     return (
       <div className="mine">
-        <Link href="/sign-in" aria-current={here === "/sign-in" ? "page" : undefined}><span>Sign in</span></Link>
+        <Link href="/sign-in" onClick={onSignIn} aria-current={here === "/sign-in" ? "page" : undefined}><span>Sign in</span></Link>
       </div>
     );
   }

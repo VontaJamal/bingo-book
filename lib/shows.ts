@@ -43,8 +43,11 @@ export const SHOWS: Show[] = list.anime.map((show) => {
 /** What an anime from the catalog is called on the board, where every name is used once. */
 export const nameOf = (id: number): string => `anime-${id}`;
 
+/** Older covers only come in one size. The ones with a bigger picture have an x at the start of the file name, like bx1535. */
+export const hasLarge = (cover: string): boolean => /\/cover\/medium\/[a-z]x\d/.test(cover);
+
 /** The catalog keeps the bigger picture at the same address, one folder over. */
-export const toLarge = (cover: string): string => cover.replace("/cover/medium/", "/cover/large/");
+export const toLarge = (cover: string): string => (hasLarge(cover) ? cover.replace("/cover/medium/", "/cover/large/") : cover);
 
 /** An anime picked from the catalog, as a show for the board. */
 export const toShow = ({ id, title, cover, color }: Anime): Show => ({
