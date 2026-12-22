@@ -2,10 +2,12 @@
 
 import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
+import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
-import type { Show } from "../../lib/shows";
+import type { Grade } from "../../lib/rankings";
+import { nameOf, type Show } from "../../lib/shows";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
 import { ShowLink } from "../show-link";
@@ -18,10 +20,12 @@ import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
 import { type Point, useDrag } from "./use-drag";
 
-/** How many panels fit side by side, so that each line can be its own strip. */
+const SearchDialog = lazy(async () => ({ default: (await import("../search/search-dialog")).SearchDialog }));
+
+/** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
 function useColumns() {
   const ref = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(8);
+  const [columns, setColumns] = useState<number | null>(null);
   // Before the first paint, because the rows get taller with fewer columns and the page may be about to scroll to one.
   useLayoutEffect(() => {
     const element = ref.current;
@@ -50,8 +54,10 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 };
 
 export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, ungraded, place, undo } = useCollection(listed, start);
+  const { shows, board, ungraded, place, add, undo } = useCollection(listed, start);
   const byName = new Map(shows.map((show) => [show.name, show]));
+  /** The grade someone is adding a show to. */
+  const [adding, setAdding] = useState<Grade | null>(null);
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
   const [fresh] = useState(justGraded);
@@ -85,22 +91,27 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     }
   };
 
+  const addTo = (grade: Grade, picked: { anime: Anime } | { show: Show }) => {
+    if ("show" in picked) return drop(picked.show.name, { grade });
+    const { anime } = picked;
+    moved.current = { name: nameOf(anime.id) };
+    setLast({ text: `${anime.title} got ${print(grade)}.`, undo: add(anime, grade) });
+  };
+
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
   const changes = changesSince(start, board);
 
-  useEffect(() => {
+  // Layout effects run before the page is seen. The others wait for the slash, and what they move would jump.
+  useLayoutEffect(() => {
     if (calm() || !root.current) return;
-    animate(root.current.querySelectorAll(".four .poster"), {
-      scale: [1.25, 1], delay: stagger(110), duration: 700, ease: "outExpo",
-    });
     // The ones that were just graded land one after another.
     const landed = root.current.querySelectorAll("[data-fresh]");
-    if (landed.length > 0) animate(landed, { scale: [1.18, 1], rotate: [-4, 0], delay: stagger(Math.min(70, 900 / landed.length), { start: 250 }), ease: spring({ stiffness: 380, damping: 18 }) });
+    if (landed.length > 0) animate(landed, { scale: [1.18, 1], rotate: [-4, 0], delay: stagger(Math.min(70, 900 / landed.length), { start: 450 }), ease: spring({ stiffness: 380, damping: 18 }) });
   }, [root]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!moved.current) return;
     const { name, at } = moved.current;
     moved.current = null;
@@ -121,21 +132,20 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => () => setJustGraded([]), []);
 
   // Arriving from a show that was just graded: go to it and point it out. After grading several, the page stays at the top.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const name = decodeURIComponent(location.hash.slice(1));
-    if (!name || arrived.current) return;
+    if (!name || arrived.current || columns === null) return;
     const show = root.current?.querySelector(`[data-show="${CSS.escape(name)}"], .new[id="${CSS.escape(name)}"]`);
     if (!show) return;
     arrived.current = true;
-    requestAnimationFrame(() => {
-      show.scrollIntoView({ block: "center" });
-      if (!calm()) animate(show, { scale: [1.2, 1], rotate: [-3, 0], delay: 200, ease: spring({ stiffness: 300, damping: 16 }) });
-    });
-  }, [shows, root]);
+    // Next.js scrolls to the top in this same step, so this goes right after it.
+    queueMicrotask(() => show.scrollIntoView({ block: "center" }));
+    if (!calm()) animate(show, { scale: [1.2, 1], rotate: [-3, 0], delay: 400, ease: spring({ stiffness: 300, damping: 16 }) });
+  }, [shows, root, columns]);
 
   const strips = (row: Show[]) => (
     <div className="strips">
-      {chunk(row, columns).map((line) => (
+      {chunk(row, columns ?? 8).map((line) => (
         <ul key={line[0]?.name}>
           {line.map((show) => (
             <li key={show.name} data-show={show.name} data-lifted={lifted(show)} data-fresh={fresh.includes(show.name) || undefined}>
@@ -145,7 +155,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
               </Link>
             </li>
           ))}
-          {Array.from({ length: columns - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
+          {Array.from({ length: (columns ?? 8) - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
         </ul>
       ))}
     </div>
@@ -173,9 +183,10 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
         </section>
 
         <div className="rows">
+          <p className="hint">Drag a cover to change its grade.</p>
           {ungraded.length > 0 && (
             <section className="row new" id="new" aria-labelledby="not-graded">
-              <h2 id="not-graded">Not graded yet</h2>
+              <div className="tag"><h2 id="not-graded">Not graded yet</h2></div>
               <div>
                 <Link href="/grade" className="go">Grade these</Link>
                 {strips(ungraded)}
@@ -191,7 +202,10 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
               data-over={drag?.over === grade || undefined}
               style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
             >
-              <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
+              <div className="tag">
+                <h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2>
+                <button type="button" aria-label={`Add a show to ${sayGrade(grade)}`} onClick={() => setAdding(grade)}><span aria-hidden="true">+</span> Add</button>
+              </div>
               {strips(find(names))}
             </section>
           ))}
@@ -217,6 +231,11 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
 
       {drag && dragged && (
         <Ghost show={dragged} from={drag.from} pointer={pointer} />
+      )}
+      {adding && (
+        <Suspense fallback={null}>
+          <SearchDialog isOpen grade={adding} onPick={(picked) => addTo(adding, picked)} onClose={() => setAdding(null)} />
+        </Suspense>
       )}
       {asking && (
         <RushmoreDialog

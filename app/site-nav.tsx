@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { calm } from "./board/calm";
+import { SearchButton } from "./search/search-button";
 
 const PAGES = [
   { href: "/", name: "Rankings" },
@@ -37,6 +38,7 @@ export function SiteNav() {
         <button type="button" onClick={() => menu.current?.close()}><span>Close</span></button>
         <nav aria-label="Site">{links}</nav>
       </dialog>
+      <SearchButton />
     </header>
   );
 }
