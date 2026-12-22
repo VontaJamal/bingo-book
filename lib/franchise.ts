@@ -48,7 +48,8 @@ export function nameFranchise(title: string, others: string[]): string {
 /**
  * Follows AniList's links from one anime. Everything linked to it counts, and so does what
  * those continue into. Further out, only anime with the franchise's name do, because a
- * crossover links to the other franchise as well.
+ * crossover links to the other franchise as well. AniList also has a link that says no more
+ * than "other", like the one from Yu-Gi-Oh! 5D's to ZEXAL, so that needs the name too.
  */
 export function gather(id: number, asked: Map<number, LinkedEntry>): { label: string; found: FranchiseEntry[]; unasked: number[] } {
   const start = asked.get(id);
@@ -65,8 +66,10 @@ export function gather(id: number, asked: Map<number, LinkedEntry>): { label: st
       continue;
     }
     for (const { relationType, node } of entry.relations.edges) {
-      if (found.has(node.id) || node.type !== "ANIME" || node.isAdult || !RELATED.has(relationType) || !toFormat(node.format)) continue;
-      const goesOn = relationType === "PREQUEL" || relationType === "SEQUEL" || startsWith(toTitle(node), label);
+      if (found.has(node.id) || node.type !== "ANIME" || node.isAdult || !toFormat(node.format)) continue;
+      const hasName = startsWith(toTitle(node), label);
+      if (!RELATED.has(relationType) && !(relationType === "OTHER" && hasName)) continue;
+      const goesOn = relationType === "PREQUEL" || relationType === "SEQUEL" || hasName;
       if (!goesOn && at !== id) continue;
       found.set(node.id, node);
       if (goesOn) queue.push(node.id);
