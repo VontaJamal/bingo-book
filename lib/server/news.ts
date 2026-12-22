@@ -13,7 +13,7 @@ const OLDEST_MS = 14 * 24 * 60 * 60 * 1000;
 async function download({ name, feed }: Source): Promise<string> {
   const response = await fetch(feed, {
     cache: "no-store", // what's read from it is kept instead, below
-    redirect: "error", // or a feed could send the server anywhere, like to its own network
+    redirect: "manual", // so it counts as a failure, or a feed could send the server anywhere, like to its own network
     signal: AbortSignal.timeout(WAIT_MS),
     headers: { Accept: "application/rss+xml, application/xml;q=0.9", "User-Agent": "Mozilla/5.0 (compatible; NewsReader/1.0)" },
   });

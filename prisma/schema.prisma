@@ -3,6 +3,8 @@ generator client {
   output              = "../generated/prisma"
   moduleFormat        = "esm"
   importFileExtension = ""
+  // Cloudflare only runs WebAssembly that comes as a file of its own. Node takes that too.
+  runtime             = "workerd"
 }
 
 datasource db {

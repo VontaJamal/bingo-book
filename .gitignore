@@ -7,3 +7,8 @@ next-env.d.ts
 .DS_Store
 generated/
 !.env.example
+
+# Cloudflare
+.open-next/
+.wrangler/
+.dev.vars*

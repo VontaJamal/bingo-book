@@ -28,8 +28,15 @@ const HEADERS = {
 };
 
 const config: NextConfig = {
-  env: { HAS_ACCOUNTS: process.env.DATABASE_URL ? "yes" : "no" },
+  // A host that keeps its secrets out of the build says so with HAS_ACCOUNTS=yes.
+  env: { HAS_ACCOUNTS: process.env.HAS_ACCOUNTS ?? (process.env.DATABASE_URL ? "yes" : "no") },
   poweredByHeader: false,
+  // Tools for building, which the running site never opens. Cloudflare has a limit on the size of a site.
+  outputFileTracingExcludes: {
+    "**": ["prisma", "@prisma/{dev,engines,fetch-engine,get-platform,studio-core,config}", "@electric-sql", "@opennextjs", "@cloudflare", "cloudflare", "wrangler", "workerd", "miniflare", "@rolldown", "esbuild", "@esbuild", "typescript", "vitest", "vite"]
+      .map((name) => `node_modules/${name}/**`)
+      .concat("node_modules/@prisma/client/runtime/*.{mysql,sqlite,sqlserver,cockroachdb}.*"),
+  },
   // Pictures in the news are fetched and made smaller by this site, so the policy above doesn't have to let
   // the news sites in, and they don't learn who's reading. Only their own picture folders are allowed.
   images: {
