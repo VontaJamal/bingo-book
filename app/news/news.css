@@ -26,11 +26,7 @@
 .story:has(.peek-cover) { z-index: 3; }
 
 .story .kind { margin-bottom: 5px; color: var(--color-sun); font: 400 1.0625rem/1 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
-.story .also, .story .because { margin-top: 3px; color: #b3b1aa; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
-.story .because { color: var(--color-paper); }
-/* No underlines here. The weight sets a link apart, and pointing at it or tabbing to it turns it yellow. */
-.story .also a { position: relative; z-index: 2; color: var(--color-paper); font-weight: 700; }
-.story .also a:is(:hover, :focus-visible) { color: var(--color-sun); }
+.story .because { margin-top: 3px; color: var(--color-paper); font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 .story .about:has(a:is(:hover, :focus-visible)) { background: var(--color-paper); }
 .story .watch { position: relative; z-index: 2; align-self: flex-start; margin-top: 12px; }
 
