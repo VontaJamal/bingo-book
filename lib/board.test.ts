@@ -80,6 +80,11 @@ describe("restore", () => {
     expect(restore(board, { four: board.four, grades: { Baki: "D" }, was: { Baki: "F" } }).was).toEqual({ Baki: "F" });
   });
 
+  it("reads an F with a plus or minus as F", () => {
+    const saved = { four: board.four, grades: { Baki: "F+", Bleach: "F" }, was: { Bleach: "F+" } };
+    expect(restore(board, saved)).toEqual({ four: board.four, grades: { Baki: "F", Bleach: "F" }, was: { Baki: "C" } });
+  });
+
   it.each([null, {}, { four: ["One"] }, { four: ["One", "One", "Two", "Three"] }, { four: ["One", "Two", "Three", "Gone"] }])(
     "ignores a broken save: %j",
     (saved) => expect(restore(board, saved)).toEqual(board),

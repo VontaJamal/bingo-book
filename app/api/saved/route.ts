@@ -1,6 +1,6 @@
 import list from "../../../data/anime_list.json";
 import { toBoard } from "../../../lib/board";
-import { NOTHING, type Saved, toSaved, whatChanged } from "../../../lib/saved-data";
+import { fromRow, NOTHING, toSaved, whatChanged } from "../../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 import type { AccountReply, SaveRequest } from "./types";
 
@@ -25,7 +25,7 @@ async function answer({ user, isOwner, db }: Opened, status = 200) {
   const reply: AccountReply = {
     user: { id: user.id, name: user.name, email: user.email },
     isOwner,
-    saved: row ? { board: row.board, seen: row.seen, watch: row.watch } as unknown as Saved : NOTHING,
+    saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),
   };
@@ -74,7 +74,7 @@ export async function PUT(request: Request) {
     const row = await tx.collection.findUnique({ where: { userId } });
     const { count } = await tx.collection.updateMany({ where: { userId, version }, data: { ...columns, version: version + 1 } });
     if (count === 0 || !row) return false;
-    const before = { board: row.board, seen: row.seen, watch: row.watch } as unknown as Saved;
+    const before = fromRow(row);
     await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });
     return true;
   });

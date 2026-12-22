@@ -2,7 +2,7 @@ import type { ProfileReply, ProfileRequest } from "../../app/api/profile/types";
 import type { Lately } from "../../app/profile/parts";
 import { EMPTY } from "../board";
 import { toHandle } from "../handle";
-import { NOTHING, type Saved } from "../saved-data";
+import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
@@ -41,7 +41,7 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   if (!user) return null;
   if (user.isPrivate && user.id !== viewerId) return "private" as const;
 
-  const saved = (user.collection ?? NOTHING) as unknown as Saved;
+  const saved = user.collection ? fromRow(user.collection) : NOTHING;
   return {
     name: user.name,
     isMine: user.id === viewerId,

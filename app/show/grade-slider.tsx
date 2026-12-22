@@ -35,7 +35,7 @@ export function GradeSlider({ grade, old, onSlide }: Props) {
         type="range"
         min={0}
         max={LAST}
-        value={grade ? SCALE.indexOf(grade) : LAST / 2}
+        value={grade ? SCALE.indexOf(grade) : Math.ceil(LAST / 2)}
         onChange={slide}
         onClick={slide} // a click right where the handle waits changes nothing, but it still picks
         aria-label="Grade"
