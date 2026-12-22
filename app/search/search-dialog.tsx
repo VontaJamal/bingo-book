@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { Anime, SavedCategory } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
-import { search } from "../../lib/search";
+import { exactFirst, matches } from "../../lib/search";
 import { type Show, SHOWS, START } from "../../lib/shows";
 import { remember } from "../anime/known";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -52,7 +52,7 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
   const [typed, setTyped] = useState("");
   const text = typed.trim();
   const asked = useDebounced(text, 300);
-  const { shows, board, ranked } = useCollection(SHOWS, START);
+  const { shows, board, find, ranked } = useCollection(SHOWS, START);
   const hasSaved = useSavedShows();
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
@@ -66,15 +66,16 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
 
   const { mine, others } = useMemo(() => {
     for (const one of answer) loaded.set(one.id, one);
-    const mine = text ? search(shows, text, ({ label }) => label).slice(0, MINE) : [];
-    const known = new Set(mine.map(({ id }) => id));
-    const names = search([...loaded.values()], text, ({ title }) => title);
-    // The catalog also finds titles in other languages, which don't match by name.
-    const found = text ? [...names, ...(asked === text ? answer : [])] : answer;
-    const others = [...new Map(found.map((one) => [one.id, one])).values()]
-      .filter(({ id }) => !known.has(id) && !(onPick && ranked(id)))
-      .slice(0, OTHERS);
-    return { mine, others };
+    if (!text) return { mine: [], others: answer.filter(({ id }) => !(onPick && ranked(id))).slice(0, OTHERS) };
+    // The catalog knows titles in every language and which show is the most popular, so its answer goes first.
+    const names = [...loaded.values()].filter(({ title }) => matches(title, text));
+    const found = new Map([...(asked === text ? answer : []), ...names].map((one) => [one.id, one]));
+    const own = ({ id }: Anime) => find(id) ?? (onPick && ranked(id));
+    const mine = new Set([...shows.filter(({ label }) => matches(label, text)), ...[...found.values()].flatMap((one) => own(one) ?? [])]);
+    return {
+      mine: exactFirst([...mine], text, ({ label }) => label).slice(0, MINE),
+      others: exactFirst([...found.values()].filter((one) => !own(one)), text, ({ title }) => title).slice(0, OTHERS),
+    };
   }, [text, asked, answer, shows, board, hasSaved]);
 
   const close = () => dialog.current?.close();

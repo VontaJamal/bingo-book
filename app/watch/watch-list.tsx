@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Show } from "../../lib/shows";
-import { GRID } from "../browse/browser";
+import { GRID } from "../browse/blanks";
 import { FindTile } from "../browse/tiles";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";

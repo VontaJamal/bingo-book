@@ -42,10 +42,13 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   if (user.isPrivate && user.id !== viewerId) return "private" as const;
 
   const saved = user.collection ? fromRow(user.collection) : NOTHING;
+  const { shows, board } = isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved);
+  const { out: _, ...inPublic } = board;
   return {
     name: user.name,
     isMine: user.id === viewerId,
-    ...(isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved)),
+    shows,
+    board: inPublic,
     // Field by field, so nothing that's added for its owner ends up in public.
     watch: saved.watch.map(({ id, title, cover, color, year, isSequel }) => ({ id, title, cover, color, year, isSequel })).reverse(),
     lately: await latelyOf(user.id),

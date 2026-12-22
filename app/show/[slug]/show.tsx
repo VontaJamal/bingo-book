@@ -7,8 +7,10 @@ import { fetchSynopsis } from "../../../lib/catalog";
 import type { Show } from "../../../lib/shows";
 import { useAccount } from "../../account";
 import { useCollection } from "../../collection";
+import { UndoBar } from "../../undo-bar";
 import { Details } from "../details";
 import { GradeControl, RareActions } from "../grade-control";
+import { useTakeOff } from "../use-take-off";
 
 function useSynopsis(id: number | undefined) {
   const [synopsis, setSynopsis] = useState<string | null>(null);
@@ -32,7 +34,9 @@ interface Props {
 }
 
 export function ShowPage({ slug, show, facts, listed, start }: Props) {
-  const { shows, board, place, stand, hasList } = useCollection(listed, start);
+  const collection = useCollection(listed, start);
+  const { shows, board, place, stand, hasList } = collection;
+  const { bar, takeOut, takeDown } = useTakeOff(collection);
   const synopsis = useSynopsis(show.id ?? undefined);
   const router = useRouter();
   const { status } = useAccount();
@@ -41,12 +45,15 @@ export function ShowPage({ slug, show, facts, listed, start }: Props) {
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);
-  const grading = { show, shows, board, place, stand };
+  const grading = { show, shows, board, place, stand, onTakeDown: () => takeDown(show) };
 
   if (!hasList) return <main className="manga" />;
   return (
-    <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} shows={shows} board={board} from={slug} foot={<RareActions {...grading} />}>
+    <>
+    <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} shows={shows} board={board} from={slug} foot={<RareActions {...grading} onForget={() => takeOut(show)} />}>
       <GradeControl {...grading} />
     </Details>
+    <UndoBar {...bar} />
+    </>
   );
 }
