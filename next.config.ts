@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SOURCES } from "./lib/news/sources";
 
 const isLive = process.env.NODE_ENV === "production";
 
@@ -29,6 +30,13 @@ const HEADERS = {
 const config: NextConfig = {
   env: { HAS_ACCOUNTS: process.env.DATABASE_URL ? "yes" : "no" },
   poweredByHeader: false,
+  // Pictures in the news are fetched and made smaller by this site, so the policy above doesn't have to let
+  // the news sites in, and they don't learn who's reading. Only their own picture folders are allowed.
+  images: {
+    remotePatterns: SOURCES.flatMap(({ pictures }) => pictures.map(({ host, folder = "/" }) => ({ protocol: "https" as const, hostname: host, port: "", pathname: `${folder}**` }))),
+    maximumRedirects: 0,
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   headers: async () => [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }],
   // Its button sits on top of the page. Errors still show.
   devIndicators: false,

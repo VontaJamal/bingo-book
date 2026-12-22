@@ -55,6 +55,7 @@ The pages:
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
 - `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
+- `/news`: the latest anime news, with stories about your own shows marked. Every story opens on the site that wrote it.
 - `/watch`: what you want to watch.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
@@ -68,6 +69,10 @@ Changes are saved in the browser, and in someone's account once they sign in. Pi
 ### The landing page
 
 With accounts on, visitors who aren't signed in and have nothing saved get the landing page at `/`. It's always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
+
+### News
+
+The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once every 15 minutes, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down.
 
 ### Accounts
 

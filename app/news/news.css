@@ -1,0 +1,50 @@
+/* The whole card opens the story. Links inside it stay on top. */
+.story { position: relative; container-type: inline-size; min-width: 0; }
+.story h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.12; text-wrap: pretty; overflow-wrap: break-word; }
+.story h2 a::after { position: absolute; z-index: 1; inset: 0; content: ""; }
+.story h2 a:focus-visible { outline: none; }
+.story:has(h2 a:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 6px; }
+.story:hover h2 a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.story:has(.about:hover) h2 a { text-decoration: none; }
+
+/* 16 by 9, or taller when a longer card stands next to it. */
+.story:not([data-lead], [data-plain]) { display: flex; flex-direction: column; }
+.story .cover-box { flex: 1 0 auto; aspect-ratio: 16 / 9; }
+.story .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; background: #1b1b20; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
+.story .words { padding-top: 12px; }
+.story .summary { margin-top: 10px; color: #d5d3cc; font-size: 1.1875rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.story:not([data-lead]) .summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.story .from { margin-top: 8px; color: #b3b1aa; font-size: 1.125rem; font-weight: 600; line-height: 1.25; }
+.story .from strong { margin-right: 6px; color: var(--color-paper); font-weight: 700; }
+/* A tag on the card's top edge. It isn't known until the page runs, so it can't take room from anything. */
+.story .about { position: absolute; z-index: 2; top: -15px; left: 14px; max-width: calc(100% - 50px); padding: 3px 14px 4px 12px; background: var(--color-sun); color: var(--color-page-dark); font-size: 1.125rem; font-weight: 700; line-height: 1.3; rotate: -1.5deg; }
+.story:has(.peek-cover) { z-index: 3; }
+.story .about a { text-decoration: underline; text-underline-offset: 3px; }
+.story .about a:hover { text-decoration-thickness: 3px; }
+
+.stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 38px 28px; margin-top: 44px; }
+
+/* Without a picture, the headline takes the picture's place. The panel is behind the words, so it can't cut off the focus ring. */
+.story[data-plain] { display: flex; padding: 26px 34px 24px 22px; isolation: isolate; }
+.story[data-plain]::before, .story[data-plain]::after { position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); content: ""; }
+.story[data-plain]::before { background: var(--color-paper); transition: background-color 0.1s; }
+.story[data-plain]::after { inset: 3px; background: #17171b; }
+.story[data-plain]:hover::before { background: #e8160c; }
+.story[data-plain] .words { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0; }
+.story[data-plain] h2 { font-size: 1.75rem; }
+.story[data-plain] .from { margin-top: auto; padding-top: 16px; }
+
+/* The big one: the picture on one side when there's room for it. */
+.story[data-lead] { margin-top: 24px; }
+.story[data-lead] h2 { font-size: clamp(1.875rem, 5cqi, 3.5rem); line-height: 1.04; text-wrap: balance; }
+.story[data-lead] .summary { font-size: 1.375rem; }
+.story[data-lead] .from { font-size: 1.25rem; }
+@media (min-width: 900px) {
+  .story[data-lead]:not([data-plain]) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; }
+  .story[data-lead] .cover-box { max-height: 62vh; width: 100%; }
+  .story[data-lead] .cover-box img { clip-path: polygon(0 0, 100% 0, calc(100% - 64px) 100%, 0 100%); }
+  .story[data-lead] .words { padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .story[data-plain]::before { transition: none; } }
+@media (forced-colors: active) { .story[data-plain] { border: 2px solid; } }
