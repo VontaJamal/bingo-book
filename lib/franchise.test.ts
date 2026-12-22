@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { gather, isFranchise, type LinkedEntry, nameFranchise } from "./franchise";
+
+type Link = [relationType: string, id: number];
+const TITLES: Record<number, string> = {
+  1: "Bleach", 2: "BLEACH: Thousand-Year Blood War", 3: "BLEACH: Thousand-Year Blood War - The Separation",
+  4: "Bleach the Movie: Fade to Black", 5: "Jump Festa Crossover", 6: "One Piece", 7: "Burn the Witch", 8: "Naruto",
+};
+const node = (id: number, format = "TV") => ({
+  id, type: "ANIME", format, isAdult: false,
+  title: { english: TITLES[id] ?? `Show ${id}`, romaji: null },
+  startDate: { year: 2000 + id },
+  coverImage: { large: "", extraLarge: "", color: null },
+});
+const entry = (id: number, ...links: Link[]): LinkedEntry => ({
+  ...node(id),
+  relations: { edges: links.map(([relationType, to]) => ({ relationType, node: node(to) })) },
+});
+const ids = (id: number, ...entries: LinkedEntry[]) =>
+  gather(id, new Map(entries.map((one) => [one.id, one]))).found.map((one) => one.id).sort();
+
+describe("gather", () => {
+  const bleach = entry(1, ["SEQUEL", 2], ["SIDE_STORY", 4], ["SPIN_OFF", 7], ["SIDE_STORY", 5], ["CHARACTER", 8]);
+  const war = entry(2, ["PREQUEL", 1], ["SEQUEL", 3]);
+  const crossover = entry(5, ["PARENT", 6], ["PARENT", 1]);
+
+  it("follows sequels and keeps spinoffs", () => {
+    expect(ids(1, bleach, war)).toEqual([1, 2, 3, 4, 5, 7]);
+  });
+
+  it("asks about what it hasn't followed yet", () => {
+    expect(gather(1, new Map()).unasked).toEqual([1]);
+    expect(gather(1, new Map([[1, bleach]])).unasked.sort()).toEqual([2, 4]);
+  });
+
+  it("doesn't walk through a crossover into another franchise", () => {
+    expect(ids(1, bleach, war, crossover)).not.toContain(6);
+  });
+
+  it("finds the first show from a later one", () => {
+    const found = gather(3, new Map([[3, entry(3, ["PREQUEL", 2])], [2, war], [1, bleach]]));
+    expect(found.label).toBe("Bleach");
+    expect(found.found.map(({ id }) => id)).toContain(4);
+  });
+});
+
+describe("nameFranchise", () => {
+  it.each([
+    ["Naruto: Shippuden", ["Naruto"], "Naruto"],
+    ["Dragon Ball Z", ["Dragon Ball", "Dragon Ball GT"], "Dragon Ball"],
+    ["Code Geass: Lelouch of the Rebellion", [], "Code Geass"],
+    ["Hunter x Hunter (2011)", [], "Hunter x Hunter"],
+    ["Attack on Titan Season 2", [], "Attack on Titan"],
+    ["Yu-Gi-Oh!", ["Yu-Gi-Oh! GX"], "Yu-Gi-Oh!"],
+  ])("%s", (title, others, name) => {
+    expect(nameFranchise(title, others)).toBe(name);
+  });
+});
+
+it("needs more than a special to be a franchise", () => {
+  const part = (id: number, format: string) => ({ id, title: "", year: null, format, cover: { id, title: "", large: "", extraLarge: "", color: null } });
+  expect(isFranchise({ label: "", parts: [part(1, "TV series"), part(2, "Special")] }, 1)).toBe(false);
+  expect(isFranchise({ label: "", parts: [part(1, "TV series"), part(2, "Movie")] }, 1)).toBe(true);
+});

@@ -50,7 +50,7 @@ npm run build
 
 The pages:
 
-- `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. Shows without a grade yet wait at the top.
+- `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. A show going on Mt. Rushmore can stand for its whole franchise, with the cover you pick. Shows without a grade yet wait at the top.
 - `/pick`: add shows you've seen, by category or by name. The ones you've graded aren't here.
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
 - `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.

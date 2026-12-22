@@ -1,19 +1,20 @@
 import { animate } from "animejs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Board, Drop } from "../../lib/board";
+import type { Board, Drop, Whole } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
-import { SwapDialog } from "../board/swap-dialog";
+import { RushmoreDialog } from "../board/rushmore-dialog";
 import { GradeSlider } from "./grade-slider";
 
 interface Props {
   show: Show;
   board: Board;
   place: (name: string, to: Drop) => void;
+  stand: (name: string, as: Whole | null) => void;
   /** Only for anime picked from the catalog. The shows on the list stay on it. */
   onForget?: () => void;
 }
@@ -22,7 +23,7 @@ interface Props {
  * A show's grade. It stays put until someone asks to change it, and nothing is
  * saved until they say so. An anime without a grade starts out asking for one.
  */
-export function GradeControl({ show, board, place, onForget }: Props) {
+export function GradeControl({ show, board, place, stand, onForget }: Props) {
   const saved = board.grades[show.name];
   const was = board.was[show.name];
   const [isChanging, setIsChanging] = useState(false);
@@ -41,7 +42,7 @@ export function GradeControl({ show, board, place, onForget }: Props) {
     if (isChanging) choose.current?.scrollIntoView({ block: "nearest" });
   }, [isChanging]);
 
-  if (board.four.includes(show.name)) return <p className="on-four">On Mt. Rushmore</p>;
+  if (board.four.includes(show.name)) return <OnRushmore show={show} board={board} stand={stand} />;
 
   const isOpen = isChanging || !saved;
   const grade = (isOpen && picked) || saved;
@@ -88,21 +89,45 @@ export function GradeControl({ show, board, place, onForget }: Props) {
   );
 }
 
+/** What a show on Mt. Rushmore is there for, and a way to change that. */
+function OnRushmore({ show, board, stand }: Pick<Props, "show" | "board" | "stand">) {
+  const [asking, setAsking] = useState(false);
+  const whole = board.whole?.[show.name];
+  const isWhole = whole || show.id === null;
+  return (
+    <>
+      <p className="on-four">On Mt. Rushmore</p>
+      <p className="where">
+        {isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
+        <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>
+      </p>
+      {asking && <RushmoreDialog show={show} four={[]} whole={whole} onStand={(as) => stand(show.name, as)} onClose={() => setAsking(false)} />}
+    </>
+  );
+}
+
 /** What hardly ever gets used, as small links at the end of the page. */
 export function RareActions({ show, shows, board, place, onForget }: Props & { shows: Show[] }) {
   const [asking, setAsking] = useState(false);
+  const [justUp, setJustUp] = useState(false);
+  if (justUp && board.four.includes(show.name)) {
+    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/">See it there</Link></p></div>;
+  }
   if (!board.grades[show.name]) return null;
   return (
     <>
       <div className="foot">
-        <button type="button" className="quiet" onClick={() => (board.four.length < 4 ? place(show.name, { four: board.four.length }) : setAsking(true))}>Put it on Mt. Rushmore</button>
+        <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
         {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
       </div>
       {asking && (
-        <SwapDialog
+        <RushmoreDialog
           show={show}
           four={board.four.flatMap((name) => shows.find((other) => other.name === name) ?? [])}
-          onSwap={(four) => place(show.name, { four })}
+          onSwap={(four, as) => {
+            place(show.name, { four, as });
+            setJustUp(true);
+          }}
           onClose={() => setAsking(false)}
         />
       )}

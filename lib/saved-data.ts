@@ -62,17 +62,33 @@ const isGrades = (value: unknown) =>
   Object.keys(value).length <= MOST_ANIME &&
   Object.entries(value).every(([name, grade]) => isShort(name) && (GRADES as readonly unknown[]).includes(grade));
 
+const isAddress = (value: unknown): value is string => isShort(value) && value.startsWith("https://");
+const isCover = (value: unknown) =>
+  isObject(value) && Number.isSafeInteger(value.id) && isShort(value.title) &&
+  isAddress(value.large) && isAddress(value.extraLarge) && (value.color == null || isShort(value.color));
+
+/** What the shows on Mt. Rushmore stand for. */
+const isWholes = (value: unknown) =>
+  isObject(value) &&
+  Object.keys(value).length <= MOST_ANIME &&
+  Object.entries(value).every(
+    ([name, whole]) =>
+      isShort(name) && isObject(whole) && isShort(whole.label) &&
+      Array.isArray(whole.ids) && whole.ids.length <= MOST_ANIME && whole.ids.every(Number.isSafeInteger) &&
+      (whole.cover === null || isCover(whole.cover)),
+  );
+
 const isBoard = (value: unknown): value is Board =>
   isObject(value) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
-  isGrades(value.grades) && isGrades(value.was ?? {});
+  isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {});
 
 /** Other fields are kept as they are, so an entry can grow without changing this. */
 const isAnimeList = (value: unknown): value is Anime[] =>
   isListOfIds(value) &&
   value.length <= MOST_ANIME &&
   (value as unknown as Record<string, unknown>[]).every(
-    ({ id, title, cover }) => Number.isSafeInteger(id) && isShort(title) && isShort(cover) && cover.startsWith("https://"),
+    ({ id, title, cover }) => Number.isSafeInteger(id) && isShort(title) && isAddress(cover),
   );
 
 /** Reads what a browser sent, or null when it isn't something the site would save. */

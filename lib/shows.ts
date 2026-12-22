@@ -1,11 +1,13 @@
 import list from "../data/anime_list.json";
 import covers from "../data/covers.json";
 import facts from "../data/shows.json";
-import { type Board, type BoardShow, type Cover, type ShowFacts, toBoard, toSlug } from "./board";
+import { type Board, type BoardShow, type Cover, restore, type ShowFacts, toBoard, toSlug } from "./board";
 import type { Anime } from "./catalog";
 import { checked } from "./rankings";
 
 export interface Show extends BoardShow {
+  /** Its catalog id. Null for the franchises on the list, which are many anime. */
+  id: number | null;
   /** The address of its page. */
   href: string;
   /** A whole franchise, not one series: every show and film counts. */
@@ -27,6 +29,7 @@ export const SHOWS: Show[] = list.anime.map((show) => {
   return {
     name: show.name,
     label,
+    id: label === show.name ? (COVERS[show.name]?.id ?? null) : null,
     href: `/show/${toSlug(show.name)}`,
     isFranchise: label !== show.name,
     includes: label === show.name ? [] : related,
@@ -40,19 +43,34 @@ export const SHOWS: Show[] = list.anime.map((show) => {
 /** What an anime from the catalog is called on the board, where every name is used once. */
 export const nameOf = (id: number): string => `anime-${id}`;
 
+/** The catalog keeps the bigger picture at the same address, one folder over. */
+export const toLarge = (cover: string): string => cover.replace("/cover/medium/", "/cover/large/");
+
 /** An anime picked from the catalog, as a show for the board. */
 export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   name: nameOf(id),
   label: title,
+  id,
   href: `/anime?id=${id}`,
   isFranchise: false,
   includes: [],
   related: [],
-  // The catalog keeps the bigger picture at the same address, one folder over.
-  cover: { id, title, large: cover, extraLarge: cover.replace("/cover/medium/", "/cover/large/"), color },
+  cover: { id, title, large: cover, extraLarge: toLarge(cover), color },
   note: null,
   studio: null,
 });
 
 export const factsFor = (name: string): ShowFacts | null => FACTS[name] ?? null;
 export const START: Board = toBoard(checked(list));
+
+/** Everything someone has, from what they saved. Shows that stand for a franchise carry its name and cover. */
+export function collect(listed: Show[], start: Board, saved: { board: unknown; seen: Anime[] }): { shows: Show[]; board: Board } {
+  const onList = new Set(listed.map(({ id }) => id));
+  const added = saved.seen.filter(({ id }) => !onList.has(id));
+  const board = restore(start, saved.board, added.map(({ id }) => nameOf(id)));
+  const shows = [...listed, ...added.map(toShow)].map((show) => {
+    const whole = board.whole?.[show.name];
+    return whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
+  });
+  return { shows, board };
+}

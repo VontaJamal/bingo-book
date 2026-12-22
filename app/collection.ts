@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { type Board, type Drop, EMPTY, move, restore } from "../lib/board";
+import { type Board, type Drop, EMPTY, move, standFor, type Whole } from "../lib/board";
 import type { Anime } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
-import { nameOf, type Show, toShow } from "../lib/shows";
+import { collect, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
 import { useAccount } from "./account";
 import { save, useSaved } from "./saved";
@@ -27,21 +27,10 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   const start = hasList ? ownersBoard : EMPTY;
   const { board: savedBoard, seen, watch } = useSaved();
 
-  const { shows, board } = useMemo(() => {
-    const onList = new Set(listed.filter((show) => !show.isFranchise).map((show) => show.cover?.id));
-    const added = seen.filter(({ id }) => !onList.has(id));
-    const shows = [...listed, ...added.map(toShow)];
-    return { shows, board: restore(start, savedBoard, added.map(({ id }) => nameOf(id))) };
-  }, [listed, start, seen, savedBoard]);
+  const { shows, board } = useMemo(() => collect(listed, start, { board: savedBoard, seen }), [listed, start, seen, savedBoard]);
 
-  const byId = useMemo(
-    () => new Map(shows.filter((show) => show.cover && !show.isFranchise).map((show) => [show.cover?.id, show])),
-    [shows],
-  );
-  const franchises = useMemo(
-    () => new Map(listed.flatMap((show) => show.includes.map((id) => [id, show] as const))),
-    [listed],
-  );
+  const byId = useMemo(() => new Map(shows.flatMap((show) => (show.id === null ? [] : [[show.id, show] as const]))), [shows]);
+  const franchises = useMemo(() => new Map(shows.flatMap((show) => show.includes.map((id) => [id, show] as const))), [shows]);
   const isRanked = (name: string) => name in board.grades || board.four.includes(name);
 
   return {
@@ -63,6 +52,8 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     /** Everything with a grade or on Mt. Rushmore. */
     rankedShows: shows.filter(({ name }) => isRanked(name)),
     place: (name: string, to: Drop) => save({ board: move(board, name, to) }),
+    /** Says whether a show on Mt. Rushmore is there for its whole franchise, or, with null, just for itself. */
+    stand: (name: string, as: Whole | null) => save({ board: standFor(board, name, as) }),
     /** A first grade, or a correction to it, so there's no older grade to go back to. */
     firstGrade(name: string, grade: Grade) {
       const { [name]: _, ...grades } = board.grades;

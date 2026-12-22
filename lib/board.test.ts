@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, move, restore, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, move, restore, standFor, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -107,4 +107,31 @@ it("lists every change since the start, best first", () => {
     { name: "Baki", from: "C", to: "A" },
   ]);
   expect(changesSince(board, board)).toEqual([]);
+});
+
+describe("a franchise on Mt. Rushmore", () => {
+  const whole = { label: "Bleach", ids: [269, 116674], cover: null };
+  const up = move(board, "Bleach", { four: 1, as: whole });
+
+  it("goes up as the whole franchise, and comes down as one show", () => {
+    expect(up.whole).toEqual({ Bleach: whole });
+    expect(move(up, "Two", { four: 1 })).toMatchObject({ four: board.four, grades: { Bleach: "S" } });
+    expect(move(up, "Two", { four: 1 })).not.toHaveProperty("whole");
+  });
+
+  it("keeps that when the four trade places", () => {
+    expect(move(up, "Bleach", { four: 3 }).whole).toEqual({ Bleach: whole });
+  });
+
+  it("can change to just the one anime, and only counts up there", () => {
+    expect(move({ ...board, four: ["One"] }, "Bleach", { four: 1, as: whole }).whole).toEqual({ Bleach: whole });
+    expect(standFor(up, "Bleach", null)).not.toHaveProperty("whole");
+    expect(standFor(up, "Baki", whole).whole).toEqual({ Bleach: whole });
+  });
+
+  it("is still there after a save, unless it makes no sense", () => {
+    const saved = JSON.parse(JSON.stringify(up));
+    expect(restore(board, saved).whole).toEqual({ Bleach: whole });
+    expect(restore(board, { ...saved, whole: { Bleach: "yes", Baki: whole } })).not.toHaveProperty("whole");
+  });
 });

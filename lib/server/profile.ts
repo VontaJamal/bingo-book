@@ -1,9 +1,9 @@
 import type { ProfileReply, ProfileRequest } from "../../app/api/profile/types";
 import type { Lately } from "../../app/profile/parts";
-import { EMPTY, restore } from "../board";
+import { EMPTY } from "../board";
 import { toHandle } from "../handle";
 import { NOTHING, type Saved } from "../saved-data";
-import { nameOf, SHOWS, START, toShow } from "../shows";
+import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
 
@@ -42,14 +42,10 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   if (user.isPrivate && user.id !== viewerId) return "private" as const;
 
   const saved = (user.collection ?? NOTHING) as unknown as Saved;
-  const listed = isOwner(user) ? SHOWS : [];
-  const onList = new Set(listed.filter((show) => !show.isFranchise).map((show) => show.cover?.id));
-  const added = saved.seen.filter(({ id }) => !onList.has(id));
   return {
     name: user.name,
     isMine: user.id === viewerId,
-    shows: [...listed, ...added.map(toShow)],
-    board: restore(isOwner(user) ? START : EMPTY, saved.board, added.map(({ id }) => nameOf(id))),
+    ...(isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved)),
     watch: [...saved.watch].reverse(),
     lately: await latelyOf(user.id),
   };

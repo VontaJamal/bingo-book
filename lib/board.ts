@@ -16,12 +16,23 @@ export interface BoardShow {
   cover: Cover | null;
 }
 
+/** A show that stands for its whole franchise on Mt. Rushmore. */
+export interface Whole {
+  /** "Naruto", even when the show is "Naruto: Shippuden". */
+  label: string;
+  /** Catalog ids of everything that counts. */
+  ids: number[];
+  cover: Cover | null;
+}
+
 export interface Board {
   /** Mt. Rushmore, which has room left until four shows are on it. */
   four: string[];
   grades: Record<string, Grade>;
   /** The grade a show had before its last change, so there's always a way back. */
   was: Record<string, Grade>;
+  /** Names on Mt. Rushmore that stand for a franchise. The others are one anime. */
+  whole?: Record<string, Whole>;
 }
 
 /** What a show's own page says about it. `npm run shows` writes these. */
@@ -40,7 +51,8 @@ export interface ShowFacts {
 export const toSlug = (name: string): string =>
   name.replace(" (franchise)", "").toLowerCase().replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export type Drop = { four: number } | { grade: Grade };
+/** `as` says what the show stands for up there: a franchise, or just itself when it's left out. */
+export type Drop = { four: number; as?: Whole | null } | { grade: Grade };
 
 /** Where everyone starts who doesn't have a list yet. */
 export const EMPTY: Board = { four: [], grades: {}, was: {} };
@@ -52,6 +64,13 @@ export const toBoard = (list: AnimeList): Board => ({
   ),
   was: {},
 });
+
+/** Changes what a show on Mt. Rushmore stands for. Null means just that anime. */
+export function standFor({ whole, ...board }: Board, name: string, as: Whole | null): Board {
+  const { [name]: _, ...others } = whole ?? {};
+  const next = as && board.four.includes(name) ? { ...others, [name]: as } : others;
+  return Object.keys(next).length > 0 ? { ...board, whole: next } : board;
+}
 
 /**
  * Moves a show. Dropping on a taken Rushmore spot swaps the two when both are
@@ -75,7 +94,7 @@ export function move(board: Board, name: string, to: Drop): Board {
   if (replaced === undefined) {
     if (from >= 0 || board.four.length >= 4) return board;
     const { [name]: _, ...grades } = board.grades;
-    return { ...board, four: [...board.four, name], grades };
+    return standFor({ ...board, four: [...board.four, name], grades }, name, to.as ?? null);
   }
   if (replaced === name) return board;
 
@@ -86,7 +105,7 @@ export function move(board: Board, name: string, to: Drop): Board {
     return { ...board, four };
   }
   const { [name]: _, ...grades } = board.grades;
-  return { ...board, four, grades: { ...grades, [replaced]: "S" } };
+  return standFor(standFor({ ...board, four, grades: { ...grades, [replaced]: "S" } }, replaced, null), name, to.as ?? null);
 }
 
 /** Every grade on the scale, best first, with the names that hold it. */
@@ -107,7 +126,7 @@ export const byRank = (board: Board): string[] => [...board.four, ...toRows(boar
  * in `added` aren't on the list, so they have no grade until someone gives them one.
  */
 export function restore(list: Board, saved: unknown, added: string[] = []): Board {
-  const { four: savedFour, grades: savedGrades, was: savedWas } = (saved ?? {}) as Partial<Board>;
+  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole } = (saved ?? {}) as Partial<Board>;
   const listed = [...list.four, ...Object.keys(list.grades)];
   const names = new Set([...listed, ...added]);
   const known = [...new Set(Array.isArray(savedFour) ? savedFour : [])].filter((name) => names.has(name)).slice(0, 4);
@@ -127,7 +146,10 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
     const before = savedWas?.[name] ?? listGrade;
     if (isGrade(before) && grades[name] && before !== grades[name]) was[name] = before;
   }
-  return { four, grades, was };
+  return four.reduce((board, name) => {
+    const whole = savedWhole?.[name];
+    return whole && typeof whole.label === "string" && Array.isArray(whole.ids) ? standFor(board, name, whole) : board;
+  }, { four, grades, was } as Board);
 }
 
 export interface Change {

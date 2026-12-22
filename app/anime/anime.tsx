@@ -40,7 +40,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const from = params.get("from") ?? undefined;
   const back = PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
-  const { shows, board, find, place, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
+  const { shows, board, find, place, stand, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
 
   useEffect(() => {
     if (details) document.title = details.anime.title;
@@ -63,7 +63,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
 
   const { anime, coverLarge, facts, synopsis } = details;
   const show = find(anime.id);
-  const grading = show && { show, shows, board, place, ...(!listed.includes(show) && { onForget: () => forget(anime.id) }) };
+  const grading = show && { show, shows, board, place, stand, ...(!listed.some(({ name }) => name === show.name) && { onForget: () => forget(anime.id) }) };
   return (
     <Details
       key={anime.id}
