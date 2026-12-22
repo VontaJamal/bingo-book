@@ -45,6 +45,13 @@ const config: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   headers: async () => [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }],
+  // Both versions of the main page are ready-made, so nothing has to be put together for each visit. The cookie only
+  // picks which one comes first. It doesn't prove who anyone is.
+  rewrites: async () => ({
+    beforeFiles: ["better-auth.session_token", "__Secure-better-auth.session_token"].map((key) => ({ source: "/", has: [{ type: "cookie" as const, key }], destination: "/home" })),
+    afterFiles: [],
+    fallback: [],
+  }),
   // Its button sits on top of the page. Errors still show.
   devIndicators: false,
 };

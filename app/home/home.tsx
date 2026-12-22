@@ -1,17 +1,17 @@
 "use client";
 
 import { type ComponentProps, type ReactNode, useLayoutEffect, useState } from "react";
-import type { Board } from "../lib/board";
-import type { Show } from "../lib/shows";
-import { useAccount } from "./account";
-import { BoardPage } from "./board/board";
-import { Landing } from "./landing/landing";
+import type { Board } from "../../lib/board";
+import type { Show } from "../../lib/shows";
+import { useAccount } from "../account";
+import { BoardPage } from "../board/board";
+import { Landing } from "../landing/landing";
 
 interface Props {
   listed: Show[];
   start: Board;
   landing: ComponentProps<typeof Landing>;
-  /** The server's guess, from a cookie: nobody signed in. */
+  /** The first guess, from a cookie: nobody signed in. */
   isVisitor: boolean;
 }
 
