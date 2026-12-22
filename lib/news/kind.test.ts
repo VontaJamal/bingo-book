@@ -21,5 +21,7 @@ it.each([
   [null, "Black Clover Season 2 Reveals Episode 13 (Finale) Preview, Confirms December 26 Broadcast Time Change"],
   [null, "Madoka Kashihara, Roku Tachibana's Monthly Trilemma Manga Ends"],
   [null, "'Boukyaku Battery 2nd Season' Announces Supporting Cast"],
+  [null, "Naruto's New Manga Return Is Taking One of Jujutsu Kaisen's Best Sequel Ideas"],
+  [null, "Naruto's New Live-Action Movie Needs to Avoid Dragon Ball's Biggest Mistake"],
   [null, "10 Best Crunchyroll Anime of Winter 2027, Ranked"],
 ])("%s: %s", (kind, headline) => expect(kindOf(headline)).toBe(kind));
