@@ -124,7 +124,6 @@ export function Landing({ popular, genres, onEnter }: Props) {
           <p>Open anything that looks good and put it on your watch list.</p>
           <Genres genres={genres} onLeave={keep} />
           <Link href="/discover" className="go" onClick={keep}>See everything</Link>
-          <Link href="/news" className="go" onClick={keep}>See everything</Link>
         </section>
 
         <section className="yours" aria-labelledby="yours">
