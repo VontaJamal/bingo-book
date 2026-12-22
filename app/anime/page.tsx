@@ -4,14 +4,15 @@ import "../show/show.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SHOWS, START } from "../../lib/shows";
-import { AnimePage } from "./anime";
+import { SiteNav } from "../site-nav";
+import { AnimePage, Waiting } from "./anime";
 
 export const metadata: Metadata = { title: "Anime" };
 
 /** Any anime in the catalog, at /anime?id=20. The ones on the board have their own page at /show. */
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<><SiteNav /><main className="manga show"><Waiting /></main></>}>
       <AnimePage listed={SHOWS} start={START} />
     </Suspense>
   );

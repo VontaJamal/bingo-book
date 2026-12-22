@@ -1,6 +1,6 @@
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
-import { GRADES } from "./rankings";
+import { GRADES, readGrade } from "./rankings";
 
 /** Everything someone keeps. */
 export interface Saved {
@@ -79,6 +79,14 @@ const isWholes = (value: unknown) =>
       (whole.cover === null || isCover(whole.cover)),
   );
 
+/** Brings grades from an older scale up to date. One that was never on any scale stays, so that `isBoard` refuses it. */
+function withGradesOfToday(board: unknown): unknown {
+  if (!isObject(board)) return board;
+  const update = (grades: unknown) =>
+    isObject(grades) ? Object.fromEntries(Object.entries(grades).map(([name, grade]) => [name, readGrade(grade) ?? grade])) : grades;
+  return { ...board, grades: update(board.grades), ...("was" in board && { was: update(board.was) }) };
+}
+
 const isBoard = (value: unknown): value is Board =>
   isObject(value) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
@@ -95,9 +103,14 @@ const isAnimeList = (value: unknown): value is Anime[] =>
 /** Reads what a browser sent, or null when it isn't something the site would save. */
 export function toSaved(value: unknown): Saved | null {
   if (!isObject(value)) return null;
-  const { board, seen, watch } = value;
+  const { seen, watch } = value;
+  const board = withGradesOfToday(value.board);
   return (board === null || isBoard(board)) && isAnimeList(seen) && isAnimeList(watch) ? { board, seen, watch } : null;
 }
+
+/** Reads what the database has, which was checked when it was saved. */
+export const fromRow = ({ board, seen, watch }: Record<keyof Saved, unknown>): Saved =>
+  ({ board: withGradesOfToday(board), seen, watch }) as Saved;
 
 export interface Did {
   kind: "graded" | "rushmore" | "seen" | "watch";

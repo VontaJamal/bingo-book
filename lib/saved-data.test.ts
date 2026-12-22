@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
-import { merge, NOTHING, type Saved, toSaved, whatChanged } from "./saved-data";
+import { fromRow, merge, NOTHING, type Saved, toSaved, whatChanged } from "./saved-data";
 
 const anime = (id: number, more: object = {}): Anime =>
   ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
@@ -55,6 +55,13 @@ describe("toSaved", () => {
   it("keeps what a show on Mt. Rushmore stands for", () => {
     expect(toSaved(franchise({}))).toEqual(franchise({}));
     expect(toSaved(franchise({ cover: null }))).toEqual(franchise({ cover: null }));
+  });
+
+  it("reads F+ and F- from before as F", () => {
+    const old = { board: { four: [], grades: { a: "F+", b: "A" }, was: { b: "F-" } }, seen: [], watch: [] };
+    const today = saved({ board: { four: [], grades: { a: "F", b: "A" }, was: { b: "F" } } });
+    expect(toSaved(old)).toEqual(today);
+    expect(whatChanged(fromRow(old), today)).toEqual([]);
   });
 
   it.each([

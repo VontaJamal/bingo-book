@@ -17,8 +17,8 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { setJustGraded } from "./just-graded";
 import { Scale } from "./scale";
 
-/** How long a grade stays on the cover. Taps in that time are ignored, so a double tap can't grade the next show. */
-const STAMP_MS = 420;
+/** How long the stamp takes to land. Taps in that time are ignored, so a double tap can't grade the next show. */
+const STAMP_MS = 240;
 
 /** False while the page is being built, before it knows what's saved. */
 const useIsReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -67,10 +67,10 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => {
     if (!isStamped || !show) return;
     if (stamp.current && !calm()) {
-      animate(stamp.current, { scale: [2.1, 1], rotate: [-11, 0], opacity: { to: [0, 1], duration: 80, ease: "linear" }, duration: 200, ease: "out(4)" });
+      animate(stamp.current, { scale: [2.1, 1], rotate: [-11, 0], opacity: { to: [0, 1], duration: 60, ease: "linear" }, duration: 140, ease: "out(4)" });
       // The cover takes the hit as the stamp lands.
       const cover = stage.current?.querySelector(".now .art");
-      if (cover) animate(cover, { scale: [0.955, 1], delay: 90, ease: spring({ stiffness: 520, damping: 14 }) });
+      if (cover) animate(cover, { scale: [0.955, 1], delay: 60, ease: spring({ stiffness: 520, damping: 14 }) });
     }
     const timer = setTimeout(() => {
       setRun((now) => pass(now, show.name));
@@ -79,9 +79,15 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     return () => clearTimeout(timer);
   }, [isStamped, show?.name]);
 
+  const stepsBefore = useRef(0);
   useEffect(() => {
+    const isForward = run.past.length > stepsBefore.current;
+    stepsBefore.current = run.past.length;
     const cover = stage.current?.querySelector(".now");
     if (cover && !calm()) {
+      // The one that was just graded moves over to the left, stamp and all.
+      const graded = stage.current?.querySelector(".before button");
+      if (graded && isForward) animate(graded, { x: [110, 0], scale: [1.18, 1], ease: spring({ stiffness: 260, damping: 22 }) });
       animate(cover, { x: [90, 0], rotate: [3, 0], opacity: { to: [0, 1], duration: 120, ease: "linear" }, ease: spring({ stiffness: 340, damping: 24 }) });
     }
   }, [show?.name]);
