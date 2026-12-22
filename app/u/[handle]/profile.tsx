@@ -17,12 +17,14 @@ interface Props {
   isMine: boolean;
   shows: Show[];
   board: Board;
-  watch: Anime[];
+  watch: (Anime & { isStarted: boolean })[];
   lately: Lately[];
 }
 
 export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
+  const watching = watch.filter(({ isStarted }) => isStarted);
+  const wanted = watch.filter(({ isStarted }) => !isStarted);
   return (
     <div className="manga me">
       <SiteNav />
@@ -41,10 +43,17 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
 
         <News lately={lately} shows={shows} board={board} watch={watch} />
 
-        {watch.length > 0 && (
+        {watching.length > 0 && (
+          <section aria-labelledby="now">
+            <h2 id="now">Watching now</h2>
+            <Covers anime={watching.slice(0, NEXT)} />
+          </section>
+        )}
+
+        {wanted.length > 0 && (
           <section aria-labelledby="next">
             <h2 id="next">Up next</h2>
-            <Covers anime={watch.slice(0, NEXT)} />
+            <Covers anime={wanted.slice(0, NEXT)} />
           </section>
         )}
 

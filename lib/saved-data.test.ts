@@ -36,6 +36,12 @@ describe("merge, on two devices", () => {
     expect(ids(both.watch)).toEqual([2, 3]);
   });
 
+  it("keeps the episode from one and the new show from the other", () => {
+    const phone = saved({ ...base, watch: [anime(1, { episode: 5 }), anime(2)] });
+    const laptop = saved({ ...base, watch: [anime(1), anime(2), anime(3)] });
+    expect(merge(base, phone, laptop).watch).toEqual([anime(1, { episode: 5 }), anime(2), anime(3)]);
+  });
+
   it("keeps a change when the other one removed it", () => {
     const phone = saved({ ...base, watch: [anime(1, { episode: 4 }), anime(2)] });
     expect(merge(base, phone, saved({ ...base, watch: [anime(2)] })).watch).toHaveLength(2);
@@ -71,12 +77,24 @@ describe("toSaved", () => {
     ["five on Mt. Rushmore", saved({ board: board({}, ["a", "b", "c", "d", "e"]) })],
     ["a cover that isn't a web address", saved({ seen: [anime(1, { cover: "javascript:alert(1)" })] })],
     ["a cover from somewhere else", saved({ watch: [anime(1, { cover: "https://s4.anilist.co.example.com/1.jpg" })] })],
+    ["an episode that isn't a number", saved({ watch: [anime(1, { episode: "4" })] })],
+    ["an episode before the first", saved({ watch: [anime(1, { episode: -1 })] })],
     ["a franchise without its anime", franchise({ ids: "1, 2" })],
     ["a franchise cover that isn't a web address", franchise({ cover: { ...cover, large: "javascript:alert(1)" } })],
   ])("refuses %s", (_, value) => expect(toSaved(value)).toBeNull());
 });
 
 describe("whatChanged", () => {
+  it("tells starting a show from wanting to watch it, and one more episode isn't news", () => {
+    const before = saved({ watch: [anime(1), anime(2, { episode: 3 })] });
+    const after = saved({ watch: [anime(1, { episode: 0 }), anime(2, { episode: 4 }), anime(3), anime(4, { episode: 0 })] });
+    expect(whatChanged(before, after)).toEqual([
+      { kind: "watch", show: "anime-3" },
+      { kind: "started", show: "anime-1" },
+      { kind: "started", show: "anime-4" },
+    ]);
+  });
+
   it("lists what's new, and leaves out what was taken away", () => {
     const before = saved({ board: board({ a: "A", b: "B" }, ["c"]), seen: [anime(1)], watch: [anime(2)] });
     const after = saved({ board: board({ a: "A+", c: "S" }, ["b"]), seen: [anime(1), anime(3)] });

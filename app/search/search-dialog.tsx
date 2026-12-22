@@ -41,12 +41,14 @@ interface Props {
   onClose: () => void;
   /** Gives a show this grade instead of opening its page. */
   grade?: Grade;
+  /** Where what they pick goes, when that isn't a grade. */
+  to?: string;
   /** Called with an anime that isn't on the list yet, or with a show that is but has no grade. */
   onPick?: (picked: { anime: Anime } | { show: Show }) => void;
 }
 
 /** Finds any anime by name. Their own shows come first, with the grade they gave them. */
-export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
+export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [typed, setTyped] = useState("");
@@ -72,7 +74,7 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
     // The catalog also finds titles in other languages, which don't match by name.
     const found = text ? [...names, ...(asked === text ? answer : [])] : answer;
     const others = [...new Map(found.map((one) => [one.id, one])).values()]
-      .filter(({ id }) => !known.has(id) && !(onPick && ranked(id)))
+      .filter(({ id }) => !known.has(id) && !(grade && ranked(id)))
       .slice(0, OTHERS);
     return { mine, others };
   }, [text, asked, answer, shows, board, hasSaved]);
@@ -111,11 +113,12 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
       ref={dialog}
       closedby="any"
       className="search"
-      aria-label={grade ? `Add a show to ${sayGrade(grade)}` : "Search anime"}
+      aria-label={grade ? `Add a show to ${sayGrade(grade)}` : to ? `Add a show to ${to}` : "Search anime"}
       onKeyDown={onKeyDown}
       onClose={onClose}
     >
       {grade && <p className="to">Add to <strong style={{ background: COLORS[grade][0], color: COLORS[grade][1] }}><GradeMark grade={grade} /></strong></p>}
+      {to && <p className="to">Add to {to}</p>}
       <form
         role="search"
         onSubmit={(event) => {
@@ -136,7 +139,7 @@ export function SearchDialog({ isOpen, onClose, grade, onPick }: Props) {
             const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
-                {onPick && !mark
+                {grade && onPick && !mark
                   ? <button type="button" onClick={() => pick({ show })}><Result {...about} /></button>
                   : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
               </li>

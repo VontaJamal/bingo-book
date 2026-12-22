@@ -50,7 +50,7 @@ function Sharing({ profile }: { profile: ProfileReply }) {
   return (
     <div className="sharing">
       <p>
-        {profile.isPrivate ? "Only you can see your profile." : "Anyone with the link can see your rankings and what you want to watch."}{" "}
+        {profile.isPrivate ? "Only you can see your profile." : "Anyone with the link can see your rankings, what you’re watching and what you want to watch."}{" "}
         <Link href={href}>See it</Link>
       </p>
       <div>
@@ -74,7 +74,7 @@ interface Props {
 
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export function Me({ profile: savedProfile, suggested, lately, listed, start }: Props) {
-  const { shows, board, watchList } = useCollection(listed, start);
+  const { shows, board, watchList, watching, wanted } = useCollection(listed, start);
   const { status, email, isBehind, profile: profileNow } = useAccount();
   // The page comes with it, so the name is there before the account is.
   const profile = profileNow ?? savedProfile;
@@ -99,14 +99,22 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start }: 
           )}
         </header>
 
+        {watching.length > 0 && (
+          <section aria-labelledby="now">
+            <h2 id="now">Watching now</h2>
+            <Covers anime={watching.slice(0, NEXT)} isMine />
+            <Link href="/watch" className="all">Update your episodes</Link>
+          </section>
+        )}
+
         <section aria-labelledby="next">
           <h2 id="next">Up next</h2>
-          {watchList.length === 0 ? (
-            <p>Nothing on your watch list yet. <Link href="/discover">Find something on Discover</Link></p>
+          {wanted.length === 0 ? (
+            <p>Nothing you want to watch yet. <Link href="/discover">Find something on Discover</Link></p>
           ) : (
             <>
-              <Covers anime={watchList.slice(0, NEXT)} isMine />
-              {watchList.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+              <Covers anime={wanted.slice(0, NEXT)} isMine />
+              {wanted.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
             </>
           )}
         </section>

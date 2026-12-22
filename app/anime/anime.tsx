@@ -12,6 +12,7 @@ import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
 import { studioHref } from "../discover/studios";
 import { SiteNav } from "../site-nav";
+import { WatchControl } from "../watch/watch-control";
 import { recall } from "./known";
 
 function useDetails(id: number) {
@@ -67,7 +68,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const studio = from?.startsWith("studio:") ? from.slice(7) : null;
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
-  const { shows, board, find, place, stand, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
+  const { shows, board, find, place, stand, setSeen, forget, ...lists } = useCollection(listed, start);
 
   useEffect(() => {
     if (details) document.title = details.anime.title;
@@ -112,16 +113,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       {grading ? (
         <GradeControl {...grading} />
       ) : (
-        <div className="keep">
-          <button type="button" className="seen" onClick={() => setSeen([anime], true)}>I’ve seen it</button>
-          {isOnWatchList(anime.id) ? (
-            <p className="where" role="status">
-              On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={() => setWatch(anime, false)}>Take it off</button>
-            </p>
-          ) : (
-            <button type="button" className="seen" onClick={() => setWatch(anime, true)}>I want to watch it</button>
-          )}
-        </div>
+        <WatchControl anime={anime} total={facts.episodes} lists={lists} onSeen={() => setSeen([anime], true)} />
       )}
     </Details>
   );

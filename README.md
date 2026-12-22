@@ -56,11 +56,11 @@ The pages:
 - `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
-- `/watch`: what you want to watch.
+- `/watch`: what you're watching, with the episode you're on, and what you want to watch. After the last episode it asks for your grade.
 - `/show/<name>`: one show from the list, with its grade, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
-- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, or put it on your watch list.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 

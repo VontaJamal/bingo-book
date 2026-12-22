@@ -62,9 +62,9 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
   const news = [...new Map([...lately].reverse().map((one) => [one.show, one])).values()]
     .sort((a, b) => Number(b.id) - Number(a.id))
     .flatMap(({ id, kind, show, at }) => {
-      if (kind === "watch") {
+      if (kind === "watch" || kind === "started") {
         const anime = wanted.get(show);
-        return anime ? [{ id, at, label: anime.title, href: pageOf(anime, isMine), text: "Put on the watch list" }] : [];
+        return anime ? [{ id, at, label: anime.title, href: pageOf(anime, isMine), text: kind === "started" ? "Started watching" : "Put on the watch list" }] : [];
       }
       const on = byName.get(show);
       if (!on) return [];

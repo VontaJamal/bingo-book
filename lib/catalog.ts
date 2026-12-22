@@ -4,6 +4,7 @@
  */
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
+import type { Episodes } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
 const PER_PAGE = 50; // AniList's maximum
@@ -302,6 +303,17 @@ async function fetchStudioPage(name: string, page: number, signal?: AbortSignal)
       .map((media) => ({ ...toAnime(media), kinds: kindsOf(media) })),
     hasMore: Studio.media.pageInfo.hasNextPage,
   };
+}
+
+/** How many episodes these anime have, and when the next one comes. */
+export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promise<Map<number, Episodes>> {
+  const { Page } = await ask<{ Page: { media: { id: number; episodes: number | null; nextAiringEpisode: { episode: number; airingAt: number } | null }[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id episodes nextAiringEpisode { episode airingAt } } } }`,
+    { ids: ids.slice(0, PER_PAGE) },
+    signal,
+  );
+  return new Map(Page.media.map(({ id, episodes, nextAiringEpisode: next }) =>
+    [id, { total: episodes, next: next && { episode: next.episode, at: new Date(next.airingAt * 1000) } }]));
 }
 
 /** These anime, most popular first. */
