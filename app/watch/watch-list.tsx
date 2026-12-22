@@ -7,7 +7,7 @@ import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Show } from "../../lib/shows";
-import { type Episodes, isDone, type Listed, sayNext } from "../../lib/watching";
+import { bySoonest, type Episodes, guessComing, isDone, type Listed, sayNext, sayRelease } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { NoCover } from "../board/poster";
 import { GRID } from "../browse/blanks";
@@ -34,7 +34,7 @@ interface CardProps {
 }
 
 /** A show they've started. Everything keeps its place when the last episode turns it into a question. */
-function WatchingCard({ anime, episodes = { total: null, next: null }, onEpisode, onFinish, onTakeOff }: CardProps) {
+function WatchingCard({ anime, episodes = { total: null, next: null, coming: null }, onEpisode, onFinish, onTakeOff }: CardProps) {
   const [isBroken, setIsBroken] = useState(false);
   const { episode = 0 } = anime;
   const { total } = episodes;
@@ -65,10 +65,16 @@ function WatchingCard({ anime, episodes = { total: null, next: null }, onEpisode
   );
 }
 
-/** What someone is watching, with the episode they're on, and what they want to watch. Newest first. */
+/** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const { watching, wanted, setWatch, setSeen, find, startWatching, setEpisode } = useCollection(listed, start);
-  const episodesOf = useEpisodes(watching.map(({ id }) => id));
+  const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
+  const waiting = wanted.map((anime) => {
+    const known = episodesOf(anime.id);
+    return { anime, coming: known ? known.coming : guessComing(anime) };
+  });
+  const out = waiting.filter(({ coming }) => !coming).map(({ anime }) => anime);
+  const upcoming = waiting.flatMap(({ anime, coming }) => (coming ? [{ anime, coming }] : [])).sort((a, b) => bySoonest(a.coming, b.coming));
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const router = useRouter();
@@ -111,14 +117,14 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
 
         <section aria-labelledby="wanted" className="mt-12">
           <h2 id="wanted" className={HEADING}>Want to watch</h2>
-          {wanted.length === 0 ? (
+          {out.length === 0 ? (
             <div className="mt-3 text-xl font-semibold">
               <p>Shows you want to watch go here.</p>
               <Link href="/discover" className={`${LIGHT} mt-4 inline-flex items-center`}>Find something on Discover</Link>
             </div>
           ) : (
             <div className={`${GRID} mt-5`}>
-              {wanted.map((anime) => (
+              {out.map((anime) => (
                 <FindTile key={anime.id} anime={anime} from="watch">
                   <span className="flex flex-wrap gap-x-4">
                     <button
@@ -138,6 +144,19 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
             </div>
           )}
         </section>
+
+        {upcoming.length > 0 && (
+          <section aria-labelledby="upcoming" className="mt-12">
+            <h2 id="upcoming" className={HEADING}>Upcoming</h2>
+            <div className={`${GRID} mt-5`}>
+              {upcoming.map(({ anime, coming }) => (
+                <FindTile key={anime.id} anime={anime} from="watch" when={sayRelease(coming)}>
+                  <button type="button" className={`${SMALL} text-paper/70`} onClick={() => takeOff(anime)}>Take it off</button>
+                </FindTile>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       {isAdding && (
         <Suspense fallback={null}>

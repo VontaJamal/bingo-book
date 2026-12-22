@@ -4,7 +4,7 @@
  */
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
-import type { Episodes } from "./watching";
+import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
 const PER_PAGE = 50; // AniList's maximum
@@ -320,15 +320,28 @@ async function fetchStudioPage(name: string, page: number, signal?: AbortSignal)
   };
 }
 
-/** How many episodes these anime have, and when the next one comes. */
+interface AiringMedia {
+  id: number;
+  status: string | null;
+  episodes: number | null;
+  nextAiringEpisode: { episode: number; airingAt: number } | null;
+  startDate: Pick<Release, "year" | "month" | "day">;
+  season: NonNullable<Release["season"]>["name"] | null;
+  seasonYear: number | null;
+}
+
+/** How many episodes these anime have, when the next one comes, and when the ones that aren't out will be. */
 export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promise<Map<number, Episodes>> {
-  const { Page } = await ask<{ Page: { media: { id: number; episodes: number | null; nextAiringEpisode: { episode: number; airingAt: number } | null }[] } }>(
-    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id episodes nextAiringEpisode { episode airingAt } } } }`,
+  const { Page } = await ask<{ Page: { media: AiringMedia[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id status episodes nextAiringEpisode { episode airingAt } startDate { year month day } season seasonYear } } }`,
     { ids: ids.slice(0, PER_PAGE) },
     signal,
   );
-  return new Map(Page.media.map(({ id, episodes, nextAiringEpisode: next }) =>
-    [id, { total: episodes, next: next && { episode: next.episode, at: new Date(next.airingAt * 1000) } }]));
+  return new Map(Page.media.map(({ id, status, episodes, nextAiringEpisode: next, startDate: { year, month, day }, season, seasonYear }) => [id, {
+    total: episodes,
+    next: next && { episode: next.episode, at: new Date(next.airingAt * 1000) },
+    coming: status === "NOT_YET_RELEASED" ? { year, month, day, season: season && seasonYear !== null ? { name: season, year: seasonYear } : null } : null,
+  }]));
 }
 
 /** These anime, most popular first. */

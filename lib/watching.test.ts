@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isDone, sayNext, toEpisode } from "./watching";
+import { bySoonest, guessComing, isDone, type Release, sayNext, sayRelease, toEpisode } from "./watching";
 
 const now = new Date(2026, 11, 21, 12);
-const airing = (episode: number, day: number) => ({ total: 12, next: { episode, at: new Date(2026, 11, day, 12) } });
+const airing = (episode: number, day: number) => ({ total: 12, next: { episode, at: new Date(2026, 11, day, 12) }, coming: null });
+const release = (year: number | null, month: number | null = null, day: number | null = null, season: Release["season"] = null): Release => ({ year, month, day, season });
 
 describe("toEpisode", () => {
   it.each([[5, 12, 5], [13, 12, 12], [-1, 12, 0], [Number.NaN, 12, 0], [1100, null, 1100], [123_456, null, 9999]])(
@@ -12,12 +13,12 @@ describe("toEpisode", () => {
 
 describe("isDone", () => {
   it("needs every episode", () => {
-    expect(isDone(11, { total: 12, next: null })).toBe(false);
-    expect(isDone(12, { total: 12, next: null })).toBe(true);
+    expect(isDone(11, { total: 12, next: null, coming: null })).toBe(false);
+    expect(isDone(12, { total: 12, next: null, coming: null })).toBe(true);
   });
   it("isn't, while more are coming or nobody knows how many there are", () => {
     expect(isDone(12, airing(12, 24))).toBe(false);
-    expect(isDone(500, { total: null, next: null })).toBe(false);
+    expect(isDone(500, { total: null, next: null, coming: null })).toBe(false);
   });
 });
 
@@ -27,6 +28,35 @@ describe("sayNext", () => {
     expect(sayNext(7, airing(8, 24), now)).toBe("Caught up, next Thursday");
     expect(sayNext(7, airing(8, 31), now)).toBe("Caught up, next Dec 31");
     expect(sayNext(0, airing(1, 24), now)).toBe("Starts Thursday");
-    expect(sayNext(3, { total: 12, next: null }, now)).toBeNull();
+    expect(sayNext(3, { total: 12, next: null, coming: null }, now)).toBeNull();
   });
+});
+
+describe("sayRelease", () => {
+  it.each([
+    [release(2027, 4), "April 2027"],
+    [release(2027, 4, 4), "April 4, 2027"],
+    [release(2027), "2027"],
+    [release(2027, null, null, { name: "SPRING", year: 2027 }), "Spring 2027"],
+    [release(2027, 4, null, { name: "SPRING", year: 2027 }), "April 2027"],
+    [release(2027, 12), "December 2027"],
+    [release(2026, 12), "December 2026"],
+    [release(2028, 1, 9), "January 9, 2028"],
+    [release(null), "No date yet"],
+    [release(2026, 11), "No date yet"],
+    [release(2026, 12, 20), "No date yet"],
+    [release(2026), "2026"],
+  ])("%o is %s", (when, said) => expect(sayRelease(when, now)).toBe(said));
+});
+
+it("puts the soonest first, and anything without a date last", () => {
+  const all = [release(null), release(2028), release(2027), release(2027, 4), release(2027, 4, 4), release(null)];
+  expect(all.sort(bySoonest)).toEqual([release(2027, 4, 4), release(2027, 4), release(2027), release(2028), release(null), release(null)]);
+});
+
+it("guesses that a later year, or none, isn't out", () => {
+  const anime = (year: number | null) => ({ id: 1, title: "", cover: "", color: null, isSequel: false, year });
+  expect(guessComing(anime(2027), now)).toEqual(release(2027));
+  expect(guessComing(anime(null), now)).toEqual(release(null));
+  expect(guessComing(anime(2026), now)).toBeNull();
 });

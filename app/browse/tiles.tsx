@@ -67,12 +67,14 @@ interface FindTileProps {
   isOnList?: boolean;
   /** Already started. A tap here would lose the episode they're on, so its own page is where to change that. */
   isStarted?: boolean;
+  /** When it comes out, in place of its year. */
+  when?: string | undefined;
   onToggle?: () => void;
   children?: ReactNode;
 }
 
 /** An anime to read about, and to keep for later. */
-export function FindTile({ anime, from, isOnList = false, isStarted = false, onToggle, children }: FindTileProps) {
+export function FindTile({ anime, from, isOnList = false, isStarted = false, when, onToggle, children }: FindTileProps) {
   return (
     <div data-tile className="relative min-w-0">
       <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} onClick={() => remember(anime)} className="group flex flex-col">
@@ -80,7 +82,7 @@ export function FindTile({ anime, from, isOnList = false, isStarted = false, onT
           {isStarted && <span className="absolute top-0 right-0 bg-sun py-1.5 pr-2.5 pl-4 text-lg leading-none font-bold text-page-dark [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)]">Watching</span>}
         </Cover>
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
-        {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
+        {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
       {onToggle && !isStarted && (
         <button
