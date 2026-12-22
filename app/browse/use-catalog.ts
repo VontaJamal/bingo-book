@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { addPage, type Anime, fetchPage, type Query, type SavedCategory, whenFree } from "../../lib/catalog";
 
 interface State {
@@ -48,7 +48,8 @@ export function useCatalog(query: Query) {
     }
   }, [key]);
 
-  useEffect(() => {
+  // A layout effect, so it asks while the slash is still passing. The other kind waits for it.
+  useLayoutEffect(() => {
     const cached = cache.get(key);
     if (cached) {
       request.current?.abort();

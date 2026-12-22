@@ -1,11 +1,27 @@
 .show { position: relative; padding-bottom: 80px; }
 .show .banner { height: min(52vh, 470px); background: #1b1b20 url("/no-cover.svg") 50% 38% / cover; clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); }
+.show .banner[data-waiting] { background: #1b1b20; }
 /* Black and white like a manga page, so any artwork sits behind the cover instead of fighting it. */
 .show .banner:not([data-plain]) { filter: grayscale(1) contrast(1.15); }
 .show .banner:not([data-plain])::after { display: block; height: 100%; background: linear-gradient(#0b0b0d80, #0b0b0dd9); content: ""; }
 .show .banner[data-plain] { filter: invert(1); }
 .show .back { --rim: 0 0 0 3px var(--line); position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
 .show .back:hover { background: var(--line); color: var(--page); }
+
+/*
+ * These slide in while the slash uncovers the page. They're here because React runs a page's
+ * effects after the slash. From there, everything would jump once it's already in view.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .show { --glide: cubic-bezier(0.16, 1, 0.3, 1); }
+  .show .cover { animation: slide-in 0.62s var(--glide) 0.1s backwards; --from: -140px 0; }
+  .show h1 { animation: slide-in 0.62s var(--glide) 0.18s backwards; --from: 90px 0; }
+  .show .related li { animation: slide-in 0.52s var(--glide) 0.26s backwards; --from: 0 40px; }
+  .show .stamp { animation: land 0.38s var(--glide) 0.2s backwards; }
+  .show[data-late] :is(.cover, h1, .related li) { animation: none; }
+}
+@keyframes slide-in { from { opacity: 0; translate: var(--from); } }
+@keyframes land { from { opacity: 0; scale: 1.6; } }
 
 .show header { position: relative; display: grid; grid-template-columns: minmax(220px, 350px) minmax(0, 1fr); gap: 34px; max-width: 1320px; margin: -290px auto 0; padding: 0 20px; }
 .show .cover { --slant: 44px; --rule: 5px; aspect-ratio: 2 / 3; }
@@ -64,7 +80,8 @@
 /* Hardly ever needed, so it stays quiet at the end of the page. */
 .show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; max-width: 1320px; margin: 64px auto 0; padding: 0 20px; }
 .show .poster.blank { display: block; height: 100%; }
-.show .line { width: min(320px, 70%); height: 1.25rem; margin-top: 12px; }
+.show .line { display: inline-block; width: min(260px, 60vw); height: 0.8em; }
+.show .keep:empty { min-height: 50px; }
 .show .line.big { width: min(620px, 100%); height: clamp(2.875rem, 7vw, 6rem); }
 .show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 1.625rem/1.2 "Barlow Condensed", sans-serif; }
 

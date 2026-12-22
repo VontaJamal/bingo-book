@@ -1,5 +1,5 @@
 import { animate, spring, stagger } from "animejs";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
@@ -17,7 +17,7 @@ export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-
 /** What was open on each page, so coming back continues there. */
 const opened = new Map<string, { category: CategoryId; typed: string }>();
 
-function useDebounced(value: string, ms: number): string {
+export function useDebounced(value: string, ms: number): string {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(value), ms);
@@ -61,16 +61,19 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
   const place = usePlace(title);
   const grid = useRef<HTMLDivElement>(null);
-  const animated = useRef(0);
+  /** The tiles that have been on screen. Null until the first time there are any to look at. */
+  const shown = useRef<WeakSet<Element> | null>(null);
 
   useEffect(() => void opened.set(title, { category, typed }), [title, category, typed]);
 
-  // Only the tiles that just arrived bounce in.
-  useEffect(() => {
+  // Only the tiles that just arrived bounce in. The ones a page opens with are already in place.
+  useLayoutEffect(() => {
     const tiles = [...(grid.current?.querySelectorAll("[data-tile]") ?? [])];
-    const fresh = tiles.slice(tiles.length > animated.current ? animated.current : 0);
-    animated.current = tiles.length;
-    if (fresh.length && !calm()) {
+    const isOpening = shown.current === null;
+    const before = (shown.current ??= new WeakSet());
+    const fresh = tiles.filter((tile) => !before.has(tile));
+    for (const tile of fresh) before.add(tile);
+    if (fresh.length > 0 && !isOpening && !calm()) {
       animate(fresh, { y: [36, 0], scale: [0.9, 1], delay: stagger(14), ease: spring({ stiffness: 300, damping: 21 }) });
     }
   }, [anime]);
