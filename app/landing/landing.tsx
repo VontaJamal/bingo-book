@@ -15,6 +15,7 @@ import { Genres } from "./genres";
 import { GradeSome } from "./grade-some";
 import { rideTo } from "./ride";
 import { frame, HEIGHT, LAST, WIDTH } from "./sword";
+import { dropPicks, heldPicks, holdPicks } from "./unfinished";
 
 interface Props {
   popular: Anime[];
@@ -43,9 +44,23 @@ export function Landing({ popular, genres, onEnter }: Props) {
     if (isFull && pitch.current && !calm()) animate(pitch.current, { x: [-60, 0], ease: spring({ stiffness: 300, damping: 21 }) });
   }, [isFull]);
 
+  // Picks up where a reload left off.
+  useEffect(() => {
+    const held = heldPicks();
+    if (!held) return;
+    setFour(held.four);
+    setGraded(held.graded);
+    setSkipped(held.skipped);
+  }, []);
+  useEffect(() => {
+    if (four !== NOBODY || graded.length > 0 || skipped.length > 0) holdPicks({ four, graded, skipped });
+  }, [four, graded, skipped]);
+
   /** Keeps what they did in this browser. Someone with a list of their own is only looking, so theirs stays as it is. */
   const keep = () => {
-    if (canSignIn && hasPicks) save(withPicks(readSaved(), { four: picked, graded }));
+    if (!canSignIn || !hasPicks) return;
+    save(withPicks(readSaved(), { four: picked, graded }));
+    dropPicks();
   };
 
   const pick = (anime: Anime) => {
