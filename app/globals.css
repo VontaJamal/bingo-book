@@ -100,7 +100,12 @@ main:focus { outline: none; }
 .site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
 .site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid #ffffff59; font: 700 1rem/1 "Barlow Condensed", sans-serif; }
 @media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
-@media not (hover: hover) { .site-nav .find kbd { display: none; } }
+/* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
+body:has([data-page-search]) .site-nav > .find { display: none; }
+.page-search svg { position: absolute; top: 50%; left: 15px; translate: 0 -50%; pointer-events: none; }
+.page-search kbd { position: absolute; top: 50%; right: 12px; translate: 0 -50%; padding: 1px 8px 3px; border: 2px solid #0b0b0d40; font: 700 1rem/1 "Barlow Condensed", sans-serif; pointer-events: none; }
+.page-search input:is(:focus, :not(:placeholder-shown)) ~ kbd { display: none; }
+@media not (hover: hover) { :is(.site-nav .find, .page-search) kbd { display: none; } }
 
 /* On a phone, over the whole screen */
 .site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }

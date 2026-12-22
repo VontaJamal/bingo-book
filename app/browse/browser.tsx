@@ -6,7 +6,8 @@ import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
-import { Blanks, EXAMPLES, GRID } from "./blanks";
+import { Blanks, GRID } from "./blanks";
+import { PageSearch } from "./page-search";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
@@ -89,16 +90,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
       <main className="px-5 pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
-          <label className="flex-[0_1_360px] text-lg font-bold max-sm:flex-[1_1_100%]">
-            Search
-            <input
-              type="search"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              placeholder={EXAMPLES}
-              className="mt-1 block h-[50px] w-full bg-white px-4 text-xl text-page-dark"
-            />
-          </label>
+          <PageSearch value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
 
         {!search && children}
