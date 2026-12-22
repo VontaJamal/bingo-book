@@ -90,6 +90,7 @@ export function Landing({ popular, genres, onEnter }: Props) {
         <nav aria-label="Site">
           <p><span>{SITE_NAME}</span></p>
           <Link href="/discover" onClick={keep}><span>Discover</span></Link>
+          <Link href="/news" onClick={keep}><span>News</span></Link>
         </nav>
         <AccountMenu onSignIn={keep} />
       </header>
@@ -123,6 +124,7 @@ export function Landing({ popular, genres, onEnter }: Props) {
           <p>Open anything that looks good and put it on your watch list.</p>
           <Genres genres={genres} onLeave={keep} />
           <Link href="/discover" className="go" onClick={keep}>See everything</Link>
+          <Link href="/news" className="go" onClick={keep}>See everything</Link>
         </section>
 
         <section className="yours" aria-labelledby="yours">
