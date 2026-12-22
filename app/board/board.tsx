@@ -2,7 +2,7 @@
 
 import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, lazy, type MouseEvent, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
@@ -55,6 +55,9 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
   requestAnimationFrame(() => element.scrollIntoView({ block: "center" }));
 };
 
+/** How long the covers can't be clicked after one is taken off. */
+const SETTLE_MS = 700;
+
 export function BoardPage(props: { listed: Show[]; start: Board }) {
   const { shows, board, start, ungraded, place, add, takeOut, undo } = useCollection(props.listed, props.start);
   const isOut = useAccount().status === "out";
@@ -65,7 +68,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
   const [fresh] = useState(justGraded);
-  const [last, setLast] = useState<(Undoable & { out?: number }) | null>(
+  const [last, setLast] = useState<(Undoable & { off?: { fromFour: boolean; count: number } }) | null>(
     fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
   );
   /** Touch screens show the crosses on graded covers only while someone is clearing out. */
@@ -74,6 +77,8 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   const moved = useRef<{ name: string; at?: Point | undefined } | null>(null);
   /** Where the covers were before one was taken off, so the others can slide into the gap. */
   const places = useRef<Map<string | undefined, DOMRect> | null>(null);
+  /** When one was last taken off. The next cover slides under the pointer, so a double click has to stop there. */
+  const tookAt = useRef(-SETTLE_MS);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
   const { drag, pointer, area } = useDrag((name, to, at) => {
@@ -116,22 +121,32 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   };
 
   const takeOff = ({ name, label }: Show, isByKey: boolean) => slide(() => {
-    if (board.four.includes(name)) {
+    tookAt.current = performance.now();
+    const fromFour = board.four.includes(name);
+    // Several in a row come back together.
+    const before = last?.off?.fromFour === fromFour ? last : null;
+    const count = (before?.off?.count ?? 0) + 1;
+    let putBack = () => undo(board);
+    if (fromFour) {
       moved.current = { name };
       place(name, { grade: "S" });
-      setLast({ text: `${label} is off Mt. Rushmore and in S now.`, undo: () => slide(() => undo(board)), isByKey });
-      return;
+    } else {
+      putBack = takeOut(name);
     }
-    const putBack = takeOut(name);
-    // Several in a row come back together.
-    const out = (last?.out ?? 0) + 1;
     setLast({
-      out,
-      text: out === 1 ? `${label} is out of your rankings.` : `${out} shows are out of your rankings.`,
-      undo: (last?.out && last.undo) || (() => slide(putBack)),
+      off: { fromFour, count },
+      text: `${count === 1 ? `${label} is` : `${count} shows are`} ${fromFour ? "off Mt. Rushmore and in S now" : "out of your rankings"}.`,
+      undo: before?.undo ?? (() => slide(putBack)),
       isByKey,
     });
   });
+  const onClickCapture = (event: MouseEvent) => {
+    area.onClickCapture(event);
+    if (performance.now() - tookAt.current < SETTLE_MS && (event.target as Element).closest("[data-show]")) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
 
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
@@ -213,7 +228,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   );
 
   return (
-    <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area}>
+    <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
       <SiteNav />
       <main>
         <section className="four" aria-labelledby="four">

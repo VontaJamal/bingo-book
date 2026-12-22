@@ -6,7 +6,7 @@ import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
-import { Blanks, GRID } from "./blanks";
+import { Blanks, EXAMPLES, GRID } from "./blanks";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
@@ -95,7 +95,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
               type="search"
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
-              placeholder="Naruto, Bleach, Haikyu…"
+              placeholder={EXAMPLES}
               className="mt-1 block h-[50px] w-full bg-white px-4 text-xl text-page-dark"
             />
           </label>
