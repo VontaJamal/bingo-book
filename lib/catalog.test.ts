@@ -60,9 +60,9 @@ describe("toVariables", () => {
     expect(toVariables(query, 1)).not.toHaveProperty("format_in");
   });
 
-  it("asks for a search by best match", () => {
+  it("asks for a search, most popular first", () => {
     expect(toVariables({ search: "bleach" }, 1)).toMatchObject({
-      search: "bleach", sort: ["SEARCH_MATCH", "POPULARITY_DESC"],
+      search: "bleach", sort: ["POPULARITY_DESC"],
     });
   });
 });
@@ -253,6 +253,7 @@ describe("kindsOf", () => {
     expect(swords(269, 96)).toEqual(["swords"]); // Bleach
     expect(swords(21, 70)).toEqual([]); // One Piece
     expect(swords(97940, 70)).toEqual(["swords"]); // Black Clover
+    expect(swords(160389, 90)).toEqual([]); // Tales of Wedding Rings
   });
 });
 

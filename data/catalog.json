@@ -2370,14 +2370,6 @@
     "isSequel": false
    },
    {
-    "id": 21776,
-    "title": "Miss Kobayashi's Dragon Maid",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21776-bwPaYKhnKfUs.png",
-    "color": "#e4865d",
-    "year": 2017,
-    "isSequel": false
-   },
-   {
     "id": 130298,
     "title": "The Eminence in Shadow",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130298-YMdcKHytpWNH.jpg",
@@ -2447,14 +2439,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100112-eExFpnYG2QAK.jpg",
     "color": null,
     "year": 2019,
-    "isSequel": false
-   },
-   {
-    "id": 106479,
-    "title": "BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense.",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx106479-JmPk1F5ubMtm.png",
-    "color": "#1ac9d6",
-    "year": 2020,
     "isSequel": false
    },
    {
@@ -2567,14 +2551,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97907-MAOO4oDANGXm.png",
     "color": "#50bbf1",
     "year": 2018,
-    "isSequel": false
-   },
-   {
-    "id": 97980,
-    "title": "Re:CREATORS",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97980-9NQwPW0igSMk.jpg",
-    "color": "#e4935d",
-    "year": 2017,
     "isSequel": false
    },
    {
@@ -3502,14 +3478,6 @@
     "isSequel": false
    },
    {
-    "id": 20785,
-    "title": "Absolute Duo",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20785-AsFpG5XMj7ip.jpg",
-    "color": "#5daee4",
-    "year": 2015,
-    "isSequel": false
-   },
-   {
     "id": 146493,
     "title": "Ragna Crimson",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx146493-bThyDJ4ZmbfV.jpg",
@@ -3630,14 +3598,6 @@
     "isSequel": false
    },
    {
-    "id": 21410,
-    "title": "Alderamin on the Sky",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21410-ZGPqM634gFlX.jpg",
-    "color": null,
-    "year": 2016,
-    "isSequel": false
-   },
-   {
     "id": 2418,
     "title": "Sword of the Stranger",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx2418-AoLtfG2da5yo.jpg",
@@ -3675,14 +3635,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx12031-1nVQa5nXPt48.png",
     "color": "#936b28",
     "year": 2012,
-    "isSequel": false
-   },
-   {
-    "id": 160389,
-    "title": "Tales of Wedding Rings",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx160389-2f6SosbyUpxX.jpg",
-    "color": "#4378e4",
-    "year": 2024,
     "isSequel": false
    },
    {
@@ -3726,35 +3678,11 @@
     "isSequel": true
    },
    {
-    "id": 156040,
-    "title": "The Most Heretical Last Boss Queen: From Villainess to Savior",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx156040-qWlfbAk6GJJR.png",
-    "color": "#e4865d",
-    "year": 2023,
-    "isSequel": false
-   },
-   {
     "id": 169969,
     "title": "Hero Without a Class: Who Even Needs Skills?!",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx169969-SqCjoqYT4A6Z.jpg",
     "color": "#e4c9a1",
     "year": 2025,
-    "isSequel": false
-   },
-   {
-    "id": 190143,
-    "title": "Agents of the Four Seasons: Dance of Spring",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx190143-IqqbkMAF0GOo.jpg",
-    "color": "#e4865d",
-    "year": 2026,
-    "isSequel": false
-   },
-   {
-    "id": 21340,
-    "title": "Magical Girl Raising Project",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21340-0fOhJK8Qynmy.jpg",
-    "color": null,
-    "year": 2016,
     "isSequel": false
    },
    {
@@ -3798,28 +3726,12 @@
     "isSequel": false
    },
    {
-    "id": 21116,
-    "title": "Valkyrie Drive: Mermaid",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21116-wvQsXTMU3QDg.png",
-    "color": "#e44386",
-    "year": 2015,
-    "isSequel": false
-   },
-   {
     "id": 7472,
     "title": "Gintama - The Movie",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx7472-RveDgQsIZUNG.jpg",
     "color": "#e4ae50",
     "year": 2010,
     "isSequel": false
-   },
-   {
-    "id": 151799,
-    "title": "New PANTY & STOCKING with GARTERBELT",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151799-igwbH3AffgHc.jpg",
-    "color": "#35e4e4",
-    "year": 2025,
-    "isSequel": true
    },
    {
     "id": 211496,
@@ -3852,14 +3764,6 @@
     "color": "#e48635",
     "year": 2017,
     "isSequel": false
-   },
-   {
-    "id": 534,
-    "title": "The Slayers",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx534-BPGH9zsSFPm3.png",
-    "color": "#e48643",
-    "year": 1995,
-    "isSequel": true
    },
    {
     "id": 103277,
@@ -3996,14 +3900,6 @@
     "isSequel": false
    },
    {
-    "id": 21507,
-    "title": "Mob Psycho 100",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21507-6YUSbh2m0N1p.jpg",
-    "color": "#d65d1a",
-    "year": 2016,
-    "isSequel": false
-   },
-   {
     "id": 21234,
     "title": "ERASED",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21234-XmqW39aQ9o7O.jpg",
@@ -4025,14 +3921,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101291-wfEdgPqtfU0l.jpg",
     "color": "#0d43f1",
     "year": 2018,
-    "isSequel": false
-   },
-   {
-    "id": 101921,
-    "title": "Kaguya-sama: Love is War",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101921-ufrjLzhSz7L1.jpg",
-    "color": "#e45086",
-    "year": 2019,
     "isSequel": false
    },
    {
@@ -4172,14 +4060,6 @@
     "isSequel": false
    },
    {
-    "id": 114535,
-    "title": "To Your Eternity",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114535-y3NnjexcqKG1.jpg",
-    "color": "#f1d6a1",
-    "year": 2021,
-    "isSequel": false
-   },
-   {
     "id": 100388,
     "title": "BANANA FISH",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100388-hjkg1AnlJR5z.jpg",
@@ -4201,14 +4081,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20661-aCR7QgzDfOSI.png",
     "color": "#aee4e4",
     "year": 2014,
-    "isSequel": false
-   },
-   {
-    "id": 141391,
-    "title": "Call of the Night",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141391-M3ZgUKTPENUk.jpg",
-    "color": "#5d5de4",
-    "year": 2022,
     "isSequel": false
    },
    {
@@ -4260,27 +4132,11 @@
     "isSequel": false
    },
    {
-    "id": 16782,
-    "title": "The Garden of Words",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16782-qpFGk18UqaHn.jpg",
-    "color": "#93e450",
-    "year": 2013,
-    "isSequel": false
-   },
-   {
     "id": 10793,
     "title": "Guilty Crown",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10793-KCysCbrVNqK9.jpg",
     "color": "#2893a1",
     "year": 2011,
-    "isSequel": true
-   },
-   {
-    "id": 100668,
-    "title": "Arifureta: From Commonplace to World's Strongest",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100668-DvOn5bMOt4cy.jpg",
-    "color": null,
-    "year": 2019,
     "isSequel": true
    },
    {
@@ -4481,14 +4337,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx7785-aTjIhsYva8cJ.jpg",
     "color": "#2886a1",
     "year": 2010,
-    "isSequel": false
-   },
-   {
-    "id": 99457,
-    "title": "Maquia: When the Promised Flower Blooms",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99457-OD0xtM8NlHNQ.png",
-    "color": null,
-    "year": 2018,
     "isSequel": false
    },
    {
