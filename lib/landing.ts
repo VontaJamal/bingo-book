@@ -2,7 +2,7 @@ import { EMPTY, move } from "./board";
 import type { Anime, SavedCategory } from "./catalog";
 import type { Grade } from "./rankings";
 import type { Saved } from "./saved-data";
-import { nameOf } from "./shows";
+import { hasLarge, nameOf } from "./shows";
 
 /** Shows people disagree about, which makes them the fun ones to grade first. */
 const DIVISIVE = [16498, 11757, 1535, 20, 101922, 269, 30, 6702, 113415, 21, 20605, 101759];
@@ -31,9 +31,10 @@ export function forLanding(catalog: Record<string, SavedCategory>): { popular: A
   const all = catalog.popular?.anime ?? [];
   const popular = all.filter((anime) => !all.some((other) => startsLike(anime, other)));
   // Each cover shows up under one genre only, or the same few hits would be in all of them.
+  // They're shown big, so it takes one with a big picture.
   const used = new Set<number>();
   const genres = GENRES.map((id) => {
-    const anime = (catalog[id]?.anime ?? []).filter((one) => !used.has(one.id) && !MISFITS[id]?.includes(one.id)).slice(0, PER_GENRE);
+    const anime = (catalog[id]?.anime ?? []).filter((one) => !used.has(one.id) && hasLarge(one.cover) && !MISFITS[id]?.includes(one.id)).slice(0, PER_GENRE);
     for (const one of anime) used.add(one.id);
     return { id, anime };
   });
