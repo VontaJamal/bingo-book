@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { type Board, byRank } from "../../lib/board";
 import { type Anime, fetchRecommendations, isLaterSeason, whenFree } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
@@ -30,7 +30,8 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
   const [answer, setAnswer] = useState(() => answers.get(key));
   const [hasFailed, setHasFailed] = useState(false);
 
-  useEffect(() => {
+  // A layout effect, so it asks while the slash is still passing.
+  useLayoutEffect(() => {
     const known = answers.get(key);
     if (known) return setAnswer(known);
     const controller = new AbortController();

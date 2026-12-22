@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { Board } from "../../lib/board";
-import { type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
-import type { Show } from "../../lib/shows";
+import { type Anime, type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
+import { type Show, toLarge } from "../../lib/shows";
+import { Poster } from "../board/poster";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
 import { studioHref } from "../discover/studios";
 import { SiteNav } from "../site-nav";
+import { recall } from "./known";
 
 function useDetails(id: number) {
   const [details, setDetails] = useState<AnimeDetails | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
 
-  useEffect(() => {
+  // A layout effect, so it asks while the slash is still passing.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     setDetails(null);
@@ -35,18 +38,22 @@ const PLACES: Record<string, { href: string; label: string } | undefined> = {
   watch: { href: "/watch", label: "your watch list" },
 };
 
-/** The page's own shapes, so nothing moves when the anime arrives. */
-export function Waiting() {
+/** The page's own shapes, so nothing moves when the rest arrives. That's also why its `main` is `data-late`. The cover and title are often known already. */
+export function Waiting({ anime }: { anime?: Anime | undefined }) {
   return (
     <>
-      <div className="banner" />
+      <div className="banner" data-waiting />
       <header>
-        <div className="cover art"><span className="poster blank" /></div>
+        <div className="cover art">
+          {anime ? <Poster show={{ label: anime.title, cover: { ...anime, large: anime.cover, extraLarge: toLarge(anime.cover) } }} big /> : <span className="poster blank" />}
+        </div>
         <div className="words">
           <p className="sr-only" role="status">Loading…</p>
-          <span className="blank line big" />
-          <span className="blank line" />
-          <span className="blank line" />
+          {anime ? <h1 data-long={anime.title.length > 26 || undefined}>{anime.title}</h1> : <span className="blank line big" />}
+          <p className="facts"><span className="blank line" /></p>
+          <p className="genres"><span className="blank line" /></p>
+          <p className="studio"><span className="blank line" /></p>
+          <div className="keep" />
         </div>
       </header>
     </>
@@ -70,7 +77,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <>
       <SiteNav />
-      <main className="manga show">
+      <main className="manga show" data-late>
         <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/"}>Back to {back?.label ?? "the rankings"}</Link>
         {failed ? (
           <div className="wait" role="status">
@@ -78,7 +85,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
             <button type="button" className="seen" onClick={retry}>Try again</button>
           </div>
         ) : (
-          <Waiting />
+          <Waiting anime={recall(id)} />
         )}
       </main>
       </>
@@ -98,6 +105,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       shows={shows}
       board={board}
       from={from}
+      isLate
       back={back}
       foot={grading && <RareActions {...grading} />}
     >

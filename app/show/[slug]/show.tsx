@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { Board, ShowFacts } from "../../../lib/board";
 import { fetchSynopsis } from "../../../lib/catalog";
 import type { Show } from "../../../lib/shows";
@@ -12,7 +12,8 @@ import { GradeControl, RareActions } from "../grade-control";
 
 function useSynopsis(id: number | undefined) {
   const [synopsis, setSynopsis] = useState<string | null>(null);
-  useEffect(() => {
+  // A layout effect, so it asks while the slash is still passing.
+  useLayoutEffect(() => {
     if (id === undefined) return;
     const controller = new AbortController();
     // The page is complete without it, so a busy catalog just means no synopsis.

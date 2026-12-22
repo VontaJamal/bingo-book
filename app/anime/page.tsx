@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Anime" };
 /** Any anime in the catalog, at /anime?id=20. The ones on the board have their own page at /show. */
 export default function Page() {
   return (
-    <Suspense fallback={<><SiteNav /><main className="manga show"><Waiting /></main></>}>
+    <Suspense fallback={<><SiteNav /><main className="manga show" data-late><Waiting /></main></>}>
       <AnimePage listed={SHOWS} start={START} />
     </Suspense>
   );

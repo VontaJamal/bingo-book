@@ -1,0 +1,60 @@
+/* The search, over any page. The box leans like the menu it came from. */
+.search { width: min(760px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 20px 22px; overflow: hidden; background: none; color: var(--color-paper); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+.search[open] { display: flex; flex-direction: column; }
+.search::backdrop { overflow: hidden; background: #0b0b0df2; }
+.search, .search::backdrop, .search .found { overscroll-behavior: contain; }
+
+.search .to { display: flex; flex: none; align-items: center; gap: 12px; margin: 0 0 14px 10px; font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.search .to strong { padding: 4px 18px 6px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font-weight: 400; }
+
+.search form { display: flex; flex: none; align-items: center; height: 68px; margin: 0 14px 8px 8px; padding-left: 20px; transform: skewX(-9deg); background: var(--color-paper); box-shadow: 8px 8px 0 #e8160c; color: var(--color-page-dark); }
+.search form svg { flex: none; }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; background: none; color: inherit; font: 400 1.75rem/1.2 Anton, Impact, sans-serif; letter-spacing: 0.01em; }
+.search input::placeholder { color: #6a6861; }
+.search input:focus-visible { outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search form button { width: 60px; height: 100%; font-size: 1.5rem; font-weight: 700; cursor: pointer; }
+.search form button:is(:hover, :focus-visible) { outline: none; background: #e8160c; color: #fff; }
+
+.search .found { min-height: 0; margin-top: 14px; padding: 4px 6px 20px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
+.search h2 { padding: 6px 12px; font-size: 1.25rem; font-weight: 700; color: #b3b1aa; }
+.search ul { margin: 0; padding: 0; list-style: none; }
+.search li :is(a, button) { position: relative; isolation: isolate; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 7px 20px 7px 12px; text-align: left; cursor: pointer; }
+/* The menu's red cut-out, behind the one you're on. Enter opens the first one, so it's marked while you type. */
+.search li :is(a, button)::before { position: absolute; z-index: -1; inset: 2px 0; background: #e8160c; clip-path: polygon(0 5%, 99% 0, 100% 94%, 1% 100%); opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+.search li :is(a, button):is(:hover, :focus-visible)::before { opacity: 1; transform: none; }
+.search li :focus-visible { outline: none; }
+.search:has(input:focus) [data-typed]:not(:has(:hover)) li:first-child :is(a, button)::before { opacity: 1; background: #2a2a31; transform: none; }
+.search .art { --cut: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); display: block; height: 78px; padding: 2px; background: var(--color-paper); clip-path: var(--cut); }
+.search .art .poster { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: var(--cut); }
+.search .name { font-size: 1.5rem; font-weight: 700; line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
+.search .name > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.search small { display: block; margin-top: 3px; color: #c9c7c0; font-size: 1.125rem; font-weight: 600; }
+.search li :is(:hover, :focus-visible) > .name small { color: #fff; }
+.search .mark-grade { min-width: 62px; padding: 2px 16px 4px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font: 400 2rem/1.05 Anton, Impact, sans-serif; }
+.search .sign { font-size: 1.42em; line-height: 0; vertical-align: -0.1em; }
+.search .mark-four { padding: 4px 12px 5px; background: var(--color-paper); color: var(--color-page-dark); font: 400 1.0625rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.search .mark-none { color: #c9c7c0; font-size: 1.125rem; font-weight: 600; }
+.search [role="status"] { padding: 10px 12px; font-size: 1.25rem; font-weight: 700; }
+
+/* The box swings in and the results follow. */
+@media (prefers-reduced-motion: no-preference) {
+  .search, .search::backdrop { opacity: 0; transition: opacity 0.12s, display 0.12s allow-discrete, overlay 0.12s allow-discrete; }
+  .search[open], .search[open]::backdrop { opacity: 1; }
+  @starting-style { .search[open], .search[open]::backdrop { opacity: 0; } }
+  .search[open] :is(form, .to) { animation: box-in var(--snap); }
+  .search[open] .found { animation: found-in var(--soft) 0.06s backwards; }
+}
+@keyframes box-in { from { translate: -90px 0; } }
+@keyframes found-in { from { opacity: 0; translate: 0 22px; } }
+
+@media (max-width: 720px) {
+  .search { padding: 12px 10px; }
+  .search form { height: 60px; margin-right: 18px; padding-left: 14px; }
+  .search input { padding: 0 10px; font-size: 1.375rem; }
+  .search li :is(a, button) { gap: 12px; padding-right: 12px; }
+  .search .name { font-size: 1.3125rem; }
+}
+@media (forced-colors: active) {
+  .search li :is(a, button):is(:hover, :focus-visible) { outline: 3px solid Highlight; }
+}
