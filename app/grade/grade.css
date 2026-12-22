@@ -79,11 +79,12 @@
 
 /* A phone on its side: the cover on the left, and the grades in columns next to it. */
 @media (min-width: 480px) and (max-height: 480px) {
-  .run { min-height: 280px; }
-  .run main { display: grid; grid-template: minmax(0, 1fr) auto auto / auto minmax(0, 1fr); gap: 4px 24px; padding: 10px 20px 4px; }
+  /* A set cover size: with an auto column, Safari keeps the upright cover's width when the phone is turned. */
+  .run { --cover: calc((max(100dvh, 280px) - 74px) * 2 / 3); min-height: 280px; }
+  .run main { display: grid; grid-template: minmax(0, 1fr) auto auto / var(--cover) minmax(0, 1fr); gap: 4px 24px; padding: 10px 20px 4px; }
   .run .stage { display: block; grid-row: 1 / -1; width: auto; height: 100%; }
   .run .side { display: none; }
-  .run .now { --slant: 24px; width: auto; }
+  .run .now { --slant: 24px; width: var(--cover); height: calc(var(--cover) * 1.5); }
   .run .stamped { font-size: 3.5rem; }
   .run h1, .run h1[data-long] { height: auto; min-height: 0; margin: 0; font-size: clamp(1.25rem, 7dvh, 1.75rem); }
   .run .tap-scale { flex-direction: row; gap: 5px; max-width: none; margin: 0; }
