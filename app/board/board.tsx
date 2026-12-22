@@ -2,12 +2,13 @@
 
 import { animate, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { type Board, byRank, changesSince, type Drop, toRows } from "../../lib/board";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
+import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
@@ -20,13 +21,16 @@ import { useDrag } from "./use-drag";
 function useColumns() {
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(8);
-  useEffect(() => {
+  // Before the first paint, because the rows get taller with fewer columns and the page may be about to scroll to one.
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const width = element.clientWidth;
       setColumns(width < 720 ? 3 : Math.max(4, Math.min(9, Math.floor((width - 200) / 145))));
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -95,9 +99,9 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
 
   useEffect(() => () => setJustGraded([]), []);
 
-  // Arriving from a show that was just graded, or from grading several: go to the best one and point it out.
+  // Arriving from a show that was just graded: go to it and point it out. After grading several, the page stays at the top.
   useEffect(() => {
-    const name = byRank(board).find((name) => fresh.includes(name)) ?? decodeURIComponent(location.hash.slice(1));
+    const name = decodeURIComponent(location.hash.slice(1));
     if (!name || arrived.current) return;
     const show = root.current?.querySelector(`[data-show="${CSS.escape(name)}"], .new[id="${CSS.escape(name)}"]`);
     if (!show) return;
@@ -150,7 +154,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
           {board.four.length < 4 && (
             <p className="start">
               {shows.length === 0
-                ? <><Link href="/pick">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
+                ? <><Link href="/pick" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
                 : "Drag a show up here, or open it and put it on Mt. Rushmore."}
             </p>
           )}
@@ -187,7 +191,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
             <ul>
               {changes.map(({ name, from, to }) => (
                 <li key={name}>
-                  <Link href={byName.get(name)?.href ?? "/"}>{byName.get(name)?.label ?? name}</Link>
+                  <ShowLink show={byName.get(name) ?? { href: "/", label: name, cover: null }} />
                   <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, now {to ? print(to) : "on Mt. Rushmore"}</span>
                   {from && to && <button type="button" className="quiet" onClick={() => drop(name, { grade: from })}>Put it back</button>}
                 </li>

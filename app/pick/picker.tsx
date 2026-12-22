@@ -39,7 +39,7 @@ export function Picker({ listed, start }: { listed: Show[]; start: Board }) {
       />
       {ungraded.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 bg-paper px-5 py-4 font-pick text-xl font-bold">
-          <Link href="/grade" className="inline-flex min-h-12 items-center bg-page-dark px-6 text-paper">Grade what you picked</Link>
+          <Link href="/grade" className="site-button inline-flex min-h-12 items-center bg-page-dark px-6 text-paper">Grade what you picked</Link>
         </div>
       )}
     </>

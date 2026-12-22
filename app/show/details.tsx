@@ -5,6 +5,7 @@ import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
 interface Props {
@@ -56,7 +57,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
     <SiteNav />
     <main ref={root} className="manga show">
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url("${facts.banner}")` } : undefined} />
-      <Link className="back" href={back?.href ?? (ranked ? `/#${encodeURIComponent(ranked.name)}` : "/")}>Back to {back?.label ?? "the rankings"}</Link>
+      <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/#${encodeURIComponent(ranked.name)}` : "/")}>Back to {back?.label ?? "the rankings"}</Link>
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>
@@ -68,7 +69,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
             <p className="studio">
               Animation studio: <strong>{facts.studio}</strong>
               {alsoMade.length > 0 && (
-                <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<Link href={other.href}>{other.label}</Link></Fragment>)}</>
+                <>, also behind {alsoMade.map((other, i) => <Fragment key={other.name}>{i > 0 && " and "}<ShowLink show={other} /></Fragment>)}</>
               )}
             </p>
           )}

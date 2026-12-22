@@ -22,12 +22,12 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-3">
+      <main className="px-5 pt-5">
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Watch list</h1>
         {watchList.length === 0 ? (
           <div className="mt-8 text-xl font-semibold">
             <p>Shows you want to watch go here.</p>
-            <Link href="/discover" className="mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Find something on Discover</Link>
+            <Link href="/discover" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Find something on Discover</Link>
           </div>
         ) : (
           <div className={`${GRID} mt-6`}>
