@@ -47,7 +47,11 @@
 .tease[data-next] { --edge: var(--line); }
 .tease[data-next] .plate { background: var(--line); box-shadow: 0 0 0 4px var(--page); color: var(--page); }
 .tease .window { display: block; height: 100%; overflow: hidden; background: #160302; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
-.tease .roll { display: block; height: 400%; }
+.tease .roll { display: block; height: 400%; animation: roll 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.spots li:nth-child(2) .roll { animation-delay: 0.17s; }
+.spots li:nth-child(3) .roll { animation-delay: 0.34s; }
+.spots li:nth-child(4) .roll { animation-delay: 0.51s; }
+@keyframes roll { from { transform: translateY(-75%); } }
 .tease .roll .poster { height: 25%; clip-path: none !important; }
 .tease .roll img { filter: grayscale(1) contrast(1.1) brightness(1.4); }
 /* Lifts the shadows, so a dark cover still reads. */
@@ -256,6 +260,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tease .roll { animation: none; }
   .sliced span { transition: none; }
   .landing .sliced::after { display: none; }
 }

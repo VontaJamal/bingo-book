@@ -1,6 +1,6 @@
 import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CATEGORIES } from "../../lib/catalog";
 import type { Genre } from "../../lib/landing";
 import { toShow } from "../../lib/shows";
@@ -15,7 +15,7 @@ export function Genres({ genres, onLeave }: { genres: Genre[]; onLeave: () => vo
   const hand = useRef<HTMLUListElement>(null);
   const dealt = useRef(on);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (dealt.current === on || !hand.current) return;
     dealt.current = on;
     if (!calm()) animate(hand.current.children, { x: [120, 0], opacity: [0, 1], delay: stagger(35), ease: spring({ stiffness: 300, damping: 23 }) });

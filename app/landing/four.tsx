@@ -1,4 +1,4 @@
-import { animate, createTimeline, stagger } from "animejs";
+import { createTimeline } from "animejs";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Anime } from "../../lib/catalog";
 import { toShow } from "../../lib/shows";
@@ -9,7 +9,7 @@ import { clearSword, drawSword, FIRST, HEIGHT, LAST, loadSword, WIDTH } from "./
 import { Tray } from "./tray";
 
 const SPOTS = [0, 1, 2, 3];
-/** How many covers roll by in each frame before it stops. */
+/** How many covers roll by in each frame before it stops, when the page opens. The motion is in landing.css. */
 const ROLL = 4;
 
 interface Props {
@@ -29,14 +29,6 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   const isFull = picked.length === 4;
   const next = four.indexOf(null);
   const hasStarted = picked.length > 0;
-
-  // When the page opens, covers roll by in the frames and stop on four, like a slot machine.
-  useEffect(() => {
-    const rolls = frames.current?.querySelectorAll(".roll");
-    if (!rolls?.length || calm()) return;
-    const rolling = animate(rolls, { y: [`-${(100 * (ROLL - 1)) / ROLL}%`, "0%"], delay: stagger(170), duration: 1300, ease: "outQuint" });
-    return () => { rolling.revert(); };
-  }, []);
 
   useLayoutEffect(() => {
     const flight = from.current;

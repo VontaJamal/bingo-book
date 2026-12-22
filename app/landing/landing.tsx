@@ -2,7 +2,7 @@
 
 import { animate, spring } from "animejs";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { type Genre, type Picks, toGrade, withPicks } from "../../lib/landing";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
@@ -48,7 +48,7 @@ export function Landing({ popular, genres, onEnter }: Props) {
   const hasPicks = picked.length > 0 || graded.length > 0;
   const canSignIn = HAS_ACCOUNTS && !isMember;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isFull && pitch.current && !calm()) animate(pitch.current, { x: [-60, 0], ease: spring({ stiffness: 300, damping: 21 }) });
   }, [isFull]);
 
