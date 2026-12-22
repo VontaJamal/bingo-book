@@ -12,6 +12,9 @@ describe("showsIn", () => {
     ["JoJo’s Bizarre Adventure Announces 40th Anniversary Projects", "JoJo's Bizarre Adventure"],
     ["Hunter × Hunter Stage Play Reveals 8 New Visuals", "Hunter x Hunter"],
     ["'Dandadan' Gets Movie in 2028", "Dandadan Season 2"],
+    ["'Dandadan' Gets Movie in 2028", "DAN DA DAN"],
+    ["'Haikyuu!! Bakemono-tachi no Iku Tokoro' Reveals Cast Pair, Teaser Promo", "HAIKYU!!"],
+    ["Spy×Family Anime Reveals Season 4 October 2027 Debut", "SPY x FAMILY"],
     ["Pokemon Anime Gets New Arc", "Pokémon"],
     ["BLEACH High School Spin-Off Launches", "Bleach"],
     ["Attack on Titan’s Live-Action Movie Revived After 8 Years", "Attack on Titan"],
@@ -32,6 +35,7 @@ describe("showsIn", () => {
   it.each([
     ["Monster Hunter Gets New Game", "Monster"],
     ["Tank Chair Gets Another Season in 2027", "Another"],
+    ["Haikyu!! Where Monsters Go Special Anime New Trailer Revealed", "MONSTERS: 103 Mercies Dragon Damnation"],
     ["Onepiece Swimsuits", "One Piece"],
     ["K-On! Turns 17", "K: Missing Kings"],
     ["86 New Anime Next Season", "86"],
@@ -41,11 +45,13 @@ describe("showsIn", () => {
     ["Naruto's New Manga Return Is Taking One of Jujutsu Kaisen's Best Sequel Ideas", ["Naruto"]],
     ["Naruto's New Live-Action Movie Needs to Avoid Dragon Ball's Biggest Mistake", ["Naruto"]],
     ["New Manga for Fans of Dragon Ball Launches", []],
+    ["Dragon Ball Studio Reveals First Look Trailer for New Shonen Jump Anime", []],
+    ["Shakespeare’s Hamlet Is Getting a Dark Animated Film From Naruto Studio", []],
     ["Naruto and Dragon Ball Get a New Trailer", ["Naruto", "Dragon Ball"]],
     ["Dragon Ball's Biggest Movie Gets a Trailer", ["Dragon Ball"]],
-  ])("leaves out a show that's only compared with: %s", (title, labels) => {
+  ])("leaves out a show that's only brought up: %s", (title, labels) => {
     const shows = ["Naruto", "Dragon Ball", "Jujutsu Kaisen"];
-    expect(about(title, shows, labels.length === 1 ? shows.filter((show) => title.includes(show)) : [])).toEqual(labels);
+    expect(about(title, shows, labels.length < 2 ? shows.filter((show) => title.includes(show)) : [])).toEqual(labels);
   });
 
   it("goes by what a story is filed under", () => {
