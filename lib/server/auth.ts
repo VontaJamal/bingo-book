@@ -67,8 +67,12 @@ export const auth = betterAuth({
   socialProviders: { ...(google && { google }), ...(apple && { apple }), ...(facebook && { facebook }) },
   // Apple answers with a form sent from its own site.
   trustedOrigins: apple ? ["https://appleid.apple.com"] : [],
-  // Cloudflare writes this header itself, so nobody can make up an address to get around the limits.
-  ...(IS_WORKER && { advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } } }),
+  advanced: {
+    // Signing in with Apple can mean a password and a code from another device, which takes longer than the usual five minutes.
+    cookies: { state: { attributes: { maxAge: 600 } } },
+    // Cloudflare writes this header itself, so nobody can make up an address to get around the limits.
+    ...(IS_WORKER && { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } }),
+  },
   session: { expiresIn: 60 * 60 * 24 * 60 },
   // Kept in the database because a host may run several copies of the site.
   rateLimit: { storage: "database", customRules: { [SEND_CODE]: { window: HOUR, max: CODES_PER_COMPUTER } } },
