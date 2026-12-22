@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { DARK, GRID, LIGHT } from "../browse/browser";
+import { DARK, GRID, LIGHT, Loading } from "../browse/browser";
 import { FindTile, KnownTile } from "../browse/tiles";
 import { useCatalog } from "../browse/use-catalog";
 import { usePlace } from "../browse/use-place";
@@ -11,8 +11,8 @@ import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 
 /** A genre keeps loading until there are this many, or this many pages. */
-const ENOUGH = 24;
-const PAGES = 6;
+const ENOUGH = 16;
+const PAGES = 4;
 
 const GENRES = CATEGORIES.filter(({ id }) => id !== "popular");
 
@@ -61,7 +61,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         <div className={`${GRID} mt-6`}>{showing.map(tile)}</div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">
-          {(status === "loading" || isFilling) && <p>Loading anime…</p>}
+          {(status === "loading" || isFilling) && <Loading />}
           {status === "ready" && !isFilling && showing.length === 0 && <p>{anime.length > 0 ? "Nothing like that from this studio." : "Nothing by a studio with that name."}</p>}
           {status === "error" && <p>The shows didn’t load. Check your connection.</p>}
         </div>

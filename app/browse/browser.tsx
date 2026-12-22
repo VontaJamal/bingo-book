@@ -25,6 +25,16 @@ function useDebounced(value: string, ms: number): string {
   return settled;
 }
 
+/** AniList only takes so many questions a minute. When it's full, the page asks again by itself. */
+export function Loading() {
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), 6000);
+    return () => clearTimeout(timer);
+  }, []);
+  return <p>{isSlow ? "Still loading. The catalog is busy, so this can take up to a minute." : "Loading anime…"}</p>;
+}
+
 interface Props {
   title: string;
   categories: readonly { id: CategoryId; name: string }[];
@@ -115,7 +125,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
         <div ref={grid} className={GRID}>{showing.map(tile)}</div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">
-          {status === "loading" && <p>Loading anime…</p>}
+          {status === "loading" && <Loading />}
           {status === "ready" && anime.length === 0 && <p>Nothing by that name. Try the Japanese or English title.</p>}
           {status === "ready" && anime.length > 0 && showing.length === 0 && !search && <p>You’ve got everything here already. Try another category.</p>}
           {status === "error" && <p>The shows didn’t load. Check your connection.</p>}
