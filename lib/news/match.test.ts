@@ -37,6 +37,17 @@ describe("showsIn", () => {
     ["86 New Anime Next Season", "86"],
   ])("not %s", (title, label) => expect(about(title, [label])).toEqual([]));
 
+  it.each([
+    ["Naruto's New Manga Return Is Taking One of Jujutsu Kaisen's Best Sequel Ideas", ["Naruto"]],
+    ["Naruto's New Live-Action Movie Needs to Avoid Dragon Ball's Biggest Mistake", ["Naruto"]],
+    ["New Manga for Fans of Dragon Ball Launches", []],
+    ["Naruto and Dragon Ball Get a New Trailer", ["Naruto", "Dragon Ball"]],
+    ["Dragon Ball's Biggest Movie Gets a Trailer", ["Dragon Ball"]],
+  ])("leaves out a show that's only compared with: %s", (title, labels) => {
+    const shows = ["Naruto", "Dragon Ball", "Jujutsu Kaisen"];
+    expect(about(title, shows, labels.length === 1 ? shows.filter((show) => title.includes(show)) : [])).toEqual(labels);
+  });
+
   it("goes by what a story is filed under", () => {
     expect(about("A New Season Is Coming", ["Another", "Monster", "Naruto"], ["News", "another", "Monster"])).toEqual(["Another", "Monster"]);
   });

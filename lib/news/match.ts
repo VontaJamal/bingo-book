@@ -72,14 +72,29 @@ export function mentions(headline: string[], words: string[]): boolean {
     (!ORDINARY.has(name) || SAYS_SHOW.has(headline[start + words.length] ?? "")));
 }
 
+/** Words that only hold one show up against another: "better than Bleach", "one of Naruto's best ideas". */
+const COMPARES_BEFORE = /(?:^| )(?:like|than|rivals?|one of|similar to|inspired by|reminiscent of|fans of)$/;
+const COMPARES_AFTER = /^(?:best|worst|biggest|greatest)(?: \S+){0,2} (?:mistakes?|ideas?|problems?|tricks?|tropes?|flaws?|records?)(?: |$)/;
+
+/** Whether a headline names a show only to compare another one with it. */
+function onlyCompares(headline: string[], names: string[][]): boolean {
+  const compared = names.flatMap((name) =>
+    headline.flatMap((_, start) =>
+      name.every((word, i) => headline[start + i] === word)
+        ? [COMPARES_BEFORE.test(headline.slice(0, start).join(" ")) || COMPARES_AFTER.test(headline.slice(start + name.length).join(" "))]
+        : []));
+  return compared.length > 0 && compared.every(Boolean);
+}
+
 /**
  * The shows a story is about: named in the headline, or what the source filed it under. A
  * show's name can be an ordinary word, like "Monster", so those need more than the word.
+ * One that's only there for comparison doesn't count, whatever the story is filed under.
  */
 export function showsIn<T>(story: Pick<Story, "title" | "topics">, shows: Named<T>[]): T[] {
   const headline = toWords(story.title);
   const topics = new Set(story.topics.map((topic) => toWords(topic).join(" ")));
   return shows
-    .filter(({ names }) => names.some((name) => topics.has(name.join(" ")) || mentions(headline, name)))
+    .filter(({ names }) => names.some((name) => topics.has(name.join(" ")) || mentions(headline, name)) && !onlyCompares(headline, names))
     .map(({ show }) => show);
 }
