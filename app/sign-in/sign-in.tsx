@@ -4,9 +4,16 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { authClient } from "../auth-client";
 import { SiteNav } from "../site-nav";
 
-type Way = "google" | "apple";
+type Way = "google" | "apple" | "facebook";
 
 const FAILED = "That didn’t work. Try again, or pick another way to sign in.";
+/** Better Auth's names for what went wrong at Google, Apple or Facebook. */
+const REASONS: Record<string, string> = {
+  account_not_linked: "You already have an account with that email. Sign in the way you did the first time.",
+  email_not_found: "That account didn’t share an email address, and an account here needs one. Pick another way to sign in.",
+  not_invited: "This site is only open to invited people for now. If you hid your email address, share it and try again.",
+  access_denied: "You stopped before signing in. Try again when you’re ready.",
+};
 const HOME = "/me";
 
 function GoogleMark() {
@@ -28,27 +35,37 @@ function AppleMark() {
   );
 }
 
+function FacebookMark() {
+  return (
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="12" fill="#1877F2" />
+      <path fill="#fff" d="M16.671 15.469 17.203 12h-3.328V9.75c0-.949.465-1.875 1.956-1.875h1.513V4.922s-1.373-.234-2.686-.234c-2.741 0-4.533 1.661-4.533 4.668V12H7.078v3.469h3.047v8.385a12.09 12.09 0 0 0 3.75 0v-8.385z" />
+    </svg>
+  );
+}
+
 const PROVIDERS: { way: Way; name: string; mark: ReactNode }[] = [
   { way: "google", name: "Google", mark: <GoogleMark /> },
   { way: "apple", name: "Apple", mark: <AppleMark /> },
+  { way: "facebook", name: "Facebook", mark: <FacebookMark /> },
 ];
 
-export function SignIn({ ways, hasFailed }: { ways: Record<Way | "email", boolean>; hasFailed: boolean }) {
+export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; error?: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [isBusy, setIsBusy] = useState(false);
-  const [problem, setProblem] = useState(hasFailed ? FAILED : "");
+  const [problem, setProblem] = useState(error ? REASONS[error] ?? FAILED : "");
   const providers = PROVIDERS.filter(({ way }) => ways[way]);
 
   /** Runs one step, and says what went wrong when it doesn't work. */
-  const attempt = async (step: () => Promise<{ error: { status: number } | null }>, whenWrong: string) => {
+  const attempt = async (step: () => Promise<{ error: { status: number; code?: string } | null }>, whenWrong: string) => {
     setIsBusy(true);
     setProblem("");
-    const error = await step().then((result) => result.error, () => ({ status: 0 }));
+    const failure = await step().then((result) => result.error, () => ({ status: 0, code: undefined }));
     setIsBusy(false);
-    if (error) setProblem(error.status === 429 ? "Too many tries. Wait a while, then try again." : whenWrong);
-    return !error;
+    if (failure) setProblem(failure.status === 429 ? "Too many tries. Wait a while, then try again." : REASONS[failure.code ?? ""] ?? whenWrong);
+    return !failure;
   };
 
   const goTo = (provider: Way) =>

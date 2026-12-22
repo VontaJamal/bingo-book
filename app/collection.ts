@@ -59,6 +59,11 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
       const { [name]: _, ...grades } = board.grades;
       save({ board: move({ ...board, grades }, name, { grade }) });
     },
+    /** Adds an anime they've seen together with its grade. What it returns takes both away again. */
+    add(anime: Anime, grade: Grade): () => void {
+      save({ seen: [...without(seen, [anime.id]), anime], watch: without(watch, [anime.id]), board: move(board, nameOf(anime.id), { grade }) });
+      return () => save({ seen, watch, board });
+    },
     /** Puts back a board from before a change. */
     undo: (before: Board) => save({ board: before }),
     /** Marks anime as seen or not. One with a grade stays, so a stray tap can't lose it. */

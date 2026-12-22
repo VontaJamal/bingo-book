@@ -14,5 +14,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!HAS_ACCOUNTS) notFound();
   const { auth, WAYS } = await import("../../lib/server/auth");
   if (await auth.api.getSession({ headers: await headers() })) redirect("/me");
-  return <SignIn ways={WAYS} hasFailed={!!(await searchParams).error} />;
+  return <SignIn ways={WAYS} error={(await searchParams).error} />;
 }

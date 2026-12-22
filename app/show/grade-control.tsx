@@ -1,11 +1,9 @@
-import { animate } from "animejs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Board, Drop, Whole } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
-import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
 import { RushmoreDialog } from "../board/rushmore-dialog";
 import { GradeSlider } from "./grade-slider";
@@ -29,13 +27,7 @@ export function GradeControl({ show, board, place, stand, onForget }: Props) {
   const [isChanging, setIsChanging] = useState(false);
   const [picked, setPicked] = useState<Grade | null>(null);
   const [justSaved, setJustSaved] = useState<"new" | "changed" | null>(null);
-  const stamp = useRef<HTMLParagraphElement>(null);
   const choose = useRef<HTMLDivElement>(null);
-
-  // The stamp lands on arrival, and again each time a new grade is saved.
-  useEffect(() => {
-    if (stamp.current && !calm()) animate(stamp.current, { scale: [1.6, 1], opacity: [0, 1], duration: 380, ease: "outExpo" });
-  }, [saved]);
 
   // On a phone, the buttons can open below the screen.
   useEffect(() => {
@@ -61,7 +53,7 @@ export function GradeControl({ show, board, place, stand, onForget }: Props) {
   return (
     <>
       <div className="grade">
-        <p ref={stamp} className="stamp" style={{ background: ground, color: text }} aria-label={grade ? `Grade ${sayGrade(grade)}` : "No grade yet"}>
+        <p key={saved} className="stamp" style={{ background: ground, color: text }} aria-label={grade ? `Grade ${sayGrade(grade)}` : "No grade yet"}>
           {grade ? <GradeMark grade={grade} /> : <span aria-hidden="true">?</span>}
         </p>
         {isOpen ? (

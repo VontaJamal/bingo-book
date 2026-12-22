@@ -1,9 +1,7 @@
-import { createTimeline, stagger } from "animejs";
 import Link from "next/link";
-import { Fragment, type ReactNode, useEffect, useRef } from "react";
+import { Fragment, type ReactNode } from "react";
 import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
-import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
 import { ShowLink } from "../show-link";
@@ -24,21 +22,12 @@ interface Props {
   /** What you can do with it, under the title. */
   children: ReactNode;
   foot?: ReactNode;
+  /** The page was already open, with its cover and shapes in these places, so nothing slides in. */
+  isLate?: boolean;
 }
 
 /** One anime's page, whether it's on the board or not. */
-export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot }: Props) {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!root.current || calm()) return;
-    const at = (selector: string) => root.current?.querySelectorAll(selector) ?? [];
-    const timeline = createTimeline({ defaults: { ease: "outExpo" } })
-      .add(at(".cover"), { translateX: [-140, 0], opacity: [0, 1], duration: 620 }, 0)
-      .add(at("h1"), { translateX: [90, 0], opacity: [0, 1], duration: 620 }, 90);
-    const others = at(".related li");
-    if (others.length > 0) timeline.add(others, { translateY: [40, 0], opacity: [0, 1], delay: stagger(45), duration: 520 }, 260);
-  }, []);
+export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
     ? ["The whole franchise"]
@@ -56,7 +45,7 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
   return (
     <>
     <SiteNav />
-    <main ref={root} className="manga show">
+    <main className="manga show" data-late={isLate || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
       <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/#${encodeURIComponent(ranked.name)}` : "/")}>Back to {back?.label ?? "the rankings"}</Link>
 
