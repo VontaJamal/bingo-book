@@ -77,35 +77,47 @@ html {
   .site-nav > button { display: flex; margin-left: -4px; }
 }
 
-/* From one page to the next: the new one is cut in behind a slash. See page-change.tsx. */
+/*
+ * From one page to the next: the new one is cut in behind a slash. See page-change.tsx.
+ * A flash is a jump from dark to light and back, and more than three a second can cause a
+ * seizure. The slash only gets lighter and then darker once as it passes, and it never
+ * passes twice in the same second.
+ */
 .slash { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+html { --slash: 32vw; --slash-time: 0.62s cubic-bezier(0.5, 0, 0.3, 1) both; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { mix-blend-mode: normal; animation: cut-in 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
-::view-transition-group(slash) { top: 0; left: 0; width: 44vw; height: 100vh; background: linear-gradient(90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation: slash 0.44s cubic-bezier(0.65, 0, 0.2, 1) both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: cut-in var(--slash-time); }
+::view-transition-group(slash) { top: 0; left: 0; width: var(--slash); height: 100vh; background: linear-gradient(90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation: slash var(--slash-time); }
 ::view-transition-image-pair(slash) { display: none; }
 /* Going back cuts the other way. */
 html:active-view-transition-type(back)::view-transition-new(root) { animation-name: cut-back; }
-html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, #f3f1ea 0 5%, #e8160c 5% 62%, #0b0b0d 62% 78%, #e8160c 78%); animation-name: slash-back; }
+html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation-name: slash-back; }
 @keyframes cut-back {
   from { clip-path: polygon(calc(100% + 22vh) 0, calc(100% + 22vh) 0, 100% 100%, 100% 100%); }
   to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, -22vh 100%); }
 }
 @keyframes slash-back {
   from { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
-  to { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
 }
 @keyframes cut-in {
   from { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); }
   to { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
 }
 @keyframes slash {
-  from { transform: translateX(calc(-44vw - 11vh)) skewX(-12.4deg); }
+  from { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
   to { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
 }
+/* A short fade instead, for a quick click through pages. */
+html[data-quick]::view-transition-new(root) { animation: fade-in 0.16s ease-out both; }
+html[data-quick]::view-transition-group(slash) { display: none; }
+@keyframes fade-in { from { opacity: 0; } }
+/* And for anyone who asked their device for less motion. */
 @media (prefers-reduced-motion: reduce) {
   .site-nav *, .site-nav a::before, .site-nav a::after { transition: none; }
-  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-new(root) { animation: fade-in 0.2s ease-out both !important; }
   ::view-transition-group(slash) { display: none; }
 }
 
