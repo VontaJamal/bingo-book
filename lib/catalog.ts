@@ -37,7 +37,7 @@ export interface CatalogPage {
 interface Filter {
   genre_in?: string[];
   tag_in?: string[];
-  /** How many percent of voters have to agree with a tag. AniList counts it from 18. */
+  /** More than this many percent of voters have to agree with every tag. */
   minimumTagRank?: number;
   /** AniList dates are numbers like 20001231. */
   startDate_lesser?: number;
@@ -49,9 +49,9 @@ export const CATEGORIES = [
   { id: "shonen", name: "Shonen", filter: { tag_in: ["Shounen"] } },
   { id: "action", name: "Action", filter: { genre_in: ["Action"] } },
   { id: "fantasy", name: "Fantasy", filter: { genre_in: ["Fantasy"] } },
-  { id: "isekai", name: "Isekai", filter: { tag_in: ["Isekai"], minimumTagRank: 70 } },
+  { id: "isekai", name: "Isekai", filter: { tag_in: ["Isekai"], minimumTagRank: 69 } },
   { id: "mecha", name: "Mecha", filter: { genre_in: ["Mecha"] } },
-  { id: "swords", name: "Swords", filter: { tag_in: ["Swordplay", "Samurai"], minimumTagRank: 80 } },
+  { id: "swords", name: "Swords", filter: { tag_in: ["Swordplay"], minimumTagRank: 79 } },
   { id: "mind-games", name: "Psychological", filter: { genre_in: ["Psychological"] } },
   { id: "sci-fi", name: "Sci-fi", filter: { genre_in: ["Sci-Fi"] } },
   { id: "horror", name: "Horror", filter: { genre_in: ["Horror"] } },
@@ -243,8 +243,8 @@ export async function whenFree<T>(request: () => Promise<T>, signal: AbortSignal
   }
 }
 
-/** AniList's own `minimumTagRank`. */
-const TAG_COUNTS_FROM = 18;
+/** What AniList does without a `minimumTagRank`. */
+const TAG_COUNTS_ABOVE = 17;
 
 interface StudioMedia extends AniListMedia {
   type: string;
@@ -258,7 +258,7 @@ export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" 
   CATEGORIES.filter(({ id: category, filter }: { id: CategoryId; filter: Filter }) => {
     if (ALSO[category]?.includes(id)) return true;
     if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
-    if (filter.tag_in) return tags.some(({ name, rank }) => rank >= (filter.minimumTagRank ?? TAG_COUNTS_FROM) && filter.tag_in?.includes(name));
+    if (filter.tag_in) return tags.some(({ name, rank }) => rank > (filter.minimumTagRank ?? TAG_COUNTS_ABOVE) && filter.tag_in?.includes(name));
     if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
     return false;
   }).map((category) => category.id);
