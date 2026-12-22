@@ -230,11 +230,18 @@ describe("kindsOf", () => {
   const startDate = { year: 1998 };
 
   it("finds every category an anime is in", () => {
-    expect(kindsOf({ genres: ["Action", "Sci-Fi"], tags: [{ name: "Shounen", rank: 80 }], startDate })).toEqual(["shonen", "action", "sci-fi", "classics"]);
+    expect(kindsOf({ id: 1, genres: ["Action", "Sci-Fi"], tags: [{ name: "Shounen", rank: 80 }], startDate })).toEqual(["shonen", "action", "sci-fi", "classics"]);
   });
 
   it("skips a tag few people agree with", () => {
-    expect(kindsOf({ genres: [], tags: [{ name: "Isekai", rank: 5 }], startDate: { year: null } })).toEqual([]);
+    expect(kindsOf({ id: 1, genres: [], tags: [{ name: "Isekai", rank: 60 }], startDate: { year: null } })).toEqual([]);
+  });
+
+  it("counts a show as swords when it's about them, and the ones added by hand", () => {
+    const swords = (id: number, rank: number) => kindsOf({ id, genres: [], tags: [{ name: "Swordplay", rank }], startDate: { year: null } });
+    expect(swords(269, 96)).toEqual(["swords"]); // Bleach
+    expect(swords(21, 70)).toEqual([]); // One Piece
+    expect(swords(97940, 70)).toEqual(["swords"]); // Black Clover
   });
 });
 
