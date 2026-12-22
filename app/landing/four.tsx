@@ -5,7 +5,7 @@ import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
 import { flyFrom } from "./fly";
-import { clearSword, drawSword, HEIGHT, LAST, loadSword, WIDTH } from "./sword";
+import { clearSword, drawSword, FIRST, HEIGHT, LAST, loadSword, WIDTH } from "./sword";
 import { Tray } from "./tray";
 
 const SPOTS = [0, 1, 2, 3];
@@ -19,7 +19,7 @@ interface Props {
   onDrop: (spot: number) => void;
 }
 
-/** Four empty spots and a row of covers. Tapping a cover throws it into the next spot. */
+/** A row of covers, and four spots under it. Tapping a cover drops it into the next spot. */
 export function PickFour({ popular, four, onPick, onDrop }: Props) {
   const frames = useRef<HTMLOListElement>(null);
   const sword = useRef<HTMLCanvasElement>(null);
@@ -27,6 +27,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
   const picked = four.flatMap((anime) => anime ?? []);
   const isFull = picked.length === 4;
+  const next = four.indexOf(null);
   const hasStarted = picked.length > 0;
 
   // When the page opens, covers roll by in the frames and stop on four, like a slot machine.
@@ -50,7 +51,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
   useEffect(() => {
     const canvas = sword.current;
     if (!isFull || !canvas || calm()) return;
-    const at = { frame: 14 };
+    const at = { frame: FIRST };
     const jump = (offset: number) => ({ y: [0, offset, 0], duration: 420, ease: "outQuad" });
     const [odd, even] = [0, 1].map((side) => [...(frames.current?.querySelectorAll("li > button") ?? [])].filter((_, i) => i % 2 === side));
     const strike = createTimeline({ delay: 420, onComplete: () => clearSword(canvas) })
@@ -72,6 +73,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
 
   return (
     <>
+      <Tray popular={popular} picked={picked} isFull={isFull} onPick={pick} />
       <div className="spots">
         <ol ref={frames}>
           {SPOTS.map((spot) => {
@@ -85,12 +87,13 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
                     <span className="off" aria-hidden="true">Take it off</span>
                   </button>
                 ) : (
-                  <span className="art tease" aria-hidden="true">
-                    <span className="window">
+                  <span className="tease" data-next={spot === next || undefined} aria-hidden="true">
+                    <span className="art"><span className="window">
                       <span className="roll">
                         {Array.from({ length: ROLL }, (_, i) => popular[spot + i * 4]).map((one) => one && <Poster key={one.id} show={toShow(one)} />)}
                       </span>
-                    </span>
+                    </span></span>
+                    <span className="plate">{spot === next ? `Pick ${spot + 1} goes here` : `Pick ${spot + 1}`}</span>
                   </span>
                 )}
               </li>
@@ -100,7 +103,6 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
         <canvas ref={sword} width={WIDTH} height={HEIGHT} aria-hidden="true" />
       </div>
       <p className="sr-only" role="status">{hasStarted && `${picked.length} of 4 picked`}</p>
-      <Tray popular={popular} picked={picked} isFull={isFull} onPick={pick} />
     </>
   );
 }

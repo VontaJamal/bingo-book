@@ -9,13 +9,13 @@ import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
 import { useAccount } from "../account";
 import { calm } from "../board/calm";
 import { readSaved, save } from "../saved";
-import { Cut } from "./cut";
+import { cutTo } from "./cut-to";
 import { PickFour } from "./four";
 import { Genres } from "./genres";
 import { GradeSome } from "./grade-some";
-import { rideTo } from "./ride";
-import { frame, HEIGHT, LAST, WIDTH } from "./sword";
+import { Sliced } from "./sliced";
 import { dropPicks, heldPicks, holdPicks } from "./unfinished";
+import { YourPage } from "./your-page";
 
 interface Props {
   popular: Anime[];
@@ -25,6 +25,13 @@ interface Props {
 }
 
 const NOBODY = [null, null, null, null];
+/** What to do, by how many are picked. */
+const TO_GO = [
+  "Choose your four favorite anime of all time. Search or tap a cover, and it goes up on your Mt. Rushmore.",
+  "One down. Three to go.",
+  "Halfway there. Two to go.",
+  "Last one. Make it count.",
+];
 
 /** What a visitor sees first. They pick and grade right here, and what they did goes with them. */
 export function Landing({ popular, genres, onEnter }: Props) {
@@ -92,15 +99,14 @@ export function Landing({ popular, genres, onEnter }: Props) {
           <div className="pitch" ref={pitch}>
             <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
             {isFull
-              ? <p><a href="#rest" className="go" onClick={(event) => { if (rideTo("rest")) event.preventDefault(); }}>Grade the rest</a>{keepThem}</p>
-              : <p>The best four anime you’ve ever seen, on your own Mt. Rushmore. Tap a cover to put it up.</p>}
+              ? <p><a href="#rest" className="go" onClick={(event) => { if (cutTo("rest")) event.preventDefault(); }}>Grade the rest</a>{keepThem}</p>
+              : <p>{TO_GO[picked.length]}</p>}
           </div>
           <PickFour popular={popular} four={four} onPick={pick} onDrop={(spot) => setFour((spots) => spots.with(spot, null))} />
         </section>
 
-        <Cut />
-
         <section className="honest" id="rest" tabIndex={-1} aria-labelledby="grade">
+          <Sliced id="grade">Now grade the rest</Sliced>
           <p className="lead">S+ is an all-timer. F is hours of your life you want back. Be honest.</p>
           <GradeSome
             queue={queue}
@@ -119,11 +125,15 @@ export function Landing({ popular, genres, onEnter }: Props) {
           <Link href="/discover" className="go" onClick={keep}>See everything</Link>
         </section>
 
-        <section className="argue" aria-labelledby="argue">
-          <img src={frame(LAST)} width={WIDTH} height={HEIGHT} alt="" loading="lazy" />
-          <h2 id="argue">Settle the argument</h2>
-          <p>Your four and your grades get their own page. Send it to the friend with terrible taste.</p>
-          {canSignIn ? <Link href="/sign-in" className="go" onClick={keep}>Make yours</Link> : seeRankings}
+        <section className="yours" aria-labelledby="yours">
+          <div>
+            <h2 id="yours">Your taste, on one page</h2>
+            <p>{canSignIn ? "Sign in and it gets its own address, so you can send it to your friends." : "Everything you pick and grade ends up in your rankings."}</p>
+            {hasPicks
+              ? canSignIn ? <Link href="/sign-in" className="go" onClick={keep}>Sign in to keep it</Link> : seeRankings
+              : <a href="#pick" className="go">Pick your four</a>}
+          </div>
+          <YourPage popular={popular} four={picked} graded={graded} />
         </section>
       </main>
     </div>

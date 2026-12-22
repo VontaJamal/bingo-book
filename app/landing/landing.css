@@ -1,4 +1,4 @@
-/* The landing page: black, then cut open onto paper, then black, then red. */
+/* The landing page: black, then paper, then black, then red. */
 
 .landing { --red: #e8160c; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 .landing h1, .landing h2, .landing h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
@@ -9,7 +9,7 @@
 .landing .site-nav nav { display: flex; }
 .landing .site-nav p { display: flex; align-items: center; padding: 0 22px 0 12px; color: var(--ink); }
 
-/* The first screen: the question, four spots, and covers to fill them */
+/* The first screen: the question, covers to pick from, and four spots to fill */
 .hero { display: flex; flex-direction: column; min-height: calc(100svh - 4.625rem); padding: clamp(4px, 1.4vh, 18px) 0 22px; }
 .pitch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 44px; min-height: clamp(5.5rem, 17vh, 10rem); padding: 0 24px; }
 .pitch h1 { transform: skewX(-9deg); font-size: clamp(4rem, min(9.6vw, 17vh), 9.5rem); line-height: 1.06; white-space: nowrap; }
@@ -19,7 +19,7 @@
 .pitch p { max-width: 27em; font-size: clamp(1.25rem, 1.9vw, 1.6875rem); font-weight: 600; line-height: 1.22; text-wrap: pretty; }
 .pitch p:has(.go) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
 
-.spots { position: relative; display: grid; flex: 1; min-height: 260px; margin-top: 10px; padding: 0 24px; }
+.spots { position: relative; display: grid; flex: 1; min-height: 260px; margin-top: 6px; padding: 0 24px; }
 .spots ol { --slant: 5vw; --rule: 5px; display: flex; }
 .spots li { position: relative; flex: 1 1 0; margin-left: calc(12px - var(--slant)); }
 .spots li:first-child { margin-left: 0; }
@@ -42,6 +42,9 @@
 
 /* A spot nobody has filled shows someone else's taste, in red ink. */
 .spots .tease { --edge: #7a7871; }
+.tease .plate { color: #c9c6bc; box-shadow: 0 0 0 4px #7a7871; }
+.tease[data-next] { --edge: var(--line); }
+.tease[data-next] .plate { border-color: var(--line); background: var(--line); box-shadow: 0 0 0 4px var(--page); color: var(--page); }
 .tease .window { display: block; height: 100%; overflow: hidden; background: #160302; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .tease .roll { display: block; height: 400%; }
 .tease .roll .poster { height: 25%; clip-path: none !important; }
@@ -50,9 +53,9 @@
 .tease .window::before { position: absolute; z-index: 1; inset: 0; background: #555; mix-blend-mode: screen; content: ""; }
 .tease .window::after { z-index: 2; position: absolute; inset: 0; background: linear-gradient(#e8160c, #9c0d05); mix-blend-mode: multiply; content: ""; }
 
-.tray { margin-top: 14px; }
+.tray { margin-top: 20px; }
 .tray .tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
-.tray label { flex: 0 1 360px; }
+.tray label { flex: 0 1 560px; }
 .tray input { width: 100%; height: 48px; padding: 0 16px; background: #fff; color: var(--page); font-size: 1.25rem; font-weight: 600; }
 .tray input::placeholder { color: #5c5a55; }
 .tray .steps { display: flex; gap: 8px; }
@@ -71,26 +74,35 @@
 .tray .nothing { display: flex; align-items: center; gap: 14px; height: 200px; padding: 0 24px; font-size: 1.375rem; font-weight: 600; }
 
 /*
- * The cut. Both halves hold the same black page and the same words, each clipped along
- * the blade, so the words split where it passes. The next part is already underneath.
+ * "Grade the rest" cuts the screen open. The old screen lies on top as a picture: a slit
+ * runs across it, then it opens onto grading, which is already there and working.
  */
-.cut { --angle: 17deg; position: relative; height: 330vh; margin-bottom: -100vh; background: linear-gradient(var(--page) 50%, var(--line) 50%); }
-.cut .stage { position: sticky; z-index: 2; top: 0; height: 100vh; overflow: clip; pointer-events: none; }
-.cut .half { --rise: calc(62vw * tan(var(--angle))); position: absolute; inset: 0 -12vw; display: grid; place-items: center; background: var(--page); will-change: transform; }
-.cut .top { clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--rise) + 1px), 0 calc(50% + var(--rise) + 1px)); }
-.cut .bottom { clip-path: polygon(0 calc(50% + var(--rise)), 100% calc(50% - var(--rise)), 100% 100%, 0 100%); }
-/* The heading and its copy have to match to the pixel, so nothing here is left to `.landing h2`. */
-.cut .half > :not(.rim) { transform: skewX(-9deg); transform-origin: 50% 50%; text-wrap: balance; font: 400 clamp(5rem, min(17vw, 34vh), 17rem)/0.98 Anton, Impact, sans-serif; text-align: center; text-transform: uppercase; }
-/* The fresh edge, so the words don't run into the paper. */
-.cut .rim { position: absolute; top: 50%; left: 50%; width: 180vmax; height: 26px; margin: -13px 0 0 -90vmax; background: var(--red); rotate: calc(-1 * var(--angle)); opacity: 0; }
-.cut .line { position: absolute; top: 50%; left: 50%; width: 150vmax; height: 6px; margin: -3px 0 0 -75vmax; background: linear-gradient(90deg, var(--red), #fff 40% 60%, var(--red)); rotate: calc(-1 * var(--angle)); transform: scaleX(0); }
-.cut canvas { position: absolute; top: 50%; left: 50%; width: max(122vw, 150vh); max-width: none; margin: calc(max(122vw, 150vh) * -0.28125) 0 0 calc(max(122vw, 150vh) * -0.5); }
-.cut img { display: none; }
+html[data-cut]::view-transition-group(root) { filter: drop-shadow(0 7px 0 #e8160c) drop-shadow(0 -7px 0 #e8160c); animation: none; }
+html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
+@keyframes cut-open {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 70%, 0 70%, 0 70%, 0 70%); animation-timing-function: linear; }
+  25% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 70.4%, 101% 30.4%, 101% 29.6%, 0 69.6%); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 146%, 101% 106%, 101% -46%, 0 -6%); }
+}
+
+/* A heading in two halves. A red line crosses it once, and they slip apart. */
+.landing .sliced { position: relative; width: fit-content; font-size: clamp(2.5rem, 8.4vw, 8rem); white-space: nowrap; }
+.sliced span { --rise: 13%; display: block; will-change: transform; clip-path: polygon(-5% -10%, 105% -10%, 105% calc(50% - var(--rise)), -5% calc(50% + var(--rise))); transition: transform 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) 0.2s; }
+.sliced span + span { position: absolute; inset: 0; clip-path: polygon(-5% calc(50% + var(--rise)), 105% calc(50% - var(--rise)), 105% 110%, -5% 110%); }
+.sliced::after { position: absolute; top: 50%; left: -4%; width: 108%; height: 6px; margin-top: -3px; background: var(--red); rotate: -1.9deg; transform: scaleX(0); transform-origin: 0 50%; content: ""; }
+.sliced[data-cut] span { transform: translate(-0.024em, -0.014em); }
+.sliced[data-cut] span + span { transform: translate(0.024em, 0.026em); }
+.sliced[data-cut]::after { animation: slice 0.42s linear 0.08s both; }
+@keyframes slice {
+  0% { transform: scaleX(0); }
+  30%, 60% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
 
 /* Paper: grading */
-.honest { position: relative; z-index: 1; min-height: 100vh; padding: 9vh 24px 90px; background: var(--color-paper); color: var(--color-page-dark); --line: #0b0b0d; }
-.honest .lead { max-width: 24em; font-size: clamp(1.5rem, 2.7vw, 2.375rem); font-weight: 700; line-height: 1.12; text-wrap: balance; }
-.grade-some { margin-top: 34px; }
+.honest { position: relative; z-index: 1; padding: calc(3vw + 28px) 24px 90px; background: var(--color-paper); color: var(--color-page-dark); --line: #0b0b0d; clip-path: polygon(0 3vw, 100% 0, 100% 100%, 0 100%); }
+.honest .lead { max-width: 24em; margin-top: 16px; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+.grade-some { margin-top: 26px; }
 .one { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 52px; align-items: center; min-height: 440px; }
 .one:has(> h3:only-child) { min-height: 200px; }
 .one > h3:only-child { grid-column: 1 / -1; font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1; text-wrap: balance; }
@@ -155,12 +167,23 @@
   .hand li:hover .art { --edge: var(--red); --rule: 6px; }
 }
 
-/* Red: the last word */
-.argue { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: start; min-height: 86vh; padding: 90px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
-.argue h2 { max-width: 7em; font-size: clamp(3.75rem, 11vw, 10.5rem); }
-.argue p { max-width: 22em; margin: 26px 0 28px; font-size: clamp(1.375rem, 2.1vw, 1.875rem); font-weight: 700; line-height: 1.2; }
-.argue .go:hover { background: var(--page); }
-.argue img { position: absolute; z-index: -1; top: 50%; right: -16vw; width: max(92vw, 760px); max-width: none; translate: 0 -50%; rotate: -34deg; }
+/* Red: a small copy of the page they'd get */
+.yours { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: calc(5vw + 64px) 48px 96px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
+.yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); }
+.yours > div > p { max-width: 22em; margin: 26px 0 28px; font-size: clamp(1.375rem, 2.1vw, 1.75rem); font-weight: 700; line-height: 1.2; }
+.yours .go:hover { background: var(--page); }
+.card { position: relative; display: grid; gap: 14px; margin: 0; padding: 26px 26px 30px; rotate: 1.5deg; background: var(--page); box-shadow: 0 0 0 4px var(--line), 14px 16px 0 #0b0b0d; }
+.card figcaption { position: absolute; top: -20px; left: 22px; padding: 5px 16px 6px; transform: skewX(-9deg); background: var(--line); color: var(--page); font-size: 1.25rem; font-weight: 700; }
+.card .top { --slant: 2.4vw; --rule: 4px; display: flex; margin-top: 8px; }
+.card .top li { flex: 1 1 0; margin-left: calc(6px - var(--slant)); }
+.card .top li:first-child { margin-left: 0; }
+.card .top .art { height: clamp(170px, 18vw, 270px); }
+.card .top span.poster { display: block; height: 100%; background: #1c1c21; }
+.tier { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; }
+.tier .tag { display: grid; place-items: center; height: 100%; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 2rem/1 Anton, Impact, sans-serif; }
+.tier ul { --slant: 9px; --rule: 2px; display: flex; gap: 2px; }
+.tier li { width: 74px; }
+.tier .art { height: 82px; }
 
 @media (max-width: 900px) {
   .pitch { grid-template-columns: minmax(0, 1fr); align-content: center; }
@@ -171,6 +194,7 @@
   .shelf .art { height: 28vw; }
   .genres { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .genres .names { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+  .yours { grid-template-columns: minmax(0, 1fr); padding: calc(5vw + 56px) 24px 72px; }
 }
 
 @media (max-width: 720px) {
@@ -200,14 +224,13 @@
   .tray li { width: 98px; }
   .tray .art { height: 122px; }
 
-  .cut { --angle: 52deg; height: 280vh; }
-  .cut .half > :not(.rim) { max-width: 92vw; font-size: 25vw; }
-  .cut canvas { width: 210vw; margin: -59vw 0 0 -105vw; rotate: -34deg; }
 
   .honest { padding: 26px 14px 70px; }
-  .grade-some { margin-top: 18px; }
+  .grade-some { margin-top: 14px; }
+  .honest .lead { margin-top: 6px; font-size: 1.1875rem; }
+  .landing .sliced { font-size: 11vw; }
   .one { grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; }
-  .pile { height: 26svh; min-height: 170px; }
+  .pile { height: 24svh; min-height: 160px; }
   .pile > * { left: 50%; translate: -50% 0; }
   .ask h3 { min-height: 0; text-align: center; }
   .ask h3, .ask h3[data-long] { height: 2.2em; min-height: 0; align-content: center; overflow: hidden; font-size: 1.75rem; }
@@ -220,17 +243,18 @@
   .landing .hand { --slant: 20px; margin: 0 -14px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
   .hand li { flex: none; width: 46vw; }
   .hand .art { height: 66vw; }
-  .argue { align-content: end; min-height: 100svh; padding: 80px 14px 60px; }
-  .argue img { top: 27%; right: -38vw; width: 175vw; }
+  .yours { gap: 48px; padding: 72px 14px 64px; }
+  .card { margin-right: 10px; padding: 24px 14px 20px; }
+  .card .top { --slant: 5vw; }
+  .card .top .art { height: 36vw; }
+  .tier { grid-template-columns: 58px minmax(0, 1fr); }
+  .tier li { width: 52px; }
+  .tier .art { height: 60px; }
 }
 
-/* Less motion: no turning sword and no split. The blade lies still across the words, and the next part follows. */
 @media (prefers-reduced-motion: reduce) {
-  .cut { height: auto; margin-bottom: 0; }
-  .cut .stage { position: relative; height: 78vh; }
-  .cut .half { clip-path: none; }
-  .cut :is(.bottom, .line, .rim, canvas) { display: none; }
-  .cut img { position: absolute; top: 50%; left: 50%; display: block; width: max(100vw, 760px); max-width: none; translate: -50% -50%; }
+  .sliced span { transition: none; }
+  .landing .sliced::after { display: none; }
 }
 @media (forced-colors: active) {
   .pad button, .genres .names [aria-pressed="true"] { border: 2px solid; }

@@ -1,7 +1,7 @@
 """Models the katana on the landing page and renders its turn, one picture per frame.
 
     pip install bpy pillow
-    python art/katana.py            # all 36 frames, about 7 minutes on 4 cores
+    python art/katana.py            # the 22 frames the site uses, about 4 minutes on 4 cores
     python art/katana.py 35         # just the frames you name
 
 The frames go to public/landing/katana as WebP with a clear background.
@@ -275,5 +275,5 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     turning = build()
     with tempfile.TemporaryDirectory() as folder:
-        for index in map(int, sys.argv[1:] or range(FRAMES)):
+        for index in map(int, sys.argv[1:] or range(14, FRAMES)):
             render(turning, index, folder)
