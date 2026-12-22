@@ -42,3 +42,10 @@
 @media (max-width: 720px) {
   .me .row { margin-inline: -12px; }
 }
+
+.me .ways ul { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.me .ways li > * { display: flex; align-items: center; gap: 12px; min-height: 54px; }
+.me .ways button { padding: 0 26px; background: #fff; color: #0b0b0d; font-weight: 700; cursor: pointer; }
+.me .ways button:hover { background: #e8160c; color: #fff; --pop: var(--line); }
+.me .ways button:disabled { opacity: 0.5; cursor: default; }
+.me .ways .problem { min-height: 30px; margin-top: 10px; color: #ffd84a; }

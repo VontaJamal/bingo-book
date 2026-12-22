@@ -15,6 +15,8 @@ const env = process.env;
 if (env.NODE_ENV === "production" && !env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL isn't set");
 
 const HOUR = 60 * 60;
+/** Requests whose code couldn't be sent. Better Auth only logs that, and the page would say to check the inbox. */
+const unsent = new WeakSet<Request>();
 const SEND_CODE = "/email-otp/send-verification-otp";
 const CODES_PER_EMAIL = 5;
 const CODES_PER_COMPUTER = 20;
@@ -62,6 +64,12 @@ function refuseStrangers(email: string) {
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
 export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: sendsEmail };
 
+/**
+ * The ones someone can connect to the account they're in. Facebook doesn't say whether an address
+ * was checked, and trusting it here would also let it into any account with the same address.
+ */
+export const CONNECTABLE = (["google", "apple"] as const).filter((way) => WAYS[way]);
+
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
   socialProviders: { ...(google && { google }), ...(apple && { apple }), ...(facebook && { facebook }) },
@@ -85,16 +93,30 @@ export const auth = betterAuth({
       const key = `code:${createHash("sha256").update(email).digest("hex")}`;
       if (!(await isWithin(key, CODES_PER_EMAIL, HOUR))) throw new APIError("TOO_MANY_REQUESTS");
     }),
+    after: createAuthMiddleware(async ({ request }) => {
+      if (request && unsent.has(request)) throw new APIError("BAD_GATEWAY", { code: "code_not_sent", message: "The code couldn't be sent" });
+    }),
   },
   databaseHooks: { user: { create: { before: async ({ email }) => refuseStrangers(email) } } },
-  // Google, Apple and Facebook hand these out, and nothing here uses them.
-  account: { encryptOAuthTokens: true },
+  account: {
+    // Google, Apple and Facebook hand these out, and nothing here uses them.
+    encryptOAuthTokens: true,
+    // Someone who's signed in can connect a Google or Apple account with another address, like one Apple hides.
+    accountLinking: { allowDifferentEmails: true },
+  },
   onAPIError: { errorURL: "/sign-in" },
   plugins: sendsEmail
     ? [emailOTP({
         expiresIn: CODE_MINUTES * 60,
         storeOTP: "hashed",
-        sendVerificationOTP: ({ email, otp }) => sendCode(email, otp),
+        async sendVerificationOTP({ email, otp }, context) {
+          try {
+            await sendCode(email, otp);
+          } catch (error) {
+            console.error("A code wasn't sent:", error);
+            if (context?.request) unsent.add(context.request);
+          }
+        },
       })]
     : [],
 });

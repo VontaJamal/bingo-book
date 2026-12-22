@@ -7,7 +7,10 @@ const tables = vi.hoisted(() => ({ user: [], session: [], account: [], verificat
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(tables) }));
 vi.mock("./db", () => ({ db: {} }));
 vi.mock("./guard", () => ({ isWithin: async () => true }));
-vi.mock("./email", () => ({ CODE_MINUTES: 10, sendsEmail: true, sendCode: async (to: string, code: string) => void codes.set(to, code) }));
+vi.mock("./email", () => ({ CODE_MINUTES: 10, sendsEmail: true, sendCode: async (to: string, code: string) => {
+  if (to.startsWith("unreachable")) throw new Error("Not a verified address");
+  codes.set(to, code);
+} }));
 
 let auth: typeof import("./auth");
 beforeAll(async () => {
@@ -40,7 +43,9 @@ it("treats every email alias as an account of its own", async () => {
 describe("on a site for invited people", () => {
   let invited: typeof import("./auth");
   beforeAll(async () => {
-    vi.stubEnv("TESTERS", "Kim@example.com, lee@example.com");
+    vi.stubEnv("TESTERS", "Kim@example.com, lee@example.com, unreachable@example.com");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "app");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
     vi.stubEnv("FACEBOOK_CLIENT_ID", "app");
     vi.stubEnv("FACEBOOK_CLIENT_SECRET", "secret");
     vi.resetModules();
@@ -52,6 +57,16 @@ describe("on a site for invited people", () => {
   it("sends codes to them and the owner only", async () => {
     for (const email of ["kim@example.com", "LEE@example.com", "sam@example.com"]) await expect(send(email)).resolves.toBeTruthy();
     for (const email of ["max@example.com", "kim+two@example.com"]) await expect(send(email)).rejects.toMatchObject({ body: { code: "not_invited" } });
+  });
+
+  it("says so when a code can't be sent", async () => {
+    const response = await invited.auth.handler(new Request(`http://localhost:3000/api/auth/email-otp/send-verification-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
+      body: JSON.stringify({ email: "unreachable@example.com", type: "sign-in" }),
+    }));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ code: "code_not_sent" });
   });
 
   /** Comes back from Facebook as someone with this address, and says where the site sends them. */
@@ -82,5 +97,35 @@ describe("on a site for invited people", () => {
 
   it("doesn't let Facebook into an account that's already there", async () => {
     expect(await fromFacebook("4", "sam@example.com")).toContain("error=account_not_linked");
+  });
+
+  it("connects Google with another address to the account someone is in", async () => {
+    await invited.auth.api.sendVerificationOTP({ body: { email: "kim@example.com", type: "sign-in" } });
+    const kim = await invited.auth.api.signInEmailOTP({ body: { email: "kim@example.com", otp: codes.get("kim@example.com") ?? "" }, asResponse: true });
+    const session = kim.headers.getSetCookie().map((line) => line.split(";")[0]).join("; ");
+    const people = tables.user?.length;
+
+    /** Goes to Google and back, and says where the site sends them. */
+    async function viaGoogle(path: string, cookie: string) {
+      const start = await invited.auth.handler(new Request(`http://localhost:3000/api/auth/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", cookie },
+        body: JSON.stringify({ provider: "google", callbackURL: "/me", errorCallbackURL: "/sign-in" }),
+      }));
+      const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state");
+      const claims = { sub: "g1", email: "relay@example.com", email_verified: true, name: "Kim", iss: "https://accounts.google.com", aud: "app", exp: Math.floor(Date.now() / 1000) + 600 };
+      const idToken = ["{\"alg\":\"none\"}", JSON.stringify(claims), "x"].map((part) => Buffer.from(part).toString("base64url")).join(".");
+      vi.stubGlobal("fetch", async () => Response.json({ access_token: "token", token_type: "bearer", id_token: idToken }));
+      const cookies = [cookie, ...start.headers.getSetCookie().map((line) => line.split(";")[0])].join("; ");
+      const back = await invited.auth.handler(new Request(`http://localhost:3000/api/auth/callback/google?code=x&state=${state}`, { headers: { cookie: cookies } }));
+      vi.unstubAllGlobals();
+      return back.headers.get("location");
+    }
+
+    expect(await viaGoogle("sign-in/social", "")).toContain("error=not_invited");
+    expect(await viaGoogle("link-social", session)).toMatch(/\/me$/);
+    // From now on it opens Kim's account, and it isn't a new one.
+    expect(await viaGoogle("sign-in/social", "")).toMatch(/\/me$/);
+    expect(tables.user?.length).toBe(people);
   });
 });
