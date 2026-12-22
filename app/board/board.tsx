@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
+import { useAccount } from "../account";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
 import { ShowLink } from "../show-link";
@@ -50,6 +51,7 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 
 export function BoardPage(props: { listed: Show[]; start: Board }) {
   const { shows, board, start, ungraded, place, undo } = useCollection(props.listed, props.start);
+  const isOut = useAccount().status === "out";
   const byName = new Map(shows.map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
@@ -154,6 +156,13 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
               </li>
             ))}
           </ol>
+          {isOut && (
+            <div className="signed-out" data-over-frames={board.four.length === 0 || undefined}>
+              <h2>You’re not signed in</h2>
+              <p>Sign in to see your own rankings. Anything you grade before that joins them.</p>
+              <Link href="/sign-in" className="go">Sign in</Link>
+            </div>
+          )}
           {board.four.length < 4 && (
             <p className="start">
               {shows.length === 0
