@@ -21,10 +21,15 @@ async function open(request: Request) {
 type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 
 async function answer({ user, isOwner, db }: Opened, status = 200) {
-  const row = await db.collection.findUnique({ where: { userId: user.id } });
+  const [row, person, { toProfile }] = await Promise.all([
+    db.collection.findUnique({ where: { userId: user.id } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, isPrivate: true } }),
+    import("../../../lib/server/profile"),
+  ]);
   const reply: AccountReply = {
     user: { id: user.id, name: user.name, email: user.email },
     isOwner,
+    profile: toProfile(person),
     saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),

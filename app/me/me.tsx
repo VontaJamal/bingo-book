@@ -5,27 +5,22 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import type { Board } from "../../lib/board";
 import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
-import { signOut, useAccount } from "../account";
+import { changeProfile, useAccount } from "../account";
 import { useCollection } from "../collection";
-import type { ProfileReply, ProfileRequest } from "../api/profile/types";
+import type { ProfileReply } from "../api/profile/types";
 import { Covers, type Lately, News, Rushmore } from "../profile/parts";
+import { PrivateSwitch } from "../profile/private-switch";
 import { SiteNav } from "../site-nav";
+import { STUCK, useSignOut } from "../use-sign-out";
 
 const NEXT = 6;
 
-/** Saves to the profile, or answers null when that didn't work. */
-async function change(body: ProfileRequest): Promise<ProfileReply | null> {
-  const response = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-  return response?.ok ? ((await response.json()) as ProfileReply) : null;
-}
-
-function NameForm({ name, onDone, children }: { name: string; onDone: (profile: ProfileReply) => void; children?: ReactNode }) {
+function NameForm({ name, onDone, children }: { name: string; onDone: () => void; children?: ReactNode }) {
   const [typed, setTyped] = useState(name);
   const [hasFailed, setHasFailed] = useState(false);
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    const saved = await change({ name: typed.trim() });
-    if (saved) onDone(saved);
+    if (await changeProfile({ name: typed.trim() })) onDone();
     else setHasFailed(true);
   };
   return (
@@ -42,9 +37,8 @@ function NameForm({ name, onDone, children }: { name: string; onDone: (profile: 
 }
 
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile, onChange }: { profile: ProfileReply; onChange: (profile: ProfileReply) => void }) {
+function Sharing({ profile }: { profile: ProfileReply }) {
   const [said, setSaid] = useState("");
-  const [isBusy, setIsBusy] = useState(false);
   const href = profileHref(profile.handle);
 
   const copy = () =>
@@ -52,13 +46,6 @@ function Sharing({ profile, onChange }: { profile: ProfileReply; onChange: (prof
       () => setSaid("Copied."),
       () => setSaid(`Copy it from here: ${location.origin}${href}`),
     );
-  const setPrivate = async (isPrivate: boolean) => {
-    setIsBusy(true);
-    const saved = await change({ isPrivate });
-    setIsBusy(false);
-    if (saved) onChange(saved);
-    setSaid(saved ? "" : "That didn’t save. Try again.");
-  };
 
   return (
     <div className="sharing">
@@ -68,10 +55,7 @@ function Sharing({ profile, onChange }: { profile: ProfileReply; onChange: (prof
       </p>
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
-        <label>
-          <input type="checkbox" role="switch" checked={profile.isPrivate} disabled={isBusy} onChange={(event) => void setPrivate(event.target.checked)} />
-          Private
-        </label>
+        <PrivateSwitch isPrivate={profile.isPrivate} />
         <span role="status">{said}</span>
       </div>
     </div>
@@ -91,21 +75,11 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export function Me({ profile: savedProfile, suggested, lately, listed, start }: Props) {
   const { shows, board, watchList } = useCollection(listed, start);
-  const { status, email, isBehind } = useAccount();
-  const [profile, setProfile] = useState(savedProfile);
+  const { status, email, isBehind, profile: profileNow } = useAccount();
+  // The page comes with it, so the name is there before the account is.
+  const profile = profileNow ?? savedProfile;
   const [isNaming, setIsNaming] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
-  const [isStuck, setIsStuck] = useState(false);
-
-  const leave = async () => {
-    setIsLeaving(true);
-    setIsStuck(false);
-    if (await signOut()) location.assign("/");
-    else {
-      setIsLeaving(false);
-      setIsStuck(true);
-    }
-  };
+  const { leave, isLeaving, isStuck } = useSignOut();
 
   return (
     <div className="manga me">
@@ -113,14 +87,14 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start }: 
       <main>
         <header>
           {!profile || isNaming ? (
-            <NameForm name={profile?.name ?? suggested} onDone={(next) => { setProfile(next); setIsNaming(false); }}>
+            <NameForm name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
               {!profile && <p>This is the name people see. Your profile gets a link anyone can open, and you can make it private.</p>}
             </NameForm>
           ) : (
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} onChange={setProfile} />
+              <Sharing profile={profile} />
             </>
           )}
         </header>
@@ -154,11 +128,11 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start }: 
         <footer>
           <p role="status">
             {isStuck
-              ? "You’re still signed in, because your last changes haven’t reached your account. Check your connection and try again."
+              ? STUCK
               : isBehind ? "Your account can’t be reached right now. Your changes are safe here and will be sent later."
               : status === "in" && email && `Signed in as ${email}`}
           </p>
-          <button type="button" className="quiet" disabled={isLeaving} onClick={() => void leave()}>Sign out</button>
+          <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>Sign out</button>
         </footer>
       </main>
     </div>

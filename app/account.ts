@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { isSame, merge, NOTHING, type Saved } from "../lib/saved-data";
 import { HAS_ACCOUNTS } from "../lib/site";
+import type { ProfileReply, ProfileRequest } from "./api/profile/types";
 import type { AccountReply, SaveRequest } from "./api/saved/types";
 import { readSaved, whenSaved, write } from "./saved";
 
@@ -12,6 +13,7 @@ interface Kept {
   name: string;
   email: string;
   isOwner: boolean;
+  profile: ProfileReply | null;
   base: Saved;
   version: number;
 }
@@ -22,6 +24,8 @@ interface Account {
   name: string;
   email: string;
   isOwner: boolean;
+  /** How other people see them. Null until they pick a name. */
+  profile: ProfileReply | null;
   /** Signed in, as far as this browser knows before the server answers. */
   isMember: boolean;
   /** The last try to reach the account didn't work. It's tried again by itself. */
@@ -29,7 +33,7 @@ interface Account {
 }
 
 const KEY = "account";
-const NOBODY: Account = { status: "loading", name: "", email: "", isOwner: false, isMember: false, isBehind: false };
+const NOBODY: Account = { status: "loading", name: "", email: "", isOwner: false, profile: null, isMember: false, isBehind: false };
 
 const listeners = new Set<() => void>();
 let status: Account["status"] = "loading";
@@ -58,6 +62,7 @@ function tell() {
     name: kept?.name ?? "",
     email: kept?.email ?? "",
     isOwner: kept?.isOwner ?? false,
+    profile: kept?.profile ?? null,
     isMember: !!kept && status !== "out",
   };
   if (isSame(next, shown)) return;
@@ -76,7 +81,7 @@ const ask = (body?: SaveRequest) =>
   fetch("/api/saved", body ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
 
 /** Brings what the server has together with what's here. Returns who it belongs to now. */
-function takeIn({ user, isOwner, saved, version, start }: AccountReply): Kept {
+function takeIn({ user, isOwner, profile, saved, version, start }: AccountReply): Kept {
   const before = readKept();
   // Someone else's copy stays theirs: the next person on this computer doesn't get it.
   const here = before && before.id !== user.id ? NOTHING : readSaved();
@@ -84,7 +89,7 @@ function takeIn({ user, isOwner, saved, version, start }: AccountReply): Kept {
     ? merge(before.base, here, saved)
     : merge<Saved>(null, saved, here); // The first time here: the account wins, and what they did before joins it.
   write({ ...next, board: next.board ?? start ?? null });
-  const kept: Kept = { ...user, isOwner, base: saved, version };
+  const kept: Kept = { ...user, isOwner, profile, base: saved, version };
   keep(kept);
   return kept;
 }
@@ -137,6 +142,19 @@ function inTurn(job: () => Promise<void>): Promise<boolean> {
 }
 
 export const syncNow = () => inTurn(sync);
+
+/** Changes the name other people see, or who can see the profile. Says whether it worked. */
+export async function changeProfile(body: ProfileRequest): Promise<boolean> {
+  let isSaved = false;
+  await inTurn(async () => {
+    const response = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const kept = readKept();
+    if (!response.ok || !kept) return;
+    keep({ ...kept, profile: (await response.json()) as ProfileReply });
+    isSaved = true;
+  });
+  return isSaved;
+}
 
 /** Signs out and clears this browser, once everything is safely in the account. */
 export async function signOut(): Promise<boolean> {

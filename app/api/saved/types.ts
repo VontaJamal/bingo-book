@@ -1,9 +1,11 @@
+import type { ProfileReply } from "../profile/types";
 import type { Board } from "../../../lib/board";
 import type { Saved } from "../../../lib/saved-data";
 
 export interface AccountReply {
   user: { id: string; name: string; email: string };
   isOwner: boolean;
+  profile: ProfileReply | null;
   saved: Saved;
   /** 0 until the first save. */
   version: number;
