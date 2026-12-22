@@ -183,7 +183,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
         </section>
 
         <div className="rows">
-          <p className="hint">Drag a cover to change its grade.</p>
+          {Object.keys(board.grades).length > 0 && <p className="hint">Drag a cover to change its grade.</p>}
           {ungraded.length > 0 && (
             <section className="row new" id="new" aria-labelledby="not-graded">
               <div className="tag"><h2 id="not-graded">Not graded yet</h2></div>
