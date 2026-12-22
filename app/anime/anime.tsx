@@ -9,6 +9,7 @@ import type { Show } from "../../lib/shows";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
+import { studioHref } from "../discover/studios";
 import { SiteNav } from "../site-nav";
 
 function useDetails(id: number) {
@@ -38,7 +39,8 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const params = useSearchParams();
   const id = Number(params.get("id"));
   const from = params.get("from") ?? undefined;
-  const back = PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
+  const studio = from?.startsWith("studio:") ? from.slice(7) : null;
+  const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
   const { shows, board, find, place, stand, setSeen, forget, isOnWatchList, setWatch } = useCollection(listed, start);
 

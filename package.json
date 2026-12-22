@@ -13,6 +13,7 @@
     "test": "vitest run",
     "covers": "node --experimental-strip-types scripts/find-covers.ts",
     "catalog": "node --experimental-strip-types scripts/save-catalog.ts",
+    "studios": "node --experimental-strip-types scripts/save-studios.ts",
     "shows": "node --experimental-strip-types scripts/save-shows.ts",
     "db:migrate": "prisma migrate deploy"
   },

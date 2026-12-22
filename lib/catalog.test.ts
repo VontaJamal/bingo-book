@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isPartOf, sharesTitle, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -223,5 +223,32 @@ describe("isPartOf", () => {
     expect(sharesTitle(show(3, "Monster Musume"), monster)).toBe(true);
     expect(sharesTitle(show(5, "Super Dragon Ball Heroes"), { label: "Dragon Ball" })).toBe(true);
     expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
+  });
+});
+
+describe("kindsOf", () => {
+  const startDate = { year: 1998 };
+
+  it("finds every category an anime is in", () => {
+    expect(kindsOf({ genres: ["Action", "Sci-Fi"], tags: [{ name: "Shounen", rank: 80 }], startDate })).toEqual(["shonen", "action", "sci-fi", "classics"]);
+  });
+
+  it("skips a tag few people agree with", () => {
+    expect(kindsOf({ genres: [], tags: [{ name: "Isekai", rank: 5 }], startDate: { year: null } })).toEqual([]);
+  });
+});
+
+describe("a studio's anime", () => {
+  it("needs the whole name, and leaves out manga", async () => {
+    const node = (id: number, type = "ANIME") => ({ ...media(id, `Show ${id}`), type, isAdult: false, genres: ["Horror"], tags: [] });
+    const answers = [
+      Response.json({ data: { Page: { studios: [{ id: 5, name: "bones film", isAnimationStudio: true }, { id: 4, name: "bones", isAnimationStudio: true }] } } }),
+      Response.json({ data: { Studio: { media: { pageInfo: { hasNextPage: true }, nodes: [node(1), node(2, "MANGA")] } } } }),
+    ];
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => answers.shift());
+    vi.stubGlobal("fetch", fetch);
+    const page = await fetchPage({ studio: "Bones" }, 1);
+    expect(page).toMatchObject({ hasMore: true, anime: [{ id: 1, kinds: ["horror"] }] });
+    expect(JSON.parse(String(fetch.mock.calls[1]?.[1].body)).variables).toEqual({ id: 4, page: 1 });
   });
 });
