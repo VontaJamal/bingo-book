@@ -1,0 +1,116 @@
+"use client";
+
+import { animate, spring } from "animejs";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { Anime } from "../../lib/catalog";
+import { type Genre, type Picks, toGrade, withPicks } from "../../lib/landing";
+import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
+import { useAccount } from "../account";
+import { calm } from "../board/calm";
+import { readSaved, save } from "../saved";
+import { Cut } from "./cut";
+import { PickFour } from "./four";
+import { Genres } from "./genres";
+import { GradeSome } from "./grade-some";
+import { rideTo } from "./ride";
+import { frame, HEIGHT, LAST, WIDTH } from "./sword";
+
+interface Props {
+  popular: Anime[];
+  genres: Genre[];
+  /** Shows the rankings in place of this page, when both live at the same address. */
+  onEnter?: () => void;
+}
+
+const NOBODY = [null, null, null, null];
+
+/** What a visitor sees first. They pick and grade right here, and what they did goes with them. */
+export function Landing({ popular, genres, onEnter }: Props) {
+  const { isMember } = useAccount();
+  const [four, setFour] = useState<(Anime | null)[]>(NOBODY);
+  const [graded, setGraded] = useState<Picks["graded"]>([]);
+  const [skipped, setSkipped] = useState<number[]>([]);
+  const pitch = useRef<HTMLDivElement>(null);
+
+  const picked = four.flatMap((anime) => anime ?? []);
+  const isFull = picked.length === 4;
+  const queue = toGrade(popular, picked).filter(({ id }) => !skipped.includes(id) && !graded.some(({ anime }) => anime.id === id));
+  const hasPicks = picked.length > 0 || graded.length > 0;
+  const canSignIn = HAS_ACCOUNTS && !isMember;
+
+  useEffect(() => {
+    if (isFull && pitch.current && !calm()) animate(pitch.current, { x: [-60, 0], ease: spring({ stiffness: 300, damping: 21 }) });
+  }, [isFull]);
+
+  /** Keeps what they did in this browser. Someone with a list of their own is only looking, so theirs stays as it is. */
+  const keep = () => {
+    if (canSignIn && hasPicks) save(withPicks(readSaved(), { four: picked, graded }));
+  };
+
+  const pick = (anime: Anime) => {
+    setGraded((all) => all.filter((one) => one.anime.id !== anime.id));
+    setFour((spots) => {
+      const free = spots.indexOf(null);
+      return free < 0 ? spots : spots.with(free, anime);
+    });
+  };
+
+  const seeRankings = onEnter
+    ? <button type="button" className="go" onClick={() => { keep(); onEnter(); }}>See your rankings</button>
+    : <Link href="/" className="go" onClick={keep}>See your rankings</Link>;
+  const keepThem = canSignIn && <Link href="/sign-in" className="quiet" onClick={keep}>Sign in to keep them</Link>;
+
+  return (
+    <div className="manga landing">
+      <header className="site-nav">
+        <nav aria-label="Site">
+          <p><span>{SITE_NAME}</span></p>
+          <Link href="/discover" onClick={keep}><span>Discover</span></Link>
+          {isMember && <Link href="/me" className="mine"><span>Profile</span></Link>}
+          {canSignIn && <Link href="/sign-in" className="mine" onClick={keep}><span>Sign in</span></Link>}
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero" aria-labelledby="pick">
+          <div className="pitch" ref={pitch}>
+            <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
+            {isFull
+              ? <p><a href="#rest" className="go" onClick={(event) => { if (rideTo("rest")) event.preventDefault(); }}>Grade the rest</a>{keepThem}</p>
+              : <p>The best four anime you’ve ever seen, on your own Mt. Rushmore. Tap a cover to put it up.</p>}
+          </div>
+          <PickFour popular={popular} four={four} onPick={pick} onDrop={(spot) => setFour((spots) => spots.with(spot, null))} />
+        </section>
+
+        <Cut />
+
+        <section className="honest" id="rest" tabIndex={-1} aria-labelledby="grade">
+          <p className="lead">S+ is an all-timer. F is hours of your life you want back. Be honest.</p>
+          <GradeSome
+            queue={queue}
+            graded={graded}
+            onGrade={(anime, grade) => setGraded((all) => [...all, { anime, grade }])}
+            onSkip={({ id }) => setSkipped((all) => [...all, id])}
+          >
+            <p className="keep" data-empty={!hasPicks || undefined}>{seeRankings}{keepThem}</p>
+          </GradeSome>
+        </section>
+
+        <section className="find" aria-labelledby="find">
+          <h2 id="find">Find your next one</h2>
+          <p>Open anything that looks good and put it on your watch list.</p>
+          <Genres genres={genres} onLeave={keep} />
+          <Link href="/discover" className="go" onClick={keep}>See everything</Link>
+        </section>
+
+        <section className="argue" aria-labelledby="argue">
+          <img src={frame(LAST)} width={WIDTH} height={HEIGHT} alt="" loading="lazy" />
+          <h2 id="argue">Settle the argument</h2>
+          <p>Your four and your grades get their own page. Send it to the friend with terrible taste.</p>
+          {canSignIn ? <Link href="/sign-in" className="go" onClick={keep}>Make yours</Link> : seeRankings}
+        </section>
+      </main>
+    </div>
+  );
+}
