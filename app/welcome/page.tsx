@@ -8,7 +8,7 @@ import { Landing } from "../landing/landing";
 
 export const metadata: Metadata = {
   title: "Pick your four",
-  description: "Put your best four anime on Mt. Rushmore, grade the rest from S+ to F, and find what to watch next.",
+  description: "Put your best four anime on Mt. Rushmore, grade everything you’ve seen from S+ to F, and find what to watch next.",
 };
 
 /** The landing page at an address of its own, so people with rankings can open it too. */
