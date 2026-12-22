@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, stagger } from "animejs";
+import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
@@ -12,10 +12,11 @@ import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { calm } from "./calm";
+import { Ghost, GHOST } from "./ghost";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
-import { useDrag } from "./use-drag";
+import { type Point, useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. */
 function useColumns() {
@@ -57,20 +58,25 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const [last, setLast] = useState<Undoable | null>(
     fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
   );
-  const moved = useRef("");
+  /** What just changed places, and where it was let go. */
+  const moved = useRef<{ name: string; at?: Point | undefined } | null>(null);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
-  const { drag, area } = useDrag((name, to) => {
+  const { drag, pointer, area } = useDrag((name, to, at) => {
     const show = byName.get(name);
     // Taking a show off Mt. Rushmore is a big deal, so a drop there asks first.
-    if (show && "four" in to && !board.four.includes(name)) return setAsking({ show, spot: to.four });
-    drop(name, to);
+    if (show && "four" in to && !board.four.includes(name)) {
+      // Once the mouse button is up, or letting go would count as a click outside the question and close it.
+      setTimeout(() => setAsking({ show, spot: to.four }));
+      return;
+    }
+    drop(name, to, at);
   });
 
-  const drop = (name: string, to: Drop) => {
+  const drop = (name: string, to: Drop, at?: Point) => {
     const label = byName.get(name)?.label;
     const from = board.grades[name];
-    moved.current = name;
+    moved.current = { name, at };
     place(name, to);
     if ("four" in to) {
       if (board.four[to.four] !== name) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
@@ -89,12 +95,27 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     animate(root.current.querySelectorAll(".four .poster"), {
       scale: [1.25, 1], delay: stagger(110), duration: 700, ease: "outExpo",
     });
+    // The ones that were just graded land one after another.
+    const landed = root.current.querySelectorAll("[data-fresh]");
+    if (landed.length > 0) animate(landed, { scale: [1.18, 1], rotate: [-4, 0], delay: stagger(Math.min(70, 900 / landed.length), { start: 250 }), ease: spring({ stiffness: 380, damping: 18 }) });
   }, [root]);
 
   useEffect(() => {
-    const show = moved.current && root.current?.querySelector(`[data-show="${CSS.escape(moved.current)}"]`);
-    moved.current = "";
-    if (show && !calm()) animate(show, { scale: [1.4, 1], duration: 450, ease: "outExpo" });
+    if (!moved.current) return;
+    const { name, at } = moved.current;
+    moved.current = null;
+    const show = root.current?.querySelector<HTMLElement>(`[data-show="${CSS.escape(name)}"]`);
+    if (!show || calm()) return;
+    const art = (show.querySelector(".art") ?? show).getBoundingClientRect();
+    // From where it was let go to its place in the row.
+    animate(show, {
+      ...(at && { x: [at.x - (art.left + art.width / 2), 0], y: [at.y - (art.top + art.height / 2), 0] }),
+      scale: [at ? GHOST.height / art.height : 1.25, 1],
+      rotate: [at ? 3 : 0, 0],
+      ease: spring({ stiffness: 260, damping: 22 }),
+      onBegin: () => void (show.style.zIndex = "7"),
+      onComplete: () => void (show.style.cssText = ""),
+    });
   }, [board, root]);
 
   useEffect(() => () => setJustGraded([]), []);
@@ -108,7 +129,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     arrived.current = true;
     requestAnimationFrame(() => {
       show.scrollIntoView({ block: "center" });
-      if (!calm()) animate(show, { scale: [1.15, 1], duration: 700, delay: 150, ease: "outExpo" });
+      if (!calm()) animate(show, { scale: [1.2, 1], rotate: [-3, 0], delay: 200, ease: spring({ stiffness: 300, damping: 16 }) });
     });
   }, [shows, root]);
 
@@ -195,9 +216,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
       <UndoBar last={last} onDone={() => setLast(null)} />
 
       {drag && dragged && (
-        <div className="ghost" aria-hidden="true" style={{ transform: `translate(${drag.x - 52}px, ${drag.y - 74}px) rotate(3deg)` }}>
-          <Poster show={dragged} />
-        </div>
+        <Ghost show={dragged} from={drag.from} pointer={pointer} />
       )}
       {asking && (
         <RushmoreDialog
