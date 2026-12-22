@@ -16,6 +16,7 @@ import { useCollection } from "../collection";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { setJustGraded } from "./just-graded";
 import { Scale } from "./scale";
+import { setUpFirst, upFirst } from "./up-first";
 
 /** How long the stamp takes to land. Taps in that time are ignored, so a double tap can't grade the next show. */
 const STAMP_MS = 240;
@@ -26,7 +27,10 @@ const useIsReady = () => useSyncExternalStore(() => () => {}, () => true, () => 
 /** Everything without a grade, one show at a time. A tap grades it and brings up the next one. */
 export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   const { shows, board, ungraded, firstGrade, forget } = useCollection(listed, start);
-  const [run, setRun] = useState(NEW_RUN);
+  const [run, setRun] = useState(() => {
+    const name = upFirst();
+    return name ? hold(NEW_RUN, name) : NEW_RUN;
+  });
   const [isStamped, setIsStamped] = useState(false);
   const [last, setLast] = useState<Undoable | null>(null);
   const isReady = useIsReady();
@@ -79,6 +83,8 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     return () => clearTimeout(timer);
   }, [isStamped, show?.name]);
 
+  useEffect(() => () => setUpFirst(undefined), []);
+
   const stepsBefore = useRef(0);
   useLayoutEffect(() => {
     const isForward = run.past.length > stepsBefore.current;
@@ -104,7 +110,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <div className="manga run-empty">
         <h1>Everything you picked has a grade</h1>
-        <p><Link href="/pick" className="go">Add more you’ve seen</Link> <Link href="/rankings" className="quiet">See your rankings</Link></p>
+        <p><Link href="/discover?mark=seen" className="go">Add more you’ve seen</Link> <Link href="/rankings" className="quiet">See your rankings</Link></p>
       </div>
     );
   }

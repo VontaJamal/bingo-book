@@ -16,6 +16,7 @@ export const BlankPage = ({ title }: { title: string }) => (
       <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
       <PageSearch disabled />
     </div>
+    <span className="blank mt-5 block h-14 w-60 max-sm:mb-[3.375rem]" aria-hidden="true" />
     <span className="blank mt-6 mb-7 block h-12" aria-hidden="true" />
     <div className={GRID}><Blanks count={18} /></div>
   </main>

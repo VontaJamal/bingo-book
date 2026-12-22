@@ -10,7 +10,6 @@ import { calm } from "./board/calm";
 import { SearchButton } from "./search/search-button";
 
 const PAGES = [
-  { href: "/pick", name: "Add seen" },
   { href: "/discover", name: "Discover" },
   { href: "/news", name: "News" },
   { href: "/watch", name: "Watch list" },

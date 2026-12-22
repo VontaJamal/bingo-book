@@ -46,22 +46,20 @@ function useSavedShows(): boolean {
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  /** Gives a show this grade instead of opening its page. */
-  grade?: Grade;
-  /** Where what they pick goes, when that isn't a grade. */
+  /** Where what they pick goes. */
   to?: string;
-  /** Called with an anime that isn't on the list yet, or with a show that is but has no grade. */
-  onPick?: (picked: Found) => void;
+  /** Called with an anime they haven't seen, instead of opening its page. */
+  onPick?: (anime: Anime) => void;
 }
 
 /** Finds any anime by name. Their own shows come with the grade they gave them. */
-export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
+export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [typed, setTyped] = useState("");
   const text = typed.trim();
   const asked = useDebounced(text, 300);
-  const { shows, board, find, ranked } = useCollection(SHOWS, START);
+  const { shows, board, find } = useCollection(SHOWS, START);
   const hasSaved = useSavedShows();
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
@@ -75,12 +73,11 @@ export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
 
   const results = useMemo(() => {
     for (const one of answer) answered.set(one.id, one);
-    const own = ({ id }: Anime) => find(id) ?? (grade && ranked(id));
     const toFound = (anime: Anime): Found => {
-      const show = own(anime);
+      const show = find(anime.id);
       return show ? { show } : { anime };
     };
-    if (!text) return answer.filter(({ id }) => !(grade && ranked(id))).map(toFound).slice(0, MOST);
+    if (!text) return answer.map(toFound).slice(0, MOST);
     const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
     // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
     const found = [
@@ -96,10 +93,6 @@ export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
   /** Another page cuts this away along with the old one. Only a link within the page has to close it. */
   const leave = (href: string) => {
     if (new URL(href, location.href).pathname === location.pathname) close();
-  };
-  const pick = (picked: Found) => {
-    onPick?.(picked);
-    close();
   };
 
   // The arrow keys walk through the results, and typing always goes to the box.
@@ -125,11 +118,10 @@ export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
       ref={dialog}
       closedby="any"
       className="search"
-      aria-label={grade ? `Add a show to ${sayGrade(grade)}` : to ? `Add a show to ${to}` : "Search anime"}
+      aria-label={to ? `Add a show to ${to}` : "Search anime"}
       onKeyDown={onKeyDown}
       onClose={onClose}
     >
-      {grade && <p className="to">Add to <strong style={{ background: COLORS[grade][0], color: COLORS[grade][1] }}><GradeMark grade={grade} /></strong></p>}
       {to && <p className="to">Add to {to}</p>}
       <form
         role="search"
@@ -154,7 +146,7 @@ export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
               return (
                 <li key={anime.id}>
                   {onPick
-                    ? <button type="button" onClick={() => pick(one)}><Result {...about} /></button>
+                    ? <button type="button" onClick={() => { onPick(anime); close(); }}><Result {...about} /></button>
                     : <Link href={href} onClick={() => { remember(anime); leave(href); }}><Result {...about} /></Link>}
                 </li>
               );
@@ -164,9 +156,7 @@ export function SearchDialog({ isOpen, onClose, grade, to, onPick }: Props) {
             const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
-                {grade && onPick && !mark
-                  ? <button type="button" onClick={() => pick(one)}><Result {...about} /></button>
-                  : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
+                <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>
               </li>
             );
           })}

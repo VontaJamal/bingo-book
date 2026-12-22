@@ -71,7 +71,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
   const collection = useCollection(listed, start);
-  const { shows, board, find, place, stand, setSeen } = collection;
+  const { shows, board, find, place, stand, setStatus } = collection;
   const { bar, takeOut, takeDown } = useTakeOff(collection);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       {grading ? (
         <GradeControl {...grading} />
       ) : (
-        <WatchControl anime={anime} total={facts.episodes} lists={collection} onSeen={() => setSeen([anime], true)} />
+        <WatchControl anime={anime} total={facts.episodes} lists={collection} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>
     <UndoBar {...bar} />
