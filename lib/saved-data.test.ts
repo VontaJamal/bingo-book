@@ -36,17 +36,17 @@ describe("merge, on two devices", () => {
     expect(ids(both.watch)).toEqual([2, 3]);
   });
 
+  it("keeps the episode from one and the new show from the other", () => {
+    const phone = saved({ ...base, watch: [anime(1, { episode: 5 }), anime(2)] });
+    const laptop = saved({ ...base, watch: [anime(1), anime(2), anime(3)] });
+    expect(merge(base, phone, laptop).watch).toEqual([anime(1, { episode: 5 }), anime(2), anime(3)]);
+  });
+
   it("keeps a show out that one of them took out, and Mt. Rushmore empty", () => {
     const four = saved({ board: board({ a: "A", b: "B" }, ["c"]) });
     const phone = saved({ board: { ...board({ b: "B", c: "S" }), out: { a: true } } });
     const laptop = saved({ board: board({ a: "A", b: "B+" }, ["c"]) });
     expect(merge(four, phone, laptop).board).toMatchObject({ four: [], grades: { b: "B+", c: "S" }, out: { a: true } });
-  });
-
-  it("keeps the episode from one and the new show from the other", () => {
-    const phone = saved({ ...base, watch: [anime(1, { episode: 5 }), anime(2)] });
-    const laptop = saved({ ...base, watch: [anime(1), anime(2), anime(3)] });
-    expect(merge(base, phone, laptop).watch).toEqual([anime(1, { episode: 5 }), anime(2), anime(3)]);
   });
 
   it("keeps a change when the other one removed it", () => {
