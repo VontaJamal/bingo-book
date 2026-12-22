@@ -56,6 +56,10 @@
   .search li :is(a, button) { gap: 12px; padding-right: 12px; }
   .search .name { font-size: 1.3125rem; }
 }
+/* A phone's keyboard lies on top of the results. This leaves room to scroll the last ones out from under it. */
+@media not (hover: hover) {
+  .search:has(input:focus) .found { padding-bottom: 50dvh; }
+}
 @media (forced-colors: active) {
   .search li :is(a, button):is(:hover, :focus-visible) { outline: 3px solid Highlight; }
 }

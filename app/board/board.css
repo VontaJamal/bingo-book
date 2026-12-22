@@ -141,7 +141,7 @@
 .changes li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Putting a show on the four, one question at a time */
-.swap { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: auto; padding: 26px 28px 28px; overflow-y: auto; background: var(--page); color: var(--line); border: 4px solid var(--line); }
+.swap { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 28px 28px; overflow-y: auto; background: var(--page); color: var(--line); border: 4px solid var(--line); }
 .swap::backdrop { overflow: hidden; background: #000c; }
 /* The page behind stays where it is. */
 .swap, .swap::backdrop { overscroll-behavior: contain; }
