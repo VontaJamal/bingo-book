@@ -24,10 +24,13 @@ export interface Picks {
   graded: { anime: Anime; grade: Grade }[];
 }
 
+/** The categories each popular show is in, by its id. */
+export type Kinds = Record<number, string[]>;
+
 const startsLike = (anime: Anime, other: Anime) => anime !== other && anime.title.startsWith(other.title);
 
 /** What the landing page needs from the saved catalog, so the page doesn't carry all of it. */
-export function forLanding(catalog: Record<string, SavedCategory>): { popular: Anime[]; genres: Genre[] } {
+export function forLanding(catalog: Record<string, SavedCategory>): { popular: Anime[]; genres: Genre[]; kinds: Kinds } {
   const all = catalog.popular?.anime ?? [];
   const popular = all.filter((anime) => !all.some((other) => startsLike(anime, other)));
   // Each cover shows up under one genre only, or the same few hits would be in all of them.
@@ -38,16 +41,32 @@ export function forLanding(catalog: Record<string, SavedCategory>): { popular: A
     for (const one of anime) used.add(one.id);
     return { id, anime };
   });
-  return { popular: popular.slice(0, 48), genres };
+  const shown = popular.slice(0, 48);
+  const categories = Object.entries(catalog).filter(([id]) => id !== "popular");
+  const kinds = Object.fromEntries(shown.map(({ id }) => [id, categories.filter(([, { anime }]) => anime.some((one) => one.id === id)).map(([name]) => name)]));
+  return { popular: shown, genres, kinds };
 }
 
-/** What to grade next: the divisive ones, without anything in the four. */
-export function toGrade(popular: Anime[], four: Anime[]): Anime[] {
+/** Whether any of the four says something about what else someone may have seen. */
+export const hasTaste = (four: Anime[], kinds: Kinds): boolean => four.some(({ id }) => (kinds[id]?.length ?? 0) > 0);
+
+/**
+ * What to grade next: popular shows in the same categories as the four, closest first.
+ * A category few popular shows are in says more than one that most of them are in. The
+ * divisive ones win a tie, and lead when there's nothing to go by.
+ */
+export function toGrade(popular: Anime[], four: Anime[], kinds: Kinds): Anime[] {
   const taken = new Set(four.map(({ id }) => id));
+  const kindsOf = (id: number) => kinds[id] ?? [];
+  const weight = (kind: string) => Math.log(popular.length / popular.filter(({ id }) => kindsOf(id).includes(kind)).length);
+  const liked = new Map<string, number>();
+  for (const { id } of four) for (const kind of kindsOf(id)) liked.set(kind, (liked.get(kind) ?? 0) + weight(kind));
+  // Divided, or a show in many categories would be close to everything.
+  const closeness = (id: number) => kindsOf(id).reduce((sum, kind) => sum + (liked.get(kind) ?? 0), 0) / Math.sqrt(kindsOf(id).length || 1);
   const rank = (id: number) => (DIVISIVE.includes(id) ? DIVISIVE.indexOf(id) : DIVISIVE.length);
   return popular
     .filter(({ id }) => !taken.has(id))
-    .sort((a, b) => rank(a.id) - rank(b.id))
+    .sort((a, b) => closeness(b.id) - closeness(a.id) || rank(a.id) - rank(b.id))
     .slice(0, TO_GRADE);
 }
 

@@ -34,13 +34,13 @@ test("taking something off removes it, and leaves the rest of the list alone", (
 });
 
 test("the real catalog fills every part of the page", () => {
-  const { popular, genres } = forLanding(catalog as unknown as Record<string, SavedCategory>);
+  const { popular, genres, kinds } = forLanding(catalog as unknown as Record<string, SavedCategory>);
   expect(popular).toHaveLength(48);
   expect(genres.every(({ anime }) => anime.length === 4)).toBe(true);
   expect(genres.find(({ id }) => id === "isekai")?.anime.map(({ title }) => title)).not.toContain("Bleach");
   const ids = genres.flatMap(({ anime }) => anime.map(({ id }) => id));
   expect(new Set(ids).size).toBe(ids.length);
-  const next = toGrade(popular, popular.slice(0, 4));
+  const next = toGrade(popular, popular.slice(0, 4), kinds);
   expect(next).toHaveLength(8);
   expect(next.some(({ id }) => popular.slice(0, 4).some((one) => one.id === id))).toBe(false);
 });
@@ -49,4 +49,16 @@ test("a cover without a bigger picture keeps its own address", () => {
   const at = "https://s4.anilist.co/file/anilistcdn/media/anime/cover";
   expect(toLarge(`${at}/medium/bx1535-4r88a1tsBEIz.jpg`)).toBe(`${at}/large/bx1535-4r88a1tsBEIz.jpg`);
   for (const file of ["b20605-k665mVkSug8D.jpg", "1117.jpg"]) expect(toLarge(`${at}/medium/${file}`)).toBe(`${at}/medium/${file}`);
+});
+
+test("shows to grade go with the four, and the ones people argue about lead without any", () => {
+  const { popular, kinds } = forLanding(catalog as unknown as Record<string, SavedCategory>);
+  const named = (...titles: string[]) => titles.map((title) => popular.find((one) => one.title === title)!);
+  const [first] = toGrade(popular, [], kinds);
+  expect(first?.title).toBe("Attack on Titan");
+
+  const romantic = toGrade(popular, named("A Silent Voice", "Your Name."), kinds);
+  expect(romantic.slice(0, 4).every(({ id }) => kinds[id]?.includes("romance"))).toBe(true);
+  // A show that isn't among the popular ones says nothing, so it changes nothing.
+  expect(toGrade(popular, [anime(999_999)], kinds)).toEqual(toGrade(popular, [], kinds));
 });

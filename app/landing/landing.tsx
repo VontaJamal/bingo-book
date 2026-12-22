@@ -4,7 +4,7 @@ import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
-import { type Genre, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
+import { type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
@@ -21,6 +21,7 @@ import { YourPage } from "./your-page";
 interface Props {
   popular: Anime[];
   genres: Genre[];
+  kinds: Kinds;
 }
 
 const NOTHING_YET: { four: (Anime | null)[]; graded: Picks["graded"] } = { four: [null, null, null, null], graded: [] };
@@ -36,7 +37,7 @@ const TO_GO = [
 ];
 
 /** What a visitor sees first. They pick and grade right here, and what they did goes with them. */
-export function Landing({ popular, genres }: Props) {
+export function Landing({ popular, genres, kinds }: Props) {
   const { isMember } = useAccount();
   const saved = useSaved();
   /** Someone with a list of their own is only looking, so theirs stays as it is. */
@@ -44,6 +45,8 @@ export function Landing({ popular, genres }: Props) {
   /** The four have gaps where one was taken off, so the others stay where they are. */
   const [{ four, graded }, setPicks] = useState(NOTHING_YET);
   const [skipped, setSkipped] = useState<number[]>([]);
+  /** Shows they searched for to grade, newest first. They go before ours. */
+  const [wanted, setWanted] = useState<Anime[]>([]);
   const [last, setLast] = useState<Undoable | null>(null);
   const pitch = useRef<HTMLDivElement>(null);
   const hasJustPicked = useRef(false);
@@ -51,7 +54,7 @@ export function Landing({ popular, genres }: Props) {
 
   const picked = four.flatMap((anime) => anime ?? []);
   const isFull = picked.length === 4;
-  const queue = toGrade(popular, picked).filter(({ id }) => !skipped.includes(id) && !graded.some(({ anime }) => anime.id === id));
+  const queue = [...new Map([...wanted, ...toGrade(popular, picked, kinds)].map((anime) => [anime.id, anime])).values()].filter(({ id }) => !picked.some((anime) => anime.id === id) && !skipped.includes(id) && !graded.some(({ anime }) => anime.id === id));
   const hasPicks = picked.length > 0 || graded.length > 0;
 
   // A visitor's picks are in this browser, so they're here again after a reload or a look around the site.
@@ -86,6 +89,7 @@ export function Landing({ popular, genres }: Props) {
     const picks = { four, graded };
     setPicks(NOTHING_YET);
     setSkipped([]);
+    setWanted([]);
     if (isVisitor) startOver();
     setLast({ text: "All clear. Pick a new four.", undo: () => { setPicks(picks); if (isVisitor) save(before); } });
     document.getElementById("pick")?.scrollIntoView({ block: "center", behavior: calm() ? "instant" : "smooth" });
@@ -111,20 +115,26 @@ export function Landing({ popular, genres }: Props) {
           <div className="pitch" ref={pitch}>
             <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
             {isFull
-              ? <p><a href="#rest" className="go" onClick={(event) => { if (cutTo("rest")) event.preventDefault(); }}>Grade the rest</a>{keepThem}{startAgain}</p>
+              ? <p><a href="#grade-some" className="go" onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>{keepThem}{startAgain}</p>
               : <p>{TO_GO[picked.length]} {startAgain}</p>}
           </div>
           <PickFour popular={popular} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />
         </section>
 
-        <section className="honest" id="rest" tabIndex={-1} aria-labelledby="grade">
-          <Sliced id="grade">Now grade the rest</Sliced>
-          <p className="lead">S+ is an all-timer. F is hours of your life you want back. Be honest.</p>
+        <section className="honest" id="grade-some" tabIndex={-1} aria-labelledby="grade">
+          <Sliced id="grade">{queue.length > 0 ? "Seen any of these?" : "Seen anything else?"}</Sliced>
+          <p className="lead">{queue.length > 0
+            ? `${hasTaste(picked, kinds) ? "Popular shows a lot like your picks" : "A few famous shows people argue about"}. Grade the ones you’ve seen and skip the others. S+ is an all‑timer, and F is hours of your life you want back.`
+            : "That’s all of ours. Look up any other show you’ve seen and give it a grade."}</p>
           <GradeSome
             queue={queue}
             graded={graded}
             onGrade={(anime, grade) => change({ four, graded: [...graded, { anime, grade }] })}
             onTakeOff={({ id }) => change({ four, graded: graded.filter(({ anime }) => anime.id !== id) })}
+            onWant={(anime) => {
+              setWanted((all) => [anime, ...all.filter(({ id }) => id !== anime.id)]);
+              setSkipped((all) => all.filter((id) => id !== anime.id));
+            }}
             onSkip={({ id }) => setSkipped((all) => [...all, id])}
           >
             <p className="keep" data-empty={!hasPicks || undefined}>{seeRankings}{keepThem}{startAgain}</p>

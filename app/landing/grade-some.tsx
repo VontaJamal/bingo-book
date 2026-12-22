@@ -1,5 +1,5 @@
 import { animate, spring } from "animejs";
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import type { Picks } from "../../lib/landing";
@@ -8,8 +8,12 @@ import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
+import { Glass } from "../search/glass";
 import { Cross } from "./cross";
 import { flyFrom } from "./fly";
+
+const load = () => import("../search/search-dialog");
+const SearchDialog = lazy(async () => ({ default: (await load()).SearchDialog }));
 
 type Graded = Picks["graded"][number];
 
@@ -31,16 +35,20 @@ interface Props {
   graded: Graded[];
   onGrade: (anime: Anime, grade: Grade) => void;
   onSkip: (anime: Anime) => void;
+  /** They looked up a show of their own to grade. */
+  onWant: (anime: Anime) => void;
   onTakeOff: (anime: Anime) => void;
   /** What to do next, under the shelf. */
   children: ReactNode;
 }
 
 /** A few shows to grade. Each one flies onto a shelf that stays sorted, best first. */
-export function GradeSome({ queue, graded, onGrade, onSkip, onTakeOff, children }: Props) {
+export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
   const [last, setLast] = useState<Graded | null>(null);
+  /** Null until it's needed, because the search brings a lot with it. */
+  const [isSearching, setIsSearching] = useState<boolean | null>(null);
   const [now, ...next] = queue;
   const shelf = graded.toSorted((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
 
@@ -61,6 +69,12 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onTakeOff, children 
     const coming = root.current?.querySelector(".now");
     if (coming) animate(coming, { x: [90, 0], opacity: [0, 1], ease: spring({ stiffness: 300, damping: 24 }) });
   }, [graded]);
+
+  const lookUp = (
+    <button type="button" className="go" onClick={() => setIsSearching(true)} onPointerEnter={() => void load()} onFocus={() => void load()}>
+      <Glass />{now ? "Grade a different show" : "Grade any other show"}
+    </button>
+  );
 
   return (
     <div ref={root} className="grade-some">
@@ -84,12 +98,16 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onTakeOff, children 
               </div>
               <p className="after">
                 <button type="button" className="quiet" onClick={() => onSkip(now)}>I haven’t seen it</button>
+                {lookUp}
                 <span role="status">{last && <><strong>{last.anime.title}, {print(last.grade)}.</strong> {REACTIONS[last.grade.charAt(0)]}</>}</span>
               </p>
             </div>
           </>
         ) : (
-          <h3>{graded.length > 0 ? "Now that’s a list" : "Okay, you’ve got catching up to do"}</h3>
+          <div className="done">
+            <h3>{graded.length > 0 ? "Now that’s a list" : "Okay, you’ve got catching up to do"}</h3>
+            {lookUp}
+          </div>
         )}
       </div>
 
@@ -106,6 +124,11 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onTakeOff, children 
         {queue.slice(0, Math.max(0, SHELF - graded.length)).map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
       </ol>
       {children}
+      {isSearching !== null && (
+        <Suspense fallback={null}>
+          <SearchDialog isOpen={isSearching} onPick={onWant} onClose={() => setIsSearching(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
