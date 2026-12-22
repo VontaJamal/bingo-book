@@ -109,6 +109,10 @@ function OnRushmore({ show, board, stand }: Pick<Props, "show" | "board" | "stan
 /** What hardly ever gets used, as small links at the end of the page. */
 export function RareActions({ show, shows, board, place, onForget }: Props & { shows: Show[] }) {
   const [asking, setAsking] = useState(false);
+  const [justUp, setJustUp] = useState(false);
+  if (justUp && board.four.includes(show.name)) {
+    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/">See it there</Link></p></div>;
+  }
   if (!board.grades[show.name]) return null;
   return (
     <>
@@ -120,7 +124,10 @@ export function RareActions({ show, shows, board, place, onForget }: Props & { s
         <RushmoreDialog
           show={show}
           four={board.four.flatMap((name) => shows.find((other) => other.name === name) ?? [])}
-          onSwap={(four, as) => place(show.name, { four, as })}
+          onSwap={(four, as) => {
+            place(show.name, { four, as });
+            setJustUp(true);
+          }}
           onClose={() => setAsking(false)}
         />
       )}
