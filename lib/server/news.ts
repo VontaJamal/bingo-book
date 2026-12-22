@@ -7,7 +7,7 @@ import { type Source, SOURCES } from "../news/sources";
 import type { News, Story } from "../news/story";
 import { fetchUpcoming, upcomingIn } from "../news/upcoming";
 
-const FRESH_SECONDS = 15 * 60;
+const FRESH_SECONDS = 60 * 60;
 const WAIT_MS = 8_000;
 const MOST_BYTES = 3_000_000;
 const MOST_PER_SOURCE = 60;
@@ -34,7 +34,7 @@ async function download({ name, feed }: Source): Promise<string> {
 }
 
 /**
- * One source's stories. Each source is asked at most once every 15 minutes, however many people
+ * One source's stories. Each source is asked at most once an hour, however many people
  * visit. When one is down, Next.js keeps what it had, until it answers again.
  */
 const storiesFrom = (source: Source) =>

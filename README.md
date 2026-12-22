@@ -72,7 +72,7 @@ With accounts on, anyone who isn't signed in gets the landing page at `/`, with 
 
 ### News
 
-The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once every 15 minutes, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down. `lib/news/kind.ts` decides by the headline which stories stay: anything that isn't about something new to watch or read is left out. Announced anime comes from AniList, asked for every 6 hours.
+The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once an hour, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down. `lib/news/kind.ts` decides by the headline which stories stay: anything that isn't about something new to watch or read is left out. Announced anime comes from AniList, asked for every 6 hours.
 
 ### Accounts
 
