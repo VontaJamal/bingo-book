@@ -33,7 +33,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Tools for building, which the running site never opens. Cloudflare has a limit on the size of a site.
   outputFileTracingExcludes: {
-    "**": ["prisma", "@prisma/{dev,engines,fetch-engine,get-platform,studio-core,config}", "@electric-sql", "@opennextjs", "@cloudflare", "cloudflare", "wrangler", "workerd", "miniflare", "@rolldown", "esbuild", "@esbuild", "typescript", "vitest", "vite"]
+    "**": ["prisma", "@prisma/{dev,engines,fetch-engine,get-platform,studio-core,config}", "@electric-sql", "@opennextjs", "@cloudflare", "cloudflare", "wrangler", "workerd", "miniflare", "@rolldown", "esbuild", "@esbuild", "@tailwindcss", "tailwindcss", "typescript", "vitest", "vite"]
       .map((name) => `node_modules/${name}/**`)
       .concat("node_modules/@prisma/client/runtime/*.{mysql,sqlite,sqlserver,cockroachdb}.*"),
   },
