@@ -43,12 +43,27 @@ const apple = env.APPLE_CLIENT_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && en
     }
   : null;
 
+const facebook = env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET
+  ? { clientId: env.FACEBOOK_CLIENT_ID, clientSecret: env.FACEBOOK_CLIENT_SECRET }
+  : null;
+
+const addresses = (list: string | undefined) => (list ?? "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
+const owners = addresses(env.OWNER_EMAIL);
+const testers = addresses(env.TESTERS);
+
+/** With TESTERS set, only those people and the owner can have an account. */
+function refuseStrangers(email: string) {
+  if (testers.length > 0 && ![...testers, ...owners].includes(email.trim().toLowerCase())) {
+    throw new APIError("FORBIDDEN", { code: "not_invited", message: "This address isn't invited" });
+  }
+}
+
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
-export const WAYS = { google: !!google, apple: !!apple, email: sendsEmail };
+export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: sendsEmail };
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
-  socialProviders: { ...(google && { google }), ...(apple && { apple }) },
+  socialProviders: { ...(google && { google }), ...(apple && { apple }), ...(facebook && { facebook }) },
   // Apple answers with a form sent from its own site.
   trustedOrigins: apple ? ["https://appleid.apple.com"] : [],
   session: { expiresIn: 60 * 60 * 24 * 60 },
@@ -59,11 +74,13 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async ({ path, body }) => {
       if (path !== SEND_CODE) return;
       const email = String((body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
+      refuseStrangers(email);
       const key = `code:${createHash("sha256").update(email).digest("hex")}`;
       if (!(await isWithin(key, CODES_PER_EMAIL, HOUR))) throw new APIError("TOO_MANY_REQUESTS");
     }),
   },
-  // Google and Apple hand these out, and nothing here uses them.
+  databaseHooks: { user: { create: { before: async ({ email }) => refuseStrangers(email) } } },
+  // Google, Apple and Facebook hand these out, and nothing here uses them.
   account: { encryptOAuthTokens: true },
   onAPIError: { errorURL: "/sign-in" },
   plugins: sendsEmail
@@ -74,8 +91,6 @@ export const auth = betterAuth({
       })]
     : [],
 });
-
-const owners = (env.OWNER_EMAIL ?? "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
 
 /** The person data/anime_list.json belongs to. Everyone else starts with an empty board. */
 export const isOwner = (user: { email: string; emailVerified: boolean }) =>
