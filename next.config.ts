@@ -23,7 +23,7 @@ const HEADERS = {
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  ...(process.env.TESTERS && { "X-Robots-Tag": "noindex" }),
+  ...(process.env.HIDDEN && { "X-Robots-Tag": "noindex" }),
   ...(isLive && { "Strict-Transport-Security": "max-age=31536000" }),
 };
 

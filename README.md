@@ -82,9 +82,9 @@ Without a database, there's no sign-in and everything stays in the browser, star
 2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
 3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
 
-Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in, and search engines are told to stay away. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
+Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
-To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `TESTERS=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. Leave out `TESTERS=yes` once search engines may find the site.
+To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
 
 What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when.
 

@@ -12,6 +12,7 @@ import { Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { PrivateSwitch } from "../profile/private-switch";
 import { SiteNav } from "../site-nav";
 import { STUCK, useSignOut } from "../use-sign-out";
+import { type Connection, Connections } from "./connect";
 
 const NEXT = 6;
 
@@ -70,10 +71,13 @@ interface Props {
   lately: Lately[];
   listed: Show[];
   start: Board;
+  ways: Connection[];
+  /** Why connecting another sign-in didn't work, when someone comes back from trying. */
+  error?: string;
 }
 
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
-export function Me({ profile: savedProfile, suggested, lately, listed, start }: Props) {
+export function Me({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Props) {
   const { shows, board, watchList, watching, wanted } = useCollection(listed, start);
   const { status, email, isBehind, profile: profileNow } = useAccount();
   // The page comes with it, so the name is there before the account is.
@@ -132,6 +136,8 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start }: 
         </section>
 
         <News lately={lately} shows={shows} board={board} watch={watchList} isMine />
+
+        {ways.length > 0 && <Connections ways={ways} error={error} />}
 
         <footer>
           <p role="status">
