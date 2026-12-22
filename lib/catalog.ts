@@ -78,11 +78,14 @@ const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
 export type Query = { category: CategoryId } | { search: string } | { studio: string };
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
+/** Everything but music videos and specials. */
+const SHOWN = ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"];
+
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ANIME, isAdult: false, format_in: [TV, TV_SHORT, MOVIE, OVA, ONA], sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, startDate_lesser: $startDate_lesser, status: $status) {
-      id
+    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, startDate_lesser: $startDate_lesser, status: $status) {
+      id format
       title { english romaji }
       coverImage { large color }
       startDate { year }
@@ -110,6 +113,8 @@ const STUDIO_QUERY = `query ($id: Int, $page: Int) {
 
 interface AniListMedia {
   id: number;
+  /** Null for something announced so early that nobody knows if it's a series or a film. */
+  format?: string | null;
   title: { english: string | null; romaji: string | null };
   coverImage: { large: string; color: string | null };
   startDate: { year: number | null };
@@ -193,7 +198,9 @@ export function toVariables(query: Exclude<Query, { studio: string }>, page: num
     return { ...base, search: query.search, sort: ["SEARCH_MATCH", "POPULARITY_DESC"] };
   }
   const category = ALL_CATEGORIES.find((c) => c.id === query.category);
-  return { ...base, sort: ["POPULARITY_DESC"], ...category?.filter };
+  // Something announced without a format would be missing, and that's what this category is for.
+  const formats = query.category === "coming" ? {} : { format_in: SHOWN };
+  return { ...base, sort: ["POPULARITY_DESC"], ...formats, ...category?.filter };
 }
 
 export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
@@ -310,7 +317,8 @@ export async function fetchPage(query: Query, page: number, signal?: AbortSignal
     toVariables(query, page),
     signal,
   );
-  return { anime: Page.media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
+  const media = Page.media.filter(({ format }) => !format || SHOWN.includes(format));
+  return { anime: media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
 }
 
 /** One anime with everything its page shows. */

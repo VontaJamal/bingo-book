@@ -51,8 +51,13 @@ describe("isLaterSeason", () => {
 describe("toVariables", () => {
   it("asks for a category by popularity", () => {
     expect(toVariables({ category: "mecha" }, 2)).toEqual({
-      page: 2, perPage: 50, sort: ["POPULARITY_DESC"], genre_in: ["Mecha"],
+      page: 2, perPage: 50, sort: ["POPULARITY_DESC"], format_in: ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"], genre_in: ["Mecha"],
     });
+  });
+
+  // Anime that was just announced often has no format yet, and asking for formats leaves it out.
+  it.each([{ search: "ghost of tsushima" }, { category: "coming" as const }])("doesn't ask for formats with %o", (query) => {
+    expect(toVariables(query, 1)).not.toHaveProperty("format_in");
   });
 
   it("asks for a search by best match", () => {
@@ -68,6 +73,12 @@ describe("fetchPage", () => {
     const page = await fetchPage({ category: "popular" }, 1);
     expect(page.anime.map((a) => a.title)).toEqual(["Bleach", "Gintama"]);
     expect(page.hasMore).toBe(true);
+  });
+
+  it("keeps anime without a format, and leaves out music videos and specials", async () => {
+    const formats = [null, "MUSIC", "SPECIAL", "MOVIE"];
+    stubFetch(answer(formats.map((format, i) => ({ ...media(i + 1, format ?? "Announced"), format }))));
+    expect((await fetchPage({ search: "a" }, 1)).anime.map(({ title }) => title)).toEqual(["Announced", "MOVIE"]);
   });
 
   it("knows a sequel by the anime that comes before it", async () => {
