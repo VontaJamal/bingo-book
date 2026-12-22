@@ -5,6 +5,9 @@ import { HAS_ACCOUNTS } from "../../../lib/site";
 import type { AccountReply, SaveRequest } from "./types";
 
 const MOST_BYTES = 4_000_000;
+const SAVES_PER_MINUTE = 60;
+/** Nobody does more than this between two saves, and what they did is kept for good. */
+const MOST_NEWS = 200;
 
 const no = (status: number) => new Response(null, { status });
 
@@ -40,8 +43,12 @@ export async function PUT(request: Request) {
   const opened = await open(request);
   if (!opened) return no(401);
 
-  const text = await request.text();
-  if (text.length > MOST_BYTES) return no(413);
+  const { isFromHere, isWithin, readUpTo } = await import("../../../lib/server/guard");
+  if (!isFromHere(request)) return no(403);
+  if (!(await isWithin(`save:${opened.user.id}`, SAVES_PER_MINUTE, 60))) return no(429);
+
+  const text = await readUpTo(request, MOST_BYTES);
+  if (text === null) return no(413);
   let body: Partial<SaveRequest>;
   try {
     body = JSON.parse(text) as Partial<SaveRequest>;
@@ -68,7 +75,7 @@ export async function PUT(request: Request) {
     const { count } = await tx.collection.updateMany({ where: { userId, version }, data: { ...columns, version: version + 1 } });
     if (count === 0 || !row) return false;
     const before = { board: row.board, seen: row.seen, watch: row.watch } as unknown as Saved;
-    await tx.activity.createMany({ data: whatChanged(before, saved).map((did) => ({ userId, ...did })) });
+    await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });
     return true;
   });
   return isSaved ? Response.json({ version: version + 1 }) : answer(opened, 409);

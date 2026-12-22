@@ -4,7 +4,7 @@ import type { Anime } from "./catalog";
 import { merge, NOTHING, type Saved, toSaved, whatChanged } from "./saved-data";
 
 const anime = (id: number, more: object = {}): Anime =>
-  ({ id, title: `Show ${id}`, cover: `https://img.example/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
+  ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
 const board = (grades: Board["grades"], four: string[] = []): Board => ({ four, grades, was: {} });
 const saved = (parts: Partial<Saved>): Saved => ({ ...NOTHING, ...parts });
 const ids = (list: Anime[]) => list.map(({ id }) => id);
@@ -48,7 +48,7 @@ describe("toSaved", () => {
     expect(toSaved(JSON.parse(JSON.stringify(one)))).toEqual(one);
   });
 
-  const cover = { id: 1, title: "Show 1", large: "https://img.example/1.jpg", extraLarge: "https://img.example/1.jpg", color: null };
+  const cover = { id: 1, title: "Show 1", large: "https://s4.anilist.co/1.jpg", extraLarge: "https://s4.anilist.co/1.jpg", color: null };
   const franchise = (more: object) =>
     saved({ board: { ...board({}, ["anime-1"]), whole: { "anime-1": { label: "Show", ids: [1, 2], cover, ...more } } } });
 
@@ -63,6 +63,7 @@ describe("toSaved", () => {
     ["a grade that isn't on the scale", saved({ board: board({ a: "Z" as "A" }) })],
     ["five on Mt. Rushmore", saved({ board: board({}, ["a", "b", "c", "d", "e"]) })],
     ["a cover that isn't a web address", saved({ seen: [anime(1, { cover: "javascript:alert(1)" })] })],
+    ["a cover from somewhere else", saved({ watch: [anime(1, { cover: "https://s4.anilist.co.example.com/1.jpg" })] })],
     ["a franchise without its anime", franchise({ ids: "1, 2" })],
     ["a franchise cover that isn't a web address", franchise({ cover: { ...cover, large: "javascript:alert(1)" } })],
   ])("refuses %s", (_, value) => expect(toSaved(value)).toBeNull());

@@ -47,7 +47,7 @@ export function SignIn({ ways, hasFailed }: { ways: Record<Way | "email", boolea
     setProblem("");
     const error = await step().then((result) => result.error, () => ({ status: 0 }));
     setIsBusy(false);
-    if (error) setProblem(error.status === 429 ? "Too many tries. Wait a minute, then try again." : whenWrong);
+    if (error) setProblem(error.status === 429 ? "Too many tries. Wait a while, then try again." : whenWrong);
     return !error;
   };
 

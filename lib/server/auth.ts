@@ -1,11 +1,22 @@
+import { createHash } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
 import { CODE_MINUTES, sendCode, sendsEmail } from "./email";
 import { db } from "./db";
+import { isWithin } from "./guard";
 
 const env = process.env;
+
+// Without it, the site's address would come from whatever a request says it is.
+if (env.NODE_ENV === "production" && !env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL isn't set");
+
+const HOUR = 60 * 60;
+const SEND_CODE = "/email-otp/send-verification-otp";
+const CODES_PER_EMAIL = 5;
+const CODES_PER_COMPUTER = 20;
 
 /** Apple wants a signed token instead of a fixed secret, and takes one that's up to six months old. */
 async function appleSecret(clientId: string, teamId: string, keyId: string, privateKey: string) {
@@ -42,7 +53,18 @@ export const auth = betterAuth({
   trustedOrigins: apple ? ["https://appleid.apple.com"] : [],
   session: { expiresIn: 60 * 60 * 24 * 60 },
   // Kept in the database because a host may run several copies of the site.
-  rateLimit: { storage: "database" },
+  rateLimit: { storage: "database", customRules: { [SEND_CODE]: { window: HOUR, max: CODES_PER_COMPUTER } } },
+  hooks: {
+    // Many computers together could still fill one person's inbox, or keep guessing their code.
+    before: createAuthMiddleware(async ({ path, body }) => {
+      if (path !== SEND_CODE) return;
+      const email = String((body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
+      const key = `code:${createHash("sha256").update(email).digest("hex")}`;
+      if (!(await isWithin(key, CODES_PER_EMAIL, HOUR))) throw new APIError("TOO_MANY_REQUESTS");
+    }),
+  },
+  // Google and Apple hand these out, and nothing here uses them.
+  account: { encryptOAuthTokens: true },
   onAPIError: { errorURL: "/sign-in" },
   plugins: sendsEmail
     ? [emailOTP({

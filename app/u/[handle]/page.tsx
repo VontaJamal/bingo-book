@@ -20,7 +20,7 @@ const find = cache(async (handle: string) => {
   if (!HAS_ACCOUNTS) notFound();
   const [{ auth }, { profileFor }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/profile")]);
   const session = await auth.api.getSession({ headers: await headers() });
-  return (await profileFor(decodeURIComponent(handle), session?.user.id)) ?? notFound();
+  return (await profileFor(handle, session?.user.id)) ?? notFound();
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

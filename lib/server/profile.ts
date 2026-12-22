@@ -46,7 +46,8 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
     name: user.name,
     isMine: user.id === viewerId,
     ...(isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved)),
-    watch: [...saved.watch].reverse(),
+    // Field by field, so nothing that's added for its owner ends up in public.
+    watch: saved.watch.map(({ id, title, cover, color, year, isSequel }) => ({ id, title, cover, color, year, isSequel })).reverse(),
     lately: await latelyOf(user.id),
   };
 }
