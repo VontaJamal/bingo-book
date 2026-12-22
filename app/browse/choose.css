@@ -10,6 +10,10 @@
 
 /* The choices cut in over the cover, so nothing around it moves. On a phone they reach over the title. */
 .choices { scroll-margin-block: 12px 92px; position: absolute; z-index: 1; inset: 0 0 auto; display: grid; container-type: inline-size; align-content: end; gap: 5px; aspect-ratio: 2 / 3; padding: 48px min(8px, 5%) 8px; background: #0b0b0de6; animation: choices 0.16s cubic-bezier(0.2, 0.9, 0.2, 1); }
+/* Room for every choice on a small cover: 46px each, the gaps, and the corner above them. Safari doesn't make it itself for a box that clips.
+   The width is set, or the shape would grow sideways to match. */
+.choices { width: 100%; min-height: 153px; }
+.choices:has(> :nth-child(3)) { min-height: 204px; }
 .choices :is(button, a) { display: flex; transform: skewX(-9deg); align-items: center; min-height: 46px; padding: 0 4cqi 2px 7cqi; background: var(--color-paper); color: var(--color-page-dark); font: 700 clamp(0.75rem, 20cqi - 3.6px, 1.25rem)/1 "Barlow Condensed", sans-serif; white-space: nowrap; cursor: pointer; animation: choice 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: background-color 0.1s, color 0.1s; }
 .choices > :nth-child(2) { animation-delay: 0.03s; }
 .choices > :nth-child(3) { animation-delay: 0.06s; }
