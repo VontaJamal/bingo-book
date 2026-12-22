@@ -5,6 +5,7 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
+import { remember } from "../anime/known";
 import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
@@ -72,7 +73,7 @@ interface FindTileProps {
 export function FindTile({ anime, from, isOnList = false, onToggle, children }: FindTileProps) {
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} className="group flex flex-col">
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} onClick={() => remember(anime)} className="group flex flex-col">
         <Cover anime={anime} />
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
         {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
@@ -102,7 +103,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
   const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={href} className="group flex flex-col">
+      <Link href={href} onClick={() => remember(anime)} className="group flex flex-col">
         <Cover anime={anime}>
           <span
             className={`absolute top-0 right-0 py-0.5 pr-2.5 pl-4 font-poster [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)] ${grade && grade !== "four" ? "text-4xl leading-tight" : "text-sm whitespace-nowrap uppercase sm:text-lg"}`}

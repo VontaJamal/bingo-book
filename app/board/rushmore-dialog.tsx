@@ -1,5 +1,5 @@
 import { animate, spring, stagger } from "animejs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Cover, Whole } from "../../lib/board";
 import { startsWith } from "../../lib/catalog";
 import { fetchFranchise, type Franchise, isFranchise, type Part, toWhole } from "../../lib/franchise";
@@ -97,7 +97,7 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
   useEffect(() => {
     if (step === "spot" && hasRoom) finish(null);
   }, [step]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     dialog.current?.scrollTo(0, 0);
     const panels = dialog.current?.querySelectorAll("li");
     if (panels?.length && !calm()) animate(panels, { x: [60, 0], opacity: [0, 1], delay: stagger(Math.min(60, 420 / panels.length)), ease: spring({ stiffness: 300, damping: 24 }) });

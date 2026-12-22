@@ -3,7 +3,7 @@
 import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Board } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
@@ -64,7 +64,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isStamped || !show) return;
     if (stamp.current && !calm()) {
       animate(stamp.current, { scale: [2.1, 1], rotate: [-11, 0], opacity: { to: [0, 1], duration: 60, ease: "linear" }, duration: 140, ease: "out(4)" });
@@ -80,7 +80,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   }, [isStamped, show?.name]);
 
   const stepsBefore = useRef(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const isForward = run.past.length > stepsBefore.current;
     stepsBefore.current = run.past.length;
     const cover = stage.current?.querySelector(".now");
