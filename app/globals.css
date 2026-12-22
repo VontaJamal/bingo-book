@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pick: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-poster: Anton, Impact, sans-serif;
+  --color-page-dark: #0b0b0d;
+  --color-paper: #f3f1ea;
+  --color-sun: #ffe45c;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-page-dark);
+}
+
+/* Springs, for anything that moves under a pointer. `linear()` draws them, and older browsers get a curve that's close. */
+:root { --snap: 0.46s cubic-bezier(0.3, 1.4, 0.5, 1); --soft: 0.53s cubic-bezier(0.3, 1.2, 0.5, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* stiffness 420, damping 26 */
+    --snap: 0.46s linear(0, .007 1.2%, .03 2.8%, .068 4.2%, .116 5.8%, .235 8.8%, .506 14.8%, .624 17.5%, .73 20.2%, .822 23.0%, .892 25.5%, .954 28.2%, 1.001 31.0%, 1.035 33.8%, 1.068 38.5%, 1.076 43.8%, 1.066 49.2%, 1.018 64.2%, 1.002 72.2%, .994 84.8%, 1);
+    /* stiffness 190, damping 20 */
+    --soft: 0.53s linear(0, .006 1.5%, .025 3.2%, .062 5.2%, .109 7.2%, .218 11.0%, .564 21.8%, .663 25.2%, .744 28.5%, .809 31.5%, .868 34.8%, .916 38.0%, .956 41.5%, .988 45.2%, 1.012 49.2%, 1.028 53.8%, 1.035 58.8%, 1.034 68.0%, 1);
+  }
+}
+
+:focus-visible { outline: 4px solid #ffd84a; outline-offset: 3px; }
+/* Focus lands here after a page change, so the next Tab starts in the page. It isn't a control. */
+main:focus { outline: none; }
+
+/* The standard cover, for any show without a picture. */
+.no-cover { display: grid; width: 100%; height: 100%; place-items: center; container-type: size; background: url("/no-cover.svg") 50% 30% / cover; }
+.no-cover span { max-width: 74cqw; margin-top: -21cqh; color: #0b0b0d; font: 400 min(17cqw, 146cqw / var(--letters))/1.02 Anton, Impact, sans-serif; text-align: center; text-transform: uppercase; }
+
+/* A show's cover, next to its name in a line of text */
+.peek { position: relative; display: inline-block; }
+.peek-cover { position: absolute; z-index: 25; bottom: calc(100% + 10px); padding: 4px; background: var(--color-paper); clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); pointer-events: none; animation: peek var(--snap); }
+.peek-cover[data-below] { top: calc(100% + 10px); bottom: auto; }
+.peek-cover > span { display: block; height: 100%; background: var(--color-page-dark); clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+.peek-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes peek { from { opacity: 0; transform: translateX(-18px) rotate(-4deg) scale(0.9); } }
+@media (prefers-reduced-motion: reduce) { .peek-cover { animation: none; } }
+
+/* Studios, each with what they're known for */
+.studios { display: flex; gap: 18px; margin: 12px -20px 0; padding: 0 20px 10px; overflow-x: auto; }
+.studios a { flex: none; width: 196px; }
+.studios .pair { display: flex; height: 132px; padding: 3px; background: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.studios .pair > span { flex: 1 1 0; min-width: 0; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.studios .pair > span + span { margin-left: -12px; }
+.studios img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.studios .pair { transition: translate var(--snap); }
+.studios a:hover .pair { translate: 0 -5px; }
+.studios .name { display: block; margin-top: 8px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; }
+.studios a:hover .pair, .studios a:focus-visible .pair { background: #e8160c; }
+.studios a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+/*
+ * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
+ * Every cut-out has its own shape, so the marker never looks stamped.
+ */
+.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav::before { position: absolute; inset: 0 0 auto; height: 4.125rem; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
+.site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; padding: 0 12px; }
+.site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
+.site-nav span { position: relative; transform: skewX(-9deg); letter-spacing: 0.015em; }
+.site-nav a::before, .site-nav a::after, .site-nav .who::before, .site-nav .who::after { position: absolute; inset: 9px 4px 2px; clip-path: var(--cut); opacity: 0; transform: scaleX(0.2) rotate(-3deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+.site-nav a::before, .site-nav .who::before { background: #e8160c; translate: 5px 5px; }
+.site-nav a::after, .site-nav .who::after { background: var(--ink); }
+.site-nav a > span, .site-nav .who > span { z-index: 1; }
+.site-nav a:nth-child(2n) { --cut: polygon(0 0, 100% 10%, 95% 100%, 3% 90%); }
+.site-nav a:nth-child(3n) { --cut: polygon(2% 14%, 100% 0, 96% 92%, 0 100%); }
+.site-nav a:is(:hover, :focus-visible, [aria-current])::before, .site-nav a:is(:hover, :focus-visible, [aria-current])::after, .site-nav .who:is(:hover, :focus-visible, [aria-current])::before, .site-nav .who:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; transform: rotate(-3deg); }
+.site-nav a:is(:hover, :focus-visible, [aria-current]), .site-nav .who:is(:hover, :focus-visible, [aria-current]) { color: var(--color-paper); }
+.site-nav a:is(:hover, :focus-visible):not([aria-current])::after, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::after { background: #e8160c; }
+.site-nav a:is(:hover, :focus-visible):not([aria-current])::before, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::before { background: var(--ink); }
+/* The right end: signing in, or a panel about someone's account. */
+.site-nav .mine { position: absolute; top: 0; right: 12px; display: flex; height: 3.75rem; }
+.account { position: absolute; inset: 4.5rem 14px auto auto; width: min(340px, calc(100vw - 28px)); margin: 0; padding: 18px 0 10px; border: 4px solid var(--color-paper); background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
+.account:popover-open { animation: panel var(--snap); }
+@keyframes panel { from { opacity: 0; translate: 24px -10px; } }
+.account p { padding: 0 20px; color: #b3b1aa; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.account p:first-child { margin-bottom: 10px; }
+.account p:empty { display: none; }
+.site-nav .account :is(a, button) { width: 100%; min-height: 48px; padding: 0 20px; color: var(--color-paper); font: 400 1.5rem/1 Anton, Impact, sans-serif; }
+.site-nav .account a::before, .site-nav .account a::after { content: none; }
+.site-nav .account :is(a, button):is(:hover, :focus-visible) { background: #e8160c; }
+.site-nav .account :focus-visible { outline-color: #ffd84a; }
+.account > div { padding: 2px 20px; }
+.account strong { display: block; color: var(--color-paper); font: 400 1.75rem/1.15 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.site-nav > button, .site-nav dialog:not([open]) { display: none; }
+
+/* Search sits by the right end, next to whatever is about the person. Safari can miss that .mine arrived when this asks with :has(), so the menu says it. */
+.site-nav > .find { position: absolute; top: 5px; right: 8.75rem; display: flex; gap: 10px; min-height: 38px; padding: 0 16px; background: var(--ink); color: var(--color-paper); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background-color 0.1s; }
+.site-nav:not([data-mine]) > .find { right: 12px; }
+.site-nav > .find:is(:hover, :focus-visible) { background: #e8160c; }
+.site-nav > .find:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #ffd84a; }
+.site-nav .find svg { transition: scale var(--snap); }
+.site-nav .find:hover svg { scale: 1.15; }
+.site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
+.site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid #ffffff59; font: 700 1rem/1 "Barlow Condensed", sans-serif; }
+@media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
+/* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
+body:has([data-page-search]) .site-nav > .find { display: none; }
+.page-search svg { position: absolute; top: 50%; left: 15px; translate: 0 -50%; pointer-events: none; }
+.page-search kbd { position: absolute; top: 50%; right: 12px; translate: 0 -50%; padding: 1px 8px 3px; border: 2px solid #0b0b0d40; font: 700 1rem/1 "Barlow Condensed", sans-serif; pointer-events: none; }
+.page-search input:is(:focus, :not(:placeholder-shown)) ~ kbd { display: none; }
+@media not (hover: hover) { :is(.site-nav .find, .page-search) kbd { display: none; } }
+
+/* On a phone, over the whole screen */
+.site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }
+/* It cuts in and out like a page does. */
+.site-nav dialog { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); transition: clip-path 0.3s cubic-bezier(0.5, 0, 0.3, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; }
+.site-nav dialog[open] { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
+@starting-style { .site-nav dialog[open] { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); } }
+/* The words shrink on a short screen, so all of them fit under "Close" and nothing here has to scroll. A finger can't scroll the page behind either. */
+.site-nav dialog { overscroll-behavior: contain; touch-action: pinch-zoom; }
+.site-nav dialog nav { flex-direction: column; align-items: flex-start; justify-content: center; gap: min(10px, 1.4dvh); height: 100%; padding: 56px 0 24px; }
+/* Here the word leans with its cut-out, or a long one would stick out of it. */
+.site-nav dialog a { rotate: -3deg; padding: 8px 34px 14px 26px; font-size: clamp(2rem, min(15vw, 8.8dvh), 4.625rem); }
+.site-nav dialog a:nth-child(n) { --cut: polygon(2% 6%, 98% 0, 100% 92%, 0 100%); }
+.site-nav dialog a::before, .site-nav dialog a::after { inset: 0 4px; }
+.site-nav dialog a:is(:hover, :focus-visible, [aria-current])::before, .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::after { transform: none; }
+.site-nav dialog a::before { translate: 8px 7px; background: var(--color-paper); }
+.site-nav dialog a:nth-child(even) { margin-left: 7vw; }
+.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
+/* A phone on its side */
+@media (max-height: 30rem) and (min-width: 30rem) {
+  .site-nav dialog nav { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 6px 4vw; }
+  .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
+}
+
+@media (max-width: 57.5rem) {
+  .site-nav { height: 3.875rem; font-size: 1.5rem; }
+  .site-nav::before { height: 3.5rem; }
+  .site-nav > nav { display: none; }
+  .site-nav > button { display: flex; margin-left: -4px; }
+  .site-nav .mine { right: 0; height: 3.25rem; }
+  .account { top: 3.875rem; }
+  .site-nav > .find { top: 0; right: 8.25rem; min-height: 48px; background: none; color: var(--ink); }
+  .site-nav:not([data-mine]) > .find { right: 4px; }
+  .site-nav > .find:is(:hover, :focus-visible) { color: var(--color-paper); }
+}
+
+/*
+ * From one page to the next: a slash cuts the old one away. See page-change.tsx. The new
+ * page is already there underneath, so it can be clicked before the slash is through.
+ *
+ * A flash is a jump from dark to light and back, and more than three a second can cause a
+ * seizure. The slash only gets lighter and then darker once as it passes, and it never
+ * passes twice in the same second.
+ */
+.slash { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+html { --slash: 32vw; --slash-time: 0.62s cubic-bezier(0.5, 0, 0.3, 1) both; }
+html[data-live] { view-transition-name: none !important; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { mix-blend-mode: normal; animation: cut-away var(--slash-time); }
+::view-transition-group(slash) { top: 0; left: 0; width: var(--slash); height: 100vh; background: linear-gradient(90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation: slash var(--slash-time); }
+::view-transition-image-pair(slash) { display: none; }
+@keyframes cut-away {
+  from { clip-path: polygon(0 0, calc(100% + 22vh) 0, calc(100% + 22vh) 100%, -22vh 100%); }
+  to { clip-path: polygon(calc(100% + 22vh) 0, calc(100% + 22vh) 0, calc(100% + 22vh) 100%, 100% 100%); }
+}
+@keyframes slash {
+  from { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
+}
+/* Going back cuts the other way. */
+html:active-view-transition-type(back)::view-transition-old(root) { animation-name: cut-away-back; }
+html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation-name: slash-back; }
+@keyframes cut-away-back {
+  from { clip-path: polygon(-22vh 0, calc(100% + 22vh) 0, 100% 100%, -22vh 100%); }
+  to { clip-path: polygon(-22vh 0, 0 0, -22vh 100%, -22vh 100%); }
+}
+@keyframes slash-back {
+  from { transform: translateX(calc(100vw + 11vh)) skewX(-12.4deg); }
+  to { transform: translateX(calc(-1 * var(--slash) - 11vh)) skewX(-12.4deg); }
+}
+/* A short fade instead, for a quick click through pages. */
+html[data-quick]::view-transition-old(root) { animation: fade-out 0.16s ease-out both; }
+html[data-quick]::view-transition-group(slash) { display: none; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+/* And for anyone who asked their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .site-nav *, .site-nav dialog, .site-nav a::before, .site-nav a::after, .site-nav .who::before, .site-nav .who::after { transition: none; }
+  .account { animation: none !important; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(root) { animation: fade-out 0.2s ease-out both !important; }
+  ::view-transition-group(slash) { display: none; }
+}
+
+/* Buttons lean like the words in the menu. */
+.site-button { position: relative; transform: skewX(-9deg); }
+
+/* They lift off a hard shadow when you point at them, and press down when you click. */
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
+.go { --pop: var(--color-paper); }
+@media (hover: hover) {
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
+  /* The button moved away from the pointer. This keeps its old edge, so it doesn't drop and lift again. */
+  :is(.site-button, .go, .save, .seen, .actions button, .undo :is(button, a)):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
+}
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
+
+/* Arrows that scroll a row stay put. They turn red, and the arrow leans the way it goes. */
+.steps button svg { transition: translate var(--snap); }
+@media (hover: hover) {
+  .steps button:hover:not(:disabled) { translate: none; box-shadow: none; }
+  .steps button:hover::after { content: none; }
+  .steps button:first-child:hover svg { translate: -4px 0; }
+  .steps button:last-child:hover svg { translate: 4px 0; }
+}
+
+/* A cover to tap: the menu's red cut-out swings in behind it. */
+[data-tile] { isolation: isolate; }
+[data-tile] .cover-box { position: relative; display: block; transition: translate var(--snap); }
+[data-tile] .cover-box::before { position: absolute; z-index: -1; inset: 2px -7px -5px -5px; background: #e8160c; clip-path: polygon(0 3%, 97% 0, 100% 98%, 3% 100%); opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+@media (hover: hover) {
+  [data-tile]:hover .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
+}
+[data-tile] :focus-visible .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
+[data-tile] :active .cover-box { translate: 0 3px; transition-duration: 0.05s; }
+.tick path { stroke-dasharray: 24; animation: tick 0.28s 0.08s ease-out backwards; }
+@keyframes tick { from { stroke-dashoffset: 24; } }
+
+/* Where covers are about to be */
+.blank { background: #1d1d22; animation: blank 0.9s ease-in-out infinite alternate; }
+.blank:nth-child(3n + 2) { animation-delay: -0.3s; }
+.blank:nth-child(3n) { animation-delay: -0.6s; }
+@keyframes blank { to { background: #2a2a31; } }
+
+/* Suggestions take the same room before and after they arrive: two lines for a title and one for the year. */
+.suggested [data-tile] .line-clamp-2 { min-height: 2lh; }
+.suggested > .blank { margin-bottom: 5.03125rem; }
+
+/* A row that scrolls sideways fades out where there's more. */
+.sideways { scroll-padding-inline: 44px; scrollbar-width: none; }
+@media (hover: hover) { .sideways { scrollbar-width: thin; scrollbar-color: #55555c transparent; } }
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .sideways { mask-image: linear-gradient(90deg, #0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000); animation: fade-ends linear both; animation-timeline: scroll(self inline); }
+}
+@keyframes fade-ends {
+  0% { --fade-start: 0px; --fade-end: 44px; }
+  12%, 88% { --fade-start: 44px; --fade-end: 44px; }
+  100% { --fade-start: 44px; --fade-end: 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo button, .steps svg, .find svg, .studios .pair, [data-tile] .cover-box, [data-tile] .cover-box::before) { transition: none; }
+  .blank, .tick path, .undo p { animation: none !important; }
+}
+/* Someone's own high contrast colours remove the backgrounds that mark these. */
+@media (forced-colors: active) {
+  :is(.site-button, .go, .save, .seen, .actions button, .undo button, .find) { border: 2px solid; }
+  .site-nav [aria-current], [aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
+
+/* An on/off switch */
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.switch input { position: relative; flex: none; width: 58px; height: 32px; margin: 0; appearance: none; background: #3a3a41; cursor: pointer; }
+.switch input::after { position: absolute; inset: 4px auto 4px 4px; width: 24px; background: var(--color-paper); content: ""; transition: transform 0.15s; }
+.switch input:checked { background: #e8160c; }
+.switch input:checked::after { transform: translateX(26px); }
+
+/* The way back from a slip */
+.undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
+.undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
+@keyframes arrive { from { opacity: 0; translate: -40px 0; } }
+.undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
+.undo a { --pop: var(--color-page-dark); background: #e8160c; color: #fff; }
+.undo a + button { margin-left: -8px; }

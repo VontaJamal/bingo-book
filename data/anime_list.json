@@ -1,0 +1,428 @@
+{
+  "owner": "Indra",
+  "mt_rushmore": [
+    "Dragon Ball (franchise)",
+    "Naruto (franchise)",
+    "Yu Yu Hakusho",
+    "One Piece"
+  ],
+  "total": 92,
+  "anime": [
+    {
+      "name": "A Certain Magical Index",
+      "grade": "B+"
+    },
+    {
+      "name": "Afro Samurai",
+      "grade": "A"
+    },
+    {
+      "name": "Akame Ga Kill",
+      "grade": "A"
+    },
+    {
+      "name": "Attack on Titan",
+      "grade": "S"
+    },
+    {
+      "name": "Baki",
+      "grade": "C"
+    },
+    {
+      "name": "Berserk",
+      "grade": "B"
+    },
+    {
+      "name": "Black Blood Brothers",
+      "grade": "C"
+    },
+    {
+      "name": "Black Cat",
+      "grade": "C"
+    },
+    {
+      "name": "Black Clover",
+      "grade": "A"
+    },
+    {
+      "name": "Blast of Tempest",
+      "grade": "B-"
+    },
+    {
+      "name": "Bleach",
+      "grade": "S"
+    },
+    {
+      "name": "Blood Blockade Battlefront",
+      "grade": "B"
+    },
+    {
+      "name": "Blue Exorcist",
+      "grade": "B"
+    },
+    {
+      "name": "Brave 10",
+      "grade": "C+"
+    },
+    {
+      "name": "Bungo Stray Dogs",
+      "grade": "B"
+    },
+    {
+      "name": "Castlevania",
+      "grade": "A-"
+    },
+    {
+      "name": "Castlevania: Nocturne",
+      "grade": "A-"
+    },
+    {
+      "name": "Chainsaw Man",
+      "grade": "B"
+    },
+    {
+      "name": "Chrome Shelled Regios",
+      "grade": "C"
+    },
+    {
+      "name": "Claymore",
+      "grade": "B-"
+    },
+    {
+      "name": "Code Breaker",
+      "grade": "B"
+    },
+    {
+      "name": "Code Geass",
+      "grade": "S"
+    },
+    {
+      "name": "D. Gray-Man",
+      "grade": "B"
+    },
+    {
+      "name": "Dead Mount Death Play",
+      "grade": "C-"
+    },
+    {
+      "name": "Death Note",
+      "grade": "A"
+    },
+    {
+      "name": "Demon Slayer",
+      "grade": "A"
+    },
+    {
+      "name": "Devil May Cry",
+      "grade": "C-"
+    },
+    {
+      "name": "Divine Gate",
+      "grade": "B+"
+    },
+    {
+      "name": "Dota: Dragon's Blood",
+      "grade": "C+"
+    },
+    {
+      "name": "Dr. Stone",
+      "grade": "C"
+    },
+    {
+      "name": "Dragon Ball (franchise)",
+      "grade": "MT. RUSHMORE",
+      "includes": "DB, DBZ, GT, Super, all movies, all future content"
+    },
+    {
+      "name": "Drifters",
+      "grade": "B+"
+    },
+    {
+      "name": "Fairy Tail",
+      "grade": "B+"
+    },
+    {
+      "name": "Fate/Apocrypha",
+      "grade": "B-"
+    },
+    {
+      "name": "Fate/Stay Night: Unlimited Blade Works",
+      "grade": "A"
+    },
+    {
+      "name": "Fate/Zero",
+      "grade": "B"
+    },
+    {
+      "name": "Fire Force",
+      "grade": "B"
+    },
+    {
+      "name": "Fullmetal Alchemist: Brotherhood",
+      "grade": "S+"
+    },
+    {
+      "name": "G Gundam",
+      "grade": "A"
+    },
+    {
+      "name": "Gachiakuta",
+      "grade": "B-",
+      "note": "Provisional \u2014 still ongoing"
+    },
+    {
+      "name": "Gargantia on the Verdurous Planet",
+      "grade": "C"
+    },
+    {
+      "name": "Garo: The Animation",
+      "grade": "B+"
+    },
+    {
+      "name": "Goblin Slayer",
+      "grade": "B+"
+    },
+    {
+      "name": "Guilty Crown",
+      "grade": "A"
+    },
+    {
+      "name": "Gun x Sword",
+      "grade": "B-"
+    },
+    {
+      "name": "Gurren Lagann",
+      "grade": "S"
+    },
+    {
+      "name": "Hell's Paradise",
+      "grade": "B+"
+    },
+    {
+      "name": "Heroic Age",
+      "grade": "B"
+    },
+    {
+      "name": "High School DxD",
+      "grade": "B"
+    },
+    {
+      "name": "Hunter x Hunter",
+      "grade": "A"
+    },
+    {
+      "name": "Inuyasha",
+      "grade": "A"
+    },
+    {
+      "name": "Jujutsu Kaisen",
+      "grade": "A"
+    },
+    {
+      "name": "K: Missing Kings",
+      "grade": "A"
+    },
+    {
+      "name": "Kabaneri of the Iron Fortress",
+      "grade": "C-"
+    },
+    {
+      "name": "Kaiju No. 8",
+      "grade": "D-"
+    },
+    {
+      "name": "Kaze no Stigma",
+      "grade": "B"
+    },
+    {
+      "name": "Magi: The Kingdom of Magic",
+      "grade": "A"
+    },
+    {
+      "name": "Magi: The Labyrinth of Magic",
+      "grade": "A"
+    },
+    {
+      "name": "My Hero Academia",
+      "grade": "S"
+    },
+    {
+      "name": "Naruto (franchise)",
+      "grade": "MT. RUSHMORE",
+      "includes": "Naruto, Shippuden, all movies, all future content"
+    },
+    {
+      "name": "Ninja Scroll",
+      "grade": "B+"
+    },
+    {
+      "name": "Nura: Rise of the Yokai Clan",
+      "grade": "C"
+    },
+    {
+      "name": "One Piece",
+      "grade": "MT. RUSHMORE"
+    },
+    {
+      "name": "One Punch Man",
+      "grade": "B-"
+    },
+    {
+      "name": "Overlord",
+      "grade": "A"
+    },
+    {
+      "name": "Paranoia Agent",
+      "grade": "C",
+      "note": "Weird af. Confusing. Satoshi Kon doing Satoshi Kon things."
+    },
+    {
+      "name": "Rage of Bahamut: Genesis",
+      "grade": "B"
+    },
+    {
+      "name": "Rising of the Shield Hero",
+      "grade": "B+"
+    },
+    {
+      "name": "Rurouni Kenshin",
+      "grade": "B+"
+    },
+    {
+      "name": "S-CRY-ed",
+      "grade": "B+"
+    },
+    {
+      "name": "Saiyuki",
+      "grade": "B+"
+    },
+    {
+      "name": "Samurai Champloo",
+      "grade": "A"
+    },
+    {
+      "name": "Sengoku Basara",
+      "grade": "C+"
+    },
+    {
+      "name": "Seraph of the End",
+      "grade": "B+"
+    },
+    {
+      "name": "Sirius the Jaeger",
+      "grade": "C"
+    },
+    {
+      "name": "Solo Leveling",
+      "grade": "A"
+    },
+    {
+      "name": "Soul Eater",
+      "grade": "B"
+    },
+    {
+      "name": "Sword Art Online",
+      "grade": "C"
+    },
+    {
+      "name": "Sword Gai",
+      "grade": "C"
+    },
+    {
+      "name": "That Time I Got Reincarnated as a Slime",
+      "grade": "A"
+    },
+    {
+      "name": "The Legend of Sinbad",
+      "grade": "B"
+    },
+    {
+      "name": "The Legend of the Legendary Heroes",
+      "grade": "B"
+    },
+    {
+      "name": "The Seven Deadly Sins",
+      "grade": "C",
+      "note": "Escanor is goated though"
+    },
+    {
+      "name": "Tokyo Ghoul",
+      "grade": "B"
+    },
+    {
+      "name": "Tokyo Ravens",
+      "grade": "B-"
+    },
+    {
+      "name": "Tougen Anki",
+      "grade": "C",
+      "note": "Provisional \u2014 still ongoing"
+    },
+    {
+      "name": "Trigun",
+      "grade": "B+"
+    },
+    {
+      "name": "Ushio & Tora",
+      "grade": "C+"
+    },
+    {
+      "name": "Vinland Saga",
+      "grade": "B"
+    },
+    {
+      "name": "Yu Yu Hakusho",
+      "grade": "MT. RUSHMORE"
+    },
+    {
+      "name": "Yu-Gi-Oh!",
+      "grade": "S"
+    },
+    {
+      "name": "Zoids",
+      "grade": "A"
+    }
+  ],
+  "grade_scale": [
+    "F",
+    "D",
+    "C",
+    "B",
+    "A",
+    "S"
+  ],
+  "notes": "Mt. Rushmore = top 4, untouchable, above all grades. Grades F-S for everything else. Imported from Excel Feb 8 2026.",
+  "mt_rushmore_notes": {
+    "ranked": false,
+    "locked": [
+      "Dragon Ball (franchise)",
+      "Naruto (franchise)"
+    ],
+    "contestable": [
+      "Yu Yu Hakusho",
+      "One Piece"
+    ],
+    "note": "Not ranked \u2014 all equal on the mountain. DB and Naruto are permanent. YYH and FMA:B seats are open to competition."
+  },
+  "grading_rules": {
+    "scale": [
+      "F",
+      "D-",
+      "D",
+      "D+",
+      "C-",
+      "C",
+      "C+",
+      "B-",
+      "B",
+      "B+",
+      "A-",
+      "A",
+      "A+",
+      "S"
+    ],
+    "S_rule": "Anime must be COMPLETE (finished airing) to be eligible for S rank. A bad ending disqualifies S status.",
+    "mt_rushmore": "Mt. Rushmore sits above all grades. Not part of the scale.",
+    "modifiers": "+/- modifiers allowed for nuance"
+  }
+}

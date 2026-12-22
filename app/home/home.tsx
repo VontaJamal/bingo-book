@@ -1,0 +1,28 @@
+"use client";
+
+import { type ComponentProps, type ReactNode, useLayoutEffect, useState } from "react";
+import type { Board } from "../../lib/board";
+import type { Show } from "../../lib/shows";
+import { useAccount } from "../account";
+import { BoardPage } from "../board/board";
+import { Landing } from "../landing/landing";
+
+interface Props {
+  listed: Show[];
+  start: Board;
+  landing: ComponentProps<typeof Landing>;
+  /** The first guess, from a cookie: nobody signed in. */
+  isVisitor: boolean;
+}
+
+/** The main address: rankings for people who are signed in, and the landing page for everyone else. */
+export function Home({ listed, start, landing, isVisitor }: Props): ReactNode {
+  const { status, isMember } = useAccount();
+  const [isLanding, setIsLanding] = useState(isVisitor);
+  useLayoutEffect(() => {
+    if (isMember) setIsLanding(false);
+    else if (status === "out") setIsLanding(true);
+  }, [status, isMember]);
+
+  return isLanding ? <Landing {...landing} /> : <BoardPage listed={listed} start={start} />;
+}

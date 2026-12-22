@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "anime-site",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Next to the database, because a page asks it more than once.
+  "placement": { "region": "aws:us-east-1" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "anime-site" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  "send_email": [{ "name": "EMAIL" }],
+  // The site has an address of its own, set in the Cloudflare dashboard.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

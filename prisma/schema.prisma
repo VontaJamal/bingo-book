@@ -1,0 +1,124 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = ""
+  // Cloudflare only runs WebAssembly that comes as a file of its own. Node takes that too.
+  runtime             = "workerd"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  /// The end of their profile's address. They get one when they pick a name, and keep it when they change it.
+  handle        String?  @unique
+  /// Only they see their profile. Once there are friends, friends see it too.
+  isPrivate     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions   Session[]
+  accounts   Account[]
+  collection Collection?
+  activity   Activity[]
+
+  @@map("user")
+}
+
+/// Everything someone keeps: what the browser keeps for people without an account.
+model Collection {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The three parts of `Saved` in lib/saved-data.ts.
+  board     Json?    @db.Json
+  seen      Json     @db.Json
+  watch     Json     @db.Json
+  /// Goes up with every save, so a device with an old copy can't write over a newer one.
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("collection")
+}
+
+/// What someone did and when, because `Collection` only knows how things stand now.
+model Activity {
+  id     BigInt   @id @default(autoincrement())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "graded", "rushmore", "seen", "watch" or "started".
+  kind   String
+  /// The show's name on the board.
+  show   String
+  grade  String?
+  at     DateTime @default(now())
+
+  @@index([userId, at(sort: Desc)])
+  @@map("activity")
+}
+
+// The rest belongs to Better Auth, which decides the names and fields.
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+/// One way someone signs in. A person who uses both Google and Apple has two.
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}

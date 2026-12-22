@@ -1,0 +1,323 @@
+"use client";
+
+import { animate, spring, stagger } from "animejs";
+import Link from "next/link";
+import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
+import { COLORS } from "../../lib/colors";
+import type { Show } from "../../lib/shows";
+import { useAccount } from "../account";
+import { useCollection } from "../collection";
+import { justGraded, setJustGraded } from "../grade/just-graded";
+import { ShowLink } from "../show-link";
+import { SiteNav } from "../site-nav";
+import { type Undoable, UndoBar } from "../undo-bar";
+import { calm } from "./calm";
+import { TakeOff } from "./cross";
+import { Ghost, GHOST } from "./ghost";
+import { GradeMark, print, sayGrade } from "./grade-mark";
+import { Poster } from "./poster";
+import { RushmoreDialog } from "./rushmore-dialog";
+import { type Point, useDrag } from "./use-drag";
+
+/** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
+function useColumns() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState<number | null>(null);
+  // Before the first paint, because the rows get taller with fewer columns and the page may be about to scroll to one.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => {
+      const width = element.clientWidth;
+      setColumns(width < 720 ? 3 : Math.max(4, Math.min(9, Math.floor((width - 200) / 145))));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, columns };
+}
+
+const chunk = <T,>(items: T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/** A link to #changes opens the list, because a browser only scrolls to it. */
+const openWhenAsked = (element: HTMLDetailsElement | null) => {
+  if (!element || location.hash !== "#changes" || element.dataset.asked) return;
+  element.dataset.asked = "yes";
+  element.open = true;
+  requestAnimationFrame(() => element.scrollIntoView({ block: "center" }));
+};
+
+/** How long the covers can't be clicked after one is taken off. */
+const SETTLE_MS = 700;
+
+export function BoardPage(props: { listed: Show[]; start: Board }) {
+  const { shows, board, start, ungraded, place, takeOut, undo } = useCollection(props.listed, props.start);
+  const isOut = useAccount().status === "out";
+  /** With the ones they took out, which can come back. */
+  const byName = new Map([...props.listed, ...shows].map((show) => [show.name, show]));
+  const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
+  /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
+  const [fresh] = useState(justGraded);
+  const [last, setLast] = useState<(Undoable & { off?: { fromFour: boolean; count: number } }) | null>(
+    fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
+  );
+  /** Touch screens show the crosses on graded covers only while someone is clearing out. */
+  const [isClearing, setIsClearing] = useState(false);
+  /** What just changed places, and where it was let go. */
+  const moved = useRef<{ name: string; at?: Point | undefined } | null>(null);
+  /** Where the covers were before one was taken off, so the others can slide into the gap. */
+  const places = useRef<Map<string | undefined, DOMRect> | null>(null);
+  /** When one was last taken off. The next cover slides under the pointer, so a double click has to stop there. */
+  const tookAt = useRef(-SETTLE_MS);
+  const arrived = useRef(false);
+  const { ref: root, columns } = useColumns();
+  const { drag, pointer, area } = useDrag((name, to, at) => {
+    const show = byName.get(name);
+    // Going up on Mt. Rushmore is a big deal, so a drop there asks first.
+    if (show && "four" in to && !board.four.includes(name)) {
+      // Once the mouse button is up, or letting go would count as a click outside the question and close it.
+      setTimeout(() => setAsking({ show, spot: to.four }));
+      return;
+    }
+    drop(name, to, at);
+  });
+
+  const drop = (name: string, to: Drop, at?: Point) => {
+    const label = byName.get(name)?.label;
+    const from = board.grades[name];
+    moved.current = { name, at };
+    place(name, to);
+    if ("four" in to) {
+      const other = board.four[to.four];
+      if (other !== name && (other || !board.four.includes(name))) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
+    } else if (board.four.includes(name)) {
+      setLast({ text: `${label} is off Mt. Rushmore and in ${print(to.grade)} now.`, undo: () => undo(board) });
+    } else if (from !== to.grade) {
+      setLast({ text: from ? `${label} went from ${print(from)} to ${print(to.grade)}.` : `${label} got ${print(to.grade)}.`, undo: () => undo(board) });
+    }
+  };
+
+  const covers = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
+  const slide = (change: () => void) => {
+    places.current = new Map(covers().map((cover) => [cover.dataset.show, cover.getBoundingClientRect()]));
+    change();
+  };
+
+  const takeOff = ({ name, label }: Show, isByKey: boolean) => slide(() => {
+    tookAt.current = performance.now();
+    const fromFour = board.four.includes(name);
+    // Several in a row come back together.
+    const before = last?.off?.fromFour === fromFour ? last : null;
+    const count = (before?.off?.count ?? 0) + 1;
+    let putBack = () => undo(board);
+    if (fromFour) {
+      moved.current = { name };
+      place(name, { grade: "S" });
+    } else {
+      putBack = takeOut(name);
+    }
+    setLast({
+      off: { fromFour, count },
+      text: `${count === 1 ? `${label} is` : `${count} shows are`} ${fromFour ? "off Mt. Rushmore and in S now" : "out of your rankings"}.`,
+      undo: before?.undo ?? (() => slide(putBack)),
+      isByKey,
+    });
+  });
+  const onClickCapture = (event: MouseEvent) => {
+    area.onClickCapture(event);
+    if (performance.now() - tookAt.current < SETTLE_MS && (event.target as Element).closest("[data-show]")) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
+  const lifted = (show: Show) => drag?.name === show.name || undefined;
+  const dragged = drag && byName.get(drag.name);
+  const changes = changesSince(start, board);
+  const hasGrades = Object.keys(board.grades).length > 0;
+
+  // Layout effects run before the page is seen. The others wait for the slash, and what they move would jump.
+  useLayoutEffect(() => {
+    if (calm() || !root.current) return;
+    // The ones that were just graded land one after another.
+    const landed = root.current.querySelectorAll("[data-fresh]");
+    if (landed.length > 0) animate(landed, { scale: [1.18, 1], rotate: [-4, 0], delay: stagger(Math.min(70, 900 / landed.length), { start: 450 }), ease: spring({ stiffness: 380, damping: 18 }) });
+  }, [root]);
+
+  useLayoutEffect(() => {
+    if (!moved.current) return;
+    const { name, at } = moved.current;
+    moved.current = null;
+    const show = root.current?.querySelector<HTMLElement>(`[data-show="${CSS.escape(name)}"]`);
+    if (!show || calm()) return;
+    const art = (show.querySelector(".art") ?? show).getBoundingClientRect();
+    // From where it was let go to its place in the row.
+    animate(show, {
+      ...(at && { x: [at.x - (art.left + art.width / 2), 0], y: [at.y - (art.top + art.height / 2), 0] }),
+      scale: [at ? GHOST.height / art.height : 1.25, 1],
+      rotate: [at ? 3 : 0, 0],
+      ease: spring({ stiffness: 260, damping: 22 }),
+      onBegin: () => void (show.style.zIndex = "7"),
+      onComplete: () => void (show.style.cssText = ""),
+    });
+  }, [board, root]);
+
+  useLayoutEffect(() => {
+    const before = places.current;
+    places.current = null;
+    if (!before || calm()) return;
+    for (const cover of covers()) {
+      const from = before.get(cover.dataset.show);
+      const to = cover.getBoundingClientRect();
+      const [x, y] = from ? [from.x - to.x, from.y - to.y] : [0, 0];
+      // The one that changed rows lands by itself, and nobody sees the ones off screen.
+      if ((!x && !y) || Math.abs(y) > innerHeight || to.top > innerHeight || to.bottom < 0) continue;
+      animate(cover, { x: [x, 0], y: [y, 0], duration: 340, ease: "outExpo", onComplete: () => void (cover.style.cssText = "") });
+    }
+  }, [board]);
+
+  useEffect(() => () => setJustGraded([]), []);
+
+  // Arriving from a show that was just graded: go to it and point it out. After grading several, the page stays at the top.
+  useLayoutEffect(() => {
+    const name = decodeURIComponent(location.hash.slice(1));
+    if (!name || arrived.current || columns === null) return;
+    const show = root.current?.querySelector(`[data-show="${CSS.escape(name)}"], .new[id="${CSS.escape(name)}"]`);
+    if (!show) return;
+    arrived.current = true;
+    // Next.js scrolls to the top in this same step, so this goes right after it.
+    queueMicrotask(() => show.scrollIntoView({ block: "center" }));
+    if (!calm()) animate(show, { scale: [1.2, 1], rotate: [-3, 0], delay: 400, ease: spring({ stiffness: 300, damping: 16 }) });
+  }, [shows, root, columns]);
+
+  const strips = (row: Show[]) => (
+    <div className="strips">
+      {chunk(row, columns ?? 8).map((line) => (
+        <ul key={line[0]?.name}>
+          {line.map((show) => (
+            <li key={show.name} data-show={show.name} data-lifted={lifted(show)} data-fresh={fresh.includes(show.name) || undefined}>
+              <Link href={show.href} draggable={false}>
+                <span className="art"><Poster show={show} /></span>
+                <span className="name">{show.label}</span>
+              </Link>
+              <TakeOff label={`Take ${show.label} out of your rankings`} onClick={(isByKey) => takeOff(show, isByKey)} />
+            </li>
+          ))}
+          {Array.from({ length: (columns ?? 8) - line.length }, (_, i) => <li key={i} className="gap" aria-hidden="true" />)}
+        </ul>
+      ))}
+    </div>
+  );
+
+  return (
+    <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
+      <SiteNav />
+      <main>
+        <section className="four" aria-labelledby="four">
+          <h1 id="four">Mt. Rushmore</h1>
+          <ol>
+            {find(board.four).map((show, i) => (
+              <li key={show.name} data-show={show.name} data-cover={show.cover?.id} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
+                <Link href={show.href} draggable={false}>
+                  <span className="art"><Poster show={show} big /></span>
+                  <div className="plate">
+                    <h2>{show.label}</h2>
+                    {show.isFranchise && <p>Whole franchise</p>}
+                  </div>
+                </Link>
+                <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />
+              </li>
+            ))}
+            {Array.from({ length: 4 - board.four.length }, (_, i) => board.four.length + i).map((spot) => (
+              <li key={spot} className="empty" data-drop={`four:${spot}`} data-over={drag?.over === `four:${spot}` || undefined}>
+                <span className="art"><span className="poster" /></span>
+              </li>
+            ))}
+          </ol>
+          {isOut && (
+            <div className="signed-out" data-over-frames={board.four.length === 0 || undefined}>
+              <h2>You’re not signed in</h2>
+              <p>{shows.length > 0 ? "These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have." : "Sign in to see your own rankings. Anything you grade before that joins them."}</p>
+              <Link href="/sign-in" className="go">Sign in</Link>
+              {board.four.length > 0 && <Link href="/" className="quiet">Change your four</Link>}
+            </div>
+          )}
+          {board.four.length < 4 && (
+            <p className="start">
+              {shows.length === 0
+                ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
+                : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
+            </p>
+          )}
+        </section>
+
+        <div className="rows" data-clearing={isClearing || undefined}>
+          {hasGrades && (
+            <>
+              <p className="hint">Drag a cover to change its grade. The cross in its corner takes it out.</p>
+              <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : "Take shows out"}</button>
+            </>
+          )}
+          {ungraded.length > 0 && (
+            <section className="row new" id="new" aria-labelledby="not-graded">
+              <div className="tag"><h2 id="not-graded">Not graded yet</h2></div>
+              <div>
+                <Link href="/grade" className="go">Grade these</Link>
+                {strips(ungraded)}
+              </div>
+            </section>
+          )}
+          {(hasGrades || drag) && toRows(board).map(({ grade, names }) => (
+            <section
+              key={grade}
+              className="row"
+              data-grade={grade}
+              data-drop={grade}
+              data-over={drag?.over === grade || undefined}
+              data-empty={names.length === 0 || undefined}
+              style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
+            >
+              <div className="tag"><h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2></div>
+              {strips(find(names))}
+            </section>
+          ))}
+        </div>
+
+        {changes.length > 0 && (
+          <details className="changes" id="changes" ref={openWhenAsked}>
+            <summary>Grades you’ve changed</summary>
+            <ul>
+              {changes.map(({ name, from, to }) => (
+                <li key={name}>
+                  <ShowLink show={byName.get(name) ?? { href: "/rankings", label: name, cover: null }} />
+                  <span>{from ? `was ${print(from)}` : "was on Mt. Rushmore"}, {to === "out" ? "taken out" : `now ${to ? print(to) : "on Mt. Rushmore"}`}</span>
+                  {(from || to === "out") && <button type="button" className="quiet" onClick={() => drop(name, { grade: from ?? "S" })}>Put it back</button>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </main>
+
+      <UndoBar last={last} onDone={() => setLast(null)} />
+
+      {drag && dragged && (
+        <Ghost show={dragged} from={drag.from} pointer={pointer} />
+      )}
+      {asking && (
+        <RushmoreDialog
+          show={asking.show}
+          four={find(board.four)}
+          spot={asking.spot}
+          onSwap={(spot, as) => drop(asking.show.name, { four: spot, as })}
+          onClose={() => setAsking(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,48 @@
+{
+  "name": "bingo-book",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "cloudflare": "HAS_ACCOUNTS=yes opennextjs-cloudflare build",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "covers": "node --experimental-strip-types scripts/find-covers.ts",
+    "catalog": "node --experimental-strip-types scripts/save-catalog.ts",
+    "studios": "node --experimental-strip-types scripts/save-studios.ts",
+    "shows": "node --experimental-strip-types scripts/save-shows.ts",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "animejs": "^5.1.0",
+    "better-auth": "^1.7.31",
+    "entities": "^9.0.0",
+    "fast-xml-parser": "^5.12.1",
+    "jose": "^6.3.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.2"
+  }
+}

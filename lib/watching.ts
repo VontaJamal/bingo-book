@@ -1,0 +1,83 @@
+import type { Anime } from "./catalog";
+
+/** An anime on the watch list. */
+export interface Listed extends Anime {
+  /** The last episode they watched, 0 when they've only just started. Left out until they start. */
+  episode?: number;
+}
+
+/** When something comes out, as far as anyone has said. Whatever isn't known is null, and never guessed. */
+export interface Release {
+  year: number | null;
+  month: number | null;
+  day: number | null;
+  season: { name: "WINTER" | "SPRING" | "SUMMER" | "FALL"; year: number } | null;
+}
+
+/** What the catalog knows about an anime's episodes and release. */
+export interface Episodes {
+  /** Null while nobody knows how many there will be. */
+  total: number | null;
+  /** The next one to come out, for a show that's still airing. */
+  next: { episode: number; at: Date } | null;
+  /** When it comes out, or null once it's out. */
+  coming: Release | null;
+}
+
+/** The catalog's seasons are quarters. These are the months they end in. */
+const ENDS = { WINTER: 3, SPRING: 6, SUMMER: 9, FALL: 12 };
+const SEASONS = { WINTER: "Winter", SPRING: "Spring", SUMMER: "Summer", FALL: "Fall" };
+
+/** The last day it could still come out as planned, as a number like 20270430. Without a date, that's never. */
+function lastDay({ year, month, day, season }: Release): number {
+  if (year !== null && month !== null) return year * 10_000 + month * 100 + (day ?? 31);
+  if (season) return season.year * 10_000 + ENDS[season.name] * 100 + 31;
+  return year === null ? Number.POSITIVE_INFINITY : year * 10_000 + 1231;
+}
+
+export const bySoonest = (a: Release, b: Release): number => {
+  const [first, second] = [lastDay(a), lastDay(b)];
+  return first === second ? 0 : first - second;
+};
+
+/** "April 4, 2027", "April 2027", "Spring 2027" or "2027": no more than what's known. */
+export function sayRelease(release: Release, now = new Date()): string {
+  const { year, month, day, season } = release;
+  const last = lastDay(release);
+  // The date went by and it still isn't out, so it was put off.
+  const today = now.getFullYear() * 10_000 + (now.getMonth() + 1) * 100 + now.getDate();
+  if (last === Number.POSITIVE_INFINITY || last < today) return "No date yet";
+  if (year !== null && month !== null) {
+    return new Date(year, month - 1, day ?? 1).toLocaleDateString("en", { month: "long", ...(day !== null && { day: "numeric" }), year: "numeric" });
+  }
+  return season ? `${SEASONS[season.name]} ${season.year}` : `${year}`;
+}
+
+/** What to go by until the catalog has answered: with no year, or a later one, it isn't out. */
+export const guessComing = ({ year }: Anime, now = new Date()): Release | null =>
+  year === null || year > now.getFullYear() ? { year, month: null, day: null, season: null } : null;
+
+/** No anime has this many episodes. It only stops a slip of the finger. */
+export const MOST_EPISODES = 9999;
+
+export const isWatching = (one: Listed): boolean => one.episode !== undefined;
+
+export const withoutEpisode = ({ episode: _, ...anime }: Listed): Anime => anime;
+
+/** Keeps an episode between the start and the end of a show. */
+export const toEpisode = (episode: number, total: number | null): number =>
+  Math.max(0, Math.min(Math.trunc(episode) || 0, total ?? MOST_EPISODES));
+
+/** Whether there's nothing left to watch, now or later. */
+export const isDone = (episode: number, { total, next }: Episodes): boolean => total !== null && episode >= total && !next;
+
+/** What's out so far and when the next one comes, or null for a show that isn't airing. */
+export function sayNext(episode: number, { next }: Episodes, now = new Date()): string | null {
+  if (!next) return null;
+  const days = (next.at.getTime() - now.getTime()) / 86_400_000;
+  const day = next.at.toLocaleDateString("en", days < 6 ? { weekday: "long" } : { month: "short", day: "numeric" });
+  const out = next.episode - 1;
+  const left = out - episode;
+  if (out === 0) return `Starts ${day}`;
+  return left > 0 ? `${left} more out, next ${day}` : `Caught up, next ${day}`;
+}

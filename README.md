@@ -35,7 +35,60 @@ TypeScript · React · Next.js · Prisma · Tailwind CSS
 
 ## Status
 
-Early development. The foundation is being laid.
+Early development. The rankings, a page for every anime, Discover and a watch list work, starting from one list, `data/anime_list.json`. Accounts work once they're set up (see below). Comparing and community come later.
+
+## Run It
+
+Needs Node 22 or newer.
+
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm test         # checks the list, the grades and the catalog
+npm run build
+```
+
+The pages:
+
+- `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. A show going on Mt. Rushmore can stand for its whole franchise, with the cover you pick. Shows without a grade yet wait at the top.
+- `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
+- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The + on a cover asks whether you've seen it, are watching it or want to watch it. A search also finds what you've graded, with the grade.
+- `/discover?mark=seen`: the same page, ready for marking many shows as seen.
+- `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
+- `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
+- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. After the last episode it asks for your grade.
+- `/show/<name>`: one show from the list, with its grade, seasons and films.
+- `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
+- `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on.
+
+What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
+
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
+
+### The landing page
+
+With accounts on, anyone who isn't signed in gets the landing page at `/`, with whatever they've picked so far, and their rankings at `/rankings`. For people who are signed in, `/` is their rankings. The landing page is always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
+
+### News
+
+The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once an hour, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down. `lib/news/kind.ts` decides by the headline which stories stay: anything that isn't about something new to watch or read is left out. Announced anime comes from AniList, asked for every 6 hours.
+
+### Accounts
+
+Without a database, there's no sign-in and everything stays in the browser, starting from `data/anime_list.json`. To turn accounts on:
+
+1. Copy `.env.example` to `.env.local` and fill in the first three lines. Never commit `.env.local`.
+2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
+3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
+
+Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
+
+To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
+
+What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when.
+
+To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 
 ---
 

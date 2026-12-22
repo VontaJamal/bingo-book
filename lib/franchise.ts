@@ -1,0 +1,119 @@
+import type { Cover, Whole } from "./board";
+import { ask, RELATED, startsWith, toFormat, toTitle, whenFree, withoutSeason } from "./catalog";
+
+/** One anime that counts toward a franchise. */
+export interface Part {
+  id: number;
+  title: string;
+  year: number | null;
+  format: string | null;
+  cover: Cover;
+}
+
+export interface Franchise {
+  label: string;
+  /** Oldest first. */
+  parts: Part[];
+}
+
+export interface FranchiseEntry {
+  id: number;
+  type: string;
+  format: string | null;
+  isAdult: boolean;
+  title: { english: string | null; romaji: string | null };
+  startDate: { year: number | null };
+  coverImage: { large: string; extraLarge: string; color: string | null };
+}
+
+export interface LinkedEntry extends FranchiseEntry {
+  relations: { edges: { relationType: string; node: FranchiseEntry }[] };
+}
+
+const ROUNDS = 5;
+const PER_ROUND = 50; // AniList's maximum
+
+const FIELDS = "id type format isAdult title { english romaji } startDate { year } coverImage { large extraLarge color }";
+
+/** "Code Geass: Lelouch of the Rebellion" => "Code Geass" */
+const shorten = (title: string): string =>
+  withoutSeason(title.split(/:\s|\s[-–—]\s?|\s\(|\//)[0] ?? title).trim() || title;
+
+/** The name of a franchise: the shortest title that its shows build on, or the start of this show's own. */
+export function nameFranchise(title: string, others: string[]): string {
+  const base = others.filter((other) => startsWith(title, other)).sort((a, b) => a.length - b.length)[0] ?? title;
+  return shorten(base);
+}
+
+/**
+ * Follows AniList's links from one anime. Everything linked to it counts, and so does what
+ * those continue into. Further out, only anime with the franchise's name do, because a
+ * crossover links to the other franchise as well. AniList also has a link that says no more
+ * than "other", like the one from Yu-Gi-Oh! 5D's to ZEXAL. That needs the name too, and it has
+ * to be a series or a film, because trailers and promos are linked the same way.
+ */
+export function gather(id: number, asked: Map<number, LinkedEntry>): { label: string; found: FranchiseEntry[]; unasked: number[] } {
+  const start = asked.get(id);
+  if (!start) return { label: "", found: [], unasked: [id] };
+
+  const label = nameFranchise(toTitle(start), [...asked.values()].map(toTitle));
+  const found = new Map<number, FranchiseEntry>([[id, start]]);
+  const unasked: number[] = [];
+  const queue = [id];
+  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+    const entry = asked.get(at);
+    if (!entry) {
+      unasked.push(at);
+      continue;
+    }
+    for (const { relationType, node } of entry.relations.edges) {
+      if (found.has(node.id) || node.type !== "ANIME" || node.isAdult || !toFormat(node.format)) continue;
+      const hasName = startsWith(toTitle(node), label);
+      const isMain = node.format === "TV" || node.format === "MOVIE";
+      if (!RELATED.has(relationType) && !(relationType === "OTHER" && hasName && isMain)) continue;
+      const goesOn = relationType === "PREQUEL" || relationType === "SEQUEL" || hasName;
+      if (!goesOn && at !== id) continue;
+      found.set(node.id, node);
+      if (goesOn) queue.push(node.id);
+    }
+  }
+  return { label, found: [...found.values()], unasked };
+}
+
+const toPart = (entry: FranchiseEntry): Part => {
+  const title = toTitle(entry);
+  return {
+    id: entry.id,
+    title,
+    year: entry.startDate.year,
+    format: toFormat(entry.format),
+    cover: { id: entry.id, title, ...entry.coverImage },
+  };
+};
+
+/** Everything in an anime's franchise, spinoffs included. A big one takes a few questions. */
+export async function fetchFranchise(id: number, signal: AbortSignal): Promise<Franchise> {
+  const asked = new Map<number, LinkedEntry>();
+  for (let round = 0; round < ROUNDS; round += 1) {
+    const { unasked } = gather(id, asked);
+    if (unasked.length === 0) break;
+    const { Page } = await whenFree(
+      () => ask<{ Page: { media: LinkedEntry[] } }>(
+        `query ($ids: [Int]) { Page(perPage: ${PER_ROUND}) { media(id_in: $ids, type: ANIME) { ${FIELDS} relations { edges { relationType(version: 2) node { ${FIELDS} } } } } } }`,
+        { ids: unasked.slice(0, PER_ROUND) },
+        signal,
+      ),
+      signal,
+    );
+    if (Page.media.length === 0) break;
+    for (const media of Page.media) asked.set(media.id, media);
+  }
+  const { label, found } = gather(id, asked);
+  return { label, parts: found.map(toPart).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)) };
+}
+
+/** A special alone doesn't make a franchise. */
+export const isFranchise = ({ parts }: Franchise, id: number): boolean =>
+  parts.some((part) => part.id !== id && part.format !== "Special");
+
+export const toWhole = ({ label, parts }: Franchise, cover: Cover | null): Whole => ({ label, ids: parts.map(({ id }) => id), cover });

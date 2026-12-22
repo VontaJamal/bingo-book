@@ -1,0 +1,499 @@
+/**
+ * The anime catalog. Everything that knows about AniList lives in this file, so
+ * changing catalogs means rewriting `fetchPage` and nothing else.
+ */
+import { decodeHTML } from "entities";
+import type { ShowFacts } from "./board";
+import type { Episodes, Release } from "./watching";
+
+const ENDPOINT = "https://graphql.anilist.co";
+const PER_PAGE = 50; // AniList's maximum
+
+export interface Anime {
+  id: number;
+  title: string;
+  cover: string;
+  /** Average colour of the cover, shown while the picture loads. */
+  color: string | null;
+  year: number | null;
+  /** AniList knows an anime that comes before this one. */
+  isSequel: boolean;
+  /** The categories it's in. Only known for a studio's anime. */
+  kinds?: CategoryId[];
+}
+
+/** A category's first pages, saved in data/catalog.json by `npm run catalog`. */
+export interface SavedCategory {
+  anime: Anime[];
+  /** The last page that's in here. */
+  page: number;
+  hasMore: boolean;
+}
+
+export interface CatalogPage {
+  anime: Anime[];
+  hasMore: boolean;
+}
+
+interface Filter {
+  genre_in?: string[];
+  tag_in?: string[];
+  /** More than this many percent of voters have to agree with every tag. */
+  minimumTagRank?: number;
+  /** AniList dates are numbers like 20001231. */
+  startDate_lesser?: number;
+  status?: "RELEASING" | "NOT_YET_RELEASED";
+}
+
+export const CATEGORIES = [
+  { id: "popular", name: "Popular", filter: {} },
+  { id: "shonen", name: "Shonen", filter: { tag_in: ["Shounen"] } },
+  { id: "action", name: "Action", filter: { genre_in: ["Action"] } },
+  { id: "fantasy", name: "Fantasy", filter: { genre_in: ["Fantasy"] } },
+  { id: "isekai", name: "Isekai", filter: { tag_in: ["Isekai"], minimumTagRank: 69 } },
+  { id: "mecha", name: "Mecha", filter: { genre_in: ["Mecha"] } },
+  { id: "swords", name: "Swords", filter: { tag_in: ["Swordplay"], minimumTagRank: 79 } },
+  { id: "mind-games", name: "Psychological", filter: { genre_in: ["Psychological"] } },
+  { id: "sci-fi", name: "Sci-fi", filter: { genre_in: ["Sci-Fi"] } },
+  { id: "horror", name: "Horror", filter: { genre_in: ["Horror"] } },
+  { id: "sports", name: "Sports", filter: { genre_in: ["Sports"] } },
+  { id: "romance", name: "Romance", filter: { genre_in: ["Romance"] } },
+  { id: "slice-of-life", name: "Slice of life", filter: { genre_in: ["Slice of Life"] } },
+  { id: "comedy", name: "Comedy", filter: { genre_in: ["Comedy"] } },
+  { id: "classics", name: "Before 2000", filter: { startDate_lesser: 20000101 } },
+] as const satisfies readonly { id: string; name: string; filter: Filter }[];
+
+/** Shows that belong in a category even though too few voters say so. */
+export const ALSO: Partial<Record<string, number[]>> = {
+  // Black Clover, Akame ga Kill!, Inuyasha and Fate/stay night: Unlimited Blade Works
+  swords: [97940, 20613, 249, 19603],
+};
+
+/** Shows the voters put in a category where most fans wouldn't look for them. */
+export const NOT: Partial<Record<string, number[]>> = {
+  // Re:CREATORS, Miss Kobayashi's Dragon Maid and BOFURI
+  isekai: [97980, 21776, 106479],
+  // Tales of Wedding Rings, The Most Heretical Last Boss Queen, Alderamin on the Sky, Absolute Duo,
+  // Agents of the Four Seasons, Magical Girl Raising Project, Valkyrie Drive, The Slayers, New Panty & Stocking
+  // and The Eminence in Shadow
+  swords: [160389, 156040, 21410, 20785, 190143, 21340, 21116, 534, 151799, 130298],
+  // Kaguya-sama, Call of the Night, Mob Psycho 100, To Your Eternity, Arifureta, The Garden of Words, Maquia,
+  // DARLING in the FRANXX, Cyberpunk: Edgerunners and BEASTARS
+  "mind-games": [101921, 141391, 21507, 114535, 100668, 16782, 99457, 99423, 120377, 107660],
+};
+
+/** For finding something to watch. These change every week, so they aren't saved with the site. */
+export const NEW_CATEGORIES = [
+  { id: "airing", name: "Airing now", filter: { status: "RELEASING" } },
+  { id: "coming", name: "Coming soon", filter: { status: "NOT_YET_RELEASED" } },
+] as const satisfies readonly { id: string; name: string; filter: Filter }[];
+
+const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
+export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
+export type Query = { category: CategoryId } | { search: string } | { studio: string };
+
+/** Everything but music videos and specials. */
+const SHOWN = ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"];
+
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo { hasNextPage }
+    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status) {
+      id format
+      title { english romaji }
+      coverImage { large color }
+      startDate { year }
+      relations { edges { relationType(version: 2) node { type } } }
+    }
+  }
+}`;
+
+const STUDIO_QUERY = `query ($id: Int, $page: Int) {
+  Studio(id: $id) {
+    name
+    media(isMain: true, sort: [POPULARITY_DESC], page: $page, perPage: ${PER_PAGE}) {
+      pageInfo { hasNextPage }
+      nodes {
+        id type isAdult genres
+        tags { name rank }
+        title { english romaji }
+        coverImage { large color }
+        startDate { year }
+        relations { edges { relationType(version: 2) node { type } } }
+      }
+    }
+  }
+}`;
+
+interface AniListMedia {
+  id: number;
+  /** Null for something announced so early that nobody knows if it's a series or a film. */
+  format?: string | null;
+  title: { english: string | null; romaji: string | null };
+  coverImage: { large: string; color: string | null };
+  startDate: { year: number | null };
+  relations?: { edges: { relationType: string; node: { type: string } }[] };
+}
+
+export class CatalogBusyError extends Error {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super("The catalog is busy");
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+const LATER_SEASON =
+  /\b(?:season|part|cour)\s*(?:[2-9]|1\d)\b|\b(?:[2-9]|1\d)(?:nd|rd|th) (?:season|part|cour)\b|\b(?:second|third|fourth|final) season\b|\s(?:II|III|IV|V)$|(?<!No\.)\s[2-6]$/i;
+
+export const isLaterSeason = (title: string): boolean => LATER_SEASON.test(title);
+export const withoutSeason = (title: string): string => title.replace(LATER_SEASON, "").trim();
+
+const split = new Map<string, string[]>();
+/** The words of a title. Every show on a page is checked against every other, so they're kept. */
+function words(title: string): string[] {
+  const known = split.get(title);
+  if (known) return known;
+  const found = title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  split.set(title, found);
+  return found;
+}
+
+export const startsWith = (title: string, start: string): boolean => {
+  const all = words(title);
+  const first = words(start);
+  return first.length > 0 && first.every((word, i) => all[i] === word);
+};
+
+/**
+ * Whether an anime has a show's title in its own: "Super Dragon Ball Heroes" does, for
+ * "Dragon Ball". So does "Monster Musume" for "Monster", so this is for suggestions, where
+ * missing one is better than suggesting a show they know.
+ */
+export function sharesTitle(anime: Anime, show: { label: string }): boolean {
+  const title = words(anime.title);
+  const label = words(show.label);
+  return label.length > 0 && title.some((_, start) => label.every((word, i) => title[start + i] === word));
+}
+
+/**
+ * Whether an anime is another season, film or remake of a show. "Fullmetal Alchemist" and
+ * "Fullmetal Alchemist: Brotherhood" are linked too, but people grade those apart.
+ */
+export const isPartOf = (anime: Anime, show: { label: string; related: number[] }): boolean =>
+  startsWith(anime.title, show.label) &&
+  (anime.isSequel ||
+    isLaterSeason(anime.title) ||
+    show.related.includes(anime.id) ||
+    anime.title.toLowerCase().startsWith(`${show.label.toLowerCase()}:`));
+
+/**
+ * Adds a page to what's already loaded. AniList lists every season separately,
+ * but people grade the show, so a category hides a sequel when the show it
+ * continues is there too: "Dr. STONE New World" goes, "Monster Musume" stays
+ * even with "Monster" on the page. A search shows everything, and so do new
+ * shows, because there a new season is news.
+ */
+export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
+  const known = new Set(loaded.map((a) => a.id));
+  const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
+  if ("search" in query || ("category" in query && NEW_CATEGORIES.some(({ id }) => id === query.category))) return all;
+  return all.filter(
+    (anime) =>
+      !isLaterSeason(anime.title) &&
+      !(anime.isSequel && all.some((other) => other !== anime && !other.isSequel && startsWith(anime.title, other.title))),
+  );
+}
+
+export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
+  const base = { page, perPage: PER_PAGE };
+  if ("search" in query) {
+    return { ...base, search: query.search, sort: ["POPULARITY_DESC"] };
+  }
+  const category = ALL_CATEGORIES.find((c) => c.id === query.category);
+  // Something announced without a format would be missing, and that's what this category is for.
+  const formats = query.category === "coming" ? {} : { format_in: SHOWN };
+  const without = NOT[query.category];
+  return { ...base, sort: ["POPULARITY_DESC"], ...formats, ...category?.filter, ...(without && { id_not_in: without }) };
+}
+
+export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
+  decodeHTML(title.english ?? title.romaji ?? "Untitled");
+
+const toAnime = (media: AniListMedia): Anime => ({
+  id: media.id,
+  title: toTitle(media),
+  cover: media.coverImage.large,
+  color: media.coverImage.color,
+  year: media.startDate.year,
+  isSequel: (media.relations?.edges ?? []).some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
+});
+
+export async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
+  const response = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query, variables }),
+    signal: signal ?? null,
+  });
+  if (response.status === 429) {
+    throw new CatalogBusyError(Number(response.headers.get("Retry-After")) || 60);
+  }
+  const body = (await response.json()) as { data: Data | null; errors?: { message: string }[] };
+  if (!response.ok || !body.data) {
+    throw new Error(body.errors?.[0]?.message ?? `The catalog answered ${response.status}`);
+  }
+  return body.data;
+}
+
+const wait = (seconds: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, seconds * 1000);
+    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); });
+  });
+
+/** AniList only takes so many requests a minute, so when it's busy, wait and ask again. */
+export async function whenFree<T>(request: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  for (;;) {
+    try {
+      return await request();
+    } catch (error) {
+      if (!(error instanceof CatalogBusyError) || signal.aborted) throw error;
+      await wait(error.retryAfterSeconds, signal);
+    }
+  }
+}
+
+/** What AniList does without a `minimumTagRank`. */
+const TAG_COUNTS_ABOVE = 17;
+
+interface StudioMedia extends AniListMedia {
+  type: string;
+  isAdult: boolean;
+  genres: string[];
+  tags: { name: string; rank: number }[];
+}
+
+/** The categories an anime is in, worked out here because AniList can't filter a studio's anime. */
+export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" | "genres" | "tags" | "startDate">): CategoryId[] =>
+  CATEGORIES.filter(({ id: category, filter }: { id: CategoryId; filter: Filter }) => {
+    if (ALSO[category]?.includes(id)) return true;
+    if (NOT[category]?.includes(id)) return false;
+    if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
+    if (filter.tag_in) return tags.some(({ name, rank }) => rank > (filter.minimumTagRank ?? TAG_COUNTS_ABOVE) && filter.tag_in?.includes(name));
+    if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
+    return false;
+  }).map((category) => category.id);
+
+export interface Studio {
+  id: number;
+  name: string;
+}
+
+/** Animation studios by name, best match first. */
+export async function fetchStudios(search: string, signal?: AbortSignal): Promise<Studio[]> {
+  const { Page } = await ask<{ Page: { studios: (Studio & { isAnimationStudio: boolean })[] } }>(
+    "query ($search: String) { Page(perPage: 10) { studios(search: $search, sort: [SEARCH_MATCH]) { id name isAnimationStudio } } }",
+    { search },
+    signal,
+  );
+  return Page.studios.filter(({ isAnimationStudio }) => isAnimationStudio).map(({ id, name }) => ({ id, name }));
+}
+
+const studioIds = new Map<string, number>();
+
+/** What a studio made, most popular first. The name has to be the studio's whole name. */
+async function fetchStudioPage(name: string, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  const key = name.toLowerCase();
+  if (!studioIds.has(key)) {
+    for (const studio of await fetchStudios(name, signal)) studioIds.set(studio.name.toLowerCase(), studio.id);
+  }
+  const id = studioIds.get(key);
+  if (id === undefined) return { anime: [], hasMore: false };
+  const { Studio } = await ask<{ Studio: { media: { pageInfo: { hasNextPage: boolean }; nodes: StudioMedia[] } } }>(STUDIO_QUERY, { id, page }, signal);
+  return {
+    anime: Studio.media.nodes
+      .filter(({ type, isAdult }) => type === "ANIME" && !isAdult)
+      .map((media) => ({ ...toAnime(media), kinds: kindsOf(media) })),
+    hasMore: Studio.media.pageInfo.hasNextPage,
+  };
+}
+
+interface AiringMedia {
+  id: number;
+  status: string | null;
+  episodes: number | null;
+  nextAiringEpisode: { episode: number; airingAt: number } | null;
+  startDate: Pick<Release, "year" | "month" | "day">;
+  season: NonNullable<Release["season"]>["name"] | null;
+  seasonYear: number | null;
+}
+
+/** How many episodes these anime have, when the next one comes, and when the ones that aren't out will be. */
+export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promise<Map<number, Episodes>> {
+  const { Page } = await ask<{ Page: { media: AiringMedia[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id status episodes nextAiringEpisode { episode airingAt } startDate { year month day } season seasonYear } } }`,
+    { ids: ids.slice(0, PER_PAGE) },
+    signal,
+  );
+  return new Map(Page.media.map(({ id, status, episodes, nextAiringEpisode: next, startDate: { year, month, day }, season, seasonYear }) => [id, {
+    total: episodes,
+    next: next && { episode: next.episode, at: new Date(next.airingAt * 1000) },
+    coming: status === "NOT_YET_RELEASED" ? { year, month, day, season: season && seasonYear !== null ? { name: season, year: seasonYear } : null } : null,
+  }]));
+}
+
+/** These anime, most popular first. */
+export async function fetchByIds(ids: number[]): Promise<Anime[]> {
+  const { Page } = await ask<{ Page: { media: AniListMedia[] } }>(QUERY, { page: 1, perPage: PER_PAGE, sort: ["POPULARITY_DESC"], id_in: ids });
+  return Page.media.map(toAnime);
+}
+
+export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  if ("studio" in query) return fetchStudioPage(query.studio, page, signal);
+  const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
+    QUERY,
+    toVariables(query, page),
+    signal,
+  );
+  const media = Page.media.filter(({ format }) => !format || SHOWN.includes(format));
+  return { anime: media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
+}
+
+/** One anime with everything its page shows. */
+export interface AnimeDetails {
+  anime: Anime;
+  coverLarge: string;
+  facts: ShowFacts;
+  synopsis: string | null;
+}
+
+/** What `toFacts` reads. */
+export const FACTS_FIELDS = `
+  id type format title { english romaji } startDate { year } coverImage { large extraLarge color }
+  episodes genres bannerImage
+  studios(isMain: true) { nodes { name } }
+  relations { edges { relationType(version: 2) node { id type format title { english romaji } startDate { year } coverImage { large } } } }`;
+
+export interface CatalogEntry {
+  id: number;
+  type: string;
+  format: string | null;
+  title: { english: string | null; romaji: string | null };
+  startDate: { year: number | null };
+  coverImage: { large: string };
+}
+
+export interface CatalogFacts extends CatalogEntry {
+  coverImage: { large: string; extraLarge: string; color: string | null };
+  episodes: number | null;
+  genres: string[];
+  bannerImage: string | null;
+  studios: { nodes: { name: string }[] };
+  relations: { edges: { relationType: string; node: CatalogEntry }[] };
+}
+
+export const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+const FORMATS: Record<string, string> = {
+  TV: "TV series", TV_SHORT: "TV shorts", MOVIE: "Movie", OVA: "OVA", ONA: "Web series", SPECIAL: "Special",
+};
+export const toFormat = (format: string | null) => (format ? (FORMATS[format] ?? null) : null);
+
+/** The other seasons, films and spin-offs of an anime. */
+export const relationsOf = (media: CatalogFacts): CatalogEntry[] =>
+  media.relations.edges
+    .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
+    .map(({ node }) => node);
+
+export const toFacts = (media: CatalogFacts, related = relationsOf(media)): ShowFacts => ({
+  year: media.startDate.year,
+  episodes: media.episodes,
+  format: toFormat(media.format),
+  studio: media.studios.nodes[0]?.name ?? null,
+  genres: media.genres,
+  banner: media.bannerImage,
+  related: [...new Map(related.map((entry) => [entry.id, entry])).values()]
+    .sort((a, b) => (a.startDate.year ?? 9999) - (b.startDate.year ?? 9999))
+    .map((entry) => ({
+      id: entry.id,
+      title: toTitle(entry),
+      year: entry.startDate.year,
+      format: toFormat(entry.format),
+      cover: entry.coverImage.large,
+    })),
+});
+
+export async function fetchDetails(id: number, signal?: AbortSignal): Promise<AnimeDetails> {
+  const { Media } = await ask<{ Media: CatalogFacts & { description: string | null } }>(
+    `query ($id: Int) { Media(id: $id, type: ANIME, isAdult: false) { ${FACTS_FIELDS} description(asHtml: false) } }`,
+    { id },
+    signal,
+  );
+  return {
+    anime: toAnime(Media),
+    coverLarge: Media.coverImage.extraLarge,
+    facts: toFacts(Media),
+    synopsis: toPlainText(Media.description ?? "") || null,
+  };
+}
+
+/** What people who liked these also liked, best first, by the id it goes with. */
+export async function fetchRecommendations(ids: number[], signal?: AbortSignal): Promise<Map<number, Anime[]>> {
+  interface Recommended extends AniListMedia {
+    type: string;
+    isAdult: boolean;
+  }
+  const { Page } = await ask<{
+    Page: { media: { id: number; recommendations: { nodes: { mediaRecommendation: Recommended | null }[] } }[] };
+  }>(
+    `query ($ids: [Int]) {
+      Page(perPage: 25) {
+        media(id_in: $ids, type: ANIME) {
+          id
+          recommendations(sort: [RATING_DESC], perPage: 20) {
+            nodes { mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
+          }
+        }
+      }
+    }`,
+    { ids },
+    signal,
+  );
+  return new Map(
+    Page.media.map(({ id, recommendations }) => [
+      id,
+      recommendations.nodes.flatMap(({ mediaRecommendation: one }) =>
+        one && one.type === "ANIME" && !one.isAdult ? [toAnime(one)] : [],
+      ),
+    ]),
+  );
+}
+
+/** What a show is about, in plain text, or null when the catalog doesn't say. */
+export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<string | null> {
+  const { Media } = await ask<{ Media: { description: string | null } }>(
+    "query ($id: Int) { Media(id: $id, type: ANIME) { description(asHtml: false) } }",
+    { id },
+    signal,
+  );
+  return toPlainText(Media.description ?? "") || null;
+}
+
+/**
+ * AniList descriptions are typed by hand, so they mix HTML, HTML codes for letters,
+ * AniList's own markup, a source credit and notes. This keeps the story.
+ */
+export const toPlainText = (description: string): string =>
+  decodeHTML(description.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""))
+    .replace(/<\/?[a-z][^>]*>/gi, "") // tags that were written as codes
+    .replace(/~!.*?!~/gs, "") // spoilers
+    .replace(/!?\[([^\]]*)\]\(https?:[^)]*\)/g, "$1") // links
+    .replace(/(\*\*|__|~~~)(.+?)\1/gs, "$2")
+    .replace(/\s*[([]\s*(?:Source|Written by)\b[^)\]]*[)\]][\s\S]*$/i, "")
+    .replace(/\n\s*(?:Source|Notes?)\s*:[\s\S]*$/i, "")
+    .replace(/[\u200b\ufeff]/g, "")
+    .replace(/[ \t\u00a0]+/g, " ")
+    .replace(/ \n/g, "\n")
+    .replace(/\n{2,}/g, "\n\n")
+    .trim();

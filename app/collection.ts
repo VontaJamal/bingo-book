@@ -1,0 +1,100 @@
+import { useMemo } from "react";
+import { type Board, type Drop, EMPTY, move, standFor, takeOut, type Whole } from "../lib/board";
+import type { Anime } from "../lib/catalog";
+import type { Grade } from "../lib/rankings";
+import { collect, nameOf, type Show } from "../lib/shows";
+import { HAS_ACCOUNTS } from "../lib/site";
+import { moveTo, putBack, type Status, statusOf, without } from "../lib/status";
+import { isWatching } from "../lib/watching";
+import { useAccount } from "./account";
+import { readSaved, save, useSaved } from "./saved";
+
+const NO_SHOWS: Show[] = [];
+
+/**
+ * Everything someone keeps: the shows on the list, the ones they've added as seen,
+ * and the ones they're watching or want to watch.
+ *
+ * With accounts, the list in data/ is only its owner's. Everyone else starts empty.
+ */
+export function useCollection(ownersList: Show[], ownersBoard: Board) {
+  const { isOwner } = useAccount();
+  const hasList = !HAS_ACCOUNTS || isOwner;
+  const listed = hasList ? ownersList : NO_SHOWS;
+  const start = hasList ? ownersBoard : EMPTY;
+  const { board: savedBoard, seen, watch } = useSaved();
+
+  const { shows, board } = useMemo(() => collect(listed, start, { board: savedBoard, seen }), [listed, start, seen, savedBoard]);
+
+  const byId = useMemo(() => new Map(shows.flatMap((show) => (show.id === null ? [] : [[show.id, show] as const]))), [shows]);
+  const franchises = useMemo(() => new Map(shows.flatMap((show) => show.includes.map((id) => [id, show] as const))), [shows]);
+  const isRanked = (name: string) => name in board.grades || board.four.includes(name);
+
+  /** Whether an anime has a grade by itself. As a part of a franchise it can still be on a list. */
+  const hasGrade = (id: number) => isRanked(byId.get(id)?.name ?? nameOf(id));
+
+  /** Moves anime without a grade to one of the lists, or with null off them. What it returns puts these back as they were, episodes and all. */
+  const setStatus = (anime: Anime[], to: Status | null): (() => void) => {
+    const free = anime.filter(({ id }) => !hasGrade(id));
+    save(moveTo({ seen, watch }, free, to));
+    return () => save(putBack(readSaved(), { seen, watch }, free.map(({ id }) => id)));
+  };
+
+  return {
+    shows,
+    board,
+    /** The board they started from. */
+    start,
+    /** Whether the shows with a page of their own are on their list. */
+    hasList,
+    /** Seen, but without a grade yet. */
+    ungraded: shows.filter(({ name }) => !isRanked(name)),
+    /** The show for a catalog anime, when they've seen it. */
+    find: (id: number) => byId.get(id),
+    /** The show on the board that covers a catalog anime, by itself or as part of a franchise. */
+    ranked(id: number) {
+      const show = byId.get(id) ?? franchises.get(id);
+      return show && isRanked(show.name) ? show : undefined;
+    },
+    /** Everything with a grade or on Mt. Rushmore. */
+    rankedShows: shows.filter(({ name }) => isRanked(name)),
+    place: (name: string, to: Drop) => save({ board: move(board, name, to) }),
+    /** Says whether a show on Mt. Rushmore is there for its whole franchise, or, with null, just for itself. */
+    stand: (name: string, as: Whole | null) => save({ board: standFor(board, name, as) }),
+    /** A first grade, or a correction to it, so there's no older grade to go back to. */
+    firstGrade(name: string, grade: Grade) {
+      const { [name]: _, ...grades } = board.grades;
+      save({ board: move({ ...board, grades }, name, { grade }) });
+    },
+    /** Takes a show out of the rankings, grade and all. What it returns puts it back. */
+    takeOut(name: string): () => void {
+      const isListed = listed.some((show) => show.name === name);
+      save({ board: takeOut(board, name, isListed), ...(!isListed && { seen: seen.filter(({ id }) => nameOf(id) !== name) }) });
+      return () => save({ board, seen });
+    },
+    /** Puts back a board from before a change. */
+    undo: (before: Board) => save({ board: before }),
+    statusOf: (id: number) => (byId.has(id) ? "seen" : statusOf({ seen, watch }, id)),
+    setStatus,
+    /** Takes an added anime back off the board, grade and all. What it returns puts the anime back. */
+    forget(id: number): () => void {
+      const { [nameOf(id)]: _, ...grades } = board.grades;
+      save({ board: { ...board, grades }, seen: without(seen, [id]) });
+      return () => save({ seen });
+    },
+    /** What they've started and what they want to watch, newest first. */
+    watchList: [...watch].reverse(),
+    /** Only what they've started, the last one they started first. */
+    watching: watch.filter(isWatching).reverse(),
+    /** Only what they haven't started. */
+    wanted: watch.filter((one) => !isWatching(one)).reverse(),
+    isOnWatchList: (id: number) => watch.some((one) => one.id === id),
+    /** The last episode they watched, or undefined for a show they haven't started. */
+    episodeOf: (id: number) => watch.find((one) => one.id === id)?.episode,
+    /** Puts an anime on the watch list or takes it off. One they've started stays started. What it returns puts it back as it was. */
+    setWatch: (anime: Anime, isOn: boolean) => setStatus([anime], !isOn ? null : watch.some((one) => one.id === anime.id && isWatching(one)) ? "watching" : "wanted"),
+    /** Marks an anime as started, whether it was on the watch list or not. What it returns undoes that. */
+    startWatching: (anime: Anime) => setStatus([anime], "watching"),
+    setEpisode: (id: number, episode: number) => save({ watch: watch.map((one) => (one.id === id ? { ...one, episode } : one)) }),
+  };
+}

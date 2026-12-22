@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import type { Board } from "./board";
+import type { Anime } from "./catalog";
+import { fromRow, merge, NOTHING, type Saved, toSaved, whatChanged } from "./saved-data";
+
+const anime = (id: number, more: object = {}): Anime =>
+  ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
+const board = (grades: Board["grades"], four: string[] = []): Board => ({ four, grades, was: {} });
+const saved = (parts: Partial<Saved>): Saved => ({ ...NOTHING, ...parts });
+const ids = (list: Anime[]) => list.map(({ id }) => id);
+
+describe("merge, on the first sign-in", () => {
+  it("moves the browser's list into a new account", () => {
+    const here = saved({ board: board({ "anime-1": "A" }, ["anime-2"]), seen: [anime(1), anime(2)], watch: [anime(3)] });
+    expect(merge<Saved>(null, NOTHING, here)).toEqual(here);
+  });
+
+  it("adds the browser's list to an account that has one, and the account's grade wins", () => {
+    const account = saved({ board: board({ "anime-1": "S" }), seen: [anime(1)], watch: [anime(5)] });
+    const here = saved({ board: board({ "anime-1": "F", "anime-2": "B" }, ["anime-3"]), seen: [anime(1), anime(2), anime(3)], watch: [anime(4)] });
+    const both = merge<Saved>(null, account, here);
+    expect(both.board).toEqual(board({ "anime-1": "S", "anime-2": "B" }, ["anime-3"]));
+    expect(ids(both.seen).sort()).toEqual([1, 2, 3]);
+    expect(ids(both.watch).sort()).toEqual([4, 5]);
+  });
+});
+
+describe("merge, on two devices", () => {
+  const base = saved({ board: board({ a: "A", b: "B" }), watch: [anime(1), anime(2)] });
+
+  it("keeps what each one changed", () => {
+    const phone = saved({ board: board({ a: "A+", b: "B" }), watch: [anime(1), anime(2), anime(3)] });
+    const laptop = saved({ board: board({ a: "A", b: "C" }), watch: [anime(2)] });
+    const both = merge(base, phone, laptop);
+    expect(both.board?.grades).toEqual({ a: "A+", b: "C" });
+    expect(ids(both.watch)).toEqual([2, 3]);
+  });
+
+  it("keeps the episode from one and the new show from the other", () => {
+    const phone = saved({ ...base, watch: [anime(1, { episode: 5 }), anime(2)] });
+    const laptop = saved({ ...base, watch: [anime(1), anime(2), anime(3)] });
+    expect(merge(base, phone, laptop).watch).toEqual([anime(1, { episode: 5 }), anime(2), anime(3)]);
+  });
+
+  it("keeps a show out that one of them took out, and Mt. Rushmore empty", () => {
+    const four = saved({ board: board({ a: "A", b: "B" }, ["c"]) });
+    const phone = saved({ board: { ...board({ b: "B", c: "S" }), out: { a: true } } });
+    const laptop = saved({ board: board({ a: "A", b: "B+" }, ["c"]) });
+    expect(merge(four, phone, laptop).board).toMatchObject({ four: [], grades: { b: "B+", c: "S" }, out: { a: true } });
+  });
+
+  it("keeps a change when the other one removed it", () => {
+    const phone = saved({ ...base, watch: [anime(1, { episode: 4 }), anime(2)] });
+    expect(merge(base, phone, saved({ ...base, watch: [anime(2)] })).watch).toHaveLength(2);
+  });
+});
+
+describe("toSaved", () => {
+  it("keeps fields it doesn't know", () => {
+    const one = saved({ watch: [anime(1, { episode: 4 })] });
+    expect(toSaved(JSON.parse(JSON.stringify(one)))).toEqual(one);
+  });
+
+  const cover = { id: 1, title: "Show 1", large: "https://s4.anilist.co/1.jpg", extraLarge: "https://s4.anilist.co/1.jpg", color: null };
+  const franchise = (more: object) =>
+    saved({ board: { ...board({}, ["anime-1"]), whole: { "anime-1": { label: "Show", ids: [1, 2], cover, ...more } } } });
+
+  it("keeps what a show on Mt. Rushmore stands for", () => {
+    expect(toSaved(franchise({}))).toEqual(franchise({}));
+    expect(toSaved(franchise({ cover: null }))).toEqual(franchise({ cover: null }));
+  });
+
+  it("keeps what was taken out of the rankings", () => {
+    const one = saved({ board: { ...board({ a: "A" }), out: { b: true } } });
+    expect(toSaved(JSON.parse(JSON.stringify(one)))).toEqual(one);
+  });
+
+  it("reads F+ and F- from before as F", () => {
+    const old = { board: { four: [], grades: { a: "F+", b: "A" }, was: { b: "F-" } }, seen: [], watch: [] };
+    const today = saved({ board: { four: [], grades: { a: "F", b: "A" }, was: { b: "F" } } });
+    expect(toSaved(old)).toEqual(today);
+    expect(whatChanged(fromRow(old), today)).toEqual([]);
+  });
+
+  it.each([
+    ["nothing", null],
+    ["a missing part", { board: null, seen: [] }],
+    ["a grade that isn't on the scale", saved({ board: board({ a: "Z" as "A" }) })],
+    ["five on Mt. Rushmore", saved({ board: board({}, ["a", "b", "c", "d", "e"]) })],
+    ["something else in what was taken out", saved({ board: { ...board({}), out: { a: "yes" as unknown as true } } })],
+    ["a cover that isn't a web address", saved({ seen: [anime(1, { cover: "javascript:alert(1)" })] })],
+    ["a cover from somewhere else", saved({ watch: [anime(1, { cover: "https://s4.anilist.co.example.com/1.jpg" })] })],
+    ["an episode that isn't a number", saved({ watch: [anime(1, { episode: "4" })] })],
+    ["an episode before the first", saved({ watch: [anime(1, { episode: -1 })] })],
+    ["a franchise without its anime", franchise({ ids: "1, 2" })],
+    ["a franchise cover that isn't a web address", franchise({ cover: { ...cover, large: "javascript:alert(1)" } })],
+  ])("refuses %s", (_, value) => expect(toSaved(value)).toBeNull());
+});
+
+describe("whatChanged", () => {
+  it("tells starting a show from wanting to watch it, and one more episode isn't news", () => {
+    const before = saved({ watch: [anime(1), anime(2, { episode: 3 })] });
+    const after = saved({ watch: [anime(1, { episode: 0 }), anime(2, { episode: 4 }), anime(3), anime(4, { episode: 0 })] });
+    expect(whatChanged(before, after)).toEqual([
+      { kind: "watch", show: "anime-3" },
+      { kind: "started", show: "anime-1" },
+      { kind: "started", show: "anime-4" },
+    ]);
+  });
+
+  it("lists what's new, and leaves out what was taken away", () => {
+    const before = saved({ board: board({ a: "A", b: "B" }, ["c"]), seen: [anime(1)], watch: [anime(2)] });
+    const after = saved({ board: board({ a: "A+", c: "S" }, ["b"]), seen: [anime(1), anime(3)] });
+    expect(whatChanged(before, after)).toEqual([
+      { kind: "seen", show: "anime-3" },
+      { kind: "graded", show: "a", grade: "A+" },
+      { kind: "rushmore", show: "b" },
+    ]);
+  });
+});
