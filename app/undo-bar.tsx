@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export interface Undoable {
   text: string;
   /** Left out when it only says what happened. */
   undo?: () => void;
+  /** What someone may want to do next. */
+  link?: { href: string; text: string; onClick?: () => void };
   /** It was done from the keyboard, so the button is next in line. */
   isByKey?: boolean;
 }
@@ -24,7 +27,8 @@ export function UndoBar({ last, onDone }: { last: Undoable | null; onDone: () =>
     <div className="undo" role="status">
       {last && (
         <p key={last.text} onPointerEnter={() => setIsHeld(true)} onPointerLeave={() => setIsHeld(false)} onFocus={() => setIsHeld(true)} onBlur={() => setIsHeld(false)}>
-          {last.text}
+          <span>{last.text}</span>
+          {last.link && <Link href={last.link.href} onClick={last.link.onClick}>{last.link.text}</Link>}
           {last.undo && <button type="button" autoFocus={last.isByKey} onClick={() => { last.undo?.(); onDone(); }}>Undo</button>}
         </p>
       )}

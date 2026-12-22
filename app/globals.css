@@ -100,7 +100,12 @@ main:focus { outline: none; }
 .site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
 .site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid #ffffff59; font: 700 1rem/1 "Barlow Condensed", sans-serif; }
 @media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
-@media not (hover: hover) { .site-nav .find kbd { display: none; } }
+/* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
+body:has([data-page-search]) .site-nav > .find { display: none; }
+.page-search svg { position: absolute; top: 50%; left: 15px; translate: 0 -50%; pointer-events: none; }
+.page-search kbd { position: absolute; top: 50%; right: 12px; translate: 0 -50%; padding: 1px 8px 3px; border: 2px solid #0b0b0d40; font: 700 1rem/1 "Barlow Condensed", sans-serif; pointer-events: none; }
+.page-search input:is(:focus, :not(:placeholder-shown)) ~ kbd { display: none; }
+@media not (hover: hover) { :is(.site-nav .find, .page-search) kbd { display: none; } }
 
 /* On a phone, over the whole screen */
 .site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }
@@ -189,14 +194,14 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .site-button { position: relative; transform: skewX(-9deg); }
 
 /* They lift off a hard shadow when you point at them, and press down when you click. */
-:is(.site-button, .go, .save, .seen, .back, .actions button, .undo button) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
 .go { --pop: var(--color-paper); }
 @media (hover: hover) {
-  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo button):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
   /* The button moved away from the pointer. This keeps its old edge, so it doesn't drop and lift again. */
-  :is(.site-button, .go, .save, .seen, .actions button, .undo button):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
+  :is(.site-button, .go, .save, .seen, .actions button, .undo :is(button, a)):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
 }
-:is(.site-button, .go, .save, .seen, .back, .actions button, .undo button):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
 
 /* Arrows that scroll a row stay put. They turn red, and the arrow leans the way it goes. */
 .steps button svg { transition: translate var(--snap); }
@@ -230,7 +235,7 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .suggested > .blank { margin-bottom: 5.03125rem; }
 
 /* A row that scrolls sideways fades out where there's more. */
-.sideways { scrollbar-width: none; }
+.sideways { scroll-padding-inline: 44px; scrollbar-width: none; }
 @media (hover: hover) { .sideways { scrollbar-width: thin; scrollbar-color: #55555c transparent; } }
 @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -264,4 +269,6 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
 .undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
 @keyframes arrive { from { opacity: 0; translate: -40px 0; } }
-.undo button { position: relative; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
+.undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
+.undo a { --pop: var(--color-page-dark); background: #e8160c; color: #fff; }
+.undo a + button { margin-left: -8px; }

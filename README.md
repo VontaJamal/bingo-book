@@ -51,9 +51,9 @@ npm run build
 The pages:
 
 - `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. A show going on Mt. Rushmore can stand for its whole franchise, with the cover you pick. Shows without a grade yet wait at the top.
-- `/pick`: add shows you've seen, by category or by name. The ones you've graded aren't here.
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
-- `/discover`: find something new. Suggestions from your best shows, what's airing, what's coming, and every category, without anything you've seen.
+- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The + on a cover asks whether you've seen it, are watching it or want to watch it. A search also finds what you've graded, with the grade.
+- `/discover?mark=seen`: the same page, ready for marking many shows as seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
 - `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. After the last episode it asks for your grade.

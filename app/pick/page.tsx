@@ -1,13 +1,6 @@
-import "../fonts";
-import type { Metadata } from "next";
-import { SHOWS, START } from "../../lib/shows";
-import { Picker } from "./picker";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "What have you seen?",
-  description: "Tap every anime you've watched.",
-};
-
+/** Adding seen shows had its own page once. Old links to it go on working. */
 export default function Page() {
-  return <Picker listed={SHOWS} start={START} />;
+  redirect("/discover?mark=seen");
 }

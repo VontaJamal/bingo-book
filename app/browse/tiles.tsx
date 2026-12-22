@@ -5,10 +5,13 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
+import { nameOf } from "../../lib/shows";
+import type { Status } from "../../lib/status";
 import { remember } from "../anime/known";
 import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
+import { Choose, StatusTag } from "./choose";
 
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
@@ -34,70 +37,47 @@ function Tick() {
   );
 }
 
-const pop = (element: Element) => {
-  if (!calm()) animate(element, { scale: [0.88, 1], ease: spring({ stiffness: 420, damping: 18 }) });
-};
-
-/** An anime to tap when you've seen it. */
-export function SeenTile({ anime, isSeen, onToggle }: { anime: Anime; isSeen: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      data-tile
-      aria-pressed={isSeen}
-      onClick={(event) => {
-        onToggle();
-        pop(event.currentTarget);
-      }}
-      className="group flex min-w-0 cursor-pointer flex-col text-left"
-    >
-      <Cover anime={anime} isMarked={isSeen}>
-        {isSeen && <span className="absolute top-0 right-0 grid h-11 w-14 place-items-center bg-sun pl-2 text-page-dark [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)]"><Tick /></span>}
-      </Cover>
-      <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
-    </button>
-  );
-}
-
 interface FindTileProps {
   anime: Anime;
   /** The page it was found on, which its own page links back to: "discover", "watch" or "studio:MADHOUSE". */
   from: string;
-  /** Left out on the watch list, where everything is on it. */
-  isOnList?: boolean;
-  /** Already started. A tap here would lose the episode they're on, so its own page is where to change that. */
-  isStarted?: boolean;
   /** When it comes out, in place of its year. */
   when?: string | undefined;
-  onToggle?: () => void;
+  status?: Status | undefined;
+  /** Left out on the watch list, where everything has its own way off. */
+  onChoose?: (to: Status | null) => void;
+  /** Given while someone marks many: a tap anywhere says they've seen it, or takes that back. */
+  onMark?: () => void;
   children?: ReactNode;
 }
 
-/** An anime to read about, and to keep for later. */
-export function FindTile({ anime, from, isOnList = false, isStarted = false, when, onToggle, children }: FindTileProps) {
+/** An anime without a grade, to read about or to keep. */
+export function FindTile({ anime, from, when, status, onChoose, onMark, children }: FindTileProps) {
+  const isSeen = status === "seen";
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} onClick={() => remember(anime)} className="group flex flex-col">
-        <Cover anime={anime}>
-          {isStarted && <span className="absolute top-0 right-0 bg-sun py-1.5 pr-2.5 pl-4 text-lg leading-none font-bold text-page-dark [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)]">Watching</span>}
-        </Cover>
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} onClick={() => remember(anime)} className="group flex flex-col">
+        <Cover anime={anime} isMarked={isSeen} />
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
-      {onToggle && !isStarted && (
+      {onMark ? (
         <button
           type="button"
-          aria-pressed={isOnList}
-          aria-label={`${anime.title}: ${isOnList ? "on your watch list" : "put it on your watch list"}`}
-          title={isOnList ? "On your watch list" : "Put it on your watch list"}
-          onClick={(event) => {
-            onToggle();
-            pop(event.currentTarget);
+          className="tap-seen"
+          aria-pressed={isSeen}
+          aria-label={`Seen ${anime.title}`}
+          onClick={({ currentTarget }) => {
+            onMark();
+            const cover = currentTarget.parentElement?.querySelector(".cover-box");
+            if (cover && !calm()) animate(cover, { scale: [0.92, 1], ease: spring({ stiffness: 420, damping: 18 }) });
           }}
-          className={`absolute top-0 right-0 grid size-11 cursor-pointer place-items-center text-4xl leading-none font-bold ${isOnList ? "bg-sun text-page-dark" : "bg-page-dark/85 text-paper hover:bg-paper hover:text-page-dark"}`}
         >
-          {isOnList ? <Tick /> : <span aria-hidden="true">+</span>}
+          {status && !isSeen && <StatusTag status={status} />}
+          <span className="box">{isSeen && <Tick />}</span>
         </button>
+      ) : (
+        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} onChoose={onChoose} />
       )}
       {children}
     </div>

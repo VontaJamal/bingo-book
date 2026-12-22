@@ -2,11 +2,10 @@ import { animate, spring, stagger } from "animejs";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
 import { exactFirst } from "../../lib/search";
-import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
-import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
-import { Blanks, EXAMPLES, GRID } from "./blanks";
+import { Blanks, GRID } from "./blanks";
+import { PageSearch } from "./page-search";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
@@ -39,23 +38,25 @@ export function Loading() {
 interface Props {
   title: string;
   categories: readonly { id: CategoryId; name: string }[];
-  /** The show on the board that already covers an anime. Those are left out. */
-  ranked: (id: number) => Show | undefined;
-  /** Also left out of the categories. A search still finds these. */
-  isLeftOut?: (anime: Anime) => boolean;
+  /** The category to open with. */
+  first: CategoryId;
+  /** Left out of the categories. A search still finds these. */
+  isLeftOut: (anime: Anime, category: CategoryId) => boolean;
   tile: (anime: Anime) => ReactNode;
+  /** What to do here, under the title. */
+  lead: ReactNode;
   /** Shown above the categories, except during a search. */
   children?: ReactNode;
   /** Shown above what a search found. */
   alsoFound?: (search: string) => ReactNode;
-  /** The line above the covers. */
-  lead: (showing: Anime[]) => ReactNode;
+  /** Shown after the covers. */
+  after?: (showing: Anime[]) => ReactNode;
 }
 
-/** A page of anime by category or by name, without the ones that are on the board. */
-export function Browser({ title, categories, ranked, isLeftOut, tile, children, alsoFound, lead }: Props) {
+/** A page of anime by category or by name. */
+export function Browser({ title, categories, first, isLeftOut, tile, lead, children, alsoFound, after }: Props) {
   const before = opened.get(title);
-  const [category, setCategory] = useState<CategoryId>(before?.category ?? categories[0]?.id ?? "popular");
+  const [category, setCategory] = useState<CategoryId>(before?.category ?? first);
   const [typed, setTyped] = useState(before?.typed ?? "");
   const search = useDebounced(typed.trim(), 350);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
@@ -78,10 +79,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
     }
   }, [anime]);
 
-  const kept = anime.filter((one) => !ranked(one.id) && (search || !isLeftOut?.(one)));
-  const showing = search ? exactFirst(kept, search, (one) => one.title) : kept;
-  // Someone searching for a show that's on the board should learn that, not find nothing.
-  const onBoard = search ? [...new Set(anime.flatMap(({ id }) => ranked(id) ?? []))] : [];
+  const showing = search ? exactFirst(anime, search, (one) => one.title) : anime.filter((one) => !isLeftOut(one, category));
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
@@ -89,18 +87,10 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
       <main className="px-5 pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
-          <label className="flex-[0_1_360px] text-lg font-bold max-sm:flex-[1_1_100%]">
-            Search
-            <input
-              type="search"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              placeholder={EXAMPLES}
-              className="mt-1 block h-[50px] w-full bg-white px-4 text-xl text-page-dark"
-            />
-          </label>
+          <PageSearch value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
 
+        {lead}
         {!search && children}
 
         <nav aria-label="Categories" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
@@ -114,20 +104,9 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
           })}
         </nav>
 
-        <div className="my-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xl font-bold">
-          {search ? <p>Matches for “{search}”</p> : lead(showing)}
-          {onBoard.length > 0 && (
-            <p className="font-semibold text-paper/75">
-              Already in your rankings:{" "}
-              {onBoard.map((show, i) => (
-                <span key={show.name}>{i > 0 && ", "}<ShowLink show={show} className="text-paper underline underline-offset-4" /></span>
-              ))}
-            </p>
-          )}
-        </div>
-
+        {search && <p className="mt-4 text-xl font-bold">Matches for “{search}”</p>}
         {search && alsoFound?.(search)}
-        <div ref={grid} className={GRID}>
+        <div ref={grid} className={`${GRID} mt-4`}>
           {showing.map(tile)}
           {status === "loading" && anime.length === 0 && <Blanks />}
         </div>
@@ -139,7 +118,12 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
           {status === "error" && <p>The shows didn’t load. Check your connection.</p>}
         </div>
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
-        {status === "ready" && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
+        {status === "ready" && (
+          <div className="flex flex-wrap gap-3">
+            {hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
+            {after?.(showing)}
+          </div>
+        )}
       </main>
     </div>
   );

@@ -67,7 +67,7 @@ function WatchingCard({ anime, episodes = { total: null, next: null, coming: nul
 
 /** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching, wanted, setWatch, setSeen, find, startWatching, setEpisode } = useCollection(listed, start);
+  const { watching, wanted, setWatch, setStatus, startWatching, setEpisode } = useCollection(listed, start);
   const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
   const waiting = wanted.map((anime) => {
     const known = episodesOf(anime.id);
@@ -81,7 +81,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
 
   const grade = (anime: Anime) => {
     remember(anime);
-    setSeen([anime], true);
+    setStatus([anime], "seen");
     router.push(pageOf(anime)); // its page asks for the grade
   };
   const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
@@ -163,13 +163,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           <SearchDialog
             isOpen
             to="Watching"
-            onPick={(picked) => {
-              if (!("anime" in picked)) return;
-              const { anime } = picked;
-              const seen = find(anime.id);
-              if (seen) router.push(seen.href);
-              else if (!watching.some(({ id }) => id === anime.id)) startWatching(anime); // One that's there keeps its episode.
-            }}
+            onPick={startWatching}
             onClose={() => setIsAdding(false)}
           />
         </Suspense>

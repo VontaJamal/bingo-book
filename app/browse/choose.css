@@ -1,0 +1,43 @@
+/* The corner of a cover. A plus asks where someone is with the show, and turns into the way out. */
+.stands .corner { position: absolute; z-index: 2; top: 0; right: 0; display: grid; min-width: 44px; height: 44px; justify-items: end; cursor: pointer; }
+.stands .plus { display: grid; width: 44px; height: 44px; place-items: center; background: #0b0b0dd9; color: var(--color-paper); clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%); transition: background-color 0.1s, color 0.1s; }
+.stands .plus::before { width: 22px; height: 22px; background: linear-gradient(currentColor, currentColor) 50% / 100% 5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 5px 100% no-repeat; content: ""; transition: rotate var(--snap); }
+.stands[data-open] .plus::before { rotate: 135deg; }
+.status { display: flex; align-items: center; height: 34px; padding: 0 9px 2px 17px; background: var(--color-sun); color: var(--color-page-dark); clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); font: 700 1.125rem/1 "Barlow Condensed", sans-serif; white-space: nowrap; animation: stand var(--snap); }
+@keyframes stand { from { transform: translateX(30px); } }
+
+/* The choices cut in over the cover, so nothing around it moves. On a phone they reach over the title. */
+.choices { scroll-margin-block: 12px 92px; position: absolute; z-index: 1; inset: 0 0 auto; display: grid; container-type: inline-size; align-content: end; gap: 5px; aspect-ratio: 2 / 3; padding: 48px min(8px, 5%) 8px; background: #0b0b0de6; animation: choices 0.16s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.choices :is(button, a) { display: flex; transform: skewX(-9deg); align-items: center; min-height: 46px; padding: 0 4cqi 2px 7cqi; background: var(--color-paper); color: var(--color-page-dark); font: 700 clamp(0.75rem, 20cqi - 3.6px, 1.25rem)/1 "Barlow Condensed", sans-serif; white-space: nowrap; cursor: pointer; animation: choice 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: background-color 0.1s, color 0.1s; }
+.choices > :nth-child(2) { animation-delay: 0.03s; }
+.choices > :nth-child(3) { animation-delay: 0.06s; }
+@keyframes choices { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
+@keyframes choice { from { translate: 60px 0; } }
+@media (hover: hover) {
+  .stands .corner:hover .plus, .choices :is(button, a):hover { background: #e8160c; color: #fff; }
+  .stands .corner:hover .status { background: var(--color-paper); }
+}
+.stands .corner:focus-visible, .choices :focus-visible { outline-offset: -4px; }
+.choices :focus-visible { outline-color: #e8160c; }
+
+/* Marking many: the whole cover is the button, and its corner has a box to fill. */
+.tap-seen { position: absolute; z-index: 2; inset: 0; cursor: pointer; }
+.tap-seen .box { position: absolute; top: 0; right: 0; display: grid; width: 56px; height: 44px; padding-left: 8px; place-items: center; background: #0b0b0dd9; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
+.tap-seen .box::before { grid-area: 1 / 1; width: 22px; height: 22px; border: 3px solid var(--color-paper); content: ""; }
+.tap-seen[aria-pressed="true"] .box { background: var(--color-sun); color: var(--color-page-dark); }
+.tap-seen[aria-pressed="true"] .box::before { content: none; }
+.tap-seen .status { position: absolute; top: 0; left: 0; padding: 0 17px 2px 9px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+
+/* What marking many adds up to, always in reach */
+.marking { position: fixed; z-index: 20; inset: auto 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px 14px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); background: var(--color-paper); color: var(--color-page-dark); font: 700 1.25rem/1.15 "Barlow Condensed", sans-serif; animation: marking var(--snap); }
+.marking p { flex: 1; }
+@keyframes marking { from { translate: 0 100%; } }
+body:has(.marking) .undo { bottom: 92px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .status, .choices, .choices :is(button, a), .marking { animation: none; }
+  .stands .plus::before { transition: none; }
+}
+@media (forced-colors: active) {
+  .stands .corner, .choices :is(button, a), .tap-seen .box { border: 2px solid; }
+}

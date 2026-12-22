@@ -6,7 +6,6 @@
 .search, .search::backdrop, .search .found { overscroll-behavior: contain; }
 
 .search .to { display: flex; flex: none; align-items: center; gap: 12px; margin: 0 0 14px 10px; font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.search .to strong { padding: 4px 18px 6px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font-weight: 400; }
 
 .search form { display: flex; flex: none; align-items: center; height: 68px; margin: 0 14px 8px 8px; padding-left: 20px; transform: skewX(-9deg); background: var(--color-paper); box-shadow: 8px 8px 0 #e8160c; color: var(--color-page-dark); }
 .search form svg { flex: none; }

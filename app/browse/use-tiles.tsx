@@ -1,0 +1,68 @@
+import { useRef, useState } from "react";
+import type { Anime } from "../../lib/catalog";
+import { nameOf } from "../../lib/shows";
+import type { Status } from "../../lib/status";
+import type { useCollection } from "../collection";
+import { setUpFirst } from "../grade/up-first";
+import type { Undoable } from "../undo-bar";
+import { FindTile, KnownTile } from "./tiles";
+
+const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
+  if (to === "seen") return `${title} is marked as seen.`;
+  if (to === "watching") return `${title} is under Watching on your watch list.`;
+  if (to === "wanted") return `${title} is on your watch list.`;
+  return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
+};
+
+/** The tiles of a page of anime: the ones with a grade show it, and the others ask where someone is with them. */
+export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<typeof useCollection>, from: string) {
+  const [last, setLast] = useState<Undoable | null>(null);
+  /** What they changed while the page was open. Those stay where they are, or the next one would slide under the finger. */
+  const [changed, setChanged] = useState<ReadonlySet<number>>(new Set());
+  /** How to take back each show they marked one by one. */
+  const takeBack = useRef(new Map<number, () => void>());
+
+  const change = (anime: Anime[], to: Status | null) => {
+    setChanged((before) => new Set([...before, ...anime.map(({ id }) => id)]));
+    return setStatus(anime, to);
+  };
+
+  const choose = (anime: Anime, to: Status | null) => {
+    const undo = change([anime], to);
+    const link = { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
+    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(to === "seen" && { link }) });
+  };
+
+  /** For marking many. Tapping one again puts it back where it was, on the watch list or nowhere. */
+  const toggle = (anime: Anime) => {
+    const back = takeBack.current.get(anime.id);
+    takeBack.current.delete(anime.id);
+    setLast(null);
+    if (statusOf(anime.id) !== "seen") takeBack.current.set(anime.id, change([anime], "seen"));
+    else if (back) back();
+    else change([anime], null);
+  };
+
+  /** Marks all that aren't on a list yet. Someone who's still watching a show hasn't seen it. */
+  const markAll = (anime: Anime[]) => {
+    const free = anime.filter(({ id }) => !statusOf(id));
+    setLast({ text: `${free.length === 1 ? "1 show is" : `${free.length} shows are`} marked as seen.`, undo: change(free, "seen") });
+  };
+
+  const tile = (anime: Anime, isMarking = false) => {
+    const show = ranked(anime.id);
+    if (show) return <KnownTile key={anime.id} anime={anime} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
+    return (
+      <FindTile
+        key={anime.id}
+        anime={anime}
+        from={from}
+        status={statusOf(anime.id)}
+        onChoose={(to) => choose(anime, to)}
+        {...(isMarking && { onMark: () => toggle(anime) })}
+      />
+    );
+  };
+
+  return { tile, markAll, changed, setLast, bar: { last, onDone: () => setLast(null) } };
+}

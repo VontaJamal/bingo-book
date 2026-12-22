@@ -130,7 +130,7 @@ export function News({ stories, listed, start }: Props) {
             ) : (
               <div className="mt-6 text-xl font-semibold">
                 <p>This is news about every show. Add yours, and the page picks out what’s for you.</p>
-                <Link href="/pick" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Add shows you’ve seen</Link>
+                <Link href="/discover?mark=seen" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Add shows you’ve seen</Link>
               </div>
             )}
 

@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
-import { type Anime, CATEGORIES, type CategoryId } from "../../lib/catalog";
+import { CATEGORIES, type CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { Blanks, GRID } from "../browse/blanks";
 import { DARK, LIGHT, Loading } from "../browse/browser";
-import { FindTile, KnownTile } from "../browse/tiles";
 import { useCatalog } from "../browse/use-catalog";
 import { usePlace } from "../browse/use-place";
+import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
+import { UndoBar } from "../undo-bar";
 
 /** A genre keeps loading until there are this many, or this many pages. */
 const ENOUGH = 16;
@@ -22,7 +23,7 @@ const opened = new Map<string, CategoryId | null>();
 
 /** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. */
 export function StudioPage({ studio, listed, start }: { studio: string; listed: Show[]; start: Board }) {
-  const { board, find, ranked, isOnWatchList, episodeOf, setWatch } = useCollection(listed, start);
+  const { tile, bar } = useTiles(useCollection(listed, start), `studio:${studio}`);
   const [genre, setGenre] = useState<CategoryId | null>(() => opened.get(studio) ?? null);
   const { anime, page, status, hasMore, loadMore } = useCatalog({ studio });
   const place = usePlace(`studio:${studio}`);
@@ -37,13 +38,6 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
   useEffect(() => {
     document.title = studio;
   }, [studio]);
-
-  const tile = ({ kinds: _, ...one }: Anime) => {
-    const show = ranked(one.id) ?? find(one.id);
-    if (show) return <KnownTile key={one.id} anime={one} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
-    const isOnList = isOnWatchList(one.id);
-    return <FindTile key={one.id} anime={one} from={`studio:${studio}`} isOnList={isOnList} isStarted={episodeOf(one.id) !== undefined} onToggle={() => setWatch(one, !isOnList)} />;
-  };
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
@@ -60,7 +54,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         </nav>
 
         <div className={`${GRID} mt-6`}>
-          {showing.map(tile)}
+          {showing.map(({ kinds: _, ...anime }) => tile(anime))}
           {status === "loading" && anime.length === 0 && <Blanks />}
         </div>
 
@@ -72,6 +66,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
         {status === "ready" && !isFilling && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
       </main>
+      <UndoBar {...bar} />
     </div>
   );
 }
