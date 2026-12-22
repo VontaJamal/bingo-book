@@ -36,7 +36,7 @@ const PLACES: Record<string, { href: string; label: string } | undefined> = {
 };
 
 /** The page's own shapes, so nothing moves when the anime arrives. */
-function Waiting() {
+export function Waiting() {
   return (
     <>
       <div className="banner" />

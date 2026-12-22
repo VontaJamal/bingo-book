@@ -19,8 +19,8 @@ const seedOf = (show: Show): number | undefined => show.id ?? show.includes[0];
 /** What has been answered, so that coming back to the page doesn't ask again. */
 const answers = new Map<string, Map<number, Anime[]>>();
 
-/** Anime that people with the same favorites liked, a few for each of the best shows on the board. */
-export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Anime) => boolean): Suggestion[] {
+/** Anime that people with the same favorites liked, a few for each of the best shows on the board. `coming` is how many rows to hold a place for. */
+export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Anime) => boolean): { rows: Suggestion[]; coming: number } {
   const byName = new Map(shows.map((show) => [show.name, show]));
   const best = byRank(board)
     .flatMap((name) => byName.get(name) ?? [])
@@ -28,6 +28,7 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
     .slice(0, ASKED);
   const key = JSON.stringify(best.map(seedOf));
   const [answer, setAnswer] = useState(() => answers.get(key));
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     const known = answers.get(key);
@@ -40,7 +41,7 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
         answers.set(key, found);
         setAnswer(found);
       },
-      () => {},
+      () => !signal.aborted && setHasFailed(true),
     );
     return () => controller.abort();
   }, [key]);
@@ -54,5 +55,5 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
     for (const { id } of fresh) used.add(id);
     rows.push({ because, anime: fresh });
   }
-  return rows;
+  return { rows, coming: answer || hasFailed ? 0 : Math.min(ROWS, best.length) };
 }
