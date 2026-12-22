@@ -1,4 +1,4 @@
-import { animate, stagger } from "animejs";
+import { animate, spring, stagger } from "animejs";
 import { useEffect, useRef, useState } from "react";
 import type { Cover, Whole } from "../../lib/board";
 import { startsWith } from "../../lib/catalog";
@@ -100,11 +100,11 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
   useEffect(() => {
     dialog.current?.scrollTo(0, 0);
     const panels = dialog.current?.querySelectorAll("li");
-    if (panels?.length && !calm()) animate(panels, { x: [60, 0], opacity: [0, 1], delay: stagger(Math.min(60, 420 / panels.length)), duration: 360, ease: "outExpo" });
+    if (panels?.length && !calm()) animate(panels, { x: [60, 0], opacity: [0, 1], delay: stagger(Math.min(60, 420 / panels.length)), ease: spring({ stiffness: 300, damping: 24 }) });
   }, [step]);
 
   return (
-    <dialog ref={dialog} className="swap" aria-labelledby="swap" onClose={onClose}>
+    <dialog ref={dialog} closedby="any" className="swap" aria-labelledby="swap" onClose={onClose}>
       {step === "looking" && (
         <>
           <h2 id="swap">{show.label}</h2>

@@ -1,10 +1,11 @@
-import { animate, stagger } from "animejs";
+import { animate, spring, stagger } from "animejs";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
+import { Blanks } from "./tiles";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
@@ -70,7 +71,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
     const fresh = tiles.slice(tiles.length > animated.current ? animated.current : 0);
     animated.current = tiles.length;
     if (fresh.length && !calm()) {
-      animate(fresh, { y: [36, 0], scale: [0.9, 1], delay: stagger(14), duration: 380, ease: "outBack(1.4)" });
+      animate(fresh, { y: [36, 0], scale: [0.9, 1], delay: stagger(14), ease: spring({ stiffness: 300, damping: 21 }) });
     }
   }, [anime]);
 
@@ -98,7 +99,7 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
 
         {!search && children}
 
-        <nav aria-label="Categories" className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <nav aria-label="Categories" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
           {categories.map(({ id, name }) => {
             const on = !search && id === category;
             return (
@@ -122,7 +123,10 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
         </div>
 
         {search && alsoFound?.(search)}
-        <div ref={grid} className={GRID}>{showing.map(tile)}</div>
+        <div ref={grid} className={GRID}>
+          {showing.map(tile)}
+          {status === "loading" && anime.length === 0 && <Blanks />}
+        </div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">
           {status === "loading" && <Loading />}

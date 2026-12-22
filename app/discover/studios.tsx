@@ -16,7 +16,7 @@ export function Studios({ rankedShows }: { rankedShows: Show[] }) {
   return (
     <section className="mt-7">
       <h2 className="text-2xl leading-tight font-bold">By animation studio</h2>
-      <div className="studios">
+      <div className="studios sideways">
         {[...STUDIOS].sort((a, b) => count(b) - count(a)).map(({ name, covers }) => (
           <Link key={name} href={studioHref(name)}>
             <span className="pair">

@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { isPicture } from "../../lib/cover";
+import { isPicture, toTint } from "../../lib/cover";
 
 /** Letters in the longest word, which decides how big a title can be on its tile. */
 const longestWord = (label: string) => Math.max(...label.split(/[\s-]+/).map((word) => word.length));
@@ -30,5 +30,5 @@ export function Poster({ show: { label, cover }, big = false }: PosterProps) {
   }, [src]);
 
   if (!src) return <NoCover label={label} />;
-  return <img ref={image} className="poster" style={{ backgroundColor: cover?.color ?? "#1b1b20" }} src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} onError={() => setBroken([...broken, src])} />;
+  return <img ref={image} className="poster" style={{ backgroundColor: toTint(cover?.color) }} src={src} alt="" draggable={false} loading={big ? "eager" : "lazy"} fetchPriority={big ? "high" : "auto"} decoding="async" onError={() => setBroken([...broken, src])} />;
 }
