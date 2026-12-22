@@ -77,7 +77,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
           {SPOTS.map((spot) => {
             const anime = four[spot];
             return (
-              <li key={spot} data-id={anime?.id}>
+              <li key={spot} data-id={anime?.id} data-cover={(anime ?? popular[spot])?.id}>
                 {anime ? (
                   <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${anime.title} off`}>
                     <span className="art"><Poster show={toShow(anime)} big /></span>

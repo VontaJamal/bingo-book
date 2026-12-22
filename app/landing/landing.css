@@ -27,12 +27,18 @@
 .spots .art { height: 100%; }
 .spots li:first-child :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .spots li:last-child :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
-.spots .plate { position: absolute; bottom: 20px; left: 18px; display: -webkit-box; max-width: calc(100% - var(--slant) - 36px); padding: 6px 12px 8px; background: var(--page); box-shadow: 0 0 0 4px var(--line); -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 400 clamp(1.0625rem, 1.7vw, 1.625rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.spots .plate { position: absolute; bottom: 20px; left: 18px; display: -webkit-box; max-width: calc(100% - var(--slant) - 36px); padding: 6px 12px 0; border-bottom: 8px solid var(--page); background: var(--page); box-shadow: 0 0 0 4px var(--line); -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 400 clamp(1.0625rem, 1.7vw, 1.625rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .spots .off { position: absolute; top: 16px; left: calc(var(--slant) + 16px); padding: 5px 12px 6px; transform: skewX(-9deg); background: var(--red); color: #fff; font-size: 1.1875rem; font-weight: 700; opacity: 0; }
 .spots li:first-child .off { left: 16px; }
 .spots button:is(:hover, :focus-visible) .art { --edge: var(--red); }
 .spots button:is(:hover, :focus-visible) .off { opacity: 1; }
 .spots canvas { position: absolute; z-index: 6; top: 50%; left: 50%; width: min(116vw, 1900px); max-width: none; translate: -50% -50%; pointer-events: none; }
+
+/* Covers whose faces sit low, under the edge of the frame or the name: Attack on Titan, ONE PIECE, Fullmetal Alchemist: Brotherhood, Death Note, JUJUTSU KAISEN. */
+.spots [data-cover="16498"] { --at: 50% 90%; }
+.spots [data-cover="21"] { --at: 50% 80%; }
+.spots :is([data-cover="5114"], [data-cover="1535"]) { --at: 50% 60%; }
+.spots [data-cover="113415"] { --at: 50% 25%; }
 
 /* A spot nobody has filled shows someone else's taste, in red ink. */
 .spots .tease { --edge: #7a7871; }
@@ -183,7 +189,7 @@
   .spots li:nth-child(odd) { margin-left: 0; }
   .spots li:nth-child(odd) :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .spots li:nth-child(even) :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
-  .spots .plate { bottom: 9px; left: 9px; max-width: calc(100% - var(--slant) - 14px); padding: 3px 7px 5px; box-shadow: 0 0 0 3px var(--line); font-size: 1rem; }
+  .spots .plate { bottom: 9px; left: 9px; max-width: calc(100% - var(--slant) - 14px); padding: 3px 7px 0; border-bottom-width: 5px; box-shadow: 0 0 0 3px var(--line); font-size: 1rem; }
   .spots .off { display: none; }
   .spots canvas { width: 190vw; rotate: -12deg; }
   .tray { margin-top: 10px; }
