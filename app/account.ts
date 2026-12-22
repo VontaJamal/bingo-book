@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { joinList } from "../lib/board";
 import { isSame, merge, NOTHING, type Saved } from "../lib/saved-data";
 import { HAS_ACCOUNTS } from "../lib/site";
 import type { ProfileReply, ProfileRequest } from "./api/profile/types";
@@ -88,7 +89,8 @@ function takeIn({ user, isOwner, profile, saved, version, start }: AccountReply)
   const next = before?.id === user.id
     ? merge(before.base, here, saved)
     : merge<Saved>(null, saved, here); // The first time here: the account wins, and what they did before joins it.
-  write({ ...next, board: next.board ?? start ?? null });
+  // `start` only comes until the owner of the list has saved a board.
+  write(start && before?.id !== user.id ? { ...next, board: joinList(start, here.board) } : next);
   const kept: Kept = { ...user, isOwner, profile, base: saved, version };
   keep(kept);
   return kept;

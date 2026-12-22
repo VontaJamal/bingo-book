@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, move, restore, standFor, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, standFor, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -138,5 +138,13 @@ describe("a franchise on Mt. Rushmore", () => {
     const saved = JSON.parse(JSON.stringify(up));
     expect(restore(board, saved).whole).toEqual({ Bleach: whole });
     expect(restore(board, { ...saved, whole: { Bleach: "yes", Baki: whole } })).not.toHaveProperty("whole");
+  });
+});
+
+describe("joinList", () => {
+  it("keeps the list's four and takes the grades from the browser", () => {
+    const here: Board = { four: ["anime-1", "anime-2"], grades: { Baki: "B", "anime-3": "A", One: "F" }, was: { Baki: "C" } };
+    expect(joinList(board, here)).toEqual({ four: board.four, grades: { Bleach: "S", Baki: "B", "anime-3": "A" }, was: { Baki: "C" } });
+    expect(joinList(board, null)).toBe(board);
   });
 });

@@ -151,6 +151,20 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
   }, { four, grades, was } as Board);
 }
 
+/**
+ * The list's owner signs in for the first time, on a browser where they'd already done something.
+ * Grades from there count. Mt. Rushmore stays the list's: picks from the landing page are only seen.
+ */
+export function joinList(list: Board, here: Board | null): Board {
+  if (!here) return list;
+  const isDown = ([name]: [string, Grade]) => !list.four.includes(name);
+  return {
+    four: list.four,
+    grades: { ...list.grades, ...Object.fromEntries(Object.entries(here.grades).filter(isDown)) },
+    was: { ...list.was, ...Object.fromEntries(Object.entries(here.was ?? {}).filter(isDown)) },
+  };
+}
+
 export interface Change {
   name: string;
   /** Null when it came off Mt. Rushmore. */
