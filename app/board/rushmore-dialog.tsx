@@ -84,13 +84,19 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
   const as = isWhole && franchise ? toWhole(franchise, cover) : null;
 
   const close = () => dialog.current?.close();
+  // Until there are four, nothing has to come down.
+  const hasRoom = !onStand && four.length < 4;
   const finish = (next: Whole | null) => {
-    if (!onStand) return setChosen("spot");
-    onStand(next);
+    if (!onStand && !hasRoom) return setChosen("spot");
+    if (onStand) onStand(next);
+    else onSwap?.(four.length, next);
     close();
   };
 
   useEffect(() => dialog.current?.showModal(), []);
+  useEffect(() => {
+    if (step === "spot" && hasRoom) finish(null);
+  }, [step]);
   useEffect(() => {
     dialog.current?.scrollTo(0, 0);
     const panels = dialog.current?.querySelectorAll("li");
