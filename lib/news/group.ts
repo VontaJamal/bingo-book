@@ -11,11 +11,11 @@ const SAME_NEWS_MS = 5 * 24 * 60 * 60 * 1000;
 
 /** Words that headlines have in common, whatever they're about. */
 const COMMON = new Set(
-  ("a additional after ahead airs an and anime animated announced announces announcement artist as at august april back be big broadcast broadcasts by cast character " +
-    "coming confirmed confirms cour creator date debut debuting debuts december ending episode fall feature featuring february film films first five for from gets in into is its " +
-    "january japan japanese july june look main manga march may member more movie movies music new news next november of official officially on opening opens october part pair " +
+  ("a action additional after ahead airs an and anime animated announced announces announcement artist as at august april back be big broadcast broadcasts by cast character " +
+    "coming confirmed confirms cour creator date debut debuting debuts december drops ending episode fall feature featuring february film films first five for from get gets getting in into is its " +
+    "january japan japanese july june launch launches live look main manga march may member more movie movies music new news next november now of official officially on opening opens october part pair " +
     "premiere premieres project promo promotional release released releases returns returning reveal revealed reveals second season sequel september series set shares show special " +
-    "spring staff starts start streams summer super supporting teaser the theme third to trailer tv unveils updated video visual watch weekly with winter year years song songs " +
+    "spring staff starts start streams summer super supporting teaser the theme third to trailer tv unveils updated video visual wait watch weekly with winter year years song songs " +
     "1st 2nd 3rd 4th 5th").split(" "),
 );
 
@@ -26,6 +26,8 @@ const shared = (a: Set<string>, b: Set<string>) => [...a].filter((word) => b.has
 
 function isSame(a: News, b: News, about: string[]): boolean {
   if (Math.abs(a.at - b.at) > SAME_NEWS_MS || (a.kind === "manga") !== (b.kind === "manga")) return false;
+  // What little there is to say about an anime that isn't out yet is one piece of news.
+  if (a.coming && a.coming.anime.id === b.coming?.anime.id) return true;
   const known = new Set(about.flatMap(toWords));
   const [ours, theirs] = [tellingWords(a.title, known), tellingWords(b.title, known)];
   const both = shared(ours, theirs);

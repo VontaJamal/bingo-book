@@ -34,3 +34,28 @@ it("keeps different news about one show apart", () => {
 it("doesn't mix shows whose headlines are worded alike", () => {
   expect(titles([news("Tank Chair Gets Second Season in 2027", "A"), news("Witch Watch Gets Second Season in 2027", "B")])).toHaveLength(2);
 });
+
+it("doesn't put two live-action series on one card", () => {
+  const stories = [
+    news("Live-Action 'The Long Summer of August 31' Series' Teaser Unveils More Cast", "A"),
+    news("Attack on Titan’s Live-Action Movie Revived After 8 Years With Oscar-Nominated Director", "B"),
+  ];
+  expect(titles(stories, ["Attack on Titan"])).toHaveLength(2);
+});
+
+it("puts a vague headline with the ones about the same show", () => {
+  const stories = [
+    news("New One Piece Movie Confirms Release Date With First Look Trailer – Watch Now", "A"),
+    news("'One Piece Film: God Valley' Reveals Main Staff, Teaser Trailer for August 6 Opening", "B"),
+  ];
+  expect(titles(stories, ["One Piece"])).toHaveLength(1);
+});
+
+it("puts everything about an anime that isn't out yet on one card", () => {
+  const anime = { id: 7, title: "Kagurabachi", cover: "", color: null, year: 2027, isSequel: false };
+  const stories = [
+    news("Kagurabachi Confirms Anime Release Date With First Look at Its Biggest Villain – Watch New Trailer", "A"),
+    news("Kagurabachi Anime Reveals Release Date, Trailer & Sojo’s Voice Actor", "B"),
+  ].map((story) => ({ ...story, coming: { anime, genres: [] } }));
+  expect(titles(stories, ["Kagurabachi"])).toHaveLength(1);
+});

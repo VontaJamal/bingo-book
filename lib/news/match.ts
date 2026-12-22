@@ -3,7 +3,7 @@ import type { Story } from "./story";
 
 /** Names that are also ordinary words. */
 const ORDINARY = new Set([
-  ..."backflip bubble charlotte cyberpunk drifters erased gamers listeners medalist monster nana orange overlord paprika pluto plunderer redline shiki".split(" "),
+  ..."backflip bubble charlotte cyberpunk drifters erased gamers listeners medalist monster monsters nana orange overlord paprika pluto plunderer redline shiki".split(" "),
   "your name", "golden time", "golden boy", "ghost stories", "baby steps", "black cat", "heroic age", "prison school", "blue box", "wolf children",
 ]);
 /** So ordinary that a headline never settles it: "gets another season". Only what a story is filed under does. */
@@ -18,10 +18,12 @@ const OTHER_NAMES: Record<string, string | string[]> = {
   "black butler": "Kuroshitsuji",
   "blue box": "Ao no Hako",
   "blue exorcist": "Ao no Exorcist",
+  "dan da dan": "Dandadan",
   "demon slayer": ["Kimetsu no Yaiba", "Infinity Castle"],
   "fire force": "Enen no Shouboutai",
   "food wars": "Shokugeki no Souma",
   "fullmetal alchemist": "Hagane no Renkinjutsushi",
+  "haikyu": "Haikyuu",
   "hell paradise": "Jigokuraku",
   "my hero academia": "Boku no Hero Academia",
   "rising of the shield hero": "Tate no Yuusha no Nariagari",
@@ -34,7 +36,7 @@ const OTHER_NAMES: Record<string, string | string[]> = {
 export const toWords = (text: string): string[] =>
   text
     .normalize("NFKD")
-    .replaceAll("×", "x")
+    .replaceAll("×", " x ")
     .replace(/['’]s\b/gi, "")
     .replace(/\p{M}|['’‘]/gu, "")
     .toLowerCase()
@@ -72,11 +74,11 @@ export function mentions(headline: string[], words: string[]): boolean {
     (!ORDINARY.has(name) || SAYS_SHOW.has(headline[start + words.length] ?? "")));
 }
 
-/** Words that only hold one show up against another: "better than Bleach", "one of Naruto's best ideas". */
-const COMPARES_BEFORE = /(?:^| )(?:like|than|rivals?|one of|similar to|inspired by|reminiscent of|fans of)$/;
-const COMPARES_AFTER = /^(?:best|worst|biggest|greatest)(?: \S+){0,2} (?:mistakes?|ideas?|problems?|tricks?|tropes?|flaws?|records?)(?: |$)/;
+/** Words that only bring up a show to say something about another: "better than Bleach", "from the Solo Leveling studio". */
+const COMPARES_BEFORE = /(?:^| )(?:like|than|rivals?|one of|similar to|inspired by|reminiscent of|fans of|(?:studio|studios|team|director|makers) (?:behind|of))$/;
+const COMPARES_AFTER = /^(?:(?:studios?|director|composer|animators?|producers?|voice actors?|stars?)(?: |$)|(?:best|worst|biggest|greatest)(?: \S+){0,2} (?:mistakes?|ideas?|problems?|tricks?|tropes?|flaws?|records?)(?: |$))/;
 
-/** Whether a headline names a show only to compare another one with it. */
+/** Whether a headline only brings up a show to say something about another one. */
 function onlyCompares(headline: string[], names: string[][]): boolean {
   const compared = names.flatMap((name) =>
     headline.flatMap((_, start) =>
@@ -89,7 +91,7 @@ function onlyCompares(headline: string[], names: string[][]): boolean {
 /**
  * The shows a story is about: named in the headline, or what the source filed it under. A
  * show's name can be an ordinary word, like "Monster", so those need more than the word.
- * One that's only there for comparison doesn't count, whatever the story is filed under.
+ * One that's only brought up for comparison, or for who made it, doesn't count, whatever the story is filed under.
  */
 export function showsIn<T>(story: Pick<Story, "title" | "topics">, shows: Named<T>[]): T[] {
   const headline = toWords(story.title);
