@@ -80,6 +80,12 @@ const isWholes = (value: unknown) =>
       (whole.cover === null || isCover(whole.cover)),
   );
 
+/** The shows from the list that someone took out. */
+const isOuts = (value: unknown) =>
+  isObject(value) &&
+  Object.keys(value).length <= MOST_ANIME &&
+  Object.entries(value).every(([name, isOut]) => isShort(name) && isOut === true);
+
 /** Brings grades from an older scale up to date. One that was never on any scale stays, so that `isBoard` refuses it. */
 function withGradesOfToday(board: unknown): unknown {
   if (!isObject(board)) return board;
@@ -91,7 +97,7 @@ function withGradesOfToday(board: unknown): unknown {
 const isBoard = (value: unknown): value is Board =>
   isObject(value) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
-  isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {});
+  isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {}) && isOuts(value.out ?? {});
 
 /** Other fields are kept as they are, so an entry can grow without changing this. */
 const isAnimeList = (value: unknown): value is Anime[] =>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, standFor, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, standFor, takeOut, toBoard, toRows, toSlug } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -36,8 +36,7 @@ describe("move", () => {
     expect(move(board, "One", { four: 3 }).four).toEqual(["Four", "Two", "Three", "One"]);
   });
 
-  it("never leaves the mountain with fewer than four", () => {
-    expect(move(board, "One", { grade: "A" })).toEqual(board);
+  it("changes nothing when it lands where it was", () => {
     expect(move(board, "One", { four: 0 })).toEqual(board);
   });
 
@@ -146,5 +145,51 @@ describe("joinList", () => {
     const here: Board = { four: ["anime-1", "anime-2"], grades: { Baki: "B", "anime-3": "A", One: "F" }, was: { Baki: "C" } };
     expect(joinList(board, here)).toEqual({ four: board.four, grades: { Bleach: "S", Baki: "B", "anime-3": "A" }, was: { Baki: "C" } });
     expect(joinList(board, null)).toBe(board);
+  });
+});
+
+describe("taking a show off", () => {
+  const takeDown = (now: Board, name: string) => move(now, name, { grade: "S" });
+  const saved = (now: Board) => JSON.parse(JSON.stringify(now));
+
+  it("takes one down from Mt. Rushmore and leaves room up there", () => {
+    const down = takeDown(board, "Two");
+    expect(down).toEqual({ four: ["One", "Three", "Four"], grades: { Bleach: "S", Baki: "C", Two: "S" }, was: {} });
+    expect(restore(board, saved(down))).toEqual(down);
+  });
+
+  it("can empty Mt. Rushmore, and it stays that way", () => {
+    const empty = board.four.reduce(takeDown, board);
+    expect(empty.four).toEqual([]);
+    expect(restore(board, saved(empty))).toEqual(empty);
+  });
+
+  it("brings it down as one show when it stood for a franchise", () => {
+    const up = move(board, "Bleach", { four: 0, as: { label: "Bleach", ids: [269], cover: null } });
+    expect(takeDown(up, "Bleach")).not.toHaveProperty("whole");
+  });
+
+  it("remembers that one from the list is out", () => {
+    const without = takeOut(board, "Baki", true);
+    expect(without).toEqual({ four: board.four, grades: { Bleach: "S" }, was: {}, out: { Baki: true } });
+    expect(restore(board, saved(without))).toEqual(without);
+    expect(changesSince(board, without)).toEqual([{ name: "Baki", from: "C", to: "out" }]);
+    expect(restore(board, saved(takeOut(takeDown(board, "One"), "One", true))).four).toEqual(["Two", "Three", "Four"]);
+  });
+
+  it("forgets an added one completely", () => {
+    const added = move(board, "anime-1", { grade: "A" });
+    expect(takeOut(added, "anime-1", false)).toEqual(board);
+  });
+
+  it("is back in once it gets a grade", () => {
+    const without = takeOut(takeOut(board, "Baki", true), "Bleach", true);
+    expect(move(without, "Baki", { grade: "C" }).out).toEqual({ Bleach: true });
+    expect(move(move(without, "Baki", { grade: "C" }), "Bleach", { grade: "S" })).toEqual(board);
+    expect(restore(board, { ...without, grades: { Baki: "A" } })).toMatchObject({ grades: { Baki: "A" }, out: { Bleach: true } });
+  });
+
+  it("keeps the list's four when a save never knew about them", () => {
+    expect(restore(board, { four: ["anime-1"], grades: {} }, ["anime-1"]).four).toEqual(board.four);
   });
 });

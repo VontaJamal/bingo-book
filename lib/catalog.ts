@@ -69,6 +69,17 @@ export const ALSO: Partial<Record<string, number[]>> = {
   swords: [97940, 20613, 249, 19603],
 };
 
+/** Shows the voters put in a category where most fans wouldn't look for them. */
+export const NOT: Partial<Record<string, number[]>> = {
+  // Re:CREATORS, Miss Kobayashi's Dragon Maid and BOFURI
+  isekai: [97980, 21776, 106479],
+  // Tales of Wedding Rings, The Most Heretical Last Boss Queen, Alderamin on the Sky, Absolute Duo,
+  // Agents of the Four Seasons, Magical Girl Raising Project, Valkyrie Drive, The Slayers and New Panty & Stocking
+  swords: [160389, 156040, 21410, 20785, 190143, 21340, 21116, 534, 151799],
+  // Kaguya-sama, Call of the Night, Mob Psycho 100, To Your Eternity, Arifureta, The Garden of Words and Maquia
+  "mind-games": [101921, 141391, 21507, 114535, 100668, 16782, 99457],
+};
+
 /** For finding something to watch. These change every week, so they aren't saved with the site. */
 export const NEW_CATEGORIES = [
   { id: "airing", name: "Airing now", filter: { status: "RELEASING" } },
@@ -82,10 +93,10 @@ export type Query = { category: CategoryId } | { search: string } | { studio: st
 /** Everything but music videos and specials. */
 const SHOWN = ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"];
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, startDate_lesser: $startDate_lesser, status: $status) {
+    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status) {
       id format
       title { english romaji }
       coverImage { large color }
@@ -196,12 +207,13 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
 export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
   if ("search" in query) {
-    return { ...base, search: query.search, sort: ["SEARCH_MATCH", "POPULARITY_DESC"] };
+    return { ...base, search: query.search, sort: ["POPULARITY_DESC"] };
   }
   const category = ALL_CATEGORIES.find((c) => c.id === query.category);
   // Something announced without a format would be missing, and that's what this category is for.
   const formats = query.category === "coming" ? {} : { format_in: SHOWN };
-  return { ...base, sort: ["POPULARITY_DESC"], ...formats, ...category?.filter };
+  const without = NOT[query.category];
+  return { ...base, sort: ["POPULARITY_DESC"], ...formats, ...category?.filter, ...(without && { id_not_in: without }) };
 }
 
 export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
@@ -265,6 +277,7 @@ interface StudioMedia extends AniListMedia {
 export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" | "genres" | "tags" | "startDate">): CategoryId[] =>
   CATEGORIES.filter(({ id: category, filter }: { id: CategoryId; filter: Filter }) => {
     if (ALSO[category]?.includes(id)) return true;
+    if (NOT[category]?.includes(id)) return false;
     if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
     if (filter.tag_in) return tags.some(({ name, rank }) => rank > (filter.minimumTagRank ?? TAG_COUNTS_ABOVE) && filter.tag_in?.includes(name));
     if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;

@@ -1,18 +1,18 @@
 import { animate, spring, stagger } from "animejs";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
+import { exactFirst } from "../../lib/search";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
-import { Blanks } from "./tiles";
+import { Blanks, GRID } from "./blanks";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
 const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
 export const DARK = `${BUTTON} bg-paper text-page-dark`;
-export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))]";
 
 /** What was open on each page, so coming back continues there. */
 const opened = new Map<string, { category: CategoryId; typed: string }>();
@@ -78,7 +78,8 @@ export function Browser({ title, categories, ranked, isLeftOut, tile, children, 
     }
   }, [anime]);
 
-  const showing = anime.filter((one) => !ranked(one.id) && (search || !isLeftOut?.(one)));
+  const kept = anime.filter((one) => !ranked(one.id) && (search || !isLeftOut?.(one)));
+  const showing = search ? exactFirst(kept, search, (one) => one.title) : kept;
   // Someone searching for a show that's on the board should learn that, not find nothing.
   const onBoard = search ? [...new Set(anime.flatMap(({ id }) => ranked(id) ?? []))] : [];
 
