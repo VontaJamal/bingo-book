@@ -49,13 +49,15 @@ const datesIn = (title: string) => new Set((title.match(DATE) ?? []).map((date) 
  * new, so sharing the name of a film isn't enough: the rest has to match too, or the date does.
  */
 export function isSameStory(a: News, b: News, about: string[]): boolean {
-  if (Math.abs(a.at - b.at) > SAME_NEWS_MS || isManga(a) !== isManga(b)) return false;
+  // A site's second story has something the first one didn't.
+  if (a.source === b.source || isManga(a) !== isManga(b)) return false;
   const known = new Set(about.flatMap((name) => [...toWords(name), ...namesOf(name).flat()]));
   const [ours, theirs] = [tellingWords(a.title, known), tellingWords(b.title, known)];
-  // Nothing but the usual words: "Gets Second Season".
-  if (ours.size === 0 && theirs.size === 0) return a.kind === b.kind;
   const both = shared(ours, theirs);
-  return both / (ours.size + theirs.size - both) >= 0.6 || (both >= 2 && shared(datesIn(a.title), datesIn(b.title)) > 0);
+  const isSameDate = shared(datesIn(a.title), datesIn(b.title)) > 0;
+  // "Season 2 Confirms 2027 Release With Trailer" has only the usual words, so it goes with what fits.
+  if (ours.size === 0 || theirs.size === 0) return isSameDate || (a.kind === b.kind && (a.kind === "trailer" || ours.size === theirs.size));
+  return both / (ours.size + theirs.size - both) >= 0.6 || (both >= 2 && isSameDate);
 }
 
 /**
