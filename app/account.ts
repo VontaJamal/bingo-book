@@ -164,7 +164,7 @@ function inTurn(job: () => Promise<void>): Promise<boolean> {
 
 export const syncNow = () => inTurn(sync);
 
-/** Changes the name other people see, or who can see the profile. Says whether it worked. */
+/** Changes the name other people see, or who can see and find the profile. Says whether it worked. */
 export async function changeProfile(body: ProfileRequest): Promise<boolean> {
   let isSaved = false;
   await inTurn(async () => {

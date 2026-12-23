@@ -60,6 +60,7 @@ The pages:
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
+- `/people`: people who said they can be found, with a search by name. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
@@ -83,6 +84,8 @@ Without a database, there's no sign-in and everything stays in the browser, star
 3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
+
+To look at the People page before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. It only works on a database on your own computer.
 
 To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
 

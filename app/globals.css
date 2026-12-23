@@ -130,7 +130,7 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
 }
 
-@media (max-width: 57.5rem) {
+@media (max-width: 62.5rem) {
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
   .site-nav::before { height: 3.5rem; }
   .site-nav > nav { display: none; }

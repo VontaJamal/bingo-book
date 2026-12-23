@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${profile.name}: anime rankings`;
   const four = profile.board.four.flatMap((name) => profile.shows.find((show) => show.name === name)?.label ?? []);
   const description = four.length > 0 ? `Mt. Rushmore: ${four.join(", ")}` : "Every anime they've seen, graded.";
-  return { title, description, openGraph: { title, description } };
+  // A profile that isn't on the People page is only for whoever has the link.
+  return { title, description, openGraph: { title, description }, ...(!profile.isListed && { robots: { index: false } }) };
 }
 
 /** Someone's profile, as other people see it. */

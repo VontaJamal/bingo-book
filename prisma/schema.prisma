@@ -21,6 +21,8 @@ model User {
   handle        String?  @unique
   /// Only they see their profile. Once there are friends, friends see it too.
   isPrivate     Boolean  @default(false)
+  /// Shown on the People page. Only once they've said yes, and never while they're private.
+  isListed      Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

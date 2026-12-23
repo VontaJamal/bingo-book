@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
 import { type Account, useAccount } from "./account";
-import { PrivateSwitch } from "./profile/private-switch";
+import { PrivateSwitch } from "./profile/switches";
 import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";

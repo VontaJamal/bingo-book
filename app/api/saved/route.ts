@@ -23,7 +23,7 @@ type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 async function answer({ user, isOwner, db }: Opened, status = 200) {
   const [row, person, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
-    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, isPrivate: true } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, isPrivate: true, isListed: true } }),
     import("../../../lib/server/profile"),
   ]);
   const reply: AccountReply = {
