@@ -56,7 +56,7 @@ The pages:
 - `/discover?mark=seen`: the same page, ready for marking many shows as seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
-- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. After the last episode it asks for your grade.
+- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page.
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
