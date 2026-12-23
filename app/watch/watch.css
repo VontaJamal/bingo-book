@@ -40,7 +40,9 @@
 .show .counter .name { width: max-content; max-width: min(620px, 100vw - 28px); }
 /* The name hangs under the row, so the title above it stays put. */
 .show .keep[data-counting] { align-items: flex-start; margin-bottom: -32px; }
-.show .keep .save { display: inline-flex; align-items: center; min-height: 50px; }
+.show .keep :is(.save, a.seen) { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; }
+.show .keep .save { min-width: 104px; }
+.show .save[aria-disabled="true"] { background: #ffffff1f; color: var(--line); cursor: default; }
 .show .keep .more { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .show .keep[data-counting] .quiet { min-height: 50px; }
 

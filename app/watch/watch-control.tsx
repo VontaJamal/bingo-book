@@ -25,8 +25,10 @@ const canGoBack = () => (window as { navigation?: { canGoBack: boolean } }).navi
 export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
   const { isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
   const [last, setLast] = useState<Undoable | null>(null);
-  /** Takes back "I'm watching it", until they save it or leave. */
+  /** Takes back "I'm watching it", until they save or leave. */
   const [cancel, setCancel] = useState<(() => void) | null>(null);
+  /** Every change is kept as it's made. Save says so, and that they're done choosing. */
+  const [isSaved, setIsSaved] = useState(true);
   const router = useRouter();
   const episode = episodeOf(anime.id);
   const isCounting = episode !== undefined && total !== 1;
@@ -39,7 +41,7 @@ export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
       <>
         <div className="keep">
           <button type="button" className="seen" onClick={onSeen}>I’ve seen it</button>
-          <button type="button" className="seen" onClick={() => { const undo = startWatching(anime); setCancel(() => undo); setLast(null); }}>I’m watching it</button>
+          <button type="button" className="seen" onClick={() => { const undo = startWatching(anime); setCancel(() => undo); setIsSaved(false); setLast(null); }}>I’m watching it</button>
           {isOnWatchList(anime.id) ? (
             <p className="where" role="status">
               On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
@@ -53,26 +55,27 @@ export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
     );
   }
 
-  // Every change is saved as it's made, so leaving any other way keeps it too.
-  const done = back
-    ? <Link className="save" href={back.href} transitionTypes={["back"]}>Save, back to {back.label}</Link>
-    : canGoBack()
-      ? <button type="button" className="save" onClick={() => router.back()}>Save and go back</button>
-      : cancel && <button type="button" className="save" onClick={() => setCancel(null)}>Save</button>;
+  const goBack = back
+    ? <Link className="seen" href={back.href} transitionTypes={["back"]}>Back to {back.label}</Link>
+    : canGoBack() && <button type="button" className="seen" onClick={() => router.back()}>Go back</button>;
 
   return (
     <>
       {/* One row, like the buttons it replaces, so the title above it stays put. */}
-      <div className="keep" data-counting={isCounting || undefined}>
-        {isCounting && <EpisodeCounter title={anime.title} episode={episode} total={total} name={name} onChange={(next) => setEpisode(anime.id, next)} />}
-        {isLast && total !== 1 ? <button type="button" className="save" onClick={onSeen}>Finished. Grade it</button> : done}
+      <div className="keep" data-counting={isCounting || undefined} onInput={() => setIsSaved(false)}>
+        {isCounting && <EpisodeCounter title={anime.title} episode={episode} total={total} name={name} onChange={(next) => { setEpisode(anime.id, next); setIsSaved(false); }} />}
+        {isLast && isCounting
+          ? <button type="button" className="save" onClick={onSeen}>Finished. Grade it</button>
+          : <button type="button" className="save" aria-disabled={isSaved} onClick={() => { setIsSaved(true); setCancel(null); }}>{isSaved ? "Saved" : "Save"}</button>}
+        <span className="sr-only" role="status">{isSaved && "Saved"}</span>
+        {goBack}
         {cancel ? (
           <button type="button" className="quiet" onClick={() => { cancel(); setCancel(null); }}>Cancel</button>
         ) : (
           <div className="more">
             {!isLast && <button type="button" className="quiet" onClick={onSeen}>I finished it</button>}
             <button type="button" className="quiet" onClick={() => setLast({ text: `${anime.title} is under Want to watch.`, undo: setStatus([anime], "wanted") })}>Stop watching</button>
-            <button type="button" className="quiet" onClick={takeOff}>Take it off my watch list</button>
+            <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
           </div>
         )}
       </div>
