@@ -10,6 +10,7 @@ import type { Show } from "../../lib/shows";
 import { print } from "../board/grade-mark";
 import { Blanks } from "../browse/blanks";
 import { Browser, DARK, LIGHT } from "../browse/browser";
+import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { UndoBar } from "../undo-bar";
@@ -33,7 +34,7 @@ export function Discover(props: Props) {
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
-const ROW = "suggested sideways -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:mx-0 sm:auto-cols-[158px] sm:px-0";
+const ROW = "suggested -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:auto-cols-[158px]";
 
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean }) {
@@ -79,15 +80,12 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
         <>
           {Array.from({ length: coming }, (_, i) => (
             <section key={i} className="mt-7" aria-hidden="true">
-              <span className="blank block h-[2lh] w-80 max-w-full text-2xl leading-tight sm:h-[1lh]" />
-              <div className={ROW}><Blanks count={9} /></div>
+              <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+              <div className={ROW}><Blanks count={16} /></div>
             </section>
           ))}
           {suggestions.map(({ because: show, anime }) => (
-            <section key={show.name} className="mt-7">
-              <h2 className="flex min-h-[2lh] items-end text-2xl leading-tight font-bold sm:min-h-[1lh]">{because(show, board.grades[show.name])}</h2>
-              <div className={ROW}>{anime.map((one) => tile(one, isMarking))}</div>
-            </section>
+            <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW}>{anime.map((one) => tile(one, isMarking))}</Sideways>
           ))}
           <Studios rankedShows={rankedShows} />
         </>

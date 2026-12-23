@@ -1,0 +1,59 @@
+import { type Anime, isLaterSeason, isPartOf } from "./catalog";
+
+/** Enough for everything on Mt. Rushmore. */
+export const ROWS = 4;
+const PER_ROW = 30;
+const WORTH_A_ROW = 4;
+
+/** An anime that people suggest to fans of another one. */
+export interface Match {
+  anime: Anime;
+  /** How many more people agree than disagree. */
+  votes: number;
+}
+
+export interface Row {
+  /** The favorite it's for, by its catalog id. */
+  id: number;
+  anime: Anime[];
+}
+
+const continues = (anime: Anime, other: Anime) => isPartOf(anime, { label: other.title, related: [] });
+
+/** Strongest first, with one entry for each show: of "Sand Land" and "Sand Land: The Series", the one with more votes. */
+function strongestOf(matches: Match[]): Match[] {
+  const kept: Match[] = [];
+  for (const match of [...matches].sort((a, b) => b.votes - a.votes)) {
+    if (isLaterSeason(match.anime.title)) continue;
+    if (!kept.some(({ anime }) => continues(anime, match.anime) || continues(match.anime, anime))) kept.push(match);
+  }
+  return kept;
+}
+
+/**
+ * A row for each of the best favorites, with the strongest match first. An anime that goes with more than one of
+ * them is only in the row where it got the most votes. A favorite with too little to show leaves its row to the next.
+ */
+export function toSuggestions(favorites: number[], found: ReadonlyMap<number, Match[]>, isKnown: (anime: Anime) => boolean): Row[] {
+  const fresh = new Map(favorites.map((id) => [id, strongestOf((found.get(id) ?? []).filter(({ anime, votes }) => votes > 0 && !isKnown(anime)))]));
+  let left = favorites;
+  for (;;) {
+    const ids = left.slice(0, ROWS);
+    const strongest = new Map<number, { row: number; votes: number }>();
+    for (const row of ids) {
+      for (const { anime, votes } of fresh.get(row) ?? []) {
+        if (votes > (strongest.get(anime.id)?.votes ?? 0)) strongest.set(anime.id, { row, votes });
+      }
+    }
+    const rows = ids.map((id) => ({
+      id,
+      anime: (fresh.get(id) ?? [])
+        .filter(({ anime }) => strongest.get(anime.id)?.row === id)
+        .slice(0, PER_ROW)
+        .map(({ anime }) => anime),
+    }));
+    const thin = rows.find(({ anime }) => anime.length < WORTH_A_ROW);
+    if (!thin) return rows;
+    left = left.filter((id) => id !== thin.id);
+  }
+}

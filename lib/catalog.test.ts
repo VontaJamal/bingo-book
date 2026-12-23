@@ -217,16 +217,16 @@ describe("whenFree", () => {
 });
 
 describe("fetchRecommendations", () => {
-  it("keeps the anime, by the show they go with", async () => {
+  it("keeps the anime of every page with their votes, by the show they go with", async () => {
     const node = (id: number, type = "ANIME", isAdult = false) => {
       const { relations: _, ...rest } = media(id, `Show ${id}`);
-      return { mediaRecommendation: { ...rest, type, isAdult } };
+      return { rating: id * 10, mediaRecommendation: { ...rest, type, isAdult } };
     };
     stubFetch(Response.json({ data: { Page: { media: [
-      { id: 1, recommendations: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), { mediaRecommendation: null }, node(8)] } },
+      { id: 1, page1: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), { rating: 1, mediaRecommendation: null }] }, page2: { nodes: [node(8)] } },
     ] } } }));
     const found = await fetchRecommendations([1]);
-    expect(found.get(1)?.map(({ id }) => id)).toEqual([5, 8]);
+    expect(found.get(1)?.map(({ anime, votes }) => [anime.id, votes])).toEqual([[5, 50], [8, 80]]);
   });
 });
 
