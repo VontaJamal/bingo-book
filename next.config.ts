@@ -10,7 +10,7 @@ const POLICY = [
   `script-src 'self' 'unsafe-inline'${isLive ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://*.anilist.co",
-  `connect-src 'self' https://graphql.anilist.co https://api.jikan.moe${isLive ? "" : " ws:"}`,
+  `connect-src 'self' https://graphql.anilist.co https://api.tenrai.org${isLive ? "" : " ws:"}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

@@ -1,8 +1,10 @@
-/** What episodes are called. Everything that knows about Jikan, which has MyAnimeList's episodes, lives in this file. */
-const ENDPOINT = "https://api.jikan.moe/v4";
+/** What episodes are called. Everything that knows about Tenrai, which has MyAnimeList's episodes, lives in this file. */
+const ENDPOINT = "https://api.tenrai.org/v1";
 const PER_PAGE = 100;
-/** Jikan takes three requests a second. */
-const APART_MS = 400;
+/** Tenrai takes 120 requests a minute. */
+const APART_MS = 500;
+/** One that doesn't answer would hold up the ones after it. */
+const GIVE_UP_MS = 8000;
 
 export type EpisodeNames = ReadonlyMap<number, string>;
 
@@ -29,7 +31,7 @@ let last: Promise<unknown> = Promise.resolve();
 /** One page of names by the anime's MyAnimeList id, after the requests before it. */
 export function fetchNames(malId: number, page: number): Promise<EpisodeNames> {
   const answer = last.then(async () => {
-    const response = await fetch(`${ENDPOINT}/anime/${malId}/episodes?page=${page}`);
+    const response = await fetch(`${ENDPOINT}/anime/${malId}/episodes?page=${page}`, { signal: AbortSignal.timeout(GIVE_UP_MS) });
     if (response.status === 404) return new Map<number, string>();
     if (!response.ok) throw new Error(`The episodes answered ${response.status}`);
     const { data } = (await response.json()) as { data: { mal_id: number; title: string | null }[] };
