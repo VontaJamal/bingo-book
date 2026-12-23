@@ -30,12 +30,24 @@
 .counter progress::-webkit-progress-value { background: #e8160c; transition: inline-size 0.25s; }
 .counter progress::-moz-progress-bar { background: #e8160c; }
 
+.counter .name { height: 1.4em; margin-top: 5px; overflow: hidden; color: #f3f0e8; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+
 /* On an anime's own page the words are next to it. */
 .show .counter { width: 230px; margin-top: 0; }
 .show .counter label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .show .counter > div { height: 45px; margin-top: 0; }
+/* A long name goes on under the buttons. */
+.show .counter .name { width: max-content; max-width: min(620px, 100vw - 28px); }
+/* The name hangs under the row, so the title above it stays put. */
+.show .keep[data-counting] { align-items: flex-start; margin-bottom: -32px; }
+.show .keep :is(.save, a.seen) { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; }
+.show .keep .save { min-width: 104px; }
+.show .save[aria-disabled="true"] { background: #ffffff1f; color: var(--line); cursor: default; }
+.show .keep .more { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.show .keep[data-counting] .quiet { min-height: 50px; }
 
 @media (max-width: 720px) {
+  .show .keep[data-counting] { margin-bottom: 0; }
   .started { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .counter button, .counter progress::-webkit-progress-value { transition: none; } }

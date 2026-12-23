@@ -17,6 +17,7 @@ import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { EpisodeCounter } from "./episode-counter";
+import { useEpisodeName } from "./use-episode-name";
 import { useEpisodes } from "./use-episodes";
 
 const SearchDialog = lazy(async () => ({ default: (await import("../search/search-dialog")).SearchDialog }));
@@ -38,6 +39,7 @@ function WatchingCard({ anime, episodes = { total: null, next: null, coming: nul
   const [isBroken, setIsBroken] = useState(false);
   const { episode = 0 } = anime;
   const { total } = episodes;
+  const name = useEpisodeName(total === 1 ? 0 : episode, episodes);
   const isLast = isDone(episode, episodes);
   return (
     <li data-tile className="started">
@@ -54,7 +56,7 @@ function WatchingCard({ anime, episodes = { total: null, next: null, coming: nul
         <h3><Link href={pageOf(anime)} onClick={() => remember(anime)}>{anime.title}</Link></h3>
         {total === 1
           ? <p className="next">Movie or single episode</p>
-          : <EpisodeCounter title={anime.title} episode={episode} total={total} onChange={onEpisode} />}
+          : <EpisodeCounter title={anime.title} episode={episode} total={total} name={name} onChange={onEpisode} />}
         {total !== 1 && <p className="next">{isLast ? "That was the last one. How was it?" : sayNext(episode, episodes)}</p>}
         <div className="do">
           <button type="button" className="site-button" data-last={isLast || undefined} onClick={onFinish}>{isLast ? "Grade it" : "I finished it"}</button>
