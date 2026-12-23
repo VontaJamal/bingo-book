@@ -100,3 +100,9 @@
 
 /* Two small links side by side */
 .show .where .quiet + .quiet { margin-left: 16px; }
+
+/* The news about this show, with the same cards as the news page */
+.show .latest { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; font-family: "Barlow Condensed", sans-serif; }
+.show .latest .stories { margin-top: 18px; }
+.show .latest .quiet { margin-top: 18px; }
+@media (max-width: 720px) { .show .latest { margin-top: 44px; padding: 0 14px; } }

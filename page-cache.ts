@@ -2,8 +2,8 @@ import type { CacheEntryType, CacheValue, IncrementalCache, WithLastModified } f
 import kv from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
 import assets from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-/** Only the news is made again while the site runs: the page itself, and what it read from each source. */
-const isRemade = (key: string, type?: CacheEntryType) => type === "fetch" || /(^|\/)news$/.test(key);
+/** Only the news is made again while the site runs: the page itself, the stories for the anime pages, and what it read from each source. */
+const isRemade = (key: string, type?: CacheEntryType) => type === "fetch" || /(^|\/)news(\/latest)?$/.test(key);
 
 /**
  * Pages made during the build go up with the site's files, and only what's made later is written to KV.
