@@ -4,10 +4,13 @@ import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
+import { LatestNews } from "../news/latest-news";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
 interface Props {
+  /** Its catalog id. A franchise has none. */
+  id: number | null;
   label: string;
   cover: { large: string; extraLarge: string } | null;
   facts: ShowFacts | null;
@@ -27,7 +30,7 @@ interface Props {
 }
 
 /** One anime's page, whether it's on the board or not. */
-export function Details({ label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
+export function Details({ id, label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
     ? ["The whole franchise"]
@@ -73,6 +76,8 @@ export function Details({ label, cover, facts, synopsis, note, isFranchise = fal
           {synopsis && <p>{synopsis}</p>}
         </section>
       )}
+
+      <LatestNews id={id} label={label} />
 
       {facts && facts.related.length > 0 && (
         <section className="related" aria-labelledby="related">

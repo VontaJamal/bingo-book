@@ -12,6 +12,7 @@ import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
 import { useTakeOff } from "../show/use-take-off";
 import { studioHref } from "../discover/studios";
+import { askNews } from "../news/latest-news";
 import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
 import { WatchControl } from "../watch/watch-control";
@@ -74,6 +75,11 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const { shows, board, find, place, stand, setStatus } = collection;
   const { bar, takeOut, takeDown } = useTakeOff(collection);
 
+  // Asked along with the details, so the news is there when they are and doesn't push the page down.
+  useLayoutEffect(() => {
+    askNews().catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (details) document.title = details.anime.title;
   }, [details]);
@@ -104,6 +110,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     <>
     <Details
       key={anime.id}
+      id={anime.id}
       label={anime.title}
       cover={{ large: anime.cover, extraLarge: coverLarge }}
       facts={facts}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Card, group } from "../../lib/news/group";
-import { mentions, nameAll, showsIn, toWords } from "../../lib/news/match";
+import { isInFranchise, nameAll, showsIn } from "../../lib/news/match";
 import type { News } from "../../lib/news/story";
 import { reasons, suits, type Taste, tasteOf } from "../../lib/news/taste";
 import { fetchGenres } from "../../lib/news/upcoming";
@@ -64,8 +64,7 @@ export function useFeed(news: News[], board: Board, { shows, watchList, isOnWatc
     return new Map(news.map((story) => {
       const direct = showsIn(story, named);
       if (direct.length > 0) return [story.href, direct];
-      // Any part of a franchise counts: "Naruto" is in "Boruto: Naruto Next Generations".
-      return [story.href, named.filter(({ show }) => story.names.some((name) => mentions(toWords(show.label), toWords(name)))).map(({ show }) => show)];
+      return [story.href, named.filter(({ show }) => isInFranchise(story, show.label)).map(({ show }) => show)];
     }));
   }, [news, followed, added]);
 
