@@ -1,12 +1,28 @@
-/* What a show is about, next to its cover. It's cut like the covers that show up next to a name. */
-.about { position: fixed; inset: auto; width: min(350px, calc(100vw - 24px)); margin: 0; padding: 4px; border: 0; overflow: visible; background: var(--color-paper); color: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 600 1.1875rem/1.25 "Barlow Condensed", sans-serif; animation: about var(--snap); }
+/* What a show is about, stuck to the edge of its cover. It's cut like the covers that show up next to a name. */
+.about { position: fixed; inset: auto; width: min(380px, calc(100vw - 24px)); margin: 0; padding: 4px; border: 0; overflow: visible; background: none; color: var(--color-paper); cursor: pointer; font: 600 1.1875rem/1.25 "Barlow Condensed", sans-serif; animation: about 0.2s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.about::before { position: absolute; z-index: -1; inset: 0; background: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); content: ""; }
 .about > div { padding: 14px 28px 18px 26px; background: var(--color-page-dark); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+/* The point, which lands on the cover. */
+.about::after { position: absolute; background: var(--color-paper); pointer-events: none; content: ""; }
+.about:is([data-side="top"], [data-side="bottom"])::after { left: var(--point); width: 34px; height: 30px; translate: -50% 0; }
+.about:is([data-side="left"], [data-side="right"])::after { top: var(--point); width: 38px; height: 34px; translate: 0 -50%; }
+.about[data-side="top"] { transform-origin: var(--point) 100%; }
+.about[data-side="top"]::after { top: calc(100% - 4px); clip-path: polygon(0 0, 100% 0, 18% 100%); }
+.about[data-side="bottom"] { transform-origin: var(--point) 0; }
+.about[data-side="bottom"]::after { bottom: calc(100% - 4px); clip-path: polygon(0 100%, 100% 100%, 82% 0); }
+/* The sides lean, so the point starts further in. */
+.about[data-side="right"] { transform-origin: 0 var(--point); }
+.about[data-side="right"]::after { right: calc(100% - 16px); clip-path: polygon(100% 0, 100% 100%, 0 82%); }
+.about[data-side="left"] { transform-origin: 100% var(--point); }
+.about[data-side="left"]::after { left: calc(100% - 16px); clip-path: polygon(0 0, 0 100%, 100% 18%); }
 .about .name { font-size: 1.5rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
-.about .facts { min-height: 1lh; margin-top: 4px; overflow: hidden; color: var(--color-sun); text-overflow: ellipsis; white-space: pre; }
+.about .facts { min-height: 1lh; margin-top: 4px; color: var(--color-sun); white-space: pre-wrap; }
+.about .genres { margin-top: 2px; color: var(--color-sun); font-size: 1.0625rem; line-height: 1.375rem; }
 .about .text { display: -webkit-box; margin-top: 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; }
 .about .text:has(.blank) { display: block; }
 .about .blank { display: block; height: calc(1lh - 8px); margin-block: 4px; }
 .about .blank:last-child { width: 60%; }
-@keyframes about { from { opacity: 0; transform: translateX(-18px) rotate(-2deg) scale(0.94); } }
+/* It comes out of its cover. */
+@keyframes about { from { opacity: 0; transform: scale(0.88); } }
 @media (prefers-reduced-motion: reduce) { .about { animation: none; } }
-@media (forced-colors: active) { .about { border: 2px solid; clip-path: none; } }
+@media (forced-colors: active) { .about { border: 2px solid; } .about > div { clip-path: none; } }

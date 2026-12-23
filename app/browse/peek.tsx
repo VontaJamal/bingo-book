@@ -9,28 +9,44 @@ const OPEN_MS = 250;
 const CLOSE_MS = 150;
 /** Going from one cover to the next, the next card doesn't wait. */
 const WARM_MS = 400;
-const GAP = 12;
+/** How far the card reaches over the edge of its cover, so the two are one thing. The + stays in sight. */
+const OVERLAP = 10;
 const EDGE = 12;
+/** Room for the point at the side of the card, away from its corners. */
+const POINT = 36;
+const GENRES = 5;
 
 /** Closes the card that's open. There's only ever one. */
 let closeOpen: (() => void) | null = null;
 let closedAt = -WARM_MS;
 
-/** Over or under the cover, so the ones next to it stay in reach. Beside it when the window is too low for that. */
+const between = (least: number, value: number, most: number) => Math.max(least, Math.min(value, most));
+
+/**
+ * On the top or the bottom edge of the cover, so the ones next to it stay in reach. On its side when the window is
+ * too low for that. The point always lands on the cover, also when the card had to move over to fit.
+ */
 function put(card: HTMLElement, link: Element) {
   const { clientWidth: width, clientHeight: height } = document.documentElement;
-  const cover = link.getBoundingClientRect();
+  const cover = (link.querySelector(".cover-box") ?? link).getBoundingClientRect();
   const { offsetWidth, offsetHeight } = card;
-  const isAbove = cover.top - GAP - offsetHeight >= EDGE;
-  const isBelow = !isAbove && cover.bottom + GAP + offsetHeight <= height - EDGE;
-  const isBeside = !isAbove && !isBelow;
-  const isRight = cover.right + GAP + offsetWidth <= width - EDGE;
-  const left = isBeside ? (isRight ? cover.right + GAP : cover.left - GAP - offsetWidth) : cover.left;
-  const top = isBelow ? cover.bottom + GAP : Math.min(cover.top, height - EDGE - offsetHeight);
-  card.style.left = `${Math.max(EDGE, Math.min(left, width - EDGE - offsetWidth))}px`;
-  // Held at the side of the cover, so it stays next to it when the text turns out shorter.
-  card.style.top = isAbove ? "auto" : `${Math.max(EDGE, top)}px`;
-  card.style.bottom = isAbove ? `${height - cover.top + GAP}px` : "auto";
+  const isAbove = cover.top + OVERLAP - offsetHeight >= EDGE;
+  const isBelow = !isAbove && cover.bottom - OVERLAP + offsetHeight <= height - EDGE;
+  const isRight = cover.right - OVERLAP + offsetWidth <= width - EDGE;
+  const side = isAbove ? "top" : isBelow ? "bottom" : isRight ? "right" : "left";
+
+  const wanted = { top: cover.left, bottom: cover.left, right: cover.right - OVERLAP, left: cover.left + OVERLAP - offsetWidth }[side];
+  const left = between(EDGE, wanted, width - EDGE - offsetWidth);
+  const top = isBelow ? cover.bottom - OVERLAP : between(EDGE, cover.top, height - EDGE - offsetHeight);
+  card.dataset.side = side;
+  card.style.left = `${left}px`;
+  // Held at the cover's edge, so it stays on it when the text turns out shorter.
+  card.style.top = isAbove ? "auto" : `${top}px`;
+  card.style.bottom = isAbove ? `${height - cover.top - OVERLAP}px` : "auto";
+  const point = isAbove || isBelow
+    ? between(POINT, cover.left + cover.width * 0.35 - left, offsetWidth - POINT)
+    : between(POINT, cover.top + cover.height * 0.35 - top, offsetHeight - POINT);
+  card.style.setProperty("--point", `${point}px`);
 }
 
 /** The shows after this one on the page. */
@@ -81,13 +97,17 @@ function Card({ id, anime, link, onEnter, onLeave, onClose }: CardProps) {
     // `onClose` is new on every render, and does the same each time.
   }, [link]);
 
-  const facts = [anime.year, blurb?.format, blurb?.genres.slice(0, 3).join(", ")].filter(Boolean);
+  const isLoading = blurb === undefined && !hasFailed;
+  const facts = [anime.year, blurb?.format].filter(Boolean);
+  const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
-    <div ref={card} id={id} role="tooltip" popover="manual" className="about" onPointerEnter={onEnter} onPointerLeave={onLeave}>
+    // Under a cover it lies over the show's name, so a click on it does what a click there would.
+    <div ref={card} id={id} role="tooltip" popover="manual" className="about" onPointerEnter={onEnter} onPointerLeave={onLeave} onClick={() => (link as HTMLElement).click()}>
       <div>
         <p className="name">{anime.title}</p>
         <p className="facts">{facts.join("  ·  ")}</p>
-        {blurb === undefined && !hasFailed
+        {isLoading ? <p className="genres"><span className="blank" /></p> : genres.length > 0 && <p className="genres">{genres.join(", ")}</p>}
+        {isLoading
           ? <p className="text" aria-label="Loading">{Array.from({ length: 6 }, (_, i) => <span key={i} className="blank" />)}</p>
           : <p className="text">{hasFailed ? "The description didn’t load." : (blurb?.text ?? "No description yet.")}</p>}
       </div>
