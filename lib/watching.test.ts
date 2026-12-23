@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySoonest, guessComing, isDone, type Release, sayNext, sayRelease, toEpisode } from "./watching";
+import { bySoonest, guessComing, type Release, sayNext, sayProgress, sayRelease, toEpisode } from "./watching";
 
 const now = new Date(2026, 11, 21, 12);
 const airing = (episode: number, day: number) => ({ total: 12, next: { episode, at: new Date(2026, 11, day, 12) }, coming: null });
@@ -11,14 +11,15 @@ describe("toEpisode", () => {
   );
 });
 
-describe("isDone", () => {
-  it("needs every episode", () => {
-    expect(isDone(11, { total: 12, next: null, coming: null })).toBe(false);
-    expect(isDone(12, { total: 12, next: null, coming: null })).toBe(true);
+describe("sayProgress", () => {
+  it("says which episode they're on", () => {
+    expect(sayProgress(7, airing(8, 24))).toBe("7 of 12");
+    expect(sayProgress(0, airing(8, 24))).toBe("Not started yet");
+    expect(sayProgress(1122, { total: null, next: null, coming: null })).toBe("Episode 1122");
+    expect(sayProgress(3, undefined)).toBe("Episode 3");
   });
-  it("isn't, while more are coming or nobody knows how many there are", () => {
-    expect(isDone(12, airing(12, 24))).toBe(false);
-    expect(isDone(500, { total: null, next: null, coming: null })).toBe(false);
+  it("has nothing to say about a movie", () => {
+    expect(sayProgress(0, { total: 1, next: null, coming: null })).toBeUndefined();
   });
 });
 

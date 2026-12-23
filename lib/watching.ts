@@ -73,8 +73,13 @@ export const withoutEpisode = ({ episode: _, ...anime }: Listed): Anime => anime
 export const toEpisode = (episode: number, total: number | null): number =>
   Math.max(0, Math.min(Math.trunc(episode) || 0, total ?? MOST_EPISODES));
 
-/** Whether there's nothing left to watch, now or later. */
-export const isDone = (episode: number, { total, next }: Episodes): boolean => total !== null && episode >= total && !next;
+/** How far along they are, or undefined for a movie, which has no episodes to count. */
+export function sayProgress(episode: number, episodes: Episodes | undefined): string | undefined {
+  const total = episodes?.total ?? null;
+  if (total === 1) return undefined;
+  if (episode === 0) return "Not started yet";
+  return total === null ? `Episode ${episode}` : `${episode} of ${total}`;
+}
 
 /** What's out so far and when the next one comes, or null for a show that isn't airing. */
 export function sayNext(episode: number, { next }: Episodes, now = new Date()): string | null {

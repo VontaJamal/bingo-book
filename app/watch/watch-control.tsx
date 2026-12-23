@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
+import { sayNext } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { EpisodeCounter } from "./episode-counter";
@@ -32,7 +33,8 @@ export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
   const router = useRouter();
   const episode = episodeOf(anime.id);
   const isCounting = episode !== undefined && total !== 1;
-  const name = useEpisodeName(isCounting ? episode : 0, useEpisodes(isCounting ? [anime.id] : [])(anime.id));
+  const episodes = useEpisodes(isCounting ? [anime.id] : [])(anime.id);
+  const name = useEpisodeName(isCounting ? episode : 0, episodes);
   const isLast = total !== null && total > 0 && episode === total;
   const takeOff = () => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
 
@@ -63,7 +65,7 @@ export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
     <>
       {/* One row, like the buttons it replaces, so the title above it stays put. */}
       <div className="keep" data-counting={isCounting || undefined} onInput={() => setIsSaved(false)}>
-        {isCounting && <EpisodeCounter title={anime.title} episode={episode} total={total} name={name} onChange={(next) => { setEpisode(anime.id, next); setIsSaved(false); }} />}
+        {isCounting && <EpisodeCounter title={anime.title} episode={episode} total={total} name={name} next={episodes ? sayNext(episode, episodes) : null} onChange={(next) => { setEpisode(anime.id, next); setIsSaved(false); }} />}
         {isLast && isCounting
           ? <button type="button" className="save" onClick={onSeen}>Finished. Grade it</button>
           : <button type="button" className="save" aria-disabled={isSaved} onClick={() => { setIsSaved(true); setCancel(null); }}>{isSaved ? "Saved" : "Save"}</button>}
