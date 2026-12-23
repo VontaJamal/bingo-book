@@ -5,10 +5,9 @@ import { blurbOf, loadBlurb } from "./blurbs";
 
 /** Passing over a cover on the way to another one doesn't open anything. */
 const OPEN_MS = 250;
-/** Long enough to get from the cover to the card. */
-const CLOSE_MS = 150;
-/** Going from one cover to the next, the next card doesn't wait. */
+/** Going from one cover to the next, the next card comes sooner than the first. */
 const WARM_MS = 400;
+const NEXT_MS = 120;
 /** How far the card reaches over the edge of its cover, so the two are one thing. The + stays in sight. */
 const OVERLAP = 10;
 const EDGE = 12;
@@ -59,12 +58,10 @@ interface CardProps {
   id: string;
   anime: Anime;
   link: Element;
-  onEnter: () => void;
-  onLeave: () => void;
   onClose: () => void;
 }
 
-function Card({ id, anime, link, onEnter, onLeave, onClose }: CardProps) {
+function Card({ id, anime, link, onClose }: CardProps) {
   const card = useRef<HTMLDivElement>(null);
   const [blurb, setBlurb] = useState(() => blurbOf(anime.id));
   const [hasFailed, setHasFailed] = useState(false);
@@ -101,8 +98,8 @@ function Card({ id, anime, link, onEnter, onLeave, onClose }: CardProps) {
   const facts = [anime.year, blurb?.format].filter(Boolean);
   const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
-    // Under a cover it lies over the show's name, so a click on it does what a click there would.
-    <div ref={card} id={id} role="tooltip" popover="manual" className="about" onPointerEnter={onEnter} onPointerLeave={onLeave} onClick={() => (link as HTMLElement).click()}>
+    // The pointer goes through it, to whatever is under it.
+    <div ref={card} id={id} role="tooltip" popover="manual" className="about">
       <div>
         <p className="name">{anime.title}</p>
         <p className="facts">{facts.join("  ·  ")}</p>
@@ -115,7 +112,7 @@ function Card({ id, anime, link, onEnter, onLeave, onClose }: CardProps) {
   );
 }
 
-/** Pointing at a cover, or reaching it with the keyboard, shows its whole name and what it's about. A finger opens the page. */
+/** Pointing at a cover, or reaching it with the keyboard, shows its whole name and what it's about, until the pointer leaves. A finger opens the page. */
 export function usePeek(anime: Anime, isOn: boolean) {
   const id = useId();
   const [link, setLink] = useState<Element | null>(null);
@@ -141,11 +138,7 @@ export function usePeek(anime: Anime, isOn: boolean) {
       closeOpen?.();
       closeOpen = closeThis.current;
       setLink(element);
-    }, isWarm ? 0 : OPEN_MS);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(closeThis.current, CLOSE_MS);
+    }, isWarm ? NEXT_MS : OPEN_MS);
   };
 
   useEffect(() => {
@@ -153,22 +146,27 @@ export function usePeek(anime: Anime, isOn: boolean) {
     return () => closeThis.current();
   }, [isOn]);
 
+  /** For the picture alone. The name under it is a way out. */
+  const cover = isOn && {
+    onPointerEnter: ({ pointerType, currentTarget }: PointerEvent) => {
+      const tile = currentTarget.closest("[data-peek]");
+      if (pointerType === "touch" || !tile) return;
+      // Asked right away, so the text is often there when the card opens.
+      loadBlurb(anime.id, idsAfter(tile)).catch(() => {});
+      open(tile);
+    },
+    onPointerLeave: () => closeThis.current(),
+  };
   const trigger = isOn && {
     "data-peek": anime.id,
     "aria-describedby": link ? id : undefined,
-    onPointerEnter: ({ pointerType, currentTarget }: PointerEvent) => {
-      if (pointerType === "touch") return;
-      // Asked right away, so the text is often there when the card opens.
-      loadBlurb(anime.id, idsAfter(currentTarget)).catch(() => {});
-      open(currentTarget);
-    },
-    onPointerLeave: leave,
     onFocus: ({ currentTarget }: FocusEvent) => currentTarget.matches(":focus-visible") && open(currentTarget),
     onBlur: () => closeThis.current(),
   };
   return {
     trigger: trigger || {},
+    cover: cover || {},
     close: closeThis.current,
-    card: link && isOn && <Card id={id} anime={anime} link={link} onEnter={() => clearTimeout(timer.current)} onLeave={leave} onClose={closeThis.current} />,
+    card: link && isOn && <Card id={id} anime={anime} link={link} onClose={closeThis.current} />,
   };
 }

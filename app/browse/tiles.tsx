@@ -1,6 +1,6 @@
 import { animate, spring } from "animejs";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type HTMLAttributes, type ReactNode, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
@@ -16,10 +16,10 @@ import { usePeek } from "./peek";
 
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
-function Cover({ anime, isMarked = false, children }: { anime: Anime; isMarked?: boolean; children?: ReactNode }) {
+function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
   const [broken, setBroken] = useState(false);
   return (
-    <span className="cover-box">
+    <span className="cover-box" {...pointer}>
       <span className={`relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
         {isPicture(anime.cover) && !broken
           ? <img src={anime.cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="size-full object-cover" />
@@ -61,7 +61,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
   return (
     <div data-tile className="relative min-w-0">
       <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="group flex flex-col">
-        <Cover anime={anime} isMarked={isSeen} />
+        <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
