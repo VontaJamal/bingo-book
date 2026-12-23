@@ -1,5 +1,5 @@
 import { withoutSeason } from "../catalog";
-import type { Story } from "./story";
+import type { News, Story } from "./story";
 
 /** Names that are also ordinary words. */
 const ORDINARY = new Set([
@@ -100,3 +100,7 @@ export function showsIn<T>(story: Pick<Story, "title" | "topics">, shows: Named<
     .filter(({ names }) => names.some((name) => topics.has(name.join(" ")) || mentions(headline, name)) && !onlyCompares(headline, names))
     .map(({ show }) => show);
 }
+
+/** Whether a story is about something else in a show's franchise: "Naruto" is in "Boruto: Naruto Next Generations". */
+export const isInFranchise = ({ names }: Pick<News, "names">, label: string): boolean =>
+  names.some((name) => mentions(toWords(label), toWords(name)));
