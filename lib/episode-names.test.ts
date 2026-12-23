@@ -25,10 +25,10 @@ it("knows which page an episode is on", () => {
 });
 
 it("asks for a page of names", async () => {
-  const ask = vi.fn(async (_url: string) => Response.json({ data: [{ mal_id: 101, title: "A Name" }, { mal_id: 102, title: null }, { mal_id: 103, title: "Episode 103" }] }));
+  const ask = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ data: [{ mal_id: 101, title: "A Name" }, { mal_id: 102, title: null }, { mal_id: 103, title: "Episode 103" }] }));
   vi.stubGlobal("fetch", ask);
   expect([...(await fetchNames(21, 2))]).toEqual([[101, "A Name"]]);
-  expect(ask).toHaveBeenCalledWith("https://api.jikan.moe/v4/anime/21/episodes?page=2");
+  expect(ask).toHaveBeenCalledWith("https://api.tenrai.org/v1/anime/21/episodes?page=2", expect.anything());
 });
 
 it("carries on after one that fails", async () => {
