@@ -39,7 +39,7 @@ function useDetails(id: number) {
 /** The pages an anime can be opened from, besides a show's own. */
 const PLACES: Record<string, { href: string; label: string } | undefined> = {
   discover: { href: "/discover", label: "Discover" },
-  watch: { href: "/watch", label: "your watch list" },
+  watch: { href: "/watch", label: "watch list" },
 };
 
 /** The page's own shapes, so nothing moves when the rest arrives. That's also why its `main` is `data-late`. The cover and title are often known already. */
