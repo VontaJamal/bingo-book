@@ -6,6 +6,7 @@ import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
+import { syncTaste } from "./taste";
 import { isWatching } from "../watching";
 
 const RECENT = 30;
@@ -18,6 +19,7 @@ export async function changeProfile(id: string, change: ProfileRequest): Promise
   // Going private also takes them off the People page, so going public again doesn't put them back without asking.
   const data = change.isPrivate ? { ...change, isListed: false } : change;
   const user = await db.user.update({ where: { id }, data });
+  if (data.isListed !== undefined) await syncTaste(id);
   if (user.handle || change.name === undefined) return toProfile(user);
 
   // Two people can ask for the same one at once, so the database decides who gets it.

@@ -5,9 +5,9 @@ import { Glass } from "../search/glass";
  * The search box of a page that has its own. The menu leaves its search out there, and
  * "/" comes here instead: app/search/search-button.tsx and globals.css look for the attribute.
  */
-export const PageSearch = ({ placeholder = "Naruto, Bleach, Haikyu…", ...props }: ComponentProps<"input">) => (
+export const PageSearch = ({ label = "Search", placeholder = "Naruto, Bleach, Haikyu…", ...props }: ComponentProps<"input"> & { label?: string }) => (
   <label className="flex-[0_1_360px] text-lg font-bold max-sm:flex-[1_1_100%]">
-    Search
+    {label}
     <span className="page-search relative mt-1 block text-page-dark">
       <input
         {...props}

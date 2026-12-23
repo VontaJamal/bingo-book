@@ -1,11 +1,19 @@
 import { Prisma } from "../../generated/prisma/client";
+import { type Asked, compare, type Ranked, sayPlace } from "../alike";
 import { EMPTY } from "../board";
-import { fourOf, type Person, toPattern } from "../people";
+import { fourOf, type Person, type TopShow, toPattern, type Who } from "../people";
 import { SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
 
-export const PER_PAGE = 24;
+const PER_PAGE = 24;
+const MOST_ALIKE = 6;
+/** How many of the likeliest are looked at closely. */
+const MOST_COMPARED = 60;
+const MOST_TOP = 12;
+
+/** People who said yes to being found. Every list of people here goes through this. */
+const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL`;
 
 interface Row {
   id: string;
@@ -21,23 +29,11 @@ interface Row {
   watching: string | null;
 }
 
-/**
- * People who said yes to being found, the ones who changed something last first. A search looks at names
- * and handles, never at email addresses. The database picks what a card needs out of each collection,
- * because a whole one can be megabytes.
- */
-export async function findPeople(search: string, page: number, viewerId: string | undefined): Promise<{ people: Person[]; hasMore: boolean }> {
-  const pattern = toPattern(search);
-  const named = search ? Prisma.sql`AND (u.name ILIKE ${pattern} OR u.handle ILIKE ${pattern})` : Prisma.empty;
+/** Cards for these people, in this order. The database picks what a card needs out of each collection, because a whole one can be megabytes. */
+async function cardsOf(ids: string[], viewerId: string | undefined, why?: Map<string, string>): Promise<Person[]> {
+  if (ids.length === 0) return [];
   const rows = await db.$queryRaw<Row[]>`
-    WITH found AS MATERIALIZED (
-      SELECT u.id, u.name, u.handle, u.email, u."emailVerified", c."updatedAt" AS changed
-      FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
-      WHERE u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL ${named}
-      ORDER BY changed DESC NULLS LAST, u.id
-      LIMIT ${PER_PAGE + 1} OFFSET ${(page - 1) * PER_PAGE}
-    )
-    SELECT f.id, f.name, f.handle, f.email, f."emailVerified",
+    SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
       c.board->'four' AS four,
       c.board->'whole' AS whole,
       (SELECT json_agg(one) FROM json_array_elements(c.seen) one
@@ -46,19 +42,104 @@ export async function findPeople(search: string, page: number, viewerId: string 
         + coalesce(json_array_length(c.board->'four'), 0) AS graded,
       (SELECT one->>'title' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
         WHERE one->'episode' IS NOT NULL ORDER BY place DESC LIMIT 1) AS watching
-    FROM found f LEFT JOIN collection c ON c."userId" = f.id
-    ORDER BY f.changed DESC NULLS LAST, f.id`;
+    FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
+    WHERE u.id = ANY(${ids}) AND ${CAN_BE_FOUND}`;
 
-  const people = await Promise.all(rows.slice(0, PER_PAGE).map(async (row): Promise<Person> => {
+  const cards = await Promise.all(rows.map(async (row): Promise<[string, Person]> => {
     const { id, name, handle, watching } = row;
-    const about = { name, handle, watching, isMe: id === viewerId };
+    const about = { name, handle, watching, isMe: id === viewerId, why: why?.get(id) ?? null };
     // The owner's board starts from the list in data/, so what they saved isn't all of it.
     if (isOwner(row)) {
       const saved = await db.collection.findUnique({ where: { userId: id }, select: { board: true, seen: true } });
-      return { ...about, ...fourOf(SHOWS, START, saved ?? { board: null, seen: [] }) };
+      return [id, { ...about, ...fourOf(SHOWS, START, saved ?? { board: null, seen: [] }) }];
     }
     const { four } = fourOf([], EMPTY, { board: { four: row.four, whole: row.whole }, seen: row.seen });
-    return { ...about, four, graded: row.graded };
+    return [id, { ...about, four, graded: row.graded }];
   }));
-  return { people, hasMore: rows.length > PER_PAGE };
+  const byId = new Map(cards);
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+const pageOf = (page: number) => Prisma.sql`LIMIT ${PER_PAGE + 1} OFFSET ${(page - 1) * PER_PAGE}`;
+
+/** Everyone, the ones who changed something last first. A search looks at names and handles, never at email addresses. */
+export async function findPeople(search: string, page: number, viewerId: string | undefined): Promise<{ people: Person[]; hasMore: boolean }> {
+  const pattern = toPattern(search);
+  const named = search ? Prisma.sql`AND (u.name ILIKE ${pattern} OR u.handle ILIKE ${pattern})` : Prisma.empty;
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT u.id FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
+    WHERE ${CAN_BE_FOUND} ${named}
+    ORDER BY c."updatedAt" DESC NULLS LAST, u.id ${pageOf(page)}`;
+  return { people: await cardsOf(rows.slice(0, PER_PAGE).map(({ id }) => id), viewerId), hasMore: rows.length > PER_PAGE };
+}
+
+/** Who has one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */
+async function whoHas(ids: number[], limit: Prisma.Sql) {
+  return db.$queryRaw<(Who & { id: string })[]>`
+    SELECT u.id, u.name, u.handle, min(t.place) AS place
+    FROM taste t JOIN "user" u ON u.id = t."userId" LEFT JOIN collection c ON c."userId" = u.id
+    WHERE t.anime = ANY(${ids}::int[]) AND ${CAN_BE_FOUND}
+    GROUP BY u.id, c."updatedAt"
+    ORDER BY place, c."updatedAt" DESC NULLS LAST, u.id ${limit}`;
+}
+
+/** The first few, for the page of a show. */
+export async function firstWith(ids: number[], most: number): Promise<{ people: Who[]; hasMore: boolean }> {
+  const rows = await whoHas(ids, Prisma.sql`LIMIT ${most + 1}`);
+  return { people: rows.slice(0, most).map(({ name, handle, place }) => ({ name, handle, place })), hasMore: rows.length > most };
+}
+
+export async function findPeopleWith(ids: number[], page: number, viewerId: string | undefined): Promise<{ label: string | null; people: Person[]; hasMore: boolean }> {
+  const [rows, names] = await Promise.all([
+    whoHas(ids, pageOf(page)),
+    // What most people call it. Someone with the whole franchise only decides that when nobody has it by itself.
+    db.$queryRaw<{ label: string }[]>`
+      SELECT t.label FROM taste t JOIN "user" u ON u.id = t."userId"
+      WHERE t.anime = ANY(${ids}::int[]) AND ${CAN_BE_FOUND}
+      GROUP BY t.label ORDER BY bool_or(t."isMain") DESC, count(*) DESC, t.label LIMIT 1`,
+  ]);
+  const label = names[0]?.label ?? null;
+  const shown = rows.slice(0, PER_PAGE);
+  const why = new Map(shown.map(({ id, place }) => [id, sayPlace(place, label ?? "it")]));
+  return { label, people: await cardsOf(shown.map(({ id }) => id), viewerId, why), hasMore: rows.length > PER_PAGE };
+}
+
+/** The shows on the most Mt. Rushmores, to start looking from. */
+export const findTopShows = () => db.$queryRaw<TopShow[]>`
+  SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) AS label, mode() WITHIN GROUP (ORDER BY t.cover) AS cover, count(*)::int AS count
+  FROM taste t JOIN "user" u ON u.id = t."userId"
+  WHERE t.place = 0 AND t."isMain" AND ${CAN_BE_FOUND}
+  GROUP BY t.anime ORDER BY count DESC, label LIMIT ${MOST_TOP}`;
+
+/** People who like the same shows as someone with this taste, the closest first. */
+export async function findAlike(mine: Asked[], viewerId: string | undefined): Promise<Person[]> {
+  const parts = mine.flatMap(({ place, ids }) => ids.map((id) => ({ id, place })));
+  if (parts.length === 0) return [];
+  const ids = parts.map(({ id }) => id);
+  const places = parts.map(({ place }) => place);
+  // A rough order by what the two have in common picks who's worth comparing.
+  const rows = await db.$queryRaw<(Pick<Ranked, "anime" | "show" | "label" | "place"> & { userId: string })[]>`
+    WITH mine AS (SELECT * FROM unnest(${ids}::int[], ${places}::int[]) AS m(anime, place)),
+    likely AS (
+      SELECT t."userId"
+      FROM taste t JOIN mine ON mine.anime = t.anime JOIN "user" u ON u.id = t."userId"
+      WHERE ${CAN_BE_FOUND} AND u.id <> ${viewerId ?? ""}
+      GROUP BY t."userId"
+      ORDER BY 6 * count(DISTINCT t.show) FILTER (WHERE t.place = 0 AND mine.place = 0)
+        + 3 * count(DISTINCT t.show) FILTER (WHERE least(t.place, mine.place) = 0 AND greatest(t.place, mine.place) BETWEEN 1 AND 4)
+        + count(DISTINCT t.show) FILTER (WHERE abs(greatest(t.place, 1) - greatest(mine.place, 1)) <= 1) DESC, t."userId"
+      LIMIT ${MOST_COMPARED}
+    )
+    SELECT t."userId", t.anime, t.show, t.label, t.place
+    FROM taste t JOIN likely ON likely."userId" = t."userId" JOIN mine ON mine.anime = t.anime`;
+
+  const theirs = Map.groupBy(rows, ({ userId }) => userId);
+  const closest = [...theirs]
+    .flatMap(([id, ranked]) => {
+      const alike = compare(mine, ranked);
+      return alike ? [{ id, ...alike }] : [];
+    })
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .slice(0, MOST_ALIKE);
+  return cardsOf(closest.map(({ id }) => id), viewerId, new Map(closest.map(({ id, why }) => [id, why])));
 }

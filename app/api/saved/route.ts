@@ -83,5 +83,10 @@ export async function PUT(request: Request) {
     await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });
     return true;
   });
+  if (isSaved) {
+    // The save itself is done. A copy that's behind catches up with the next one.
+    const { syncTaste } = await import("../../../lib/server/taste");
+    await syncTaste(userId).catch((error: unknown) => console.error("The People page is behind:", error));
+  }
   return isSaved ? Response.json({ version: version + 1 }) : answer(opened, 409);
 }

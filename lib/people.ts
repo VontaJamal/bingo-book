@@ -12,7 +12,32 @@ export interface Person {
   graded: number;
   /** The last show they started, when there is one. */
   watching: string | null;
+  /** Why they're shown, on a list that isn't just everyone. */
+  why: string | null;
 }
+
+/** Someone who has a show, and where they put it. The places are the ones in lib/alike.ts. */
+export interface Who {
+  name: string;
+  handle: string;
+  place: number;
+}
+
+/** A show and how many people have it on Mt. Rushmore. */
+export interface TopShow {
+  anime: number;
+  label: string;
+  cover: string | null;
+  count: number;
+}
+
+const MOST_IDS = 200;
+
+/** Reads catalog ids from an address: "20,1735". A franchise is all of its parts. */
+export const toIds = (typed: unknown): number[] =>
+  typeof typed === "string"
+    ? [...new Set(typed.split(",").filter((id) => /^\d{1,9}$/.test(id)).map(Number))].slice(0, MOST_IDS)
+    : [];
 
 /** What someone looked for: short, and without the spaces around it. */
 export const toSearch = (typed: unknown): string => (typeof typed === "string" ? typed.trim().slice(0, 40) : "");

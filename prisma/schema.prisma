@@ -30,6 +30,7 @@ model User {
   accounts   Account[]
   collection Collection?
   activity   Activity[]
+  taste      Taste[]
 
   @@map("user")
 }
@@ -63,6 +64,27 @@ model Activity {
 
   @@index([userId, at(sort: Desc)])
   @@map("activity")
+}
+
+/// What people on the People page have ranked, one row for each anime, so others can be matched with them.
+/// It's a copy of what's in `Collection`. Whoever isn't on that page has no rows here.
+model Taste {
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Its catalog id. A franchise has a row for every part.
+  anime  Int
+  /// The show's name on the board. All the parts of a franchise share it.
+  show   String
+  label  String
+  cover  String?
+  /// The one that stands for the show, when it's a whole franchise.
+  isMain Boolean
+  /// 0 is Mt. Rushmore, 1 is S+, and so on down the scale.
+  place  Int
+
+  @@id([userId, anime])
+  @@index([anime, place])
+  @@map("taste")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.
