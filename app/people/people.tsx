@@ -10,6 +10,7 @@ import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
+import { Sideways } from "../browse/sideways";
 import { ListedSwitch } from "../profile/switches";
 import { SiteNav } from "../site-nav";
 import { Alike } from "./alike";
@@ -83,25 +84,17 @@ function Pages({ page, hasMore, hrefOf }: { page: number; hasMore: boolean; href
 }
 
 /** The shows on the most Mt. Rushmores. Each one leads to the people who have it. */
-function TopShows({ top }: { top: TopShow[] }) {
-  return (
-    <section aria-labelledby="by-show">
-      <h2 id="by-show">Start from a show</h2>
-      <p>Pick one to see who has it.</p>
-      <ul className="tops">
-        {top.map(({ anime, label, cover, count }) => (
-          <li key={anime}>
-            <Link href={peopleWithHref([anime])}>
-              <span className="art"><Poster show={{ label, cover: cover ? { large: cover, extraLarge: cover } : null }} /></span>
-              <span className="name">{label}</span>
-              <span className="count">On {count} Mt. {count === 1 ? "Rushmore" : "Rushmores"}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+const TopShows = ({ top }: { top: TopShow[] }) => (
+  <Sideways title="Pick a show, see who has it" className="tops">
+    {top.map(({ anime, label, cover, count }) => (
+      <Link key={anime} href={peopleWithHref([anime])}>
+        <span className="art"><Poster show={{ label, cover: cover ? { large: cover, extraLarge: cover } : null }} /></span>
+        <span className="name">{label}</span>
+        <span className="count">On {count} Mt. {count === 1 ? "Rushmore" : "Rushmores"}</span>
+      </Link>
+    ))}
+  </Sideways>
+);
 
 interface Props {
   search: string;

@@ -106,6 +106,7 @@ export function Landing({ popular, genres, kinds }: Props) {
           <p><span>{SITE_NAME}</span></p>
           <Link href="/discover"><span>Discover</span></Link>
           <Link href="/news"><span>News</span></Link>
+          {HAS_ACCOUNTS && <Link href="/people"><span>People</span></Link>}
         </nav>
         <AccountMenu />
       </header>
@@ -115,7 +116,7 @@ export function Landing({ popular, genres, kinds }: Props) {
           <div className="pitch" ref={pitch}>
             <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
             {isFull
-              ? <p><a href="#grade-some" className="go" onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>{keepThem}{startAgain}</p>
+              ? <p><a href="#grade-some" className="go" onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>{HAS_ACCOUNTS && <Link href="/people" className="go">See who likes these</Link>}{keepThem}{startAgain}</p>
               : <p>{TO_GO[picked.length]} {startAgain}</p>}
           </div>
           <PickFour popular={popular} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />

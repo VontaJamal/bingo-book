@@ -60,7 +60,7 @@ The pages:
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, who else has it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
-- `/people`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there are the shows on the most Mt. Rushmores, which lead to the people who have them, and a search by name. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
+- `/people`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows on the most Mt. Rushmores, which lead to the people who have them, and a search by name. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.

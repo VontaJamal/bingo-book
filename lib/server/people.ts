@@ -10,7 +10,7 @@ const PER_PAGE = 24;
 const MOST_ALIKE = 6;
 /** How many of the likeliest are looked at closely. */
 const MOST_COMPARED = 60;
-const MOST_TOP = 12;
+const MOST_TOP = 30;
 
 /** People who said yes to being found. Every list of people here goes through this. */
 const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL`;

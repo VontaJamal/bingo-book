@@ -6,7 +6,7 @@
 .people h1[data-long] { font-size: clamp(2.5rem, 5vw, 3.75rem); text-wrap: balance; overflow-wrap: anywhere; }
 .people section { margin-top: 44px; }
 .people .you + section { margin-top: 26px; }
-.people section > h2 { font: 400 2.25rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.people section > h2, .people section > div > h2 { font: 400 2.25rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .people section > p { margin-top: 6px; color: #c9c7c0; }
 .people section > p:empty { display: none; }
 .people :is(section > p, .ask) a:not(.go), .people .all { color: var(--line); text-decoration: underline; text-underline-offset: 5px; }
@@ -50,8 +50,8 @@
 /* The cards take this room while they load. */
 .people .waiting { min-height: 340px; }
 
-.people .tops { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 10px; margin-top: 16px; }
-.people .tops a { display: block; }
+.people .tops { display: flex; gap: 10px; margin: 16px -20px 0; padding: 6px 20px 12px; overflow-x: auto; }
+.people .tops > a { flex: none; width: 164px; }
 .people .tops .art { --slant: 20px; aspect-ratio: 2 / 3; transition: translate var(--snap); }
 .people .tops .name { display: block; margin-top: 8px; padding-right: 20px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .people .tops .count { display: block; color: #c9c7c0; font-size: 1.125rem; }
@@ -66,7 +66,8 @@
 @media (max-width: 720px) {
   .people main { padding-inline: 12px; }
   .people search { flex-basis: 100%; }
-  .people .tops { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 2px; }
+  .people .tops { margin-inline: -12px; padding-inline: 12px; gap: 2px; }
+  .people .tops > a { width: 128px; }
   .people .tops .art { --slant: 14px; }
   .people .tops .name { padding-right: 12px; font-size: 1.1875rem; }
 }

@@ -78,8 +78,8 @@ export function Details({ id, label, cover, facts, synopsis, note, isFranchise =
         </section>
       )}
 
-      <LatestNews id={id} label={label} />
       <WhoHas ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
+      <LatestNews id={id} label={label} />
 
       {facts && facts.related.length > 0 && (
         <section className="related" aria-labelledby="related">
