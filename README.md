@@ -64,7 +64,7 @@ The pages:
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up.
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Jikan](https://docs.api.jikan.moe), also without a key, or from AniList when Jikan doesn't have them.
 
 ### The landing page
 

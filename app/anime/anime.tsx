@@ -118,7 +118,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       {grading ? (
         <GradeControl {...grading} />
       ) : (
-        <WatchControl anime={anime} total={facts.episodes} lists={collection} onSeen={() => setStatus([anime], "seen")} />
+        <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>
     <UndoBar {...bar} />

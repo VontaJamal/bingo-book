@@ -1,4 +1,5 @@
 import type { Anime } from "./catalog";
+import type { EpisodeNames } from "./episode-names";
 
 /** An anime on the watch list. */
 export interface Listed extends Anime {
@@ -22,6 +23,10 @@ export interface Episodes {
   next: { episode: number; at: Date } | null;
   /** When it comes out, or null once it's out. */
   coming: Release | null;
+  /** Its number on MyAnimeList, to look up what its episodes are called. */
+  malId?: number | null;
+  /** The names that are known already. */
+  names?: EpisodeNames;
 }
 
 /** The catalog's seasons are quarters. These are the months they end in. */
