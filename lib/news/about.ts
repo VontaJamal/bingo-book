@@ -1,4 +1,4 @@
-import { type Card, group } from "./group";
+import { type Card, group, isSameStory } from "./group";
 import { isInFranchise, nameAll, showsIn } from "./match";
 import type { News } from "./story";
 
@@ -7,5 +7,5 @@ export function newsAbout(stories: News[], { id, label }: { id: number | null; l
   const named = nameAll([{ label }]);
   const theirs = stories.filter((story) =>
     (id !== null && story.coming?.anime.id === id) || showsIn(story, named).length > 0 || isInFranchise(story, label));
-  return group(theirs, ({ names, coming }) => [label, ...names, ...(coming ? [coming.anime.title] : [])]);
+  return group(theirs, ({ names, coming }) => [label, ...names, ...(coming ? [coming.anime.title] : [])], isSameStory);
 }
