@@ -1,0 +1,12 @@
+/* What a show is about, next to its cover. It's cut like the covers that show up next to a name. */
+.about { position: fixed; inset: auto; width: min(350px, calc(100vw - 24px)); margin: 0; padding: 4px; border: 0; overflow: visible; background: var(--color-paper); color: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 600 1.1875rem/1.25 "Barlow Condensed", sans-serif; animation: about var(--snap); }
+.about > div { padding: 14px 28px 18px 26px; background: var(--color-page-dark); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.about .name { font-size: 1.5rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.about .facts { min-height: 1lh; margin-top: 4px; overflow: hidden; color: var(--color-sun); text-overflow: ellipsis; white-space: pre; }
+.about .text { display: -webkit-box; margin-top: 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; }
+.about .text:has(.blank) { display: block; }
+.about .blank { display: block; height: calc(1lh - 8px); margin-block: 4px; }
+.about .blank:last-child { width: 60%; }
+@keyframes about { from { opacity: 0; transform: translateX(-18px) rotate(-2deg) scale(0.94); } }
+@media (prefers-reduced-motion: reduce) { .about { animation: none; } }
+@media (forced-colors: active) { .about { border: 2px solid; clip-path: none; } }

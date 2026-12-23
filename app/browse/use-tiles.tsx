@@ -57,6 +57,7 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
         key={anime.id}
         anime={anime}
         from={from}
+        hasPeek
         status={statusOf(anime.id)}
         onChoose={(to) => choose(anime, to)}
         {...(isMarking && { onMark: () => toggle(anime) })}

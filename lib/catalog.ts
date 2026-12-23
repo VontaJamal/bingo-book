@@ -480,6 +480,32 @@ export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<s
   return toPlainText(Media.description ?? "") || null;
 }
 
+/** What a show is, in a few lines. */
+export interface Blurb {
+  format: string | null;
+  genres: string[];
+  text: string | null;
+}
+
+/** Blurbs for many shows at once, up to a page of them, because AniList only takes so many requests a minute. */
+export async function fetchBlurbs(ids: number[]): Promise<Map<number, Blurb>> {
+  const { Page } = await ask<{ Page: { media: { id: number; format: string | null; genres: string[]; description: string | null }[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id format genres description(asHtml: false) } } }`,
+    { ids: ids.slice(0, PER_PAGE) },
+  );
+  return new Map(Page.media.map(({ id, format, genres, description }) => [id, { format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
+}
+
+/** The start of a text on one line. It stops after a sentence when one ends in the second half, or else after a word. */
+export function shorten(text: string, most = 240): string {
+  const line = text.replace(/\s+/g, " ").trim();
+  if (line.length <= most) return line;
+  const start = line.slice(0, most + 1);
+  const sentence = /^.*[.!?]["”’)]?(?= )/.exec(start)?.[0] ?? "";
+  if (sentence.length >= most / 2) return sentence;
+  return `${start.slice(0, most).replace(/[\s,;:.–—-]+\S*$/, "")}…`;
+}
+
 /**
  * AniList descriptions are typed by hand, so they mix HTML, HTML codes for letters,
  * AniList's own markup, a source credit and notes. This keeps the story.

@@ -12,6 +12,7 @@ import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
 import { Choose, StatusTag } from "./choose";
+import { usePeek } from "./peek";
 
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
@@ -48,15 +49,18 @@ interface FindTileProps {
   onChoose?: (to: Status | null) => void;
   /** Given while someone marks many: a tap anywhere says they've seen it, or takes that back. */
   onMark?: () => void;
+  /** Pointing at it says what it's about. */
+  hasPeek?: boolean;
   children?: ReactNode;
 }
 
 /** An anime without a grade, to read about or to keep. */
-export function FindTile({ anime, from, when, status, onChoose, onMark, children }: FindTileProps) {
+export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek = false, children }: FindTileProps) {
+  const peek = usePeek(anime, hasPeek && !onMark);
   const isSeen = status === "seen";
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} onClick={() => remember(anime)} className="group flex flex-col">
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="group flex flex-col">
         <Cover anime={anime} isMarked={isSeen} />
         <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
@@ -79,6 +83,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, children
       ) : (
         onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} onChoose={onChoose} />
       )}
+      {peek.card}
       {children}
     </div>
   );

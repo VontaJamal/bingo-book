@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchDetails, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchDetails, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -144,6 +144,25 @@ describe("toPlainText", () => {
     ["\u200bOne evil.  (Aired\ttwice.) \nTwo.", "One evil. (Aired twice.)\nTwo."],
     ["The source: a well (note its depth) & more", "The source: a well (note its depth) & more"],
   ])("cleans up %j", (messy, clean) => expect(toPlainText(messy)).toBe(clean));
+});
+
+describe("shorten", () => {
+  it("leaves a short text alone, on one line", () => expect(shorten("One.\n\nTwo.")).toBe("One. Two."));
+  it("stops after a sentence", () => expect(shorten("A boy finds a sword. He runs away with it.", 30)).toBe("A boy finds a sword."));
+  it("stops after a word when no sentence ends in time", () => expect(shorten("No. A boy finds a sword, and runs away.", 26)).toBe("No. A boy finds a sword…"));
+});
+
+describe("fetchBlurbs", () => {
+  it("asks for all of them at once and keeps the story short", async () => {
+    const fetch = stubFetch(Response.json({ data: { Page: { media: [
+      { id: 1, format: "TV", genres: ["Action"], description: "A <i>boy</i> runs.<br>(Source: Someone)" },
+      { id: 2, format: null, genres: [], description: null },
+    ] } } }));
+    const found = await fetchBlurbs([1, 2]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(found.get(1)).toEqual({ format: "TV series", genres: ["Action"], text: "A boy runs." });
+    expect(found.get(2)).toEqual({ format: null, genres: [], text: null });
+  });
 });
 
 describe("fetchDetails", () => {
