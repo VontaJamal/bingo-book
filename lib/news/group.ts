@@ -41,15 +41,32 @@ function isSame(a: News, b: News, about: string[]): boolean {
   return both >= 2 && both / Math.min(ours.size, theirs.size) >= 0.6;
 }
 
+const DATE = /\b(?:20\d\d|(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2})\b/gi;
+const datesIn = (title: string) => new Set((title.match(DATE) ?? []).map((date) => date.toLowerCase()));
+
+/**
+ * The same for stories that are all about one show. Its own page has room for each thing that's
+ * new, so sharing the name of a film isn't enough: the rest has to match too, or the date does.
+ */
+export function isSameStory(a: News, b: News, about: string[]): boolean {
+  if (Math.abs(a.at - b.at) > SAME_NEWS_MS || isManga(a) !== isManga(b)) return false;
+  const known = new Set(about.flatMap((name) => [...toWords(name), ...namesOf(name).flat()]));
+  const [ours, theirs] = [tellingWords(a.title, known), tellingWords(b.title, known)];
+  // Nothing but the usual words: "Gets Second Season".
+  if (ours.size === 0 && theirs.size === 0) return a.kind === b.kind;
+  const both = shared(ours, theirs);
+  return both / (ours.size + theirs.size - both) >= 0.6 || (both >= 2 && shared(datesIn(a.title), datesIn(b.title)) > 0);
+}
+
 /**
  * Puts the same news from several sites on one card. The card shows the newest story with a
  * picture. Stories have to be newest first, and `aboutOf` names the shows each is about.
  */
-export function group(stories: News[], aboutOf: (news: News) => string[]): Card[] {
+export function group(stories: News[], aboutOf: (news: News) => string[], isSameNews = isSame): Card[] {
   const groups: News[][] = [];
   for (const news of stories) {
     const about = aboutOf(news);
-    const same = groups.find((group) => group.some((other) => isSame(other, news, about.filter((name) => aboutOf(other).includes(name)))));
+    const same = groups.find((group) => group.some((other) => isSameNews(other, news, about.filter((name) => aboutOf(other).includes(name)))));
     if (same) same.push(news);
     else groups.push([news]);
   }

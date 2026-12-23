@@ -15,7 +15,7 @@ const STORIES = [
   news("One Piece Film God Valley Reveals Teaser Trailer", ["One Piece"]),
   news("One Piece Film Red Returns to Theaters", ["One Piece"]),
   news("Kagurabachi Anime Reveals Release Date", [], kagurabachi),
-  news("Naruto Manga Returns To Weekly Shonen Jump In 2027", ["Naruto"]),
+  news("Naruto Shadow Rising Gets 2027 Manga Release", ["Naruto"]),
   news("Dragon Ball Studio Reveals First Look Trailer for New Shonen Jump Anime"),
 ];
 const about = (label: string, id: number | null = null) => newsAbout(STORIES, { id, label }).map((card) => card.news.title);
@@ -35,4 +35,23 @@ it("finds an anime that isn't out yet, whatever its page calls it", () => {
 it("has nothing for a show that isn't in the news, or that's only brought up", () => {
   expect(about("Cowboy Bebop", 1)).toEqual([]);
   expect(about("Dragon Ball")).toEqual([]);
+});
+
+it.each([
+  ["Naruto", [
+    ["Naruto's Creator May Have Just Teased Madara's Return as the New Manga's Villain"],
+    ["Naruto Manga Returns To Weekly Shonen Jump In 2027", "Naruto Shadow Rising Manga Reveals 2027 Release in Weekly Shonen Jump"],
+    ["Naruto Creator Confirms New Manga Will Reveal a Missing Piece of the Timeline"],
+  ]],
+  ["One Piece", [
+    ["New One Piece Movie Will Reveal More God Valley Incident Secrets"],
+    ["'One Piece Film: God Valley' Reveals Main Staff, Teaser Trailer for August 6 Opening", "ONE PIECE FILM GOD VALLEY Anime Movie Announces August 6, 2027 Release in Japan", "One Piece Film God Valley Reveals Teaser Trailer, August 6, 2027 Premiere"],
+  ]],
+  ["Black Clover", [
+    ["Black Clover Season 2 Reveals First Look at Finale", "Black Clover Season 2 Confirms Finale Release Date With Special Trailer – Watch Now"],
+    ["Black Clover Season 2 Reveals New Battle Trailer and Yami & Nacht Visual Ahead of Finale"],
+  ]],
+])("gives each thing that's new its own card: %s", (label, cards) => {
+  const stories = cards.flat().map((title, i) => ({ ...news(title, [label]), source: `Site ${i}` }));
+  expect(newsAbout(stories, { id: null, label }).map((card) => [card.news, ...card.also].map(({ title }) => title))).toEqual(cards);
 });
