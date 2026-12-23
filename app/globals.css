@@ -235,8 +235,14 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .suggested > .blank { margin-bottom: 5.03125rem; }
 
 /* A row that scrolls sideways fades out where there's more. */
-.sideways { scroll-padding-inline: 44px; scrollbar-width: none; }
+.sideways { overscroll-behavior-x: contain; scroll-padding-inline: 44px; scrollbar-width: none; }
 @media (hover: hover) { .sideways { scrollbar-width: thin; scrollbar-color: #55555c transparent; } }
+.arrows { display: none; flex: none; gap: 8px; }
+.arrows button { display: grid; width: 56px; height: 44px; place-items: center; background: #ffffff1f; cursor: pointer; }
+.arrows button:hover { background: #ffffff40; }
+.arrows [aria-disabled="true"], .arrows [aria-disabled="true"]:hover:not(:disabled) { translate: none; background: #ffffff1f; box-shadow: none; opacity: 0.3; cursor: default; }
+/* Also when a mouse is plugged into something with a touch screen. */
+@media (any-hover: hover) { .arrows { display: flex; } }
 @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @supports (animation-timeline: scroll()) {
