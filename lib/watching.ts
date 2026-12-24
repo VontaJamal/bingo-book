@@ -4,6 +4,10 @@ import type { EpisodeNames } from "./episode-names";
 /** What the list of shows to start later is called, everywhere it has a name. */
 export const UP_NEXT = "Up Next";
 
+/** What to say when a show goes on the watch list, or to its other half. */
+export const sayListed = (to: "watching" | "wanted", wasListed: boolean): string =>
+  wasListed ? `Moved to ${to === "watching" ? "Watching" : UP_NEXT}` : "Added to your watch list";
+
 /** An anime on the watch list. */
 export interface Listed extends Anime {
   /** The last episode they watched, 0 when they've only just started. Left out until they start. */

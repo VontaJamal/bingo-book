@@ -6,7 +6,7 @@ import { lazy, Suspense, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { bySoonest, guessComing, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
+import { bySoonest, guessComing, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
@@ -26,7 +26,7 @@ const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
 /** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching, wanted, setWatch, setStatus, startWatching } = useCollection(listed, start);
+  const { watching, wanted, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
   const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
   const waiting = wanted.map((anime) => {
     const known = episodesOf(anime.id);
@@ -44,6 +44,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
     setStatus([anime], "seen");
     router.push(pageOf(anime)); // its page asks for the grade
   };
+  const add = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
   const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
 
   return (
@@ -81,9 +82,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
                     <button
                       type="button"
                       className={SMALL}
-                      onClick={() => {
-                        setLast({ text: `${anime.title} is under Watching.`, undo: startWatching(anime) });
-                      }}
+                      onClick={() => add(anime)}
                     >
                       Start watching
                     </button>
@@ -114,7 +113,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           <SearchDialog
             isOpen
             to="Watching"
-            onPick={startWatching}
+            onPick={add}
             onClose={() => setIsAdding(false)}
           />
         </Suspense>
