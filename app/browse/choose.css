@@ -13,8 +13,10 @@
 /* As tall as the cover, or taller when the choices need it. The room above them makes up the height, and --under is what lies below that room:
    46px a choice, the gaps and the bottom edge. With an aspect ratio, Safari makes a box this tall wider than its cover. */
 .choices { --under: 105px; }
-.choices:has(> :nth-child(3)) { --under: 156px; }
-.choices :is(button, a) { display: flex; transform: skewX(-9deg); align-items: center; min-height: 46px; padding: 0 4cqi 2px 7cqi; background: var(--color-paper); color: var(--color-page-dark); font: 700 clamp(0.75rem, 20cqi - 3.6px, 1.25rem)/1 "Barlow Condensed", sans-serif; white-space: nowrap; cursor: pointer; animation: choice 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: background-color 0.1s, color 0.1s; }
+.choices:has(> :nth-child(3 of :not(.hide))) { --under: 156px; }
+.choices :is(button, a):not(.hide) { display: flex; transform: skewX(-9deg); align-items: center; min-height: 46px; padding: 0 4cqi 2px 7cqi; background: var(--color-paper); color: var(--color-page-dark); font: 700 clamp(0.75rem, 20cqi - 3.6px, 1.25rem)/1 "Barlow Condensed", sans-serif; white-space: nowrap; cursor: pointer; animation: choice 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: background-color 0.1s, color 0.1s; }
+/* Hiding is in the row of the way out, which is as high. */
+.choices .hide { position: absolute; top: 0; left: 0; height: 44px; padding: 0 0 2px clamp(5px, 6cqi, 10px); color: var(--color-paper); font: 700 clamp(0.875rem, 16cqi, 1.125rem)/1 "Barlow Condensed", sans-serif; cursor: pointer; }
 .choices > :nth-child(2) { animation-delay: 0.03s; }
 .choices > :nth-child(3) { animation-delay: 0.06s; }
 @keyframes choices { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
@@ -25,6 +27,10 @@
 }
 .stands .corner:focus-visible, .choices :focus-visible { outline-offset: -4px; }
 .choices :focus-visible { outline-color: #e8160c; }
+
+/* Just hidden, or found by name. It keeps its place, or the next one would slide under the finger. */
+[data-hidden-show] .cover-box { opacity: 0.3; filter: grayscale(1); }
+[data-hidden-show] .cover-box ~ span { opacity: 0.6; }
 
 /* Marking many: the whole cover is the button, and its corner has a box to fill. */
 .tap-seen { position: absolute; z-index: 2; inset: 0; cursor: pointer; }

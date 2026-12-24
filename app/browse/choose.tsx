@@ -6,18 +6,20 @@ import { UP_NEXT } from "../../lib/watching";
 import { calm } from "../board/calm";
 import { setUpFirst } from "../grade/up-first";
 
-const CHOICES: { status: Status; choice: string; tag: string }[] = [
+const CHOICES: { status: Exclude<Status, "hidden">; choice: string; tag: string }[] = [
   { status: "seen", choice: "Seen it", tag: "Seen" },
   { status: "watching", choice: "Watching it", tag: "Watching" },
   { status: "wanted", choice: UP_NEXT, tag: UP_NEXT },
 ];
+
+const tagOf = (status: Status) => (status === "hidden" ? "Hidden" : CHOICES.find((one) => one.status === status)?.tag);
 
 /** A second click this soon was part of the first one. */
 const DOUBLE_MS = 700;
 
 /** Where they are with a show, in the corner of its cover. */
 export function StatusTag({ status }: { status: Status }) {
-  return <span className="status">{CHOICES.find((one) => one.status === status)?.tag}</span>;
+  return <span className="status">{tagOf(status)}</span>;
 }
 
 interface Props {
@@ -86,8 +88,8 @@ export function Choose({ title, status, name, onChoose }: Props) {
         type="button"
         className="corner"
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close" : status ? `${title}: ${CHOICES.find((one) => one.status === status)?.tag}. Change it` : `${title}: seen it, watching it, or up next?`}
-        title={isOpen ? "Close" : status ? "Change it" : "Seen it, watching it, or up next?"}
+        aria-label={isOpen ? "Close" : status ? `${title}: ${tagOf(status)}. Change it` : `${title}: seen it, watching it, up next or hide it?`}
+        title={isOpen ? "Close" : status ? "Change it" : "Seen it, watching it, up next or hide it?"}
         onClick={() => {
           if (isOpen && performance.now() - openedAt.current < DOUBLE_MS) return;
           openedAt.current = performance.now();
@@ -107,6 +109,10 @@ export function Choose({ title, status, name, onChoose }: Props) {
             CHOICES.map(({ status: to, choice }) => (
               <button key={to} type="button" onClick={() => choose(to === status ? null : to)}>{to === status ? "Take it off" : choice}</button>
             ))
+          )}
+          {/* Beside the way out and not in line with the rest, so nobody hides a show they wanted to add. */}
+          {status !== "seen" && (
+            <button type="button" className="hide" aria-label={`${status === "hidden" ? "Unhide" : "Hide"} ${title}`} onClick={() => choose(status === "hidden" ? null : "hidden")}>{status === "hidden" ? "Unhide" : "Hide"}</button>
           )}
         </div>
       )}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
-import { fromRow, merge, NOTHING, type Saved, toSaved, whatChanged } from "./saved-data";
+import { fromRow, merge, NOTHING, type Saved, toRow, toSaved, whatChanged } from "./saved-data";
 
 const anime = (id: number, more: object = {}): Anime =>
   ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
@@ -82,8 +82,13 @@ describe("toSaved", () => {
     expect(whatChanged(fromRow(old), today)).toEqual([]);
   });
 
+  it("takes a copy from before anything could be hidden", () => {
+    expect(toSaved({ board: null, seen: [], watch: [] })).toEqual(NOTHING);
+  });
+
   it.each([
     ["nothing", null],
+    ["a hidden show with a cover from somewhere else", saved({ hidden: [anime(1, { cover: "https://example.com/1.jpg" })] })],
     ["a missing part", { board: null, seen: [] }],
     ["a grade that isn't on the scale", saved({ board: board({ a: "Z" as "A" }) })],
     ["five on Mt. Rushmore", saved({ board: board({}, ["a", "b", "c", "d", "e"]) })],
@@ -95,6 +100,20 @@ describe("toSaved", () => {
     ["a franchise without its anime", franchise({ ids: "1, 2" })],
     ["a franchise cover that isn't a web address", franchise({ cover: { ...cover, large: "javascript:alert(1)" } })],
   ])("refuses %s", (_, value) => expect(toSaved(value)).toBeNull());
+});
+
+describe("toRow", () => {
+  it.each([
+    ["with a board", saved({ board: { ...board({ a: "A" }), out: { b: true } }, hidden: [anime(1)] })],
+    ["with nothing hidden", saved({ board: board({ a: "A" }), seen: [anime(2)] })],
+    ["with nothing at all", NOTHING],
+  ])("gives back the same %s", (_, one) => expect(fromRow(toRow(one))).toEqual(one));
+
+  it("keeps what's hidden for someone without a board, in one that every version can read", () => {
+    const row = toRow(saved({ hidden: [anime(1)] }));
+    expect(fromRow(row).hidden).toEqual([anime(1)]);
+    expect(row.board).toMatchObject({ four: [], grades: {}, was: {} });
+  });
 });
 
 describe("whatChanged", () => {

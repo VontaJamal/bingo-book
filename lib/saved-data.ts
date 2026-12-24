@@ -1,4 +1,4 @@
-import type { Board } from "./board";
+import { type Board, EMPTY } from "./board";
 import type { Anime } from "./catalog";
 import { GRADES, readGrade } from "./rankings";
 import { isWatching, type Listed, MOST_EPISODES } from "./watching";
@@ -10,9 +10,11 @@ export interface Saved {
   seen: Anime[];
   /** Anime they want to watch or have started, oldest pick first. */
   watch: Listed[];
+  /** Anime they never want to see suggested, oldest pick first. */
+  hidden: Anime[];
 }
 
-export const NOTHING: Saved = { board: null, seen: [], watch: [] };
+export const NOTHING: Saved = { board: null, seen: [], watch: [], hidden: [] };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -114,14 +116,24 @@ const isWatchList = (value: unknown): value is Listed[] =>
 /** Reads what a browser sent, or null when it isn't something the site would save. */
 export function toSaved(value: unknown): Saved | null {
   if (!isObject(value)) return null;
-  const { seen, watch } = value;
+  // A page that was opened before anything could be hidden sends nothing about it.
+  const { seen, watch, hidden = [] } = value;
   const board = withGradesOfToday(value.board);
-  return (board === null || isBoard(board)) && isAnimeList(seen) && isWatchList(watch) ? { board, seen, watch } : null;
+  return (board === null || isBoard(board)) && isAnimeList(seen) && isWatchList(watch) && isAnimeList(hidden) ? { board, seen, watch, hidden } : null;
+}
+
+/** What the database keeps. It has no column for what's hidden, so that goes inside the board. */
+export type Row = Record<"board" | "seen" | "watch", unknown>;
+
+export function toRow({ hidden, board, ...lists }: Saved): Row {
+  return { ...lists, board: hidden.length > 0 ? { ...(board ?? EMPTY), hidden } : board };
 }
 
 /** Reads what the database has, which was checked when it was saved. */
-export const fromRow = ({ board, seen, watch }: Record<keyof Saved, unknown>): Saved =>
-  ({ board: withGradesOfToday(board), seen, watch }) as Saved;
+export function fromRow({ board: kept, seen, watch }: Row): Saved {
+  const { hidden = [], ...board } = isObject(kept) ? kept : {};
+  return { board: isObject(kept) ? withGradesOfToday(board) : null, seen, watch, hidden } as Saved;
+}
 
 export interface Did {
   kind: "graded" | "rushmore" | "seen" | "watch" | "started";

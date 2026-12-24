@@ -5,12 +5,15 @@ import type { Status } from "../../lib/status";
 import type { useCollection } from "../collection";
 import { setUpFirst } from "../grade/up-first";
 import type { Undoable } from "../undo-bar";
+import { HIDDEN } from "../discover/hidden-href";
 import { FindTile, KnownTile } from "./tiles";
 
 const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
   if (to === "seen") return `${title} is marked as seen.`;
   if (to === "watching") return `${title} is under Watching on your watch list.`;
   if (to === "wanted") return `${title} is on your watch list.`;
+  if (to === "hidden") return `${title} is hidden.`;
+  if (from === "hidden") return `${title} isn’t hidden anymore.`;
   return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
 };
 
@@ -29,8 +32,8 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
 
   const choose = (anime: Anime, to: Status | null) => {
     const undo = change([anime], to);
-    const link = { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
-    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(to === "seen" && { link }) });
+    const link = to === "hidden" ? HIDDEN : to === "seen" && { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
+    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(link && { link }) });
   };
 
   /** For marking many. Tapping one again puts it back where it was, on the watch list or nowhere. */
