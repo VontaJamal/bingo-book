@@ -34,6 +34,13 @@
 .show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
 .show .studio a:hover, .show .where a:hover { color: var(--line); }
 .show .where { min-height: 27px; margin-top: 12px; }
+/* Where to watch it. It has its height before the answer is in, so the title above it stays put. */
+.show .streams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; margin-top: 14px; font: 700 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
+.show .streams h2 { margin: 0; font: inherit; text-transform: none; }
+.show .streams ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.show .streams a { --rim: inset 0 0 0 2px var(--line); position: relative; display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px; }
+.show .streams a:hover { background: var(--line); color: var(--page); }
+.show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
@@ -91,6 +98,8 @@
   .show .cover { --slant: 26px; width: 58%; }
   .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
+  /* It takes more than one line here, so it goes under the buttons instead of pushing them down. */
+  .show .streams { order: 1; margin-top: 22px; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }
