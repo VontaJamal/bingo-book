@@ -4,7 +4,8 @@ import type { Board } from "../../lib/board";
 import { CATEGORIES, type CategoryId, isHiddenWith } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { Blanks, GRID } from "../browse/blanks";
-import { DARK, LIGHT, Loading } from "../browse/browser";
+import { LIGHT, Loading } from "../browse/browser";
+import { Categories } from "../browse/categories";
 import { useCatalog } from "../browse/use-catalog";
 import { usePlace } from "../browse/use-place";
 import { useTiles } from "../browse/use-tiles";
@@ -49,11 +50,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         <p className="text-xl font-semibold text-paper/75">Animation studio</p>
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">{studio}</h1>
 
-        <nav aria-label="Genres" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
-          {[{ id: null, name: "Everything" }, ...GENRES].map(({ id, name }) => (
-            <button key={name} type="button" aria-pressed={id === genre} className={id === genre ? DARK : LIGHT} onClick={() => setGenre(id)}>{name}</button>
-          ))}
-        </nav>
+        <Categories categories={GENRES} open={genre ?? "all"} onOpen={(tab) => setGenre(tab === "all" ? null : tab)} />
 
         <div className={`${GRID} mt-6`}>
           {showing.map(({ kinds: _, ...anime }) => tile(anime))}
