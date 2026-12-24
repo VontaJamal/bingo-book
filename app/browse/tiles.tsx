@@ -5,7 +5,7 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
-import { nameOf } from "../../lib/shows";
+import { nameOf, toLarge } from "../../lib/shows";
 import type { Status } from "../../lib/status";
 import { remember } from "../anime/known";
 import { calm } from "../board/calm";
@@ -20,12 +20,25 @@ const keepNumber = (title: string) => title.replace(/ (?=\d+$)/, "\u00a0");
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
 function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState<"large" | "both" | null>(null);
+  const large = toLarge(anime.cover);
+  const hasBoth = large !== anime.cover && !broken;
   return (
     <span className="cover-box" {...pointer}>
       <span className={`relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
-        {isPicture(anime.cover) && !broken
-          ? <img src={anime.cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="size-full object-cover" />
+        {isPicture(anime.cover) && broken !== "both"
+          ? (
+            <img
+              sizes="(min-width: 640px) 200px, 31vw"
+              srcSet={hasBoth ? `${anime.cover} 230w, ${large} 460w` : undefined}
+              src={anime.cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setBroken(hasBoth ? "large" : "both")}
+              className="size-full object-cover"
+            />
+          )
           : <NoCover label={anime.title} />}
         {children}
       </span>
