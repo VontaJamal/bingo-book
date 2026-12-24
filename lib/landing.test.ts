@@ -26,7 +26,7 @@ test("what was saved comes back the same", () => {
 });
 
 test("taking something off removes it, and leaves the rest of the list alone", () => {
-  const before = savePicks({ board: null, seen: [anime(9)], watch: [anime(8), anime(2)] }, { four, graded: [{ anime: anime(5), grade: "S" }] });
+  const before = savePicks({ ...NOTHING, seen: [anime(9)], watch: [anime(8), anime(2)] }, { four, graded: [{ anime: anime(5), grade: "S" }] });
   const after = savePicks(before, { four: four.slice(1), graded: [] });
   expect(after.board).toEqual({ four: ["anime-2", "anime-3", "anime-4"], grades: {}, was: {} });
   expect(after.seen.map(({ id }) => id)).toEqual([9, 2, 3, 4]);
