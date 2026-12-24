@@ -14,6 +14,9 @@ import { NoCover } from "../board/poster";
 import { Choose, StatusTag } from "./choose";
 import { usePeek } from "./peek";
 
+/** Keeps "Season 2" together, so the number is never alone on a line. */
+const keepNumber = (title: string) => title.replace(/ (?=\d+$)/, "\u00a0");
+
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
 function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
@@ -62,7 +65,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
     <div data-tile className="relative min-w-0">
       <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="group flex flex-col">
         <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={`${TITLE} group-hover:underline`}>{keepNumber(anime.title)}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
       {onMark ? (
@@ -103,7 +106,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
             {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : "Seen"}
           </span>
         </Cover>
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={`${TITLE} group-hover:underline`}>{keepNumber(anime.title)}</span>
         {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
     </div>

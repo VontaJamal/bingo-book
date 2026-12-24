@@ -6,9 +6,8 @@ import { lazy, Suspense, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { bySoonest, guessComing, sayProgress, sayRelease } from "../../lib/watching";
+import { bySoonest, guessComing, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
 import { remember } from "../anime/known";
-import { GRID } from "../browse/blanks";
 import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
 import { usePlace } from "../browse/use-place";
@@ -21,6 +20,8 @@ const SearchDialog = lazy(async () => ({ default: (await import("../search/searc
 
 const SMALL = "min-h-11 cursor-pointer text-left text-lg font-semibold underline underline-offset-4";
 const HEADING = "font-poster text-3xl leading-tight uppercase";
+/** Wider covers than on Discover: there are fewer of them, and "Black Clover Season 2" fits on one line. */
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]";
 const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
 /** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
@@ -66,10 +67,10 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
         </section>
 
         <section aria-labelledby="wanted" className="mt-12">
-          <h2 id="wanted" className={HEADING}>Want to watch</h2>
+          <h2 id="wanted" className={HEADING}>{UP_NEXT}</h2>
           {out.length === 0 ? (
             <div className="mt-3 text-xl font-semibold">
-              <p>Shows you want to watch go here.</p>
+              <p>Nothing lined up yet. What’s your next obsession?</p>
               <Link href="/discover" className={`${LIGHT} mt-4 inline-flex items-center`}>Find something on Discover</Link>
             </div>
           ) : (

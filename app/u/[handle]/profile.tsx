@@ -6,6 +6,7 @@ import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
 import type { Show } from "../../../lib/shows";
+import { UP_NEXT } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
 import { Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
@@ -52,7 +53,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
 
         {wanted.length > 0 && (
           <section aria-labelledby="next">
-            <h2 id="next">Up next</h2>
+            <h2 id="next">{UP_NEXT}</h2>
             <Covers anime={wanted.slice(0, NEXT)} />
           </section>
         )}

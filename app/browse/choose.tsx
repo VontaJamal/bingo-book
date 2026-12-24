@@ -2,13 +2,14 @@ import "./choose.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Status } from "../../lib/status";
+import { UP_NEXT } from "../../lib/watching";
 import { calm } from "../board/calm";
 import { setUpFirst } from "../grade/up-first";
 
 const CHOICES: { status: Status; choice: string; tag: string }[] = [
   { status: "seen", choice: "Seen it", tag: "Seen" },
   { status: "watching", choice: "Watching it", tag: "Watching" },
-  { status: "wanted", choice: "Want to watch", tag: "To watch" },
+  { status: "wanted", choice: UP_NEXT, tag: UP_NEXT },
 ];
 
 /** A second click this soon was part of the first one. */
@@ -85,8 +86,8 @@ export function Choose({ title, status, name, onChoose }: Props) {
         type="button"
         className="corner"
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close" : status ? `${title}: ${CHOICES.find((one) => one.status === status)?.tag}. Change it` : `${title}: seen it, watching it or want to watch it?`}
-        title={isOpen ? "Close" : status ? "Change it" : "Seen it, watching it or want to watch it?"}
+        aria-label={isOpen ? "Close" : status ? `${title}: ${CHOICES.find((one) => one.status === status)?.tag}. Change it` : `${title}: seen it, watching it, or up next?`}
+        title={isOpen ? "Close" : status ? "Change it" : "Seen it, watching it, or up next?"}
         onClick={() => {
           if (isOpen && performance.now() - openedAt.current < DOUBLE_MS) return;
           openedAt.current = performance.now();

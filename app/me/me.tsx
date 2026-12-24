@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import type { Board } from "../../lib/board";
 import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
+import { UP_NEXT } from "../../lib/watching";
 import { changeProfile, useAccount } from "../account";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
@@ -112,9 +113,9 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
         )}
 
         <section aria-labelledby="next">
-          <h2 id="next">Up next</h2>
+          <h2 id="next">{UP_NEXT}</h2>
           {wanted.length === 0 ? (
-            <p>Nothing you want to watch yet. <Link href="/discover">Find something on Discover</Link></p>
+            <p>Nothing lined up yet. <Link href="/discover">Find something on Discover</Link></p>
           ) : (
             <>
               <Covers anime={wanted.slice(0, NEXT)} isMine />
