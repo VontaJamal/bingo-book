@@ -194,14 +194,14 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 .site-button { position: relative; transform: skewX(-9deg); }
 
 /* They lift off a hard shadow when you point at them, and press down when you click. */
-:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
 .go { --pop: var(--color-paper); }
 @media (hover: hover) {
-  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
+  :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
   /* The button moved away from the pointer. This keeps its old edge, so it doesn't drop and lift again. */
-  :is(.site-button, .go, .save, .seen, .actions button, .undo :is(button, a)):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
+  :is(.site-button, .go, .save, .seen, .actions button, .undo :is(button, a), .streams a):hover::after { position: absolute; inset: 0 -3px -6px 0; content: ""; }
 }
-:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a)):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
 
 /* Arrows that scroll a row stay put. They turn red, and the arrow leans the way it goes. */
 .steps button svg { transition: translate var(--snap); }

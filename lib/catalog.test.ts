@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchAbout, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -199,6 +199,26 @@ describe("fetchDetails", () => {
     expect(facts).toMatchObject({ year: 2007, episodes: 500, format: "TV series", studio: "Pierrot" });
     expect(facts.related.map(({ id, format }) => [id, format])).toEqual([[2, "TV series"], [3, "Movie"], [4, "TV series"]]);
     expect(synopsis).toBe("He's back.");
+  });
+});
+
+describe("fetchAbout", () => {
+  const answer = (status: string) => stubFetch(Response.json({ data: { Media: {
+    status, description: "An elf outlives her friends.<br>",
+    externalLinks: [{ site: "Netflix", url: "https://www.netflix.com/title/1", notes: null, isDisabled: false }],
+  } } }));
+
+  it("says what a show is about and where to watch it", async () => {
+    answer("FINISHED");
+    expect(await fetchAbout(1)).toEqual({
+      synopsis: "An elf outlives her friends.",
+      streams: [{ service: "Netflix", href: "https://www.netflix.com/title/1" }],
+    });
+  });
+
+  it("doesn't say where to watch what isn't out yet", async () => {
+    answer("NOT_YET_RELEASED");
+    expect((await fetchAbout(1)).streams).toBeNull();
   });
 });
 
