@@ -4,6 +4,9 @@ import type { EpisodeNames } from "./episode-names";
 /** What the list of shows to start later is called, everywhere it has a name. */
 export const UP_NEXT = "Up Next";
 
+/** The same list, for a show that isn't out yet. */
+export const WAITING = { choice: "Waiting on it", tag: "Waiting" };
+
 /** What to say when a show goes on the watch list, or to its other half. */
 export const sayListed = (to: "watching" | "wanted", wasListed: boolean): string =>
   wasListed ? `Moved to ${to === "watching" ? "Watching" : UP_NEXT}` : "Added to your watch list";
@@ -57,17 +60,23 @@ export function sayRelease(release: Release, now = new Date()): string {
   const { year, month, day, season } = release;
   const last = lastDay(release);
   // The date went by and it still isn't out, so it was put off.
-  const today = now.getFullYear() * 10_000 + (now.getMonth() + 1) * 100 + now.getDate();
-  if (last === Number.POSITIVE_INFINITY || last < today) return "No date yet";
+  if (last === Number.POSITIVE_INFINITY || last < dayOf(now)) return "No date yet";
   if (year !== null && month !== null) {
     return new Date(year, month - 1, day ?? 1).toLocaleDateString("en", { month: "long", ...(day !== null && { day: "numeric" }), year: "numeric" });
   }
   return season ? `${SEASONS[season.name]} ${season.year}` : `${year}`;
 }
 
+/** A day as a number, like 20270403. */
+export const dayOf = (date: Date): number => date.getFullYear() * 10_000 + (date.getMonth() + 1) * 100 + date.getDate();
+
+/** Whether an anime can't have been seen yet, because it hasn't come out. One the catalog has no year for is out unless it says otherwise. */
+export const isComing = ({ year, starts }: Anime, now = new Date()): boolean =>
+  starts !== undefined ? starts > dayOf(now) : year !== null && year > now.getFullYear();
+
 /** What to go by until the catalog has answered: with no year, or a later one, it isn't out. */
-export const guessComing = ({ year }: Anime, now = new Date()): Release | null =>
-  year === null || year > now.getFullYear() ? { year, month: null, day: null, season: null } : null;
+export const guessComing = (anime: Anime, now = new Date()): Release | null =>
+  isComing(anime, now) || anime.year === null ? { year: anime.year, month: null, day: null, season: null } : null;
 
 /** No anime has this many episodes. It only stops a slip of the finger. */
 export const MOST_EPISODES = 9999;

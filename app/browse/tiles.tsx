@@ -7,6 +7,7 @@ import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
 import { nameOf, toLarge } from "../../lib/shows";
 import type { Status } from "../../lib/status";
+import { isComing } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -81,7 +82,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
         <span className={TITLE}>{keepNumber(anime.title)}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
-      {onMark ? (
+      {onMark && !isComing(anime) ? (
         <button
           type="button"
           className="tap-seen"
@@ -93,11 +94,11 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
             if (cover && !calm()) animate(cover, { scale: [0.92, 1], ease: spring({ stiffness: 420, damping: 18 }) });
           }}
         >
-          {status && !isSeen && <StatusTag status={status} />}
+          {status && !isSeen && <StatusTag status={status} isComing={isComing(anime)} />}
           <span className="box">{isSeen && <Tick />}</span>
         </button>
       ) : (
-        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} onChoose={onChoose} />
+        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} isComing={isComing(anime)} onChoose={onChoose} />
       )}
       {peek.card}
       {children}

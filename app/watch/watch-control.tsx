@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
-import { sayListed, sayNext } from "../../lib/watching";
+import { isComing, sayListed, sayNext } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { HIDDEN } from "../discover/hidden-href";
 import { type Undoable, UndoBar } from "../undo-bar";
@@ -38,6 +38,7 @@ export function WatchControl({ anime, total, lists, back, isAgain = false, onSee
   const isCounting = episode !== undefined && total !== 1;
   const episodes = useEpisodes(isCounting ? [anime.id] : [])(anime.id);
   const name = useEpisodeName(isCounting ? episode : 0, episodes);
+  const isWaiting = isComing(anime);
   const isLast = total !== null && total > 0 && episode === total;
   const takeOff = () => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
   const hide = () => setLast({ text: `${anime.title} is hidden.`, undo: setStatus([anime], "hidden"), link: HIDDEN });
@@ -52,14 +53,14 @@ export function WatchControl({ anime, total, lists, back, isAgain = false, onSee
     return (
       <>
         <div className="keep">
-          <button type="button" className="seen" onClick={finish}>I’ve seen it</button>
-          <button type="button" className="seen" onClick={() => { const undo = startWatching(anime); setCancel(() => undo); setIsSaved(false); setLast(null); }}>I’m watching it</button>
+          {!isWaiting && <button type="button" className="seen" onClick={finish}>I’ve seen it</button>}
+          {!isWaiting && <button type="button" className="seen" onClick={() => { const undo = startWatching(anime); setCancel(() => undo); setIsSaved(false); setLast(null); }}>I’m watching it</button>}
           {isOnWatchList(anime.id) ? (
             <p className="where" role="status">
               On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
             </p>
           ) : (
-            <button type="button" className="seen" onClick={() => setWatch(anime, true)}>I want to watch it</button>
+            <button type="button" className="seen" onClick={() => setWatch(anime, true)}>{isWaiting ? "I’m waiting on it" : "I want to watch it"}</button>
           )}
           {statusOf(anime.id) === "hidden" ? (
             <p className="where" role="status">
