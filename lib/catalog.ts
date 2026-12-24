@@ -6,7 +6,7 @@ import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names";
 import { type Stream, type StreamLink, toStreams } from "./streaming";
-import type { About, Fans } from "./suggestions";
+import type { Fans, Likeness } from "./suggestions";
 import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -564,7 +564,7 @@ export async function fetchRecommendations(ids: number[], times25: number, signa
     rating: number;
     mediaRecommendation: (AniListMedia & Described & { type: string; isAdult: boolean; status: string | null }) | null;
   }
-  const describe = ({ popularity, genres, tags }: Described): About => ({
+  const describe = ({ popularity, genres, tags }: Described): Likeness => ({
     popularity: popularity ?? 0,
     // Everyone agrees on a genre. How many agree on a tag is its rank, in percent.
     traits: new Map([...(tags ?? []).map(({ name, rank }) => [name, rank / 100] as const), ...(genres ?? []).map((genre) => [genre, 1] as const)]),
