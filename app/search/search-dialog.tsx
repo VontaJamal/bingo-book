@@ -59,7 +59,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
   const [typed, setTyped] = useState("");
   const text = typed.trim();
   const asked = useDebounced(text, 300);
-  const { shows, board, find } = useCollection(SHOWS, START);
+  const { shows, board, find, hidden, isHidden, statusOf } = useCollection(SHOWS, START);
   const hasSaved = useSavedShows();
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
@@ -77,7 +77,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       const show = find(anime.id);
       return show ? { show } : { anime };
     };
-    if (!text) return answer.map(toFound).slice(0, MOST);
+    if (!text) return answer.filter((one) => find(one.id) || !isHidden(one)).map(toFound).slice(0, MOST);
     const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
     // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
     const found = [
@@ -87,7 +87,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       ...named(answered),
     ];
     return exactFirst([...new Map(found.map((one) => [keyOf(one), one])).values()], text, titleOf).slice(0, MOST);
-  }, [text, asked, answer, shows, board, hasSaved]);
+  }, [text, asked, answer, shows, board, hidden.length, hasSaved]);
 
   const close = () => dialog.current?.close();
   /** Another page cuts this away along with the old one. Only a link within the page has to close it. */
@@ -142,7 +142,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             if ("anime" in one) {
               const { anime } = one;
               const href = `/anime?id=${anime.id}`;
-              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year };
+              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" && <span className="mark-none">Hidden</span> };
               return (
                 <li key={anime.id}>
                   {onPick

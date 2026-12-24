@@ -3,11 +3,11 @@ import type { Anime } from "./catalog";
 import { type Lists, moveTo, putBack, statusOf } from "./status";
 
 const anime = (id: number): Anime => ({ id, title: `Show ${id}`, cover: "", color: null, year: 2000, isSequel: false });
-const lists: Lists = { seen: [anime(1), anime(2)], watch: [anime(3), { ...anime(4), episode: 7 }, anime(5)] };
+const lists: Lists = { seen: [anime(1), anime(2)], watch: [anime(3), { ...anime(4), episode: 7 }, anime(5)], hidden: [anime(6)] };
 const ids = ({ seen, watch }: Lists) => [seen.map(({ id }) => id), watch.map(({ id }) => id)];
 
 describe("statusOf", () => {
-  it.each([[1, "seen"], [3, "wanted"], [4, "watching"], [9, undefined]])("%s is %s", (id, status) => expect(statusOf(lists, id)).toBe(status));
+  it.each([[1, "seen"], [3, "wanted"], [4, "watching"], [6, "hidden"], [9, undefined]])("%s is %s", (id, status) => expect(statusOf(lists, id)).toBe(status));
 });
 
 describe("moveTo", () => {
@@ -23,6 +23,16 @@ describe("moveTo", () => {
   it("drops the episode with everything else", () => {
     const { seen } = moveTo(lists, [{ ...anime(4), episode: 7 } as Anime], "seen");
     expect(seen.at(-1)).toEqual(anime(4));
+  });
+});
+
+describe("hiding", () => {
+  it("takes a show off the other lists, and putting it on one brings it back", () => {
+    const hidden = moveTo(lists, [anime(4)], "hidden");
+    expect(ids(hidden)).toEqual([[1, 2], [3, 5]]);
+    expect(hidden.hidden).toEqual([anime(6), anime(4)]);
+    expect(moveTo(hidden, [anime(6)], "wanted").hidden).toEqual([anime(4)]);
+    expect(putBack(hidden, lists, [4])).toEqual(lists);
   });
 });
 

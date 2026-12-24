@@ -1,6 +1,6 @@
 import list from "../../../data/anime_list.json";
 import { toBoard } from "../../../lib/board";
-import { fromRow, NOTHING, toSaved, whatChanged } from "../../../lib/saved-data";
+import { fromRow, NOTHING, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 import type { AccountReply, SaveRequest } from "./types";
 
@@ -66,7 +66,7 @@ export async function PUT(request: Request) {
 
   const { db, user } = opened;
   const userId = user.id;
-  const data = JSON.parse(JSON.stringify(saved)) as { board: object | null; seen: object[]; watch: object[] };
+  const data = JSON.parse(JSON.stringify(toRow(saved))) as { board: object | null; seen: object[]; watch: object[] };
   const { board, ...lists } = data;
   const columns = { ...lists, ...(board && { board }) };
 

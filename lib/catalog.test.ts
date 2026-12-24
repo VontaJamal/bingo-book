@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isHiddenWith, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -273,6 +273,22 @@ describe("isPartOf", () => {
     expect(sharesTitle(show(5, "Super Dragon Ball Heroes"), { label: "Dragon Ball" })).toBe(true);
     expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
   });
+});
+
+describe("isHiddenWith", () => {
+  it.each([
+    ["Black Clover Season 2", "Black Clover"],
+    ["Black Clover", "Black Clover Season 2"],
+    ["Black Clover: Sword of the Wizard King", "Black Clover Season 2"],
+    ["Attack on Titan", "Attack on Titan: The Final Season Part 2"],
+    ["Mob Psycho 100", "Mob Psycho 100 II"],
+  ])("%s goes with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(true));
+
+  it.each([
+    ["Monster Musume", "Monster"],
+    ["Black Butler", "Black Clover"],
+    ["Season 2", "Black Clover Season 2"],
+  ])("%s doesn't go with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(false));
 });
 
 describe("kindsOf", () => {

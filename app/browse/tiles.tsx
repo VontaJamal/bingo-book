@@ -59,7 +59,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
   const peek = usePeek(anime, hasPeek && !onMark);
   const isSeen = status === "seen";
   return (
-    <div data-tile className="relative min-w-0">
+    <div data-tile data-hidden-show={status === "hidden" || undefined} className="relative min-w-0">
       <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="flex flex-col">
         <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
         <span className={TITLE}>{anime.title}</span>
