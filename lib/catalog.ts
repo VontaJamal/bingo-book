@@ -5,7 +5,7 @@
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names";
-import type { Match } from "./suggestions";
+import type { About, Fans } from "./suggestions";
 import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -159,7 +159,8 @@ const split = new Map<string, string[]>();
 function words(title: string): string[] {
   const known = split.get(title);
   if (known) return known;
-  const found = title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  // "HUNTER×HUNTER" is "Hunter x Hunter", and "Ushio & Tora" is "Ushio and Tora".
+  const found = title.toLowerCase().replaceAll("×", " x ").replaceAll("&", " and ").match(/[\p{L}\p{N}]+/gu) ?? [];
   split.set(title, found);
   return found;
 }
@@ -512,27 +513,40 @@ export async function fetchDetails(id: number, signal?: AbortSignal): Promise<An
   };
 }
 
+/** The most anime `fetchRecommendations` takes in one question. */
+export const MOST_ASKED = 25;
+
 /**
- * What people who liked these also liked, with their votes, by the id it goes with. AniList gives 25 at a time,
- * strongest first, but takes a few times 25 in one question.
+ * What people who liked these also liked, with their votes, by the id it goes with, and what each anime is like.
+ * AniList gives 25 at a time, strongest first, but takes a few times 25 in one question.
  */
-export async function fetchRecommendations(ids: number[], times25: number, signal?: AbortSignal): Promise<Map<number, Match[]>> {
+export async function fetchRecommendations(ids: number[], times25: number, signal?: AbortSignal): Promise<Map<number, Fans>> {
+  interface Described {
+    popularity: number | null;
+    genres: string[] | null;
+    tags: { name: string; rank: number }[] | null;
+  }
   interface Suggested {
     rating: number;
-    mediaRecommendation: (AniListMedia & { type: string; isAdult: boolean; status: string | null }) | null;
+    mediaRecommendation: (AniListMedia & Described & { type: string; isAdult: boolean; status: string | null }) | null;
   }
+  const describe = ({ popularity, genres, tags }: Described): About => ({
+    popularity: popularity ?? 0,
+    // Everyone agrees on a genre. How many agree on a tag is its rank, in percent.
+    traits: new Map([...(tags ?? []).map(({ name, rank }) => [name, rank / 100] as const), ...(genres ?? []).map((genre) => [genre, 1] as const)]),
+  });
   const pages = Array.from({ length: times25 }, (_, i) => i + 1);
-  const { Page } = await ask<{ Page: { media: ({ id: number } & Record<`page${number}`, { nodes: Suggested[] }>)[] } }>(
+  const { Page } = await ask<{ Page: { media: ({ id: number } & Described & Record<`page${number}`, { nodes: Suggested[] }>)[] } }>(
     `query ($ids: [Int]) {
-      Page(perPage: 25) {
+      Page(perPage: ${MOST_ASKED}) {
         media(id_in: $ids, type: ANIME) {
-          id
+          id popularity genres tags { name rank }
           ${pages.map((page) => `page${page}: recommendations(sort: [RATING_DESC], page: ${page}, perPage: 25) { ...suggested }`).join("\n          ")}
         }
       }
     }
     fragment suggested on RecommendationConnection {
-      nodes { rating mediaRecommendation { id type isAdult status title { english romaji } coverImage { large color } startDate { year } } }
+      nodes { rating mediaRecommendation { id type isAdult status popularity genres tags { name rank } title { english romaji } coverImage { large color } startDate { year } } }
     }`,
     { ids },
     signal,
@@ -540,9 +554,12 @@ export async function fetchRecommendations(ids: number[], times25: number, signa
   return new Map(
     Page.media.map((media) => [
       media.id,
-      pages.flatMap((page) => media[`page${page}`]?.nodes ?? []).flatMap(({ rating, mediaRecommendation: one }) =>
-        one && one.type === "ANIME" && !one.isAdult && !NOT_OUT.includes(one.status ?? "") ? [{ anime: toAnime(one), votes: rating }] : [],
-      ),
+      {
+        ...describe(media),
+        matches: pages.flatMap((page) => media[`page${page}`]?.nodes ?? []).flatMap(({ rating, mediaRecommendation: one }) =>
+          one && one.type === "ANIME" && !one.isAdult && !NOT_OUT.includes(one.status ?? "") ? [{ anime: toAnime(one), votes: rating, ...describe(one) }] : [],
+        ),
+      },
     ]),
   );
 }

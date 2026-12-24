@@ -83,7 +83,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
           </section>
         ))}
         {suggestions.map(({ id, because: show, anime, hasMore }) => (
-          <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW} onNearEnd={() => grow(id)}>
+          <Sideways key={id} title={show ? because(show, board.grades[show.name]) : "Your best matches"} className={ROW} onNearEnd={() => grow(id)}>
             {anime.map((one) => tile(one, isMarking))}
             {hasMore && <Blanks count={3} />}
           </Sideways>
