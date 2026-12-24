@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
-import { sayNext } from "../../lib/watching";
+import { sayNext, UP_NEXT } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { EpisodeCounter } from "./episode-counter";
@@ -76,7 +76,7 @@ export function WatchControl({ anime, total, lists, back, onSeen }: Props) {
         ) : (
           <div className="more">
             {!isLast && <button type="button" className="quiet" onClick={onSeen}>I finished it</button>}
-            <button type="button" className="quiet" onClick={() => setLast({ text: `${anime.title} is under Want to watch.`, undo: setStatus([anime], "wanted") })}>Stop watching</button>
+            <button type="button" className="quiet" onClick={() => setLast({ text: `${anime.title} moved to ${UP_NEXT}.`, undo: setStatus([anime], "wanted") })}>Stop watching</button>
             <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
           </div>
         )}
