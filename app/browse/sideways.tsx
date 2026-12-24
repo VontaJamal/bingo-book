@@ -35,7 +35,7 @@ interface Room {
 }
 
 /** Whether there's more of the row on either side. */
-function useRoom(row: RefObject<HTMLDivElement | null>, onNearEnd: (() => void) | undefined): Room {
+export function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => void): Room {
   const [room, setRoom] = useState<Room>({ before: false, after: false });
   const nearEnd = useRef(onNearEnd);
   useEffect(() => void (nearEnd.current = onNearEnd));
@@ -68,16 +68,20 @@ function useRoom(row: RefObject<HTMLDivElement | null>, onNearEnd: (() => void) 
   return room;
 }
 
-function Arrows({ row, room, title }: { row: RefObject<HTMLDivElement | null>; room: Room; title: string }) {
+export function Arrows({ row, room, title }: { row: RefObject<HTMLElement | null>; room: Room; title: string }) {
   /** Moves on by as many as fit, so nothing is skipped and the first one is never cut in half. */
   const go = (way: 1 | -1) => {
     const element = row.current;
-    const [first, second] = element?.children ?? [];
-    if (!element || !first || !second) return;
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    if (!element) return;
     const { paddingLeft, paddingRight } = getComputedStyle(element);
-    const fit = Math.max(1, Math.floor((element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / step));
-    element.scrollTo({ left: (Math.round(element.scrollLeft / step) + way * fit) * step, behavior: calm() ? "instant" : "smooth" });
+    const box = element.getBoundingClientRect();
+    const start = box.left + parseFloat(paddingLeft);
+    const end = box.right - parseFloat(paddingRight);
+    const all = [...element.children].map((child) => child.getBoundingClientRect());
+    const first = way > 0
+      ? all.find(({ left, right }) => left > start + 1 && right > end + 1)
+      : all.find(({ left }) => left >= start - (end - start) - 1);
+    if (first) element.scrollBy({ left: first.left - start, behavior: calm() ? "instant" : "smooth" });
   };
 
   if (!room.before && !room.after) return null;
