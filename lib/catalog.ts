@@ -377,19 +377,21 @@ export interface Coming {
   release: Release;
 }
 
-/** What isn't out yet, most popular first. */
-export async function fetchComing(page: number, signal?: AbortSignal): Promise<{ coming: Coming[]; hasMore: boolean }> {
+/** What isn't out yet in a category, most popular first. */
+export async function fetchComing(category: CategoryId, page: number, signal?: AbortSignal): Promise<{ coming: Coming[]; hasMore: boolean }> {
   type ComingMedia = AniListMedia & Pick<AiringMedia, "startDate" | "season" | "seasonYear">;
+  const filter = CATEGORIES.find(({ id }) => id === category)?.filter;
+  const without = NOT[category];
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: ComingMedia[] } }>(
-    `query ($page: Int) {
+    `query ($page: Int, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_not_in: [Int]) {
       Page(page: $page, perPage: ${PER_PAGE}) {
         pageInfo { hasNextPage }
-        media(type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC]) {
+        media(type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC], genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_not_in: $id_not_in) {
           id format title { english romaji } coverImage { large color } startDate { year month day } season seasonYear
         }
       }
     }`,
-    { page },
+    { page, ...filter, ...(without && { id_not_in: without }) },
     signal,
   );
   return {
