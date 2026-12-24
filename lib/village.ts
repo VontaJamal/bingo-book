@@ -1,15 +1,15 @@
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
 import { fromRow } from "./saved-data";
-import { collect, type Show } from "./shows";
+import { collect, mainOf, type Show } from "./shows";
 
 /** Someone in the Village. */
 export interface Person {
   name: string;
   handle: string;
   isMe: boolean;
-  four: (Pick<Show, "name" | "label" | "cover"> & {
-    /** The anime its cover opens. For a franchise, the one it's known by. */
+  four: (Pick<Show, "name" | "label" | "cover" | "isFranchise"> & {
+    /** The anime its cover opens. For a franchise, its first series. */
     anime: number | null;
   })[];
   graded: number;
@@ -61,7 +61,7 @@ export function fourOf(listed: Show[], start: Board, saved: { board: unknown; se
   const { shows, board } = collect(listed, start, { board: savedBoard, seen: (seen ?? []) as Anime[] });
   const byName = new Map(shows.map((show) => [show.name, show]));
   return {
-    four: board.four.flatMap((one) => byName.get(one) ?? []).map(({ name, label, cover, id, includes }) => ({ name, label, cover, anime: id ?? cover?.id ?? includes[0] ?? null })),
+    four: board.four.flatMap((one) => byName.get(one) ?? []).map((show) => ({ name: show.name, label: show.label, cover: show.cover, isFranchise: show.isFranchise, anime: mainOf(show) })),
     graded: Object.keys(board.grades).length + board.four.length,
   };
 }

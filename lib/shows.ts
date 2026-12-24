@@ -40,6 +40,9 @@ export const SHOWS: Show[] = list.anime.map((show) => {
   };
 });
 
+/** The anime that stands for a show. A whole franchise goes by its first series, because its cover can be from one of the films. */
+export const mainOf = ({ id, includes, cover }: Pick<Show, "id" | "includes" | "cover">): number | null => id ?? includes[0] ?? cover?.id ?? null;
+
 /** What an anime from the catalog is called on the board, where every name is used once. */
 export const nameOf = (id: number): string => `anime-${id}`;
 

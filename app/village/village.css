@@ -35,6 +35,9 @@
 .village article li { flex: 0 0 calc((100% + 3 * (var(--slant) - 6px)) / 4); margin-left: calc(6px - var(--slant)); }
 .village article li:first-child { margin-left: 0; }
 .village article .art { aspect-ratio: 5 / 8; transition: translate var(--snap); }
+/* On the cover of someone who has all of it up there, not only this one */
+.village article .art { position: relative; }
+.village article .whole { position: absolute; right: var(--slant); bottom: 0; left: 0; padding: 2px 0 4px; background: var(--line); color: var(--page); font-size: clamp(0.875rem, 4.4cqi, 1.125rem); font-weight: 700; line-height: 1.15; text-align: center; }
 .village article .art:focus-visible { --edge: #ffd84a; --rule: 6px; outline: none; }
 .village article > p:last-child { display: flex; gap: 4px 18px; margin-top: 10px; color: #c9c7c0; white-space: nowrap; }
 .village article > p:last-child span { overflow: hidden; color: var(--line); text-overflow: ellipsis; }
@@ -68,6 +71,9 @@
 @media (max-width: 720px) {
   .village main { padding-inline: 12px; }
   .village search { flex-basis: 100%; }
+  .village search p { min-height: 0; }
+  .village search p:empty { margin-top: 0; }
+  .village .you { margin-top: 4px; }
   .village .tops { margin-inline: -12px; padding-inline: 12px; gap: 2px; }
   .village .tops > div { width: 128px; }
   .village .tops .art { --slant: 14px; }

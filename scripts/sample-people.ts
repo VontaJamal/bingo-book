@@ -25,6 +25,13 @@ const popular = catalog.popular?.anime ?? [];
 /** Dragon Ball, Naruto, Yu Yu Hakusho, One Piece, Fullmetal Alchemist: Brotherhood, Cowboy Bebop, Hunter x Hunter, Bleach, Steins;Gate and Frieren. */
 const FAVORITES = [223, 20, 392, 21, 5114, 1, 11061, 269, 9253, 154587].filter((id) => byId.has(id));
 
+/** The favorites that are more than one show, with what the franchise is called and where data/shows.json has its parts. */
+const FRANCHISES: Record<number, [label: string, name: string]> = {
+  223: ["Dragon Ball", "Dragon Ball (franchise)"], 20: ["Naruto", "Naruto (franchise)"], 392: ["Yu Yu Hakusho", "Yu Yu Hakusho"], 21: ["ONE PIECE", "One Piece"],
+  5114: ["Fullmetal Alchemist", "Fullmetal Alchemist: Brotherhood"], 11061: ["Hunter x Hunter", "Hunter x Hunter"], 269: ["Bleach", "Bleach"],
+};
+const facts = JSON.parse(readFileSync("data/shows.json", "utf8")) as Record<string, { related: { id: number }[] } | undefined>;
+
 const client = new pg.Client({ connectionString: address });
 await client.connect();
 await client.query("BEGIN");
@@ -40,12 +47,18 @@ if (!process.argv.includes("--remove")) {
     const others = FAVORITES.filter((id, n) => !four.includes(id) && (n + i) % 4 > 0).map((id) => byId.get(id) as Anime);
     const picks = [...new Map([...four.map((id) => byId.get(id) as Anime), ...others, ...graded].map((one) => [one.id, one])).values()];
     const names = picks.map((one) => `anime-${one.id}`);
+    // About a third of the Mt. Rushmore spots stand for a whole franchise.
+    const whole = Object.fromEntries(four.flatMap((id, n) => {
+      const [label, name] = FRANCHISES[id] ?? [];
+      return label && name && (i + n) % 5 < 2 ? [[`anime-${id}`, { label, ids: [...new Set([id, ...(facts[name]?.related ?? []).map((part) => part.id)])], cover: null }]] : [];
+    }));
     // One of them has only started. Without a Mt. Rushmore, they shouldn't show up anywhere.
     const isNew = i === PEOPLE.length - 1;
     const board = isNew ? null : {
       four: names.slice(0, 4),
       grades: Object.fromEntries(names.slice(4).map((name, n) => [name, GRADES[(name.length + n * 5 + i) % GRADES.length]])),
       was: {},
+      whole,
     };
     const next = anime.filter((one) => !picks.includes(one)).slice(i * 6, i * 6 + 5);
     const watch = next.map((one, n) => ({ ...one, ...(n > 2 && i % 3 !== 2 && { episode: n + i }) }));
@@ -59,12 +72,19 @@ if (!process.argv.includes("--remove")) {
       [id, board && JSON.stringify(board), JSON.stringify(isNew ? [] : picks), JSON.stringify(isNew ? [] : watch), changed],
     );
     // What the site itself writes when someone who's in the Village saves. See lib/server/taste.ts.
+    const ranked = new Set(picks.map((one) => one.id));
     for (const [n, one] of (isNew ? [] : picks).entries()) {
-      const place = n < 4 ? 0 : SCALE.indexOf(board?.grades[`anime-${one.id}`] as Grade) + 1;
-      await client.query(
-        `INSERT INTO taste ("userId", anime, show, label, cover, "isMain", place) VALUES ($1, $2, $3, $4, $5, true, $6)`,
-        [id, one.id, `anime-${one.id}`, one.title, one.cover, place],
-      );
+      const name = `anime-${one.id}`;
+      const place = n < 4 ? 0 : SCALE.indexOf(board?.grades[name] as Grade) + 1;
+      // Everything in a franchise counts, except what they ranked by itself.
+      const parts = whole[name]?.ids.filter((part) => !ranked.has(part)) ?? [];
+      for (const part of parts) ranked.add(part);
+      for (const part of [one.id, ...parts]) {
+        await client.query(
+          `INSERT INTO taste ("userId", anime, show, label, cover, "isMain", place) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [id, part, name, whole[name]?.label ?? one.title, one.cover, part === one.id, place],
+        );
+      }
     }
     for (const name of names.slice(4, 7)) {
       await client.query(`INSERT INTO activity ("userId", kind, show, at) VALUES ($1, 'graded', $2, $3)`, [id, name, changed]);

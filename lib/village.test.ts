@@ -29,5 +29,6 @@ it("knows which anime each cover opens, also for a franchise", () => {
   const whole = { "anime-1": { label: "The Saga", ids: [1, 2], cover: null } };
   const { four } = fourOf([], EMPTY, { board: { four: ["anime-3", "anime-1"], whole }, seen: [anime(1), anime(3)] });
   expect(four.map((one) => one.anime)).toEqual([3, 1]);
-  expect(fourOf(SHOWS, START, { board: null, seen: [] }).four.every((one) => one.anime !== null)).toBe(true);
+  expect(four.map((one) => one.isFranchise)).toEqual([false, true]);
+  expect(fourOf(SHOWS, START, { board: null, seen: [] }).four.find(({ name }) => name === "Naruto (franchise)")?.anime).toBe(20);
 });

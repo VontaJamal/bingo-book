@@ -1,6 +1,6 @@
 import type { Board } from "./board";
 import { GRADES } from "./rankings";
-import type { Show } from "./shows";
+import { mainOf, type Show } from "./shows";
 
 /** One anime someone ranked. A whole franchise has one of these for every part. */
 export interface Ranked {
@@ -31,8 +31,8 @@ export function rankedOf(shows: Show[], board: Board): Ranked[] {
     const grade = board.grades[show.name];
     const place = board.four.includes(show.name) ? 0 : grade ? GRADES.indexOf(grade) + 1 : -1;
     if (place < 0) return [];
-    const main = show.id ?? show.cover?.id ?? show.includes[0];
-    const ids = [...new Set([...(main === undefined ? [] : [main]), ...(show.isFranchise ? show.includes : [])])];
+    const main = mainOf(show);
+    const ids = [...new Set([...(main === null ? [] : [main]), ...(show.isFranchise ? show.includes : [])])];
     return ids.map((anime) => ({ anime, show: show.name, label: show.label, cover: show.cover?.large ?? null, isMain: anime === main, place }));
   });
   const found = new Map<number, Ranked>();

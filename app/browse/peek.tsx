@@ -57,11 +57,13 @@ function idsAfter(link: Element): number[] {
 interface CardProps {
   id: string;
   anime: Anime;
+  /** What it stands for, instead of a year and a format. */
+  as: string | null;
   link: Element;
   onClose: () => void;
 }
 
-function Card({ id, anime, link, onClose }: CardProps) {
+function Card({ id, anime, as, link, onClose }: CardProps) {
   const card = useRef<HTMLDivElement>(null);
   const [blurb, setBlurb] = useState(() => blurbOf(anime.id));
   const [hasFailed, setHasFailed] = useState(false);
@@ -95,7 +97,7 @@ function Card({ id, anime, link, onClose }: CardProps) {
   }, [link]);
 
   const isLoading = blurb === undefined && !hasFailed;
-  const facts = [anime.year ?? blurb?.year, blurb?.format].filter(Boolean);
+  const facts = as ? [as] : [anime.year ?? blurb?.year, blurb?.format].filter(Boolean);
   const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
     // The pointer goes through it, to whatever is under it.
@@ -113,7 +115,7 @@ function Card({ id, anime, link, onClose }: CardProps) {
 }
 
 /** Pointing at a cover, or reaching it with the keyboard, shows its whole name and what it's about, until the pointer leaves. A finger opens the page. */
-export function usePeek(anime: Anime, isOn: boolean) {
+export function usePeek(anime: Anime, isOn: boolean, as: string | null = null) {
   const id = useId();
   const [link, setLink] = useState<Element | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -167,6 +169,6 @@ export function usePeek(anime: Anime, isOn: boolean) {
     trigger: trigger || {},
     cover: cover || {},
     close: closeThis.current,
-    card: link && isOn && <Card id={id} anime={anime} link={link} onClose={closeThis.current} />,
+    card: link && isOn && <Card id={id} anime={anime} as={as} link={link} onClose={closeThis.current} />,
   };
 }
