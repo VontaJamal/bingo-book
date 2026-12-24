@@ -31,6 +31,12 @@ describe("toSuggestions", () => {
     expect(ids(toSuggestions([1], found, none))).toEqual([[1, [50, 10, 11, 12, 13]]]);
   });
 
+  it("takes a longer title for more of the same, except after a single word", () => {
+    const titles = ["Demon Slayer: Kimetsu no Yaiba", "Demon Slayer: Kimetsu no Yaiba Swordsmith Village Arc", "JUJUTSU KAISEN 0", "JUJUTSU KAISEN", "Monster", "Monster Musume"];
+    const found = new Map([[1, titles.map((title, i) => match(i, 9 - i, title))]]);
+    expect(ids(toSuggestions([1], found, none))).toEqual([[1, [0, 2, 4, 5]]]);
+  });
+
   it("gives the row of a favorite with too little to the next one, along with what they share", () => {
     const found = new Map([[1, [match(60, 99), match(61, 5)]], ...[2, 3, 4, 5].map((id) => [id, own(id * 10)] as const), [6, own(70)]]);
     found.get(5)?.push(match(60, 2));

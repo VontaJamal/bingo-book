@@ -1,4 +1,4 @@
-import { type Anime, isLaterSeason, isPartOf } from "./catalog";
+import { type Anime, isLaterSeason, isPartOf, startsWith } from "./catalog";
 
 /** Enough for everything on Mt. Rushmore. */
 export const ROWS = 4;
@@ -17,7 +17,12 @@ export interface Row {
   anime: Anime[];
 }
 
-const continues = (anime: Anime, other: Anime) => isPartOf(anime, { label: other.title, related: [] });
+/**
+ * Whether it's more of the other one. Suggestions don't say what's a sequel, so a longer title counts too: "Demon Slayer:
+ * Kimetsu no Yaiba Swordsmith Village Arc". Not after a single word, or "Monster Musume" would go with "Monster".
+ */
+const continues = (anime: Anime, other: Anime) =>
+  isPartOf(anime, { label: other.title, related: [] }) || (/\p{L}\P{L}+\p{L}/u.test(other.title) && startsWith(anime.title, other.title));
 
 /** Strongest first, with one entry for each show: of "Sand Land" and "Sand Land: The Series", the one with more votes. */
 function strongestOf(matches: Match[]): Match[] {
