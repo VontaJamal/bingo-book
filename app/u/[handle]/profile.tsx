@@ -6,9 +6,12 @@ import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
 import type { Show } from "../../../lib/shows";
+import { UP_NEXT } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
 import { Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
+import { splitWanted } from "../../watch/split-wanted";
+import { useEpisodes } from "../../watch/use-episodes";
 
 const NEXT = 12;
 
@@ -25,6 +28,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const watching = watch.filter(({ isStarted }) => isStarted);
   const wanted = watch.filter(({ isStarted }) => !isStarted);
+  const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   return (
     <div className="manga me">
       <SiteNav />
@@ -50,10 +54,17 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           </section>
         )}
 
-        {wanted.length > 0 && (
+        {upNext.length > 0 && (
           <section aria-labelledby="next">
-            <h2 id="next">Up next</h2>
-            <Covers anime={wanted.slice(0, NEXT)} />
+            <h2 id="next">{UP_NEXT}</h2>
+            <Covers anime={upNext.slice(0, NEXT)} />
+          </section>
+        )}
+
+        {upcoming.length > 0 && (
+          <section aria-labelledby="upcoming">
+            <h2 id="upcoming">Upcoming</h2>
+            <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} />
           </section>
         )}
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export interface Undoable {
   text: string;
@@ -10,6 +10,8 @@ export interface Undoable {
   /** It was done from the keyboard, so the button is next in line. */
   isByKey?: boolean;
 }
+
+let said = 0;
 
 /** Says what just changed and offers the way back, long enough to notice a slip. */
 export function UndoBar({ last, onDone }: { last: Undoable | null; onDone: () => void }) {
@@ -22,11 +24,13 @@ export function UndoBar({ last, onDone }: { last: Undoable | null; onDone: () =>
     // `onDone` is new on every render, and shouldn't start the wait again.
   }, [last, isHeld]);
   useEffect(() => setIsHeld(false), [last]);
+  // The same words about another show come in again.
+  const turn = useMemo(() => ++said, [last]);
 
   return (
     <div className="undo" role="status">
       {last && (
-        <p key={last.text} onPointerEnter={() => setIsHeld(true)} onPointerLeave={() => setIsHeld(false)} onFocus={() => setIsHeld(true)} onBlur={() => setIsHeld(false)}>
+        <p key={turn} onPointerEnter={() => setIsHeld(true)} onPointerLeave={() => setIsHeld(false)} onFocus={() => setIsHeld(true)} onBlur={() => setIsHeld(false)}>
           <span>{last.text}</span>
           {last.link && <Link href={last.link.href} onClick={last.link.onClick}>{last.link.text}</Link>}
           {last.undo && <button type="button" autoFocus={last.isByKey} onClick={() => { last.undo?.(); onDone(); }}>Undo</button>}

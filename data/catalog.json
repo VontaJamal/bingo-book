@@ -3731,7 +3731,8 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx211496-zBucCHCPFFgy.png",
     "color": "#d61a35",
     "year": 2027,
-    "isSequel": false
+    "isSequel": false,
+    "starts": 20270403
    },
    {
     "id": 617,
@@ -3827,7 +3828,8 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx197620-COEsbB1otIdR.png",
     "color": "#e42893",
     "year": 2027,
-    "isSequel": false
+    "isSequel": false,
+    "starts": 20270106
    },
    {
     "id": 405,
@@ -8715,7 +8717,8 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx179068-wlmOf8c4HnXf.jpg",
     "color": "#e4865d",
     "year": null,
-    "isSequel": false
+    "isSequel": false,
+    "starts": 99991231
    },
    {
     "id": 567,
@@ -8739,7 +8742,8 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx213846-M5s9a58Vng7Q.png",
     "color": null,
     "year": null,
-    "isSequel": true
+    "isSequel": true,
+    "starts": 99991231
    },
    {
     "id": 895,

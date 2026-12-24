@@ -39,7 +39,7 @@ function useDetails(id: number) {
 /** The pages an anime can be opened from, besides a show's own. */
 const PLACES: Record<string, { href: string; label: string } | undefined> = {
   discover: { href: "/discover", label: "Discover" },
-  watch: { href: "/watch", label: "your watch list" },
+  watch: { href: "/watch", label: "watch list" },
 };
 
 /** The page's own shapes, so nothing moves when the rest arrives. That's also why its `main` is `data-late`. The cover and title are often known already. */
@@ -72,7 +72,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
   const collection = useCollection(listed, start);
-  const { shows, board, find, place, stand, setStatus } = collection;
+  const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
   const { bar, takeOut, takeDown } = useTakeOff(collection);
 
   // Asked along with the details, so the news is there when they are and doesn't push the page down.
@@ -122,10 +122,9 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       back={back}
       foot={grading && <RareActions {...grading} />}
     >
-      {grading ? (
-        <GradeControl {...grading} />
-      ) : (
-        <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} onSeen={() => setStatus([anime], "seen")} />
+      {grading && <GradeControl {...grading} />}
+      {(!grading || hasGrade(anime.id)) && (
+        <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>
     <UndoBar {...bar} />

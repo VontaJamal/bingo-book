@@ -13,6 +13,7 @@
 /* As tall as the cover, or taller when the choices need it. The room above them makes up the height, and --under is what lies below that room:
    46px a choice, the gaps and the bottom edge. With an aspect ratio, Safari makes a box this tall wider than its cover. */
 .choices { --under: 105px; }
+.choices[data-one] { --under: 54px; }
 .choices:has(> :nth-child(3)) { --under: 156px; }
 .choices :is(button, a) { display: flex; transform: skewX(-9deg); align-items: center; min-height: 46px; padding: 0 4cqi 2px 7cqi; background: var(--color-paper); color: var(--color-page-dark); font: 700 clamp(0.75rem, 20cqi - 3.6px, 1.25rem)/1 "Barlow Condensed", sans-serif; white-space: nowrap; cursor: pointer; animation: choice 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; transition: background-color 0.1s, color 0.1s; }
 .choices > :nth-child(2) { animation-delay: 0.03s; }
