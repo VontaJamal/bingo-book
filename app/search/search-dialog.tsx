@@ -22,6 +22,9 @@ const MINE = 5;
 /** A show of their own, or an anime they don't have. */
 type Found = { show: Show } | { anime: Anime };
 const keyOf = (one: Found) => ("show" in one ? one.show.name : one.anime.id);
+/** A show of their own as an anime from the catalog. A franchise on the list is many, so it isn't any of them. */
+const toAnime = ({ id, cover }: Show): Anime | null =>
+  id === null || !cover ? null : famous.get(id) ?? answered.get(id) ?? { id, title: cover.title, cover: cover.large, color: cover.color, year: null, isSequel: false };
 const titleOf = (one: Found) => ("show" in one ? one.show.label : one.anime.title);
 
 /** The best known shows, which come with the site. */
@@ -46,9 +49,9 @@ function useSavedShows(): boolean {
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  /** Where what they pick goes. */
+  /** Where what they pick goes. Shows they've graded can go there too. */
   to?: string;
-  /** Called with an anime they haven't seen, instead of opening its page. */
+  /** Called with the anime they pick, instead of opening its page. Without `to`, their own shows still open. */
   onPick?: (anime: Anime) => void;
 }
 
@@ -59,7 +62,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
   const [typed, setTyped] = useState("");
   const text = typed.trim();
   const asked = useDebounced(text, 300);
-  const { shows, board, find, hidden, isHidden, statusOf } = useCollection(SHOWS, START);
+  const { shows, board, find, ranked, episodeOf, hidden, isHidden, statusOf } = useCollection(SHOWS, START);
   const hasSaved = useSavedShows();
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
@@ -77,17 +80,19 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       const show = find(anime.id);
       return show ? { show } : { anime };
     };
+    // To add one, the shows they already have only come up by name.
+    if (!text && to) return [...answer, ...famous.values()].filter((one, i, all) => !isHidden(one) && !find(one.id) && !ranked(one.id) && episodeOf(one.id) === undefined && all.findIndex(({ id }) => id === one.id) === i).map(toFound).slice(0, MOST);
     if (!text) return answer.filter((one) => find(one.id) || !isHidden(one)).map(toFound).slice(0, MOST);
     const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
     // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
     const found = [
-      ...shows.filter(({ label }) => matches(label, text)).slice(0, MINE).map((show) => ({ show })),
+      ...shows.filter((show) => matches(show.label, text) && (!to || toAnime(show))).slice(0, MINE).map((show) => ({ show })),
       ...named(famous),
       ...(asked === text ? answer.map(toFound) : []),
       ...named(answered),
     ];
     return exactFirst([...new Map(found.map((one) => [keyOf(one), one])).values()], text, titleOf).slice(0, MOST);
-  }, [text, asked, answer, shows, board, hidden.length, hasSaved]);
+  }, [text, asked, answer, shows, board, hidden.length, to, isOpen, hasSaved]);
 
   const close = () => dialog.current?.close();
   /** Another page cuts this away along with the old one. Only a link within the page has to close it. */
@@ -142,7 +147,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             if ("anime" in one) {
               const { anime } = one;
               const href = `/anime?id=${anime.id}`;
-              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" && <span className="mark-none">Hidden</span> };
+              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" ? <span className="mark-none">Hidden</span> : to && episodeOf(anime.id) !== undefined && <span className="mark-none">On your list</span> };
               return (
                 <li key={anime.id}>
                   {onPick
@@ -153,10 +158,13 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             }
             const { show } = one;
             const mark = markOf(show);
+            const own = to && onPick ? toAnime(show) : null;
             const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
-                <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>
+                {own && onPick
+                  ? <button type="button" onClick={() => { onPick(own); close(); }}><Result {...about} label={own.title} line={own.year} /></button>
+                  : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
               </li>
             );
           })}

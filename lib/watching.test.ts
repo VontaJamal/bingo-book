@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySoonest, guessComing, type Release, sayNext, sayProgress, sayRelease, toEpisode } from "./watching";
+import { bySoonest, guessComing, type Release, sayListed, sayNext, sayProgress, sayRelease, toEpisode } from "./watching";
 
 const now = new Date(2026, 11, 21, 12);
 const airing = (episode: number, day: number) => ({ total: 12, next: { episode, at: new Date(2026, 11, day, 12) }, coming: null });
@@ -9,6 +9,14 @@ describe("toEpisode", () => {
   it.each([[5, 12, 5], [13, 12, 12], [-1, 12, 0], [Number.NaN, 12, 0], [1100, null, 1100], [123_456, null, 9999]])(
     "%s of %s is %s", (typed, total, episode) => expect(toEpisode(typed, total)).toBe(episode),
   );
+});
+
+describe("sayListed", () => {
+  it("only says added when it wasn't on the list", () => {
+    expect(sayListed("watching", false)).toBe("Added to your watch list");
+    expect(sayListed("wanted", false)).toBe("Added to your watch list");
+    expect(sayListed("watching", true)).toBe("Moved to Watching");
+  });
 });
 
 describe("sayProgress", () => {

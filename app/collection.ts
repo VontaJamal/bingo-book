@@ -33,11 +33,16 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   /** Whether an anime has a grade by itself. As a part of a franchise it can still be on a list. */
   const hasGrade = (id: number) => isRanked(byId.get(id)?.name ?? nameOf(id));
 
-  /** Moves anime without a grade to one of the lists, or with null off them. What it returns puts these back as they were, episodes and all. */
+  /**
+   * Moves anime to one of the lists, or with null off them. One with a grade keeps it, and can still be on the watch list,
+   * to see it again. What it returns puts these back as they were, episodes and all.
+   */
   const setStatus = (anime: Anime[], to: Status | null): (() => void) => {
     const free = anime.filter(({ id }) => !hasGrade(id));
-    save(moveTo({ seen, watch, hidden }, free, to));
-    return () => save(putBack(readSaved(), { seen, watch, hidden }, free.map(({ id }) => id)));
+    const graded = anime.filter(({ id }) => hasGrade(id));
+    const next = moveTo({ seen, watch, hidden }, free, to);
+    save({ ...next, watch: moveTo(next, graded, to).watch });
+    return () => save(putBack(readSaved(), { seen, watch, hidden }, anime.map(({ id }) => id)));
   };
 
   return {
@@ -49,6 +54,7 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     hasList,
     /** Seen, but without a grade yet. */
     ungraded: shows.filter(({ name }) => !isRanked(name)),
+    hasGrade,
     /** The show for a catalog anime, when they've seen it. */
     find: (id: number) => byId.get(id),
     /** The show on the board that covers a catalog anime, by itself or as part of a franchise. */

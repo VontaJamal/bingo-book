@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { nameOf } from "../../lib/shows";
 import type { Status } from "../../lib/status";
+import { sayListed } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { setUpFirst } from "../grade/up-first";
 import type { Undoable } from "../undo-bar";
@@ -10,8 +11,7 @@ import { FindTile, KnownTile } from "./tiles";
 
 const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
   if (to === "seen") return `${title} is marked as seen.`;
-  if (to === "watching") return `${title} is under Watching on your watch list.`;
-  if (to === "wanted") return `${title} is on your watch list.`;
+  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted");
   if (to === "hidden") return `${title} is hidden.`;
   if (from === "hidden") return `${title} isn’t hidden anymore.`;
   return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
