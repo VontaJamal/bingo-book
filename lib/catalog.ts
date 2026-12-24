@@ -5,6 +5,7 @@
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names";
+import { type Stream, type StreamLink, toStreams } from "./streaming";
 import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -372,7 +373,28 @@ export interface AnimeDetails {
   coverLarge: string;
   facts: ShowFacts;
   synopsis: string | null;
+  streams: Stream[] | null;
 }
+
+const ABOUT_FIELDS = "status description(asHtml: false) externalLinks { site url notes isDisabled }";
+
+interface AboutMedia {
+  status: string | null;
+  description: string | null;
+  externalLinks: StreamLink[] | null;
+}
+
+/** What changes too often to save with the site. */
+export interface About {
+  synopsis: string | null;
+  /** Where to watch it, or null when it isn't out yet. */
+  streams: Stream[] | null;
+}
+
+const toAbout = ({ status, description, externalLinks }: AboutMedia): About => ({
+  synopsis: toPlainText(description ?? "") || null,
+  streams: status === "NOT_YET_RELEASED" ? null : toStreams(externalLinks ?? []),
+});
 
 /** What `toFacts` reads. */
 export const FACTS_FIELDS = `
@@ -430,8 +452,8 @@ export const toFacts = (media: CatalogFacts, related = relationsOf(media)): Show
 });
 
 export async function fetchDetails(id: number, signal?: AbortSignal): Promise<AnimeDetails> {
-  const { Media } = await ask<{ Media: CatalogFacts & { description: string | null } }>(
-    `query ($id: Int) { Media(id: $id, type: ANIME, isAdult: false) { ${FACTS_FIELDS} description(asHtml: false) } }`,
+  const { Media } = await ask<{ Media: CatalogFacts & AboutMedia }>(
+    `query ($id: Int) { Media(id: $id, type: ANIME, isAdult: false) { ${FACTS_FIELDS} ${ABOUT_FIELDS} } }`,
     { id },
     signal,
   );
@@ -439,7 +461,7 @@ export async function fetchDetails(id: number, signal?: AbortSignal): Promise<An
     anime: toAnime(Media),
     coverLarge: Media.coverImage.extraLarge,
     facts: toFacts(Media),
-    synopsis: toPlainText(Media.description ?? "") || null,
+    ...toAbout(Media),
   };
 }
 
@@ -475,14 +497,14 @@ export async function fetchRecommendations(ids: number[], signal?: AbortSignal):
   );
 }
 
-/** What a show is about, in plain text, or null when the catalog doesn't say. */
-export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<string | null> {
-  const { Media } = await ask<{ Media: { description: string | null } }>(
-    "query ($id: Int) { Media(id: $id, type: ANIME) { description(asHtml: false) } }",
+/** What a show is about, in plain text, and where to watch it. */
+export async function fetchAbout(id: number, signal?: AbortSignal): Promise<About> {
+  const { Media } = await ask<{ Media: AboutMedia }>(
+    `query ($id: Int) { Media(id: $id, type: ANIME) { ${ABOUT_FIELDS} } }`,
     { id },
     signal,
   );
-  return toPlainText(Media.description ?? "") || null;
+  return toAbout(Media);
 }
 
 /** What a show is, in a few lines. */
