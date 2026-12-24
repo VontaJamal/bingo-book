@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchAbout, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchAbout, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, NOT, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -256,9 +256,15 @@ describe("fetchRecommendations", () => {
 it("knows when what isn't out yet will be, without a format too", async () => {
   const dates = (year: number | null, month: number | null) => ({ startDate: { year, month, day: null }, season: null, seasonYear: null });
   stubFetch(answer([{ ...media(1, "Kagurabachi"), format: "TV", ...dates(2027, 4) }, { ...media(2, "Evangelion"), format: null, ...dates(null, null) }, { ...media(3, "A song"), format: "MUSIC", ...dates(2027, 1) }], true));
-  const { coming, hasMore } = await fetchComing(1);
+  const { coming, hasMore } = await fetchComing("popular", 1);
   expect(coming.map(({ anime, release }) => [anime.title, release.year, release.month])).toEqual([["Kagurabachi", 2027, 4], ["Evangelion", null, null]]);
   expect(hasMore).toBe(true);
+});
+
+it("asks for what's coming in a category the way it asks for the rest of it", async () => {
+  const fetch = stubFetch(answer([]));
+  await fetchComing("isekai", 2);
+  expect(JSON.parse(String(fetch.mock.calls[0]?.[1].body)).variables).toEqual({ page: 2, tag_in: ["Isekai"], minimumTagRank: 69, id_not_in: NOT.isekai });
 });
 
 it("keeps animation studios with two covers and nothing for adults", async () => {
