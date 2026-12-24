@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bySoonest, guessComing, type Release, sayListed, sayNext, sayProgress, sayRelease, toEpisode } from "./watching";
+import { bySoonest, guessComing, isComing, type Release, sayListed, sayNext, sayProgress, sayRelease, toEpisode } from "./watching";
 
 const now = new Date(2026, 11, 21, 12);
 const airing = (episode: number, day: number) => ({ total: 12, next: { episode, at: new Date(2026, 11, day, 12) }, coming: null });
@@ -16,6 +16,21 @@ describe("sayListed", () => {
     expect(sayListed("watching", false)).toBe("Added to your watch list");
     expect(sayListed("wanted", false)).toBe("Added to your watch list");
     expect(sayListed("watching", true)).toBe("Moved to Watching");
+  });
+});
+
+describe("isComing", () => {
+  const anime = { id: 1, title: "", cover: "", color: null, isSequel: false };
+  it("goes by the day it starts", () => {
+    expect(isComing({ ...anime, year: 2027, starts: 20270403 }, now)).toBe(true);
+    expect(isComing({ ...anime, year: 2027, starts: 20270403 }, new Date(2027, 3, 2))).toBe(true);
+    expect(isComing({ ...anime, year: 2027, starts: 20270403 }, new Date(2027, 3, 3))).toBe(false);
+  });
+  it("goes by the year when that's all there is", () => {
+    expect(isComing({ ...anime, year: 2026 }, now)).toBe(false);
+    expect(isComing({ ...anime, year: 2027 }, now)).toBe(true);
+    expect(isComing({ ...anime, year: null }, now)).toBe(false);
+    expect(isComing({ ...anime, year: null, starts: 99991231 }, now)).toBe(true);
   });
 });
 

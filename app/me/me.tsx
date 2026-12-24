@@ -13,6 +13,8 @@ import { Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { PrivateSwitch } from "../profile/private-switch";
 import { SiteNav } from "../site-nav";
 import { STUCK, useSignOut } from "../use-sign-out";
+import { splitWanted } from "../watch/split-wanted";
+import { useEpisodes } from "../watch/use-episodes";
 import { type Connection, Connections } from "./connect";
 
 const NEXT = 6;
@@ -80,6 +82,7 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export function Me({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Props) {
   const { shows, board, watchList, watching, wanted } = useCollection(listed, start);
+  const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   const { status, email, isBehind, profile: profileNow } = useAccount();
   // The page comes with it, so the name is there before the account is.
   const profile = profileNow ?? savedProfile;
@@ -114,15 +117,23 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
 
         <section aria-labelledby="next">
           <h2 id="next">{UP_NEXT}</h2>
-          {wanted.length === 0 ? (
+          {upNext.length === 0 ? (
             <p>Nothing lined up yet. <Link href="/discover">Find something on Discover</Link></p>
           ) : (
             <>
-              <Covers anime={wanted.slice(0, NEXT)} isMine />
-              {wanted.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+              <Covers anime={upNext.slice(0, NEXT)} isMine />
+              {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
             </>
           )}
         </section>
+
+        {upcoming.length > 0 && (
+          <section aria-labelledby="upcoming">
+            <h2 id="upcoming">Upcoming</h2>
+            <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} isMine />
+            {upcoming.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+          </section>
+        )}
 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>

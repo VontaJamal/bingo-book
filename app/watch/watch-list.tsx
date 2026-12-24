@@ -6,7 +6,7 @@ import { lazy, Suspense, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { bySoonest, guessComing, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
+import { isComing, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
@@ -14,6 +14,7 @@ import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { splitWanted } from "./split-wanted";
 import { useEpisodes } from "./use-episodes";
 
 const SearchDialog = lazy(async () => ({ default: (await import("../search/search-dialog")).SearchDialog }));
@@ -28,12 +29,7 @@ const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const { watching, wanted, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
   const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
-  const waiting = wanted.map((anime) => {
-    const known = episodesOf(anime.id);
-    return { anime, coming: known ? known.coming : guessComing(anime) };
-  });
-  const out = waiting.filter(({ coming }) => !coming).map(({ anime }) => anime);
-  const upcoming = waiting.flatMap(({ anime, coming }) => (coming ? [{ anime, coming }] : [])).sort((a, b) => bySoonest(a.coming, b.coming));
+  const { upNext, upcoming } = splitWanted(wanted, episodesOf);
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const router = useRouter();
@@ -44,7 +40,9 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
     setStatus([anime], "seen");
     router.push(pageOf(anime)); // its page asks for the grade
   };
-  const add = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
+  const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
+  /** One that isn't out yet can only wait. */
+  const add = (anime: Anime) => (isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
   const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
 
   return (
@@ -69,20 +67,20 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
 
         <section aria-labelledby="wanted" className="mt-12">
           <h2 id="wanted" className={HEADING}>{UP_NEXT}</h2>
-          {out.length === 0 ? (
+          {upNext.length === 0 ? (
             <div className="mt-3 text-xl font-semibold">
               <p>Nothing lined up yet. What’s your next obsession?</p>
               <Link href="/discover" className={`${LIGHT} mt-4 inline-flex items-center`}>Find something on Discover</Link>
             </div>
           ) : (
             <div className={`${GRID} mt-5`}>
-              {out.map((anime) => (
+              {upNext.map((anime) => (
                 <FindTile key={anime.id} anime={anime} from="watch">
                   <span className="flex flex-wrap gap-x-4">
                     <button
                       type="button"
                       className={SMALL}
-                      onClick={() => add(anime)}
+                      onClick={() => begin(anime)}
                     >
                       Start watching
                     </button>

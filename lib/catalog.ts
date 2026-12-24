@@ -5,7 +5,7 @@
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names";
-import type { Episodes, Release } from "./watching";
+import { dayOf, type Episodes, type Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
 const PER_PAGE = 50; // AniList's maximum
@@ -17,6 +17,8 @@ export interface Anime {
   /** Average colour of the cover, shown while the picture loads. */
   color: string | null;
   year: number | null;
+  /** The day it comes out, as a number like 20270403. Only for one that wasn't out when the catalog answered. */
+  starts?: number;
   /** AniList knows an anime that comes before this one. */
   isSequel: boolean;
   /** The categories it's in. Only known for a studio's anime. */
@@ -100,10 +102,10 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in:
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
     media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status) {
-      id format
+      id format status
       title { english romaji }
       coverImage { large color }
-      startDate { year }
+      startDate { year month day }
       relations { edges { relationType(version: 2) node { type } } }
     }
   }
@@ -119,7 +121,7 @@ const STUDIO_QUERY = `query ($id: Int, $page: Int) {
         tags { name rank }
         title { english romaji }
         coverImage { large color }
-        startDate { year }
+        startDate { year month day }
         relations { edges { relationType(version: 2) node { type } } }
       }
     }
@@ -130,9 +132,10 @@ interface AniListMedia {
   id: number;
   /** Null for something announced so early that nobody knows if it's a series or a film. */
   format?: string | null;
+  status?: string | null;
   title: { english: string | null; romaji: string | null };
   coverImage: { large: string; color: string | null };
-  startDate: { year: number | null };
+  startDate: { year: number | null; month?: number | null; day?: number | null };
   relations?: { edges: { relationType: string; node: { type: string } }[] };
 }
 
@@ -222,6 +225,9 @@ export function toVariables(query: Exclude<Query, { studio: string }>, page: num
 export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
   decodeHTML(title.english ?? title.romaji ?? "Untitled");
 
+/** The day a show comes out, as a number like 20270403. Without a day or a month it's the last one it could be, because the rest isn't settled. */
+const toStart = ({ year, month, day }: AniListMedia["startDate"]): number => (year ?? 9999) * 10_000 + (month ?? 12) * 100 + (day ?? 31);
+
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
   title: toTitle(media),
@@ -229,6 +235,7 @@ const toAnime = (media: AniListMedia): Anime => ({
   color: media.coverImage.color,
   year: media.startDate.year,
   isSequel: (media.relations?.edges ?? []).some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
+  ...(media.status === "NOT_YET_RELEASED" && { starts: toStart(media.startDate) }),
 });
 
 export async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
@@ -376,7 +383,7 @@ export interface AnimeDetails {
 
 /** What `toFacts` reads. */
 export const FACTS_FIELDS = `
-  id type format title { english romaji } startDate { year } coverImage { large extraLarge color }
+  id type format status title { english romaji } startDate { year month day } coverImage { large extraLarge color }
   episodes genres bannerImage
   studios(isMain: true) { nodes { name } }
   relations { edges { relationType(version: 2) node { id type format title { english romaji } startDate { year } coverImage { large } } } }`;
@@ -457,7 +464,7 @@ export async function fetchRecommendations(ids: number[], signal?: AbortSignal):
         media(id_in: $ids, type: ANIME) {
           id
           recommendations(sort: [RATING_DESC], perPage: 20) {
-            nodes { mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
+            nodes { mediaRecommendation { id type isAdult status title { english romaji } coverImage { large color } startDate { year month day } } }
           }
         }
       }

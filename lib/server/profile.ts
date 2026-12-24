@@ -52,8 +52,8 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
     board: inPublic,
     // Field by field, so nothing that's added for its owner ends up in public.
     watch: saved.watch.map((one) => {
-      const { id, title, cover, color, year, isSequel } = one;
-      return { id, title, cover, color, year, isSequel, isStarted: isWatching(one) };
+      const { id, title, cover, color, year, starts, isSequel } = one;
+      return { id, title, cover, color, year, ...(starts && { starts }), isSequel, isStarted: isWatching(one) };
     }).reverse(),
     lately: await latelyOf(user.id),
   };

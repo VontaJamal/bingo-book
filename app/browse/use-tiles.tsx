@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { nameOf } from "../../lib/shows";
 import type { Status } from "../../lib/status";
-import { sayListed } from "../../lib/watching";
+import { isComing, sayListed } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { setUpFirst } from "../grade/up-first";
 import type { Undoable } from "../undo-bar";
@@ -43,9 +43,9 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
     else change([anime], null);
   };
 
-  /** Marks all that aren't on a list yet. Someone who's still watching a show hasn't seen it. */
+  /** Marks all that aren't on a list yet. Someone who's still watching a show hasn't seen it, and nobody has seen one that isn't out. */
   const markAll = (anime: Anime[]) => {
-    const free = anime.filter(({ id }) => !statusOf(id));
+    const free = anime.filter((one) => !statusOf(one.id) && !isComing(one));
     setLast({ text: `${free.length === 1 ? "1 show is" : `${free.length} shows are`} marked as seen.`, undo: change(free, "seen") });
   };
 
