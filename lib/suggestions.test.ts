@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Match, toSuggestions } from "./suggestions";
+import { type Match, toMore, toSuggestions } from "./suggestions";
 
 const match = (id: number, votes: number, title = `Show number ${id}a`): Match => ({
   anime: { id, title, isSequel: false, cover: "", color: null, year: null },
@@ -41,5 +41,19 @@ describe("toSuggestions", () => {
 
   it("has no rows without an answer", () => {
     expect(toSuggestions([1, 2], new Map(), none)).toEqual([]);
+  });
+});
+
+describe("toMore", () => {
+  const more = (matches: Match[][], shown: Match[] = [], isKnown = (_: { id: number }) => false) =>
+    toMore(new Map(matches.map((one, i) => [i, one])), shown.map(({ anime }) => anime), isKnown).map(({ id }) => id);
+
+  it("adds up the votes of everything it goes with", () => {
+    expect(more([[match(1, 50), match(2, 30)], [match(2, 30), match(3, 5)]])).toEqual([2, 1, 3]);
+  });
+
+  it("leaves out what's in the rows, in any version, and what they know", () => {
+    const shown = [match(1, 0), match(9, 0, "Sand Land")];
+    expect(more([[match(1, 9), match(2, 8), match(3, 7, "Sand Land: The Series"), match(4, 6), match(5, -1)]], shown, ({ id }) => id === 2)).toEqual([4]);
   });
 });

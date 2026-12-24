@@ -14,6 +14,7 @@ import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { UndoBar } from "../undo-bar";
+import { ComingSoon } from "./coming-soon";
 import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
 import { useSuggestions } from "./use-suggestions";
@@ -44,7 +45,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
   const [isMarking, setIsMarking] = useState(startsMarking);
 
   const isKnown = ({ id }: Anime) => !changed.has(id) && !!(ranked(id) ?? find(id));
-  const { rows: suggestions, coming } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
+  const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
@@ -84,10 +85,14 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
               <div className={ROW}><Blanks count={16} /></div>
             </section>
           ))}
-          {suggestions.map(({ because: show, anime }) => (
-            <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW}>{anime.map((one) => tile(one, isMarking))}</Sideways>
+          {suggestions.map(({ id, because: show, anime, hasMore }) => (
+            <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW} onNearEnd={() => grow(id)}>
+              {anime.map((one) => tile(one, isMarking))}
+              {hasMore && <Blanks count={3} />}
+            </Sideways>
           ))}
           <Studios rankedShows={rankedShows} />
+          <ComingSoon className={ROW} isKnown={isKnown} tile={(anime, when) => tile(anime, isMarking, when)} />
         </>
       )}
     </Browser>

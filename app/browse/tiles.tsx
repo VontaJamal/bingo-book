@@ -60,9 +60,9 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
   const isSeen = status === "seen";
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="group flex flex-col">
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="flex flex-col">
         <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={TITLE}>{anime.title}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
       {onMark ? (
@@ -94,7 +94,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
   const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={href} onClick={() => remember(anime)} className="group flex flex-col">
+      <Link href={href} onClick={() => remember(anime)} className="flex flex-col">
         <Cover anime={anime}>
           <span
             className={`absolute top-0 right-0 py-0.5 pr-2.5 pl-4 font-poster [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)] ${grade && grade !== "four" ? "text-4xl leading-tight" : "text-sm whitespace-nowrap uppercase sm:text-lg"}`}
@@ -103,7 +103,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
             {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : "Seen"}
           </span>
         </Cover>
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={TITLE}>{anime.title}</span>
         {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
     </div>

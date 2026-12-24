@@ -2,7 +2,6 @@ import { type Anime, isLaterSeason, isPartOf } from "./catalog";
 
 /** Enough for everything on Mt. Rushmore. */
 export const ROWS = 4;
-const PER_ROW = 30;
 const WORTH_A_ROW = 4;
 
 /** An anime that people suggest to fans of another one. */
@@ -49,11 +48,25 @@ export function toSuggestions(favorites: number[], found: ReadonlyMap<number, Ma
       id,
       anime: (fresh.get(id) ?? [])
         .filter(({ anime }) => strongest.get(anime.id)?.row === id)
-        .slice(0, PER_ROW)
         .map(({ anime }) => anime),
     }));
     const thin = rows.find(({ anime }) => anime.length < WORTH_A_ROW);
     if (!thin) return rows;
     left = left.filter((id) => id !== thin.id);
   }
+}
+
+/**
+ * What goes on the end of a row, from what people suggest to fans of the shows that are in it already. One that goes
+ * with more of those counts for more. `shown` is everything in the rows, so nothing is there twice.
+ */
+export function toMore(found: ReadonlyMap<number, Match[]>, shown: Anime[], isKnown: (anime: Anime) => boolean): Anime[] {
+  const taken = new Set(shown.map(({ id }) => id));
+  const total = new Map<number, Match>();
+  for (const { anime, votes } of [...found.values()].flat()) {
+    if (votes > 0 && !taken.has(anime.id)) total.set(anime.id, { anime, votes: votes + (total.get(anime.id)?.votes ?? 0) });
+  }
+  return strongestOf([...total.values()].filter(({ anime }) => !isKnown(anime)))
+    .map(({ anime }) => anime)
+    .filter((anime) => !shown.some((one) => continues(anime, one) || continues(one, anime)));
 }

@@ -49,7 +49,7 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
     setLast({ text: `${free.length === 1 ? "1 show is" : `${free.length} shows are`} marked as seen.`, undo: change(free, "seen") });
   };
 
-  const tile = (anime: Anime, isMarking = false) => {
+  const tile = (anime: Anime, isMarking = false, when?: string) => {
     const show = ranked(anime.id);
     if (show) return <KnownTile key={anime.id} anime={anime} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
     return (
@@ -58,6 +58,7 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
         anime={anime}
         from={from}
         hasPeek
+        when={when}
         status={statusOf(anime.id)}
         onChoose={(to) => choose(anime, to)}
         {...(isMarking && { onMark: () => toggle(anime) })}
