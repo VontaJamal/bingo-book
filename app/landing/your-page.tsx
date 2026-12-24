@@ -17,7 +17,7 @@ interface Props extends Picks {
   popular: Anime[];
 }
 
-/** A small copy of someone's own page, filled with what they just did. Before that it's an example. */
+/** A small copy of someone's own page, filled with what they just did. Before that it’s a made-up one to argue with. */
 export function YourPage({ popular, four, graded }: Props) {
   const isExample = four.length === 0 && graded.length === 0;
   const top = isExample ? popular.slice(0, 4) : four;
@@ -28,7 +28,7 @@ export function YourPage({ popular, four, graded }: Props) {
 
   return (
     <figure className="card">
-      <figcaption>{isExample ? "An example" : "Yours so far"}</figcaption>
+      <figcaption>{isExample ? "Fight me on this" : "Yours so far"}</figcaption>
       <ol className="top" aria-label="Mt. Rushmore">
         {SPOTS.map((spot) => {
           const anime = top[spot];
