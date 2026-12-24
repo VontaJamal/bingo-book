@@ -77,16 +77,16 @@ describe("toVariables", () => {
   });
 });
 
-describe("Final Form and Aura", () => {
+describe("transforming and energy", () => {
   const kinds = (id: number) => kindsOf({ id, genres: [], tags: [], startDate: { year: 2013 } });
 
-  it("puts Dragon Ball Z in both, and Attack on Titan only in Final Form", () => {
-    expect(kinds(813)).toEqual(expect.arrayContaining(["final-form", "aura"]));
-    expect(kinds(16498)).toEqual(["final-form"]);
+  it("puts Dragon Ball Z in both, and Attack on Titan only in the first", () => {
+    expect(kinds(813)).toEqual(expect.arrayContaining(["transforms", "energy"]));
+    expect(kinds(16498)).toEqual(["transforms"]);
   });
 
   it("starts with Dragon Ball Z, next to Dragon Ball", () => {
-    const loaded = addPage([], [show(269, "Bleach"), show(223, "Dragon Ball"), show(813, "Dragon Ball Z", true)], { category: "aura" });
+    const loaded = addPage([], [show(269, "Bleach"), show(223, "Dragon Ball"), show(813, "Dragon Ball Z", true)], { category: "energy" });
     expect(loaded.map(({ id }) => id)).toEqual([813, 269, 223]);
   });
 });

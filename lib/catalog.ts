@@ -5,7 +5,7 @@
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names.ts";
-import { AURA, FINAL_FORM } from "./main-character.ts";
+import { ENERGY, TRANSFORMS } from "./main-character.ts";
 import { ROW_RANK, ROWS } from "./rows.ts";
 import type { Match } from "./suggestions";
 import type { Episodes, Release } from "./watching";
@@ -62,8 +62,8 @@ const idsOf = (picked: Record<number, string>) => Object.keys(picked).map(Number
 
 export const CATEGORIES = [
   { id: "popular", name: "Popular", filter: {} },
-  { id: "final-form", name: "Final Form", filter: { id_in: idsOf(FINAL_FORM) } },
-  { id: "aura", name: "Aura", filter: { id_in: idsOf(AURA) } },
+  { id: "transforms", name: "Transformations", filter: { id_in: idsOf(TRANSFORMS) } },
+  { id: "energy", name: "Ki, Chakra & Nen", filter: { id_in: idsOf(ENERGY) } },
   { id: "shonen", name: "Shonen", filter: { tag_in: ["Shounen"] } },
   { id: "action", name: "Action", filter: { genre_in: ["Action"] } },
   { id: "fantasy", name: "Fantasy", filter: { genre_in: ["Fantasy"] } },
@@ -91,8 +91,8 @@ export const ALSO: Partial<Record<string, number[]>> = {
 /** What leads a category and its rows. Everything else is most popular first. */
 const FIRST: Partial<Record<string, number>> = {
   // Dragon Ball Z, the pioneer of both
-  "final-form": 813,
-  aura: 813,
+  transforms: 813,
+  energy: 813,
   // Mobile Fighter G Gundam
   mecha: 96,
 };
@@ -233,7 +233,7 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   if ("category" in query) {
     const first = FIRST[query.category];
     all.sort((a, b) => Number(b.id === first) - Number(a.id === first));
-    const isPicked = query.category === "final-form" || query.category === "aura";
+    const isPicked = query.category === "transforms" || query.category === "energy";
     if (isPicked || rowOf(query)?.hasAll || NEW_CATEGORIES.some(({ id }) => id === query.category)) return all;
   }
   return all.filter(

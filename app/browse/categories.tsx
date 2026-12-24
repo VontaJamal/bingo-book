@@ -11,13 +11,13 @@ export const DARK = `${BUTTON} bg-paper text-page-dark`;
 export type Tab = CategoryId | "all";
 
 const GROUPS: { name: string; ids: readonly CategoryId[] }[] = [
-  { name: "Main character", ids: ["final-form", "aura"] },
+  { name: "Main character", ids: ["transforms", "energy"] },
   { name: "Genres", ids: ["shonen", "action", "fantasy", "isekai", "mecha", "swords", "mind-games", "sci-fi", "horror", "sports", "romance", "slice-of-life", "comedy"] },
   { name: "More", ids: ["airing", "popular", "classics"] },
 ];
 
 /** Next to the button where there's room. */
-const QUICK: readonly CategoryId[] = ["airing", "final-form", "aura", "shonen", "isekai", "mecha"];
+const QUICK: readonly CategoryId[] = ["airing", "transforms", "energy", "shonen", "isekai", "mecha"];
 
 interface Props {
   categories: readonly { id: CategoryId; name: string }[];

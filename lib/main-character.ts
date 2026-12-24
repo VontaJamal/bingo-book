@@ -1,11 +1,11 @@
 /**
  * Two categories about the main character. They're picked by hand, one entry for each series or its best-known parts,
  * because AniList's tags miss most of them: Bleach isn't tagged with transforming, and Naruto isn't tagged with energy.
- * An upcoming one moves out of "Coming soon" by itself. `npm run catalog -- final-form aura` saves them with the site.
+ * An upcoming one moves out of "Coming soon" by itself. `npm run catalog -- transforms energy` saves them with the site.
  */
 
 /** The main character transforms. Any transformation counts. */
-export const FINAL_FORM: Record<number, string> = {
+export const TRANSFORMS: Record<number, string> = {
   813: "Dragon Ball Z", 223: "Dragon Ball", 225: "Dragon Ball GT", 21175: "Dragon Ball Super", 170083: "Dragon Ball DAIMA",
   269: "Bleach", 116674: "Bleach: Thousand-Year Blood War", 20: "Naruto", 1735: "Naruto: Shippuden", 97938: "Boruto",
   16498: "Attack on Titan", 21: "One Piece", 101922: "Demon Slayer", 113415: "Jujutsu Kaisen", 11061: "Hunter x Hunter",
@@ -33,7 +33,7 @@ export const FINAL_FORM: Record<number, string> = {
 };
 
 /** The main character fights with energy: ki, chakra, nen, haki, cursed energy and the like. Attack on Titan doesn't. */
-export const AURA: Record<number, string> = {
+export const ENERGY: Record<number, string> = {
   813: "Dragon Ball Z", 223: "Dragon Ball", 225: "Dragon Ball GT", 21175: "Dragon Ball Super", 170083: "Dragon Ball DAIMA",
   269: "Bleach", 116674: "Bleach: Thousand-Year Blood War", 20: "Naruto", 1735: "Naruto: Shippuden", 97938: "Boruto",
   21: "One Piece", 113415: "Jujutsu Kaisen", 131573: "Jujutsu Kaisen 0", 11061: "Hunter x Hunter", 136: "Hunter x Hunter (1999)",
