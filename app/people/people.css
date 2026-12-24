@@ -10,6 +10,7 @@
 .people section > p { margin-top: 6px; color: #c9c7c0; }
 .people section > p:empty { display: none; }
 .people :is(section > p, .ask) a:not(.go), .people .all { color: var(--line); text-decoration: underline; text-underline-offset: 5px; }
+.people .rule { margin-top: 12px; color: #c9c7c0; }
 .people .all { display: inline-flex; align-items: center; min-height: 48px; }
 
 /* It keeps its room until it's known who's looking, so the cards don't move. */
@@ -22,24 +23,25 @@
 .people article { position: relative; isolation: isolate; container-type: inline-size; }
 .people article :is(h2, h3) { display: flex; align-items: baseline; gap: 12px; font: 400 2rem/1.15 Anton, Impact, sans-serif; text-transform: uppercase; }
 .people article :is(h2, h3) a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The whole card opens the profile, through the one link in it. */
+/* The name and the words under the covers open the profile. Each cover opens its anime. */
 .people article :is(h2, h3) a::after { position: absolute; z-index: 1; inset: 0; content: ""; }
 .people article :is(h2, h3) a:focus-visible { outline: none; }
-.people article:has(a:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 8px; }
+.people article:has(:is(h2, h3) a:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 8px; }
+.people article .place { align-self: center; font-size: 1.5rem; }
+.people article .place[data-four] { font-size: 1rem; }
 .people .me-mark { flex: none; padding: 1px 10px 3px; background: var(--line); color: var(--page); font: 700 1.125rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
-.people article ul { --slant: 7cqi; --rule: 3px; display: flex; margin-top: 8px; transition: translate var(--snap); }
+.people article ul { --slant: 7cqi; --rule: 3px; position: relative; z-index: 2; display: flex; margin-top: 8px; }
 .people article li { flex: 0 0 calc((100% + 3 * (var(--slant) - 6px)) / 4); margin-left: calc(6px - var(--slant)); }
 .people article li:first-child { margin-left: 0; }
-.people article .art { aspect-ratio: 5 / 8; }
-.people .no-four { display: grid; margin-top: 8px; aspect-ratio: 2.3; place-items: center; border: 3px solid #55555c; color: #b3b1aa; }
+.people article .art { aspect-ratio: 5 / 8; transition: translate var(--snap); }
+.people article .art:focus-visible { --edge: #ffd84a; --rule: 6px; outline: none; }
 .people article > p:last-child { display: flex; gap: 4px 18px; margin-top: 10px; color: #c9c7c0; white-space: nowrap; }
 .people article > p:last-child span { overflow: hidden; color: var(--line); text-overflow: ellipsis; }
 @media (hover: hover) {
-  .people article:hover ul { translate: 0 -5px; }
-  .people article:hover .art { --edge: #e8160c; }
-  .people article:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .people article a.art:hover { --edge: #e8160c; translate: 0 -5px; }
+  .people article :is(h2, h3) a:hover { color: #ff4a3d; }
 }
-@media (prefers-reduced-motion: reduce) { .people article ul { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .people article .art { transition: none; } }
 
 .people article .why { margin-top: 10px; font-weight: 700; line-height: 1.2; text-wrap: pretty; }
 .people article .why + p { margin-top: 2px !important; }
@@ -51,13 +53,12 @@
 .people .waiting { min-height: 340px; }
 
 .people .tops { display: flex; gap: 10px; margin: 16px -20px 0; padding: 6px 20px 12px; overflow-x: auto; }
-.people .tops > a { flex: none; width: 164px; }
+.people .tops > div { flex: none; width: 164px; }
 .people .tops .art { --slant: 20px; aspect-ratio: 2 / 3; transition: translate var(--snap); }
-.people .tops .name { display: block; margin-top: 8px; padding-right: 20px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.people .tops a .name { display: block; margin-top: 8px; padding-right: 20px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .people .tops .count { display: block; color: #c9c7c0; font-size: 1.125rem; }
 @media (hover: hover) {
   .people .tops a:hover .art { --edge: #e8160c; translate: 0 -5px; }
-  .people .tops a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .people .tops .art { transition: none; } }
 
@@ -67,7 +68,7 @@
   .people main { padding-inline: 12px; }
   .people search { flex-basis: 100%; }
   .people .tops { margin-inline: -12px; padding-inline: 12px; gap: 2px; }
-  .people .tops > a { width: 128px; }
+  .people .tops > div { width: 128px; }
   .people .tops .art { --slant: 14px; }
-  .people .tops .name { padding-right: 12px; font-size: 1.1875rem; }
+  .people .tops a .name { padding-right: 12px; font-size: 1.1875rem; }
 }

@@ -60,7 +60,7 @@ The pages:
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, who else has it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
-- `/people`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows on the most Mt. Rushmores, which lead to the people who have them, and a search by name. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
+- `/people`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a search by name. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
@@ -89,7 +89,7 @@ To look at the People page before there are real people, `npm run people:sample`
 
 To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
 
-What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when. The `taste` table has the rankings of everyone on the People page, by catalog id, to match people and find who has a show. `lib/alike.ts` decides who's alike and why. Taking yourself off the page empties your part of it.
+What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when. The `taste` table has the rankings of everyone on the People page, by catalog id, to match people and find who likes a show. `lib/alike.ts` decides who's alike and why. Taking yourself off the page empties your part of it.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 

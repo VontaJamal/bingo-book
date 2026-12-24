@@ -3,7 +3,7 @@ import { HAS_ACCOUNTS } from "../../../../lib/site";
 
 const MOST = 8;
 
-/** The first people who have a show, for its page. */
+/** The first people who like a show, for its page. */
 export async function GET(request: Request) {
   if (!HAS_ACCOUNTS) return new Response(null, { status: 404 });
   const ids = toIds(new URL(request.url).searchParams.get("anime"));

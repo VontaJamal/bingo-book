@@ -1,9 +1,0 @@
-/* Other people who have a show, on its page */
-.show .who-has { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; font-family: "Barlow Condensed", sans-serif; }
-.show .who-has ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 4px 28px; margin-top: 14px; }
-.show .who-has li a { display: flex; align-items: center; gap: 16px; min-height: 58px; }
-.show .who-has .name { min-width: 0; margin: 0; line-height: 1.2; overflow: hidden; font-size: 1.5rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.show .who-has a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
-.show .who-has :is(.who-four, .who-grade) { flex: none; min-width: 74px; padding: 3px 16px 5px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font: 400 1.75rem/1.1 Anton, Impact, sans-serif; }
-.show .who-has .who-four { padding-block: 9px 10px; background: var(--color-paper); color: var(--color-page-dark); font-size: 1.0625rem; text-transform: uppercase; }
-@media (max-width: 720px) { .show .who-has { margin-top: 44px; padding: 0 14px; } }

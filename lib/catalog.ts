@@ -490,6 +490,7 @@ export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<s
 
 /** What a show is, in a few lines. */
 export interface Blurb {
+  year: number | null;
   format: string | null;
   genres: string[];
   text: string | null;
@@ -497,11 +498,11 @@ export interface Blurb {
 
 /** Blurbs for many shows at once, up to a page of them, because AniList only takes so many requests a minute. */
 export async function fetchBlurbs(ids: number[]): Promise<Map<number, Blurb>> {
-  const { Page } = await ask<{ Page: { media: { id: number; format: string | null; genres: string[]; description: string | null }[] } }>(
-    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id format genres description(asHtml: false) } } }`,
+  const { Page } = await ask<{ Page: { media: { id: number; startDate: { year: number | null }; format: string | null; genres: string[]; description: string | null }[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id startDate { year } format genres description(asHtml: false) } } }`,
     { ids: ids.slice(0, PER_PAGE) },
   );
-  return new Map(Page.media.map(({ id, format, genres, description }) => [id, { format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
+  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
 }
 
 /** The start of a text on one line. It stops after a sentence when one ends in the second half, or else after a word. */

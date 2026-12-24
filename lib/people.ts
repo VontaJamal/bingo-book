@@ -8,22 +8,27 @@ export interface Person {
   name: string;
   handle: string;
   isMe: boolean;
-  four: Pick<Show, "name" | "label" | "cover">[];
+  four: (Pick<Show, "name" | "label" | "cover"> & {
+    /** The anime its cover opens. For a franchise, the one it's known by. */
+    anime: number | null;
+  })[];
   graded: number;
   /** The last show they started, when there is one. */
   watching: string | null;
-  /** Why they're shown, on a list that isn't just everyone. */
+  /** Why they're shown to the one who's looking, when that's for their taste. */
   why: string | null;
+  /** Where they put the show the list is about, when it's about one. The places are the ones in lib/alike.ts. */
+  place: number | null;
 }
 
-/** Someone who has a show, and where they put it. The places are the ones in lib/alike.ts. */
+/** Someone who likes a show, and where they put it. The places are the ones in lib/alike.ts. */
 export interface Who {
   name: string;
   handle: string;
   place: number;
 }
 
-/** A show and how many people have it on Mt. Rushmore. */
+/** A show and how many people like it. */
 export interface TopShow {
   anime: number;
   label: string;
@@ -51,7 +56,7 @@ export function fourOf(listed: Show[], start: Board, saved: { board: unknown; se
   const { shows, board } = collect(listed, start, { board: savedBoard, seen: (seen ?? []) as Anime[] });
   const byName = new Map(shows.map((show) => [show.name, show]));
   return {
-    four: board.four.flatMap((one) => byName.get(one) ?? []).map(({ name, label, cover }) => ({ name, label, cover })),
+    four: board.four.flatMap((one) => byName.get(one) ?? []).map(({ name, label, cover, id, includes }) => ({ name, label, cover, anime: id ?? cover?.id ?? includes[0] ?? null })),
     graded: Object.keys(board.grades).length + board.four.length,
   };
 }

@@ -36,9 +36,11 @@ if (!process.argv.includes("--remove")) {
     // The same picks every time. Neighbors share some, so there's someone alike to find.
     const four = [0, 1, 2, 3].map((n) => FAVORITES[(i + n * (1 + (i % 3))) % FAVORITES.length] as number);
     const graded = Array.from({ length: 6 + i * 4 }, (_, n) => popular[(i * 5 + n * 2) % popular.length] as Anime);
-    const picks = [...new Map([...four.map((id) => byId.get(id) as Anime), ...graded].map((one) => [one.id, one])).values()];
+    // The rest of the favorites get grades, so a show's list has more than Mt. Rushmores.
+    const others = FAVORITES.filter((id, n) => !four.includes(id) && (n + i) % 4 > 0).map((id) => byId.get(id) as Anime);
+    const picks = [...new Map([...four.map((id) => byId.get(id) as Anime), ...others, ...graded].map((one) => [one.id, one])).values()];
     const names = picks.map((one) => `anime-${one.id}`);
-    // One of them has only started, so there's a card without a Mt. Rushmore too.
+    // One of them has only started. Without a Mt. Rushmore, they shouldn't show up anywhere.
     const isNew = i === PEOPLE.length - 1;
     const board = isNew ? null : {
       four: names.slice(0, 4),

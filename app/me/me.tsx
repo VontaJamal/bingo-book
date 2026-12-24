@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
-import type { Board } from "../../lib/board";
+import { type Board, SPOTS } from "../../lib/board";
 import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { changeProfile, useAccount } from "../account";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { Covers, type Lately, News, Rushmore } from "../profile/parts";
-import { ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
 import { SiteNav } from "../site-nav";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { type Connection, Connections } from "./connect";
@@ -47,9 +47,10 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
 }
 
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile }: { profile: ProfileReply }) {
+function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: string[]; hasShows: boolean }) {
   const [said, setSaid] = useState("");
   const href = profileHref(profile.handle);
+  const isWaiting = profile.isListed && four.length < SPOTS;
 
   const copy = () =>
     navigator.clipboard.writeText(location.origin + href).then(
@@ -60,9 +61,10 @@ function Sharing({ profile }: { profile: ProfileReply }) {
   return (
     <div className="sharing">
       <p>
-        {profile.isPrivate ? "Only you can see your profile." : profile.isListed ? "Anyone can find you on the People page and see your rankings, what you’re watching and what you want to watch." : "Anyone with the link can see your rankings, what you’re watching and what you want to watch."}{" "}
+        {profile.isPrivate ? "Only you can see your profile." : profile.isListed && !isWaiting ? "Anyone can find you on the People page and see your rankings, what you’re watching and what you want to watch." : "Anyone with the link can see your rankings, what you’re watching and what you want to watch."}{" "}
         <Link href={href}>See it</Link>
       </p>
+      {isWaiting && <p><FinishFour four={four} hasShows={hasShows} /></p>}
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
         {!profile.isPrivate && <ListedSwitch isListed={profile.isListed} />}
@@ -108,7 +110,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} />
+              <Sharing profile={profile} four={board.four} hasShows={shows.length > 0} />
             </>
           )}
         </header>

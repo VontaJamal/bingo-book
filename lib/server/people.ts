@@ -1,6 +1,6 @@
 import { Prisma } from "../../generated/prisma/client";
-import { type Asked, compare, type Ranked, sayPlace } from "../alike";
-import { EMPTY } from "../board";
+import { type Asked, compare, LAST_LIKED, type Ranked } from "../alike";
+import { EMPTY, SPOTS } from "../board";
 import { fourOf, type Person, type TopShow, toPattern, type Who } from "../people";
 import { SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
@@ -12,8 +12,9 @@ const MOST_ALIKE = 6;
 const MOST_COMPARED = 60;
 const MOST_TOP = 30;
 
-/** People who said yes to being found. Every list of people here goes through this. */
-const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL`;
+/** People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of people here goes through this. */
+const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL
+  AND (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0) >= ${SPOTS}`;
 
 interface Row {
   id: string;
@@ -30,7 +31,7 @@ interface Row {
 }
 
 /** Cards for these people, in this order. The database picks what a card needs out of each collection, because a whole one can be megabytes. */
-async function cardsOf(ids: string[], viewerId: string | undefined, why?: Map<string, string>): Promise<Person[]> {
+async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<string, Partial<Pick<Person, "why" | "place">>>): Promise<Person[]> {
   if (ids.length === 0) return [];
   const rows = await db.$queryRaw<Row[]>`
     SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
@@ -47,7 +48,7 @@ async function cardsOf(ids: string[], viewerId: string | undefined, why?: Map<st
 
   const cards = await Promise.all(rows.map(async (row): Promise<[string, Person]> => {
     const { id, name, handle, watching } = row;
-    const about = { name, handle, watching, isMe: id === viewerId, why: why?.get(id) ?? null };
+    const about = { name, handle, watching, isMe: id === viewerId, why: null, place: null, ...more?.get(id) };
     // The owner's board starts from the list in data/, so what they saved isn't all of it.
     if (isOwner(row)) {
       const saved = await db.collection.findUnique({ where: { userId: id }, select: { board: true, seen: true } });
@@ -73,43 +74,44 @@ export async function findPeople(search: string, page: number, viewerId: string 
   return { people: await cardsOf(rows.slice(0, PER_PAGE).map(({ id }) => id), viewerId), hasMore: rows.length > PER_PAGE };
 }
 
-/** Who has one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */
-async function whoHas(ids: number[], limit: Prisma.Sql) {
+/** Who likes one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */
+async function whoLikes(ids: number[], limit: Prisma.Sql) {
   return db.$queryRaw<(Who & { id: string })[]>`
     SELECT u.id, u.name, u.handle, min(t.place) AS place
     FROM taste t JOIN "user" u ON u.id = t."userId" LEFT JOIN collection c ON c."userId" = u.id
-    WHERE t.anime = ANY(${ids}::int[]) AND ${CAN_BE_FOUND}
+    WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
     GROUP BY u.id, c."updatedAt"
     ORDER BY place, c."updatedAt" DESC NULLS LAST, u.id ${limit}`;
 }
 
 /** The first few, for the page of a show. */
 export async function firstWith(ids: number[], most: number): Promise<{ people: Who[]; hasMore: boolean }> {
-  const rows = await whoHas(ids, Prisma.sql`LIMIT ${most + 1}`);
+  const rows = await whoLikes(ids, Prisma.sql`LIMIT ${most + 1}`);
   return { people: rows.slice(0, most).map(({ name, handle, place }) => ({ name, handle, place })), hasMore: rows.length > most };
 }
 
-export async function findPeopleWith(ids: number[], page: number, viewerId: string | undefined): Promise<{ label: string | null; people: Person[]; hasMore: boolean }> {
+export async function findPeopleWhoLike(ids: number[], page: number, viewerId: string | undefined): Promise<{ label: string | null; people: Person[]; hasMore: boolean }> {
   const [rows, names] = await Promise.all([
-    whoHas(ids, pageOf(page)),
+    whoLikes(ids, pageOf(page)),
     // What most people call it. Someone with the whole franchise only decides that when nobody has it by itself.
     db.$queryRaw<{ label: string }[]>`
       SELECT t.label FROM taste t JOIN "user" u ON u.id = t."userId"
-      WHERE t.anime = ANY(${ids}::int[]) AND ${CAN_BE_FOUND}
+      WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
       GROUP BY t.label ORDER BY bool_or(t."isMain") DESC, count(*) DESC, t.label LIMIT 1`,
   ]);
   const label = names[0]?.label ?? null;
   const shown = rows.slice(0, PER_PAGE);
-  const why = new Map(shown.map(({ id, place }) => [id, sayPlace(place, label ?? "it")]));
-  return { label, people: await cardsOf(shown.map(({ id }) => id), viewerId, why), hasMore: rows.length > PER_PAGE };
+  return { label, people: await cardsOf(shown.map(({ id }) => id), viewerId, new Map(shown.map(({ id, place }) => [id, { place }]))), hasMore: rows.length > PER_PAGE };
 }
 
-/** The shows on the most Mt. Rushmores, to start looking from. */
+/** The shows the most people like, to start looking from. A franchise counts for its parts, like in the list each one leads to. */
 export const findTopShows = () => db.$queryRaw<TopShow[]>`
-  SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) AS label, mode() WITHIN GROUP (ORDER BY t.cover) AS cover, count(*)::int AS count
+  SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) FILTER (WHERE t."isMain") AS label,
+    mode() WITHIN GROUP (ORDER BY t.cover) FILTER (WHERE t."isMain") AS cover, count(*)::int AS count
   FROM taste t JOIN "user" u ON u.id = t."userId"
-  WHERE t.place = 0 AND t."isMain" AND ${CAN_BE_FOUND}
-  GROUP BY t.anime ORDER BY count DESC, label LIMIT ${MOST_TOP}`;
+  WHERE t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
+  GROUP BY t.anime HAVING bool_or(t."isMain")
+  ORDER BY count DESC, count(*) FILTER (WHERE t.place = 0) DESC, label LIMIT ${MOST_TOP}`;
 
 /** People who like the same shows as someone with this taste, the closest first. */
 export async function findAlike(mine: Asked[], viewerId: string | undefined): Promise<Person[]> {
@@ -141,5 +143,5 @@ export async function findAlike(mine: Asked[], viewerId: string | undefined): Pr
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, MOST_ALIKE);
-  return cardsOf(closest.map(({ id }) => id), viewerId, new Map(closest.map(({ id, why }) => [id, why])));
+  return cardsOf(closest.map(({ id }) => id), viewerId, new Map(closest.map(({ id, why }) => [id, { why }])));
 }

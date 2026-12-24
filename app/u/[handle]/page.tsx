@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { SPOTS } from "../../../lib/board";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 import { SiteNav } from "../../site-nav";
 import { Profile } from "./profile";
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const four = profile.board.four.flatMap((name) => profile.shows.find((show) => show.name === name)?.label ?? []);
   const description = four.length > 0 ? `Mt. Rushmore: ${four.join(", ")}` : "Every anime they've seen, graded.";
   // A profile that isn't on the People page is only for whoever has the link.
-  return { title, description, openGraph: { title, description }, ...(!profile.isListed && { robots: { index: false } }) };
+  const isOnPeople = profile.isListed && four.length === SPOTS;
+  return { title, description, openGraph: { title, description }, ...(!isOnPeople && { robots: { index: false } }) };
 }
 
 /** Someone's profile, as other people see it. */

@@ -1,25 +1,17 @@
 "use client";
 
-import "./who-has.css";
+import "./who-likes.css";
 import Link from "next/link";
 import { useId, useLayoutEffect, useState } from "react";
-import { COLORS } from "../../lib/colors";
 import type { Who } from "../../lib/people";
-import { GRADES } from "../../lib/rankings";
 import { HAS_ACCOUNTS, profileHref } from "../../lib/site";
 import { useAccount } from "../account";
-import { GradeMark, sayGrade } from "../board/grade-mark";
+import { Place } from "./place";
 
 interface Found { people: Who[]; hasMore: boolean }
 
-function Place({ place }: { place: number }) {
-  const grade = GRADES[place - 1];
-  if (!grade) return <span className="who-four">Mt. Rushmore</span>;
-  return <span className="who-grade" style={{ background: COLORS[grade][0], color: COLORS[grade][1] }}><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></span>;
-}
-
-/** Other people who have a show, on its page. Without any, there's nothing here. */
-export function WhoHas({ ids }: { ids: number[] }) {
+/** Other people who like a show, on its page. Without any, there's nothing here. */
+export function WhoLikes({ ids }: { ids: number[] }) {
   const title = useId();
   const { profile } = useAccount();
   const key = ids.join(",");
@@ -39,14 +31,14 @@ export function WhoHas({ ids }: { ids: number[] }) {
   const others = found?.key === key ? found.people.filter(({ handle }) => handle !== profile?.handle) : [];
   if (!found || others.length === 0) return null;
   return (
-    <section className="who-has" aria-labelledby={title}>
-      <h2 id={title}>Who else has it</h2>
+    <section className="who-likes" aria-labelledby={title}>
+      <h2 id={title}>Who’s into it</h2>
       <ul>
         {others.map(({ name, handle, place }) => (
           <li key={handle}><Link href={profileHref(handle)}><Place place={place} /><span className="name">{name}</span></Link></li>
         ))}
       </ul>
-      <Link className="quiet" href={`/people?anime=${key}`}>{found.hasMore ? "See everyone who has it" : "See what else they like"}</Link>
+      <Link className="quiet" href={`/people?anime=${key}`}>{found.hasMore ? "See everyone who’s into it" : "See what else they like"}</Link>
     </section>
   );
 }

@@ -27,3 +27,10 @@ it("only takes text to search for, and not too much of it", () => {
 });
 
 it("doesn't let a search match everyone with % or _", () => expect(toPattern("50%_\\")).toBe("%50\\%\\_\\\\%"));
+
+it("knows which anime each cover opens, also for a franchise", () => {
+  const whole = { "anime-1": { label: "The Saga", ids: [1, 2], cover: null } };
+  const { four } = fourOf([], EMPTY, { board: { four: ["anime-3", "anime-1"], whole }, seen: [anime(1), anime(3)] });
+  expect(four.map((one) => one.anime)).toEqual([3, 1]);
+  expect(fourOf(SHOWS, START, { board: null, seen: [] }).four.every((one) => one.anime !== null)).toBe(true);
+});

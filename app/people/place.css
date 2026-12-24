@@ -1,0 +1,3 @@
+/* Where someone put a show: a strip in the colour of its grade */
+.place { flex: none; min-width: 74px; padding: 3px 16px 5px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font: 400 1.75rem/1.1 Anton, Impact, sans-serif; }
+.place[data-four] { padding-block: 9px 10px; background: var(--color-paper); color: var(--color-page-dark); font-size: 1.0625rem; text-transform: uppercase; }

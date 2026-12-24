@@ -40,6 +40,7 @@ function useDetails(id: number) {
 const PLACES: Record<string, { href: string; label: string } | undefined> = {
   discover: { href: "/discover", label: "Discover" },
   watch: { href: "/watch", label: "your watch list" },
+  people: { href: "/people", label: "People" },
 };
 
 /** The page's own shapes, so nothing moves when the rest arrives. That's also why its `main` is `data-late`. The cover and title are often known already. */

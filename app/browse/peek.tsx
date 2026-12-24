@@ -95,7 +95,7 @@ function Card({ id, anime, link, onClose }: CardProps) {
   }, [link]);
 
   const isLoading = blurb === undefined && !hasFailed;
-  const facts = [anime.year, blurb?.format].filter(Boolean);
+  const facts = [anime.year ?? blurb?.year, blurb?.format].filter(Boolean);
   const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
     // The pointer goes through it, to whatever is under it.

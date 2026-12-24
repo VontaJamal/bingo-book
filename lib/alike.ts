@@ -64,7 +64,10 @@ export function readAsked(value: unknown): Asked[] | null {
   return count <= MOST_RANKED ? (value as Asked[]) : null;
 }
 
-/** Up to here, a grade means they love it: S+ to A+. */
+/** Someone with a show down to here likes it: on Mt. Rushmore, or graded S+ to B. */
+export const LAST_LIKED = GRADES.indexOf("B") + 1;
+
+/** Up to here, a grade is about as good as a place on Mt. Rushmore: S+ to A+. */
 const LOVED = 4;
 /** A place on Mt. Rushmore is as good as an S+ when grades are compared. */
 const gap = (a: number, b: number) => Math.abs(Math.max(a, 1) - Math.max(b, 1));
@@ -104,6 +107,3 @@ export function compare(mine: Asked[], theirs: Pick<Ranked, "anime" | "show" | "
   if (agreed.length >= 3) return { score, why: `You agree on ${agreed.length} of the ${pairs.length} shows you’ve both graded` };
   return null;
 }
-
-/** What someone thinks of a show, for a list of people who have it. */
-export const sayPlace = (place: number, label: string): string => (place === 0 ? `${label} is on their Mt. Rushmore` : `Gave ${label} ${say(place)}`);
