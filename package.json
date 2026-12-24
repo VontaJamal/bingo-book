@@ -16,6 +16,7 @@
     "catalog": "node --experimental-strip-types scripts/save-catalog.ts",
     "studios": "node --experimental-strip-types scripts/save-studios.ts",
     "shows": "node --experimental-strip-types scripts/save-shows.ts",
+    "people:sample": "node --experimental-strip-types scripts/sample-people.ts",
     "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

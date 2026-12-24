@@ -2,26 +2,29 @@
 
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
-import type { Board } from "../../lib/board";
+import { type Board, SPOTS } from "../../lib/board";
 import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { changeProfile, useAccount } from "../account";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { Covers, type Lately, News, Rushmore } from "../profile/parts";
-import { PrivateSwitch } from "../profile/private-switch";
+import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { type Connection, Connections } from "./connect";
 
 const NEXT = 6;
 
-function NameForm({ name, onDone, children }: { name: string; onDone: () => void; children?: ReactNode }) {
+/** Naming yourself. The first time, `asksListing` also asks whether people can find you, with neither answer picked for them. */
+function NameForm({ name, onDone, asksListing = false, children }: { name: string; onDone: () => void; asksListing?: boolean; children?: ReactNode }) {
   const [typed, setTyped] = useState(name);
   const [hasFailed, setHasFailed] = useState(false);
-  const save = async (event: FormEvent) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (await changeProfile({ name: typed.trim() })) onDone();
+    const listed = new FormData(event.currentTarget).get("listed");
+    if (await changeProfile({ name: typed.trim(), ...(listed !== null && { isListed: listed === "yes" }) })) onDone();
     else setHasFailed(true);
   };
   return (
@@ -30,6 +33,13 @@ function NameForm({ name, onDone, children }: { name: string; onDone: () => void
         What should we call you?
         <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={40} pattern=".*\S.*" autoComplete="nickname" autoFocus required />
       </label>
+      {asksListing && (
+        <fieldset>
+          <legend>Can people find you in the Village?</legend>
+          <label><input type="radio" name="listed" value="yes" required />Yes, show me there</label>
+          <label><input type="radio" name="listed" value="no" required />No, only people with my ID or link</label>
+        </fieldset>
+      )}
       <button type="submit">Save</button>
       {children}
       {hasFailed && <p role="alert">That didn’t save. Try again.</p>}
@@ -38,9 +48,10 @@ function NameForm({ name, onDone, children }: { name: string; onDone: () => void
 }
 
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile }: { profile: ProfileReply }) {
+function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: string[]; hasShows: boolean }) {
   const [said, setSaid] = useState("");
   const href = profileHref(profile.handle);
+  const isWaiting = profile.isListed && four.length < SPOTS;
 
   const copy = () =>
     navigator.clipboard.writeText(location.origin + href).then(
@@ -51,11 +62,14 @@ function Sharing({ profile }: { profile: ProfileReply }) {
   return (
     <div className="sharing">
       <p>
-        {profile.isPrivate ? "Only you can see your profile." : "Anyone with the link can see your rankings, what you’re watching and what you want to watch."}{" "}
+        {profile.isPrivate ? "Only you can see your profile." : profile.isListed && !isWaiting ? "Anyone can find you in the Village and see your rankings, what you’re watching and what you want to watch." : "Anyone with your ID or link can see your rankings, what you’re watching and what you want to watch."}{" "}
         <Link href={href}>See it</Link>
       </p>
+      {!profile.isPrivate && <YourId code={profile.code} />}
+      {isWaiting && <p><FinishFour four={four} hasShows={hasShows} /></p>}
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
+        {!profile.isPrivate && <ListedSwitch isListed={profile.isListed} />}
         <PrivateSwitch isPrivate={profile.isPrivate} />
         <span role="status">{said}</span>
       </div>
@@ -91,14 +105,14 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
       <main>
         <header>
           {!profile || isNaming ? (
-            <NameForm name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && <p>This is the name people see. Your profile gets a link anyone can open, and you can make it private.</p>}
+            <NameForm asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
+              {!profile && <p>Use any name you want, even one somebody else has. You get an ID that’s only yours, and that’s what you give people to find you. You can make it private, or change whether people find you, at any time.</p>}
             </NameForm>
           ) : (
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} />
+              <Sharing profile={profile} four={board.four} hasShows={shows.length > 0} />
             </>
           )}
         </header>

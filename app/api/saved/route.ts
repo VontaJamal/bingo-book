@@ -23,7 +23,7 @@ type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 async function answer({ user, isOwner, db }: Opened, status = 200) {
   const [row, person, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
-    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, isPrivate: true } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true } }),
     import("../../../lib/server/profile"),
   ]);
   const reply: AccountReply = {
@@ -83,5 +83,10 @@ export async function PUT(request: Request) {
     await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });
     return true;
   });
+  if (isSaved) {
+    // The save itself is done. A copy that's behind catches up with the next one.
+    const { syncTaste } = await import("../../../lib/server/taste");
+    await syncTaste(userId).catch((error: unknown) => console.error("The Village is behind:", error));
+  }
   return isSaved ? Response.json({ version: version + 1 }) : answer(opened, 409);
 }

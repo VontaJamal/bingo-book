@@ -5,6 +5,7 @@
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names";
+import type { Match } from "./suggestions";
 import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -443,33 +444,35 @@ export async function fetchDetails(id: number, signal?: AbortSignal): Promise<An
   };
 }
 
-/** What people who liked these also liked, best first, by the id it goes with. */
-export async function fetchRecommendations(ids: number[], signal?: AbortSignal): Promise<Map<number, Anime[]>> {
-  interface Recommended extends AniListMedia {
-    type: string;
-    isAdult: boolean;
+/** AniList gives 25 suggestions at a time, but takes this many times in one question. */
+const SUGGESTION_PAGES = [1, 2, 3, 4];
+
+/** What people who liked these also liked, with their votes, by the id it goes with. */
+export async function fetchRecommendations(ids: number[], signal?: AbortSignal): Promise<Map<number, Match[]>> {
+  interface Suggested {
+    rating: number;
+    mediaRecommendation: (AniListMedia & { type: string; isAdult: boolean }) | null;
   }
-  const { Page } = await ask<{
-    Page: { media: { id: number; recommendations: { nodes: { mediaRecommendation: Recommended | null }[] } }[] };
-  }>(
+  const { Page } = await ask<{ Page: { media: ({ id: number } & Record<`page${number}`, { nodes: Suggested[] }>)[] } }>(
     `query ($ids: [Int]) {
       Page(perPage: 25) {
         media(id_in: $ids, type: ANIME) {
           id
-          recommendations(sort: [RATING_DESC], perPage: 20) {
-            nodes { mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
-          }
+          ${SUGGESTION_PAGES.map((page) => `page${page}: recommendations(sort: [RATING_DESC], page: ${page}, perPage: 25) { ...suggested }`).join("\n          ")}
         }
       }
+    }
+    fragment suggested on RecommendationConnection {
+      nodes { rating mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
     }`,
     { ids },
     signal,
   );
   return new Map(
-    Page.media.map(({ id, recommendations }) => [
-      id,
-      recommendations.nodes.flatMap(({ mediaRecommendation: one }) =>
-        one && one.type === "ANIME" && !one.isAdult ? [toAnime(one)] : [],
+    Page.media.map((media) => [
+      media.id,
+      SUGGESTION_PAGES.flatMap((page) => media[`page${page}`]?.nodes ?? []).flatMap(({ rating, mediaRecommendation: one }) =>
+        one && one.type === "ANIME" && !one.isAdult ? [{ anime: toAnime(one), votes: rating }] : [],
       ),
     ]),
   );
@@ -487,6 +490,7 @@ export async function fetchSynopsis(id: number, signal?: AbortSignal): Promise<s
 
 /** What a show is, in a few lines. */
 export interface Blurb {
+  year: number | null;
   format: string | null;
   genres: string[];
   text: string | null;
@@ -494,11 +498,11 @@ export interface Blurb {
 
 /** Blurbs for many shows at once, up to a page of them, because AniList only takes so many requests a minute. */
 export async function fetchBlurbs(ids: number[]): Promise<Map<number, Blurb>> {
-  const { Page } = await ask<{ Page: { media: { id: number; format: string | null; genres: string[]; description: string | null }[] } }>(
-    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id format genres description(asHtml: false) } } }`,
+  const { Page } = await ask<{ Page: { media: { id: number; startDate: { year: number | null }; format: string | null; genres: string[]; description: string | null }[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id startDate { year } format genres description(asHtml: false) } } }`,
     { ids: ids.slice(0, PER_PAGE) },
   );
-  return new Map(Page.media.map(({ id, format, genres, description }) => [id, { format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
+  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
 }
 
 /** The start of a text on one line. It stops after a sentence when one ends in the second half, or else after a word. */

@@ -1,0 +1,78 @@
+import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
+import { calm } from "../board/calm";
+
+interface Props {
+  title: string;
+  /** For the row itself. */
+  className: string;
+  children: ReactNode;
+}
+
+/** A titled row that goes on past the right edge. Fingers swipe it, and a mouse, which often can't scroll sideways, gets arrows. */
+export function Sideways({ title, className, children }: Props) {
+  const id = useId();
+  const row = useRef<HTMLDivElement>(null);
+  return (
+    <section className="mt-7" aria-labelledby={id}>
+      <div className="flex min-h-[3.75rem] items-end justify-between gap-6 sm:min-h-12">
+        <h2 id={id} className="text-2xl leading-tight font-bold">{title}</h2>
+        <Arrows row={row} title={title} />
+      </div>
+      <div ref={row} className={`sideways ${className}`}>{children}</div>
+    </section>
+  );
+}
+
+function Arrows({ row, title }: { row: RefObject<HTMLDivElement | null>; title: string }) {
+  const [room, setRoom] = useState({ before: false, after: false });
+
+  useEffect(() => {
+    const element = row.current;
+    if (!element) return;
+    const look = () => {
+      const before = element.scrollLeft > 1;
+      const after = element.scrollLeft < element.scrollWidth - element.clientWidth - 1;
+      setRoom((was) => (was.before === before && was.after === after ? was : { before, after }));
+    };
+    look();
+    element.addEventListener("scroll", look, { passive: true });
+    const resized = new ResizeObserver(look);
+    resized.observe(element);
+    // The row keeps its size when a show leaves it, but what's in it doesn't.
+    const changed = new MutationObserver(look);
+    changed.observe(element, { childList: true });
+    return () => {
+      element.removeEventListener("scroll", look);
+      resized.disconnect();
+      changed.disconnect();
+    };
+  }, [row]);
+
+  /** Moves on by as many as fit, so nothing is skipped and the first one is never cut in half. */
+  const go = (way: 1 | -1) => {
+    const element = row.current;
+    const [first, second] = element?.children ?? [];
+    if (!element || !first || !second) return;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const { paddingLeft, paddingRight } = getComputedStyle(element);
+    const fit = Math.max(1, Math.floor((element.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / step));
+    element.scrollTo({ left: (Math.round(element.scrollLeft / step) + way * fit) * step, behavior: calm() ? "instant" : "smooth" });
+  };
+
+  if (!room.before && !room.after) return null;
+  return (
+    <div className="arrows">
+      {([-1, 1] as const).map((way) => {
+        const isOff = way < 0 ? !room.before : !room.after;
+        return (
+          // Not `disabled`, which would drop the keyboard's place at the end of the row.
+          <button key={way} type="button" className="site-button" aria-disabled={isOff} aria-label={`${way < 0 ? "Back" : "More"}: ${title}`} onClick={() => isOff || go(way)}>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="5">
+              <path d={way < 0 ? "M18 3L8 13l10 10" : "M8 3l10 10L8 23"} />
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

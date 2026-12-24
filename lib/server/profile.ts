@@ -6,16 +6,20 @@ import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
+import { syncTaste } from "./taste";
 import { isWatching } from "../watching";
 
 const RECENT = 30;
 
-export const toProfile = ({ name, handle, isPrivate }: { name: string; handle: string | null; isPrivate: boolean }): ProfileReply | null =>
-  handle ? { name, handle, isPrivate } : null;
+export const toProfile = ({ name, handle, code, isPrivate, isListed }: Omit<ProfileReply, "handle"> & { handle: string | null }): ProfileReply | null =>
+  handle ? { name, handle, code, isPrivate, isListed } : null;
 
 /** Saves what changed. The first name someone picks also decides their handle. Null when they have no name yet. */
 export async function changeProfile(id: string, change: ProfileRequest): Promise<ProfileReply | null> {
-  const user = await db.user.update({ where: { id }, data: change });
+  // Going private also takes them out of the Village, so going public again doesn't put them back without asking.
+  const data = change.isPrivate ? { ...change, isListed: false } : change;
+  const user = await db.user.update({ where: { id }, data });
+  if (data.isListed !== undefined) await syncTaste(id);
   if (user.handle || change.name === undefined) return toProfile(user);
 
   // Two people can ask for the same one at once, so the database decides who gets it.
@@ -48,6 +52,7 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   return {
     name: user.name,
     isMine: user.id === viewerId,
+    isListed: user.isListed,
     shows,
     board: inPublic,
     // Field by field, so nothing that's added for its owner ends up in public.

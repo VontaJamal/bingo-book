@@ -5,6 +5,7 @@ import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
 import { LatestNews } from "../news/latest-news";
+import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
@@ -77,6 +78,7 @@ export function Details({ id, label, cover, facts, synopsis, note, isFranchise =
         </section>
       )}
 
+      <WhoLikes ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
       <LatestNews id={id} label={label} />
 
       {facts && facts.related.length > 0 && (

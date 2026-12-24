@@ -78,8 +78,8 @@ function Card({ id, anime, link, onClose }: CardProps) {
     element.showPopover?.();
     put(element, link);
     const onScroll = () => {
-      const { top, bottom } = link.getBoundingClientRect();
-      if (bottom < 0 || top > innerHeight) onClose();
+      const { top, bottom, left, right } = link.getBoundingClientRect();
+      if (bottom < 0 || top > innerHeight || right < 0 || left > innerWidth) onClose();
       else put(element, link);
     };
     const onKey = ({ key }: KeyboardEvent) => key === "Escape" && onClose();
@@ -95,7 +95,7 @@ function Card({ id, anime, link, onClose }: CardProps) {
   }, [link]);
 
   const isLoading = blurb === undefined && !hasFailed;
-  const facts = [anime.year, blurb?.format].filter(Boolean);
+  const facts = [anime.year ?? blurb?.year, blurb?.format].filter(Boolean);
   const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
     // The pointer goes through it, to whatever is under it.

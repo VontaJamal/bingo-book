@@ -1,0 +1,7 @@
+/* Other people who like a show, on its page */
+.show .who-likes { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; font-family: "Barlow Condensed", sans-serif; }
+.show .who-likes ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 4px 28px; margin-top: 14px; }
+.show .who-likes li a { display: flex; align-items: center; gap: 16px; min-height: 58px; }
+.show .who-likes .name { min-width: 0; margin: 0; line-height: 1.2; overflow: hidden; font-size: 1.5rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .show .who-likes li a:hover .name { color: #ff4a3d; } }
+@media (max-width: 720px) { .show .who-likes { margin-top: 44px; padding: 0 14px; } }

@@ -49,3 +49,8 @@
 .me .ways button:hover { background: #e8160c; color: #fff; --pop: var(--line); }
 .me .ways button:disabled { opacity: 0.5; cursor: default; }
 .me .ways .problem { min-height: 30px; margin-top: 10px; color: #ffd84a; }
+
+/* Being found is a question of its own, the first time someone picks their name. */
+.me .naming fieldset { flex-basis: 100%; margin: 6px 0; }
+.me .naming fieldset label { display: flex; align-items: center; gap: 14px; width: fit-content; min-height: 48px; cursor: pointer; }
+.me .naming input[type="radio"] { width: 24px; height: 24px; margin: 0; padding: 0; accent-color: #e8160c; }

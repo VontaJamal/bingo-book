@@ -56,6 +56,9 @@ export const toSlug = (name: string): string =>
 /** `as` says what the show stands for up there: a franchise, or just itself when it's left out. */
 export type Drop = { four: number; as?: Whole | null } | { grade: Grade };
 
+/** How many shows fit on Mt. Rushmore. */
+export const SPOTS = 4;
+
 /** Where everyone starts who doesn't have a list yet. */
 export const EMPTY: Board = { four: [], grades: {}, was: {} };
 
@@ -98,7 +101,7 @@ export function move(before: Board, name: string, to: Drop): Board {
   }
   const replaced = board.four[to.four];
   if (replaced === undefined) {
-    if (from >= 0 || board.four.length >= 4) return board;
+    if (from >= 0 || board.four.length >= SPOTS) return board;
     const { [name]: _, ...grades } = board.grades;
     return standFor({ ...board, four: [...board.four, name], grades }, name, to.as ?? null);
   }

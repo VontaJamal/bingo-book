@@ -57,9 +57,10 @@ The pages:
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
 - `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. After the last episode it asks for your grade.
-- `/show/<name>`: one show from the list, with its grade, the latest news about it, seasons and films.
+- `/show/<name>`: one show from the list, with its grade, the latest news about it, who else has it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
-- `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
+- `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID of 9 numbers to give out, and it opens this too. Anyone can open it, unless they've made it private.
+- `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
@@ -84,9 +85,11 @@ Without a database, there's no sign-in and everything stays in the browser, star
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
+To look at the Village before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. It only works on a database on your own computer.
+
 To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
 
-What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when.
+What's in the browser joins the account the first time someone signs in. After that, `app/account.ts` keeps the two the same, and changes from two devices are merged (`lib/saved-data.ts`). Signing out clears the browser. The `activity` table records what people grade and add, and when. The `taste` table has the rankings of everyone in the Village, by catalog id, to match people and find who likes a show. `lib/alike.ts` decides who's alike and why. Leaving the Village empties your part of it.
 
 To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn't on the scale, a show is listed twice, the total is off, or Mt. Rushmore isn't exactly four.
 

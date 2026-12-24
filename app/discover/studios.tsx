@@ -4,6 +4,7 @@ import saved from "../../data/studios.json";
 import { fetchStudios, type Studio } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
+import { Sideways } from "../browse/sideways";
 
 const STUDIOS: { name: string; covers: string[] }[] = saved;
 
@@ -14,19 +15,16 @@ export function Studios({ rankedShows }: { rankedShows: Show[] }) {
   if (STUDIOS.length === 0) return null;
   const count = ({ name }: { name: string }) => rankedShows.filter(({ studio }) => studio === name).length;
   return (
-    <section className="mt-7">
-      <h2 className="text-2xl leading-tight font-bold">By animation studio</h2>
-      <div className="studios sideways">
-        {[...STUDIOS].sort((a, b) => count(b) - count(a)).map(({ name, covers }) => (
-          <Link key={name} href={studioHref(name)}>
-            <span className="pair">
-              {covers.map((cover) => <span key={cover}><Poster show={{ label: name, cover: { large: cover, extraLarge: cover } }} /></span>)}
-            </span>
-            <span className="name">{name}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <Sideways title="By animation studio" className="studios">
+      {[...STUDIOS].sort((a, b) => count(b) - count(a)).map(({ name, covers }) => (
+        <Link key={name} href={studioHref(name)}>
+          <span className="pair">
+            {covers.map((cover) => <span key={cover}><Poster show={{ label: name, cover: { large: cover, extraLarge: cover } }} /></span>)}
+          </span>
+          <span className="name">{name}</span>
+        </Link>
+      ))}
+    </Sideways>
   );
 }
 
