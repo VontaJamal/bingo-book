@@ -56,6 +56,13 @@ describe("toVariables", () => {
     });
   });
 
+  it("asks for a row with what the category and the row both ask for", () => {
+    expect(toVariables({ category: "isekai", row: "reborn" }, 1)).toMatchObject({ tag_in: ["Isekai", "Reincarnation"], minimumTagRank: 60 });
+    expect(toVariables({ category: "horror", row: "comedy" }, 1)).toMatchObject({ genre_in: ["Horror", "Comedy"] });
+    expect(toVariables({ category: "horror", row: "vampires" }, 1)).toMatchObject({ genre_in: ["Horror"], tag_in: ["Vampire"] });
+    expect(toVariables({ category: "mecha", row: "gundam" }, 1)).toMatchObject({ genre_in: ["Mecha"], search: "Gundam" });
+  });
+
   // Anime that was just announced often has no format yet, and asking for formats leaves it out.
   it("finds everything in a search, out or not", () => {
     const variables = toVariables({ search: "ghost of tsushima" }, 1);
@@ -67,6 +74,32 @@ describe("toVariables", () => {
     expect(toVariables({ search: "bleach" }, 1)).toMatchObject({
       search: "bleach", sort: ["POPULARITY_DESC"],
     });
+  });
+});
+
+describe("transforming and energy", () => {
+  const kinds = (id: number) => kindsOf({ id, genres: [], tags: [], startDate: { year: 2013 } });
+
+  it("puts Dragon Ball Z in both, and Attack on Titan only in the first", () => {
+    expect(kinds(813)).toEqual(expect.arrayContaining(["transforms", "energy"]));
+    expect(kinds(16498)).toEqual(["transforms"]);
+  });
+
+  it("starts with Dragon Ball Z, next to Dragon Ball", () => {
+    const loaded = addPage([], [show(269, "Bleach"), show(223, "Dragon Ball"), show(813, "Dragon Ball Z", true)], { category: "energy" });
+    expect(loaded.map(({ id }) => id)).toEqual([813, 269, 223]);
+  });
+});
+
+describe("Gundam", () => {
+  const gundam = [show(80, "Mobile Suit Gundam"), show(85, "Mobile Suit Gundam Z", true), show(96, "Mobile Fighter G Gundam")];
+
+  it("has every series in its row, G Gundam first", () => {
+    expect(addPage([], gundam, { category: "mecha", row: "gundam" }).map(({ id }) => id)).toEqual([96, 80, 85]);
+  });
+
+  it("has G Gundam first in Mecha too", () => {
+    expect(addPage([], gundam, { category: "mecha" }).map(({ id }) => id)).toEqual([96, 80]);
   });
 });
 
@@ -293,11 +326,11 @@ describe("kindsOf", () => {
   });
 
   it("counts a show as swords when it's about them, and the ones added by hand", () => {
-    const swords = (id: number, rank: number) => kindsOf({ id, genres: [], tags: [{ name: "Swordplay", rank }], startDate: { year: null } });
-    expect(swords(269, 96)).toEqual(["swords"]); // Bleach
-    expect(swords(21, 70)).toEqual([]); // One Piece
-    expect(swords(97940, 70)).toEqual(["swords"]); // Black Clover
-    expect(swords(160389, 90)).toEqual([]); // Tales of Wedding Rings
+    const swords = (id: number, rank: number) => kindsOf({ id, genres: [], tags: [{ name: "Swordplay", rank }], startDate: { year: null } }).includes("swords");
+    expect(swords(269, 96)).toBe(true); // Bleach
+    expect(swords(21, 70)).toBe(false); // One Piece
+    expect(swords(97940, 70)).toBe(true); // Black Clover
+    expect(swords(160389, 90)).toBe(false); // Tales of Wedding Rings
   });
 });
 

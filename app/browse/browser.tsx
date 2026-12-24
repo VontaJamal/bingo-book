@@ -5,17 +5,12 @@ import { exactFirst } from "../../lib/search";
 import { calm } from "../board/calm";
 import { SiteNav } from "../site-nav";
 import { Blanks, GRID } from "./blanks";
+import { Categories, LIGHT, type Tab } from "./categories";
 import { PageSearch } from "./page-search";
-import { Arrows, useRoom } from "./sideways";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
-const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
-export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
-export const DARK = `${BUTTON} bg-paper text-page-dark`;
-
-/** A category, or the page as it opens, with a bit of everything. */
-export type Tab = CategoryId | "all";
+export { DARK, LIGHT, type Tab } from "./categories";
 
 /** What was open on each page, so coming back continues there. */
 const opened = new Map<string, { tab: Tab; typed: string }>();
@@ -58,41 +53,6 @@ interface Props {
   alsoFound?: (search: string) => ReactNode;
   /** Shown after the covers. */
   after?: (showing: Anime[]) => ReactNode;
-}
-
-interface CategoriesProps {
-  categories: Props["categories"];
-  /** Null during a search. */
-  open: Tab | null;
-  onOpen: (tab: Tab) => void;
-}
-
-/** One line of buttons, which scrolls sideways where they don't fit. */
-function Categories({ categories, open, onOpen }: CategoriesProps) {
-  const row = useRef<HTMLElement>(null);
-  const room = useRoom(row);
-
-  // Someone who comes back to a category sees which one it is.
-  useLayoutEffect(() => {
-    const element = row.current;
-    const on = element?.querySelector('[aria-pressed="true"]');
-    if (!element || !on) return;
-    const { left, right } = on.getBoundingClientRect();
-    if (right > element.getBoundingClientRect().right) element.scrollLeft += left - element.getBoundingClientRect().left - 44;
-  }, []);
-
-  return (
-    <div className="-mx-5 mt-4 flex items-center gap-3">
-      <nav ref={row} aria-label="Categories" className="sideways flex min-w-0 flex-1 gap-2 overflow-x-auto px-5 py-2">
-        {[{ id: "all" as const, name: "All" }, ...categories].map(({ id, name }) => (
-          <button key={id} type="button" aria-pressed={id === open} className={id === open ? DARK : LIGHT} onClick={() => onOpen(id)}>
-            {name}
-          </button>
-        ))}
-      </nav>
-      <div className="mr-5 empty:hidden"><Arrows row={row} room={room} title="Categories" /></div>
-    </div>
-  );
 }
 
 /** A page of anime by category or by name. */

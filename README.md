@@ -52,7 +52,7 @@ The pages:
 
 - `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. A show going on Mt. Rushmore can stand for its whole franchise, with the cover you pick. Shows without a grade yet wait at the top.
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
-- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The rows of suggestions, studios and shows that aren't out yet keep loading more as they're scrolled. The categories are one strip at the top, and picking one shows what's coming soon in it, then what's out. The + on a cover asks whether you've seen it, are watching it or want to watch it. Pointing at a cover shows the whole name and what it's about. A search also finds what you've graded, with the grade.
+- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The rows of suggestions, studios and shows that aren't out yet keep loading more as they're scrolled. One button at the top shows every category. Picking one shows what's coming soon in it, a row for each type of show (`lib/rows.ts`), then everything. Transformations and Ki, Chakra & Nen are picked by hand in `lib/main-character.ts`. The + on a cover asks whether you've seen it, are watching it or want to watch it. Pointing at a cover shows the whole name and what it's about. A search also finds what you've graded, with the grade.
 - `/discover?mark=seen`: the same page, ready for marking many shows as seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
@@ -64,7 +64,7 @@ The pages:
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
 
 ### The landing page
 

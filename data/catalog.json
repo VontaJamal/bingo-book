@@ -2704,6 +2704,14 @@
  "mecha": {
   "anime": [
    {
+    "id": 96,
+    "title": "Mobile Fighter G Gundam",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx96-as1zJO34Qevb.png",
+    "color": "#3586e4",
+    "year": 1994,
+    "isSequel": false
+   },
+   {
     "id": 1575,
     "title": "Code Geass: Lelouch of the Rebellion",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg",
@@ -8752,5 +8760,1113 @@
   ],
   "page": 2,
   "hasMore": true
+ },
+ "transforms": {
+  "anime": [
+   {
+    "id": 813,
+    "title": "Dragon Ball Z",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png",
+    "color": "#e49343",
+    "year": 1989,
+    "isSequel": true
+   },
+   {
+    "id": 16498,
+    "title": "Attack on Titan",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+    "color": "#f1a143",
+    "year": 2013,
+    "isSequel": true
+   },
+   {
+    "id": 101922,
+    "title": "Demon Slayer: Kimetsu no Yaiba",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+    "color": "#f1c9ae",
+    "year": 2019,
+    "isSequel": false
+   },
+   {
+    "id": 113415,
+    "title": "JUJUTSU KAISEN",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+    "color": "#e45d5d",
+    "year": 2020,
+    "isSequel": true
+   },
+   {
+    "id": 11061,
+    "title": "Hunter x Hunter (2011)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png",
+    "color": "#f1d65d",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 21,
+    "title": "ONE PIECE",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+    "color": "#e49335",
+    "year": 1999,
+    "isSequel": true
+   },
+   {
+    "id": 20605,
+    "title": "Tokyo Ghoul",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg",
+    "color": "#ff6b35",
+    "year": 2014,
+    "isSequel": true
+   },
+   {
+    "id": 20,
+    "title": "Naruto",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+    "color": "#e47850",
+    "year": 2002,
+    "isSequel": false
+   },
+   {
+    "id": 127230,
+    "title": "Chainsaw Man",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
+    "color": "#6b1a1a",
+    "year": 2022,
+    "isSequel": false
+   },
+   {
+    "id": 21507,
+    "title": "Mob Psycho 100",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21507-6YUSbh2m0N1p.jpg",
+    "color": "#d65d1a",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 1735,
+    "title": "Naruto: Shippuden",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+    "color": "#e4865d",
+    "year": 2007,
+    "isSequel": true
+   },
+   {
+    "id": 97940,
+    "title": "Black Clover",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png",
+    "color": "#d6c96b",
+    "year": 2017,
+    "isSequel": false
+   },
+   {
+    "id": 20613,
+    "title": "Akame ga Kill!",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20613-HXHpec4bemk5.jpg",
+    "color": "#e45d43",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 269,
+    "title": "Bleach",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+    "color": "#f1a150",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 20789,
+    "title": "The Seven Deadly Sins",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg",
+    "color": "#e4861a",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 20623,
+    "title": "Parasyte -the maxim-",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20623-dUARfggnNDOe.jpg",
+    "color": "#285086",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 101280,
+    "title": "That Time I Got Reincarnated as a Slime",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg",
+    "color": "#5daef1",
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 99263,
+    "title": "The Rising of the Shield Hero",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99263-LcazQwdlWzMy.jpg",
+    "color": "#5dc9e4",
+    "year": 2019,
+    "isSequel": false
+   },
+   {
+    "id": 9919,
+    "title": "Blue Exorcist",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg",
+    "color": "#aed6f1",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 21311,
+    "title": "Bungo Stray Dogs",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21311-hAXyT8Yoh6G9.jpg",
+    "color": "#e4bb50",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 18679,
+    "title": "Kill la Kill",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b18679-lbkq7iYESoFW.png",
+    "color": "#e40d0d",
+    "year": 2013,
+    "isSequel": false
+   },
+   {
+    "id": 171018,
+    "title": "DAN DA DAN",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171018-60q1B6GK2Ghb.jpg",
+    "color": "#e47850",
+    "year": 2024,
+    "isSequel": false
+   },
+   {
+    "id": 3588,
+    "title": "Soul Eater",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png",
+    "color": "#e4bb5d",
+    "year": 2008,
+    "isSequel": false
+   },
+   {
+    "id": 2001,
+    "title": "Gurren Lagann",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2001-XwRnjzGeFWRQ.png",
+    "color": "#f15d35",
+    "year": 2007,
+    "isSequel": false
+   },
+   {
+    "id": 6702,
+    "title": "Fairy Tail",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+    "color": "#e45d50",
+    "year": 2009,
+    "isSequel": false
+   },
+   {
+    "id": 431,
+    "title": "Howl‘s Moving Castle",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx431-o8Lj3XkjHm2k.jpg",
+    "color": "#0daee4",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 98460,
+    "title": "Devilman Crybaby",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98460-bLtH2c3jd6sV.png",
+    "color": "#f1e4c9",
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 9756,
+    "title": "Puella Magi Madoka Magica",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9756-QnUGwlwwnsuN.jpg",
+    "color": "#f1c95d",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 114535,
+    "title": "To Your Eternity",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114535-y3NnjexcqKG1.jpg",
+    "color": "#f1d6a1",
+    "year": 2021,
+    "isSequel": false
+   },
+   {
+    "id": 11617,
+    "title": "High School DxD",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx11617-nmxMU9Zh3H5R.jpg",
+    "color": null,
+    "year": 2012,
+    "isSequel": false
+   },
+   {
+    "id": 116006,
+    "title": "The God of High School",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116006-Wt8JSA1ZQxlM.png",
+    "color": "#f1ae5d",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 153288,
+    "title": "Kaiju No. 8",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx153288-25FBfFJzEQ5O.jpg",
+    "color": "#f1e4ae",
+    "year": 2024,
+    "isSequel": false
+   },
+   {
+    "id": 223,
+    "title": "Dragon Ball",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx223-scE5uJfXqqj8.png",
+    "color": "#e48635",
+    "year": 1986,
+    "isSequel": false
+   },
+   {
+    "id": 14513,
+    "title": "Magi: The Labyrinth of Magic",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14513-HuUdrFFYftA7.jpg",
+    "color": "#f1500d",
+    "year": 2012,
+    "isSequel": true
+   },
+   {
+    "id": 177709,
+    "title": "SAKAMOTO DAYS",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx177709-e5Qx6RlsBgD5.png",
+    "color": "#c9f1f1",
+    "year": 2025,
+    "isSequel": false
+   },
+   {
+    "id": 97938,
+    "title": "Boruto: Naruto Next Generations",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97938-BnF6M5yTaNB1.jpg",
+    "color": "#00c9ff",
+    "year": 2017,
+    "isSequel": true
+   },
+   {
+    "id": 21175,
+    "title": "Dragon Ball Super",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg",
+    "color": "#e48628",
+    "year": 2015,
+    "isSequel": true
+   },
+   {
+    "id": 116674,
+    "title": "BLEACH: Thousand-Year Blood War",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116674-p3zK4PUX2Aag.jpg",
+    "color": "#e45043",
+    "year": 2022,
+    "isSequel": true
+   },
+   {
+    "id": 777,
+    "title": "Hellsing Ultimate",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx777-F6547pSAR2Zd.jpg",
+    "color": "#e4431a",
+    "year": 2006,
+    "isSequel": true
+   },
+   {
+    "id": 249,
+    "title": "InuYasha",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx249-jVBkyLnBvnRE.png",
+    "color": "#f15093",
+    "year": 2000,
+    "isSequel": false
+   },
+   {
+    "id": 392,
+    "title": "Yu Yu Hakusho: Ghostfiles",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx392-z90299zIvYmx.png",
+    "color": "#e49343",
+    "year": 1992,
+    "isSequel": false
+   },
+   {
+    "id": 108241,
+    "title": "Gleipnir",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx108241-Mc28QvkdUkfp.jpg",
+    "color": "#e4861a",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 225,
+    "title": "Dragon Ball GT",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx225-pzkDUVy7tKxH.png",
+    "color": "#e4ae50",
+    "year": 1996,
+    "isSequel": true
+   },
+   {
+    "id": 110354,
+    "title": "BNA",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110354-JJKR42frJABe.jpg",
+    "color": "#35aee4",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 114085,
+    "title": "Kemono Jihen",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114085-2w5rYZTOa7ER.jpg",
+    "color": "#e4a15d",
+    "year": 2021,
+    "isSequel": false
+   },
+   {
+    "id": 2993,
+    "title": "Rosario + Vampire",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/2993.jpg",
+    "color": "#5dbbe4",
+    "year": 2008,
+    "isSequel": false
+   },
+   {
+    "id": 1818,
+    "title": "Claymore",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1818-KieLJv0qo3mO.jpg",
+    "color": "#bbe4ae",
+    "year": 2007,
+    "isSequel": false
+   },
+   {
+    "id": 1482,
+    "title": "D.Gray-man",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1482-6jc8ZVSmHuLo.jpg",
+    "color": "#e4ae5d",
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 8795,
+    "title": "Panty & Stocking with Garterbelt",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx8795-485Q8MOYeMZx.png",
+    "color": "#50c9e4",
+    "year": 2010,
+    "isSequel": false
+   },
+   {
+    "id": 9513,
+    "title": "Beelzebub",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx9513-is6YiSgKbyQX.jpg",
+    "color": "#50bbf1",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 530,
+    "title": "Sailor Moon",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx530-O8q6KpJ244Qk.jpg",
+    "color": "#e48650",
+    "year": 1992,
+    "isSequel": false
+   },
+   {
+    "id": 99424,
+    "title": "SSSS.GRIDMAN",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99424-9bV9lbUhynar.jpg",
+    "color": "#2878f1",
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 1604,
+    "title": "REBORN!",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1604-W2q38L4OCGLI.png",
+    "color": "#e4935d",
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 481,
+    "title": "Yu-Gi-Oh!",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx481-Qpqy1TQBOxZO.png",
+    "color": "#f1ae28",
+    "year": 2000,
+    "isSequel": false
+   },
+   {
+    "id": 177474,
+    "title": "TOUGEN ANKI",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx177474-oHil1yLWldfl.jpg",
+    "color": "#ff5d1a",
+    "year": 2025,
+    "isSequel": false
+   },
+   {
+    "id": 119675,
+    "title": "SHAMAN KING (2021)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx119675-ziQ6Lb80zEx4.png",
+    "color": "#fea150",
+    "year": 2021,
+    "isSequel": false
+   },
+   {
+    "id": 178533,
+    "title": "Ranma1/2 (2024)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx178533-b88OLxm50jcH.jpg",
+    "color": "#e4c95d",
+    "year": 2024,
+    "isSequel": false
+   },
+   {
+    "id": 170083,
+    "title": "Dragon Ball DAIMA",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170083-GTwRrhTApcLR.png",
+    "color": "#e45d43",
+    "year": 2024,
+    "isSequel": true
+   },
+   {
+    "id": 202,
+    "title": "Wolf's Rain",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202-w2OLL3j8WmDm.jpg",
+    "color": "#f16b00",
+    "year": 2003,
+    "isSequel": false
+   },
+   {
+    "id": 154,
+    "title": "Shaman King",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154-hSYv4EtcBE1p.png",
+    "color": "#43bbe4",
+    "year": 2001,
+    "isSequel": false
+   },
+   {
+    "id": 210,
+    "title": "Ranma ½",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx210-qgahLDYT0t9b.png",
+    "color": "#e46b5d",
+    "year": 1989,
+    "isSequel": false
+   },
+   {
+    "id": 550,
+    "title": "Yu☆Gi☆Oh!",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx550-aXb7NoghEGab.png",
+    "color": "#e4a15d",
+    "year": 1998,
+    "isSequel": false
+   },
+   {
+    "id": 7592,
+    "title": "Nura: Rise of the Yokai Clan",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx7592-28Qy7SBbSquT.jpg",
+    "color": "#f1e4c9",
+    "year": 2010,
+    "isSequel": false
+   },
+   {
+    "id": 179302,
+    "title": "SANDA",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx179302-gWWAh5BfQyl4.jpg",
+    "color": "#d61a35",
+    "year": 2025,
+    "isSequel": false
+   },
+   {
+    "id": 20800,
+    "title": "Yuki Yuna is a Hero",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20800-7IAW762FbSFU.png",
+    "color": "#e47850",
+    "year": 2014,
+    "isSequel": true
+   },
+   {
+    "id": 21038,
+    "title": "Ushio and Tora (TV)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21038-BcR2t2y6zORx.jpg",
+    "color": "#e49350",
+    "year": 2015,
+    "isSequel": false
+   },
+   {
+    "id": 721,
+    "title": "Princess Tutu",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx721-9tJpM47RBPJm.jpg",
+    "color": "#1a4378",
+    "year": 2002,
+    "isSequel": false
+   },
+   {
+    "id": 11751,
+    "title": "Symphogear",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11751-CNf1IlrvzbEa.png",
+    "color": "#e48650",
+    "year": 2012,
+    "isSequel": false
+   },
+   {
+    "id": 1254,
+    "title": "Saint Seiya: Knights of the Zodiac",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/1254.jpg",
+    "color": "#e4d643",
+    "year": 1986,
+    "isSequel": true
+   },
+   {
+    "id": 687,
+    "title": "Tokyo Mew Mew",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx687-d0VfkLNsEDeu.png",
+    "color": "#f1d643",
+    "year": 2002,
+    "isSequel": false
+   },
+   {
+    "id": 20753,
+    "title": "Garo: The Animation",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20753-62eogj8hzT6h.jpg",
+    "color": "#ffae35",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 76,
+    "title": "Magical Girl Lyrical Nanoha",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx76-wRwZobrx9MPj.jpg",
+    "color": "#49C581",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 1132,
+    "title": "Digimon Frontier",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx1132-sAQyMO3rSg69.jpg",
+    "color": "#0d93fe",
+    "year": 2002,
+    "isSequel": false
+   },
+   {
+    "id": 1536,
+    "title": "Arms Alchemy",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1536-IkwAKpAiioIv.png",
+    "color": "#bb5035",
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 1816,
+    "title": "Sonic X",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1816-yxbOVMuD7SAJ.png",
+    "color": "#f1ae1a",
+    "year": 2003,
+    "isSequel": false
+   },
+   {
+    "id": 114099,
+    "title": "Dragon Quest: The Adventure of Dai",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114099-LRnlm1t6LE5o.png",
+    "color": "#5df1f1",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 177476,
+    "title": "YAIBA: Samurai Legend",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx177476-kduwwEfxcZtU.jpg",
+    "color": "#e4c95d",
+    "year": 2025,
+    "isSequel": false
+   },
+   {
+    "id": 603,
+    "title": "Precure",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx603-sTv5PVWt8FGi.jpg",
+    "color": "#5daee4",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 435,
+    "title": "Magic Knight Rayearth",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx435-WO3USrR2jB5u.png",
+    "color": "#e47850",
+    "year": 1994,
+    "isSequel": false
+   },
+   {
+    "id": 96,
+    "title": "Mobile Fighter G Gundam",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx96-as1zJO34Qevb.png",
+    "color": "#3586e4",
+    "year": 1994,
+    "isSequel": false
+   },
+   {
+    "id": 1264,
+    "title": "Ronin Warriors",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1264-sIhmsUTxzL3h.jpg",
+    "color": "#d6351a",
+    "year": 1988,
+    "isSequel": false
+   },
+   {
+    "id": 1853,
+    "title": "Cutey Honey F",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1853-8if6LddqJIHO.jpg",
+    "color": "#ffc935",
+    "year": 1997,
+    "isSequel": false
+   },
+   {
+    "id": 1336,
+    "title": "The Guyver: Bio-Booster Armor",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1336-xHgX3rWZXZWD.jpg",
+    "color": "#78501a",
+    "year": 1991,
+    "isSequel": true
+   }
+  ],
+  "page": 2,
+  "hasMore": false
+ },
+ "energy": {
+  "anime": [
+   {
+    "id": 813,
+    "title": "Dragon Ball Z",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png",
+    "color": "#e49343",
+    "year": 1989,
+    "isSequel": true
+   },
+   {
+    "id": 113415,
+    "title": "JUJUTSU KAISEN",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+    "color": "#e45d5d",
+    "year": 2020,
+    "isSequel": true
+   },
+   {
+    "id": 21459,
+    "title": "My Hero Academia",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21459-nYh85uj2Fuwr.jpg",
+    "color": "#f1d643",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 11061,
+    "title": "Hunter x Hunter (2011)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png",
+    "color": "#f1d65d",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 21,
+    "title": "ONE PIECE",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+    "color": "#e49335",
+    "year": 1999,
+    "isSequel": true
+   },
+   {
+    "id": 20,
+    "title": "Naruto",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+    "color": "#e47850",
+    "year": 2002,
+    "isSequel": false
+   },
+   {
+    "id": 21507,
+    "title": "Mob Psycho 100",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21507-6YUSbh2m0N1p.jpg",
+    "color": "#d65d1a",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 1735,
+    "title": "Naruto: Shippuden",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+    "color": "#e4865d",
+    "year": 2007,
+    "isSequel": true
+   },
+   {
+    "id": 97940,
+    "title": "Black Clover",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png",
+    "color": "#d6c96b",
+    "year": 2017,
+    "isSequel": false
+   },
+   {
+    "id": 269,
+    "title": "Bleach",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+    "color": "#f1a150",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 20789,
+    "title": "The Seven Deadly Sins",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg",
+    "color": "#e4861a",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 154587,
+    "title": "Frieren: Beyond Journey’s End",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+    "color": "#bbf1a1",
+    "year": 2023,
+    "isSequel": false
+   },
+   {
+    "id": 14719,
+    "title": "JoJo's Bizarre Adventure (TV)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14719-VT5dRzTBSZ0w.jpg",
+    "color": "#e49343",
+    "year": 2012,
+    "isSequel": false
+   },
+   {
+    "id": 101280,
+    "title": "That Time I Got Reincarnated as a Slime",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg",
+    "color": "#5daef1",
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 151807,
+    "title": "Solo Leveling",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png",
+    "color": "#35bbf1",
+    "year": 2024,
+    "isSequel": false
+   },
+   {
+    "id": 9919,
+    "title": "Blue Exorcist",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg",
+    "color": "#aed6f1",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 131573,
+    "title": "JUJUTSU KAISEN 0",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx131573-rpl82vDEDRm6.jpg",
+    "color": "#f1c95d",
+    "year": 2021,
+    "isSequel": false
+   },
+   {
+    "id": 3588,
+    "title": "Soul Eater",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png",
+    "color": "#e4bb5d",
+    "year": 2008,
+    "isSequel": false
+   },
+   {
+    "id": 2001,
+    "title": "Gurren Lagann",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2001-XwRnjzGeFWRQ.png",
+    "color": "#f15d35",
+    "year": 2007,
+    "isSequel": false
+   },
+   {
+    "id": 6702,
+    "title": "Fairy Tail",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+    "color": "#e45d50",
+    "year": 2009,
+    "isSequel": false
+   },
+   {
+    "id": 128893,
+    "title": "Hell’s Paradise",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128893-Gc2t8b8M0mVu.jpg",
+    "color": "#e4bb35",
+    "year": 2023,
+    "isSequel": false
+   },
+   {
+    "id": 115230,
+    "title": "Tower of God",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx115230-QHOdSN7yt8ab.jpg",
+    "color": "#f19328",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 130298,
+    "title": "The Eminence in Shadow",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx130298-YMdcKHytpWNH.jpg",
+    "color": "#d61a1a",
+    "year": 2022,
+    "isSequel": false
+   },
+   {
+    "id": 116006,
+    "title": "The God of High School",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116006-Wt8JSA1ZQxlM.png",
+    "color": "#f1ae5d",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 223,
+    "title": "Dragon Ball",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx223-scE5uJfXqqj8.png",
+    "color": "#e48635",
+    "year": 1986,
+    "isSequel": false
+   },
+   {
+    "id": 14513,
+    "title": "Magi: The Labyrinth of Magic",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14513-HuUdrFFYftA7.jpg",
+    "color": "#f1500d",
+    "year": 2012,
+    "isSequel": true
+   },
+   {
+    "id": 97938,
+    "title": "Boruto: Naruto Next Generations",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97938-BnF6M5yTaNB1.jpg",
+    "color": "#00c9ff",
+    "year": 2017,
+    "isSequel": true
+   },
+   {
+    "id": 21175,
+    "title": "Dragon Ball Super",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg",
+    "color": "#e48628",
+    "year": 2015,
+    "isSequel": true
+   },
+   {
+    "id": 116674,
+    "title": "BLEACH: Thousand-Year Blood War",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116674-p3zK4PUX2Aag.jpg",
+    "color": "#e45043",
+    "year": 2022,
+    "isSequel": true
+   },
+   {
+    "id": 392,
+    "title": "Yu Yu Hakusho: Ghostfiles",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx392-z90299zIvYmx.png",
+    "color": "#e49343",
+    "year": 1992,
+    "isSequel": false
+   },
+   {
+    "id": 136,
+    "title": "Hunter x Hunter",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx136-gj0bbCpDNrKG.jpg",
+    "color": "#e4ae5d",
+    "year": 1999,
+    "isSequel": false
+   },
+   {
+    "id": 225,
+    "title": "Dragon Ball GT",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx225-pzkDUVy7tKxH.png",
+    "color": "#e4ae50",
+    "year": 1996,
+    "isSequel": true
+   },
+   {
+    "id": 21499,
+    "title": "Twin Star Exorcists",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21499-JCxvIXc27mVT.jpg",
+    "color": "#febb50",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 1818,
+    "title": "Claymore",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1818-KieLJv0qo3mO.jpg",
+    "color": "#bbe4ae",
+    "year": 2007,
+    "isSequel": false
+   },
+   {
+    "id": 20729,
+    "title": "World Trigger",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20729-DnBXnUxFon1B.png",
+    "color": "#feae0d",
+    "year": 2014,
+    "isSequel": false
+   },
+   {
+    "id": 9513,
+    "title": "Beelzebub",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx9513-is6YiSgKbyQX.jpg",
+    "color": "#50bbf1",
+    "year": 2011,
+    "isSequel": false
+   },
+   {
+    "id": 1604,
+    "title": "REBORN!",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1604-W2q38L4OCGLI.png",
+    "color": "#e4935d",
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 119675,
+    "title": "SHAMAN KING (2021)",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx119675-ziQ6Lb80zEx4.png",
+    "color": "#fea150",
+    "year": 2021,
+    "isSequel": false
+   },
+   {
+    "id": 101972,
+    "title": "The Founder of Diabolism",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx101972-dep8Bcte5jQd.jpg",
+    "color": null,
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 101024,
+    "title": "RADIANT",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx101024-4dFUVMKSE0Q1.jpg",
+    "color": "#c9f1f1",
+    "year": 2018,
+    "isSequel": false
+   },
+   {
+    "id": 170083,
+    "title": "Dragon Ball DAIMA",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170083-GTwRrhTApcLR.png",
+    "color": "#e45d43",
+    "year": 2024,
+    "isSequel": true
+   },
+   {
+    "id": 154,
+    "title": "Shaman King",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154-hSYv4EtcBE1p.png",
+    "color": "#43bbe4",
+    "year": 2001,
+    "isSequel": false
+   },
+   {
+    "id": 21840,
+    "title": "Hitori no Shita - The Outcast",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21840-e2qT7G7TYaCX.png",
+    "color": "#e45d6b",
+    "year": 2016,
+    "isSequel": false
+   },
+   {
+    "id": 1559,
+    "title": "Kenichi: The Mightiest Disciple",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1559-7ZlyZxtBNo8g.jpg",
+    "color": "#e4a15d",
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 7592,
+    "title": "Nura: Rise of the Yokai Clan",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx7592-28Qy7SBbSquT.jpg",
+    "color": "#f1e4c9",
+    "year": 2010,
+    "isSequel": false
+   },
+   {
+    "id": 1254,
+    "title": "Saint Seiya: Knights of the Zodiac",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/1254.jpg",
+    "color": "#e4d643",
+    "year": 1986,
+    "isSequel": true
+   },
+   {
+    "id": 174,
+    "title": "Tenjho Tenge",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx174-s2PpkrK9X3Rw.jpg",
+    "color": "#d6861a",
+    "year": 2004,
+    "isSequel": false
+   },
+   {
+    "id": 967,
+    "title": "Fist of the North Star",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/n967-84jNBaInec98.png",
+    "color": "#e4a128",
+    "year": 1984,
+    "isSequel": true
+   },
+   {
+    "id": 10033,
+    "title": "Toriko",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx10033-V7xnlgAVtaVR.jpg",
+    "color": "#50aef1",
+    "year": 2011,
+    "isSequel": true
+   },
+   {
+    "id": 114099,
+    "title": "Dragon Quest: The Adventure of Dai",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114099-LRnlm1t6LE5o.png",
+    "color": "#5df1f1",
+    "year": 2020,
+    "isSequel": false
+   },
+   {
+    "id": 1606,
+    "title": "Kekkaishi",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1606-EquPRtK0dYxv.png",
+    "color": null,
+    "year": 2006,
+    "isSequel": false
+   },
+   {
+    "id": 96,
+    "title": "Mobile Fighter G Gundam",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx96-as1zJO34Qevb.png",
+    "color": "#3586e4",
+    "year": 1994,
+    "isSequel": false
+   },
+   {
+    "id": 238,
+    "title": "Flame of Recca",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx238-2PeuP9kvnHVe.jpg",
+    "color": "#f1a11a",
+    "year": 1997,
+    "isSequel": false
+   },
+   {
+    "id": 876,
+    "title": "Street Fighter II V",
+    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/876.jpg",
+    "color": "#e4505d",
+    "year": 1995,
+    "isSequel": false
+   }
+  ],
+  "page": 2,
+  "hasMore": false
  }
 }
