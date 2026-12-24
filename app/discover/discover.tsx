@@ -91,8 +91,8 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
               {hasMore && <Blanks count={3} />}
             </Sideways>
           ))}
-          <Studios rankedShows={rankedShows} />
           <ComingSoon className={ROW} isKnown={isKnown} tile={(anime, when) => tile(anime, isMarking, when)} />
+          <Studios rankedShows={rankedShows} />
         </>
       )}
     </Browser>
