@@ -11,12 +11,12 @@ import { isWatching } from "../watching";
 
 const RECENT = 30;
 
-export const toProfile = ({ name, handle, isPrivate, isListed }: Omit<ProfileReply, "handle"> & { handle: string | null }): ProfileReply | null =>
-  handle ? { name, handle, isPrivate, isListed } : null;
+export const toProfile = ({ name, handle, code, isPrivate, isListed }: Omit<ProfileReply, "handle"> & { handle: string | null }): ProfileReply | null =>
+  handle ? { name, handle, code, isPrivate, isListed } : null;
 
 /** Saves what changed. The first name someone picks also decides their handle. Null when they have no name yet. */
 export async function changeProfile(id: string, change: ProfileRequest): Promise<ProfileReply | null> {
-  // Going private also takes them off the People page, so going public again doesn't put them back without asking.
+  // Going private also takes them out of the Village, so going public again doesn't put them back without asking.
   const data = change.isPrivate ? { ...change, isListed: false } : change;
   const user = await db.user.update({ where: { id }, data });
   if (data.isListed !== undefined) await syncTaste(id);

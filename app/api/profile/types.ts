@@ -2,8 +2,10 @@
 export interface ProfileReply {
   name: string;
   handle: string;
+  /** The ID they give out. */
+  code: string;
   isPrivate: boolean;
-  /** On the People page, where anyone can find them. */
+  /** In the Village, where anyone can find them. */
   isListed: boolean;
 }
 

@@ -1,7 +1,7 @@
 import { Prisma } from "../../generated/prisma/client";
 import { type Asked, compare, LAST_LIKED, type Ranked } from "../alike";
 import { EMPTY, SPOTS } from "../board";
-import { fourOf, type Person, type TopShow, toPattern, type Who } from "../people";
+import { fourOf, type Person, type TopShow, type Who } from "../village";
 import { SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
@@ -63,15 +63,19 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
 
 const pageOf = (page: number) => Prisma.sql`LIMIT ${PER_PAGE + 1} OFFSET ${(page - 1) * PER_PAGE}`;
 
-/** Everyone, the ones who changed something last first. A search looks at names and handles, never at email addresses. */
-export async function findPeople(search: string, page: number, viewerId: string | undefined): Promise<{ people: Person[]; hasMore: boolean }> {
-  const pattern = toPattern(search);
-  const named = search ? Prisma.sql`AND (u.name ILIKE ${pattern} OR u.handle ILIKE ${pattern})` : Prisma.empty;
+/** Everyone, the ones who changed something last first. */
+export async function findPeople(page: number, viewerId: string | undefined): Promise<{ people: Person[]; hasMore: boolean }> {
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT u.id FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
-    WHERE ${CAN_BE_FOUND} ${named}
+    WHERE ${CAN_BE_FOUND}
     ORDER BY c."updatedAt" DESC NULLS LAST, u.id ${pageOf(page)}`;
   return { people: await cardsOf(rows.slice(0, PER_PAGE).map(({ id }) => id), viewerId), hasMore: rows.length > PER_PAGE };
+}
+
+/** The handle behind an ID someone gave out. Like their link, it works without being in the Village, but not for a private profile. */
+export async function handleFor(code: string, viewerId: string | undefined): Promise<string | null> {
+  const user = await db.user.findUnique({ where: { code }, select: { id: true, handle: true, isPrivate: true } });
+  return user && (!user.isPrivate || user.id === viewerId) ? user.handle : null;
 }
 
 /** Who likes one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readAsked } from "../../../../lib/alike";
 import { HAS_ACCOUNTS } from "../../../../lib/site";
 
@@ -13,18 +12,14 @@ const no = (status: number) => new Response(null, { status });
  */
 export async function POST(request: Request) {
   if (!HAS_ACCOUNTS) return no(404);
-  const [{ auth }, { isFromHere, isWithin, readUpTo }, { findAlike }, { IS_WORKER }] = await Promise.all([
+  const [{ auth }, { askerOf, isFromHere, isWithin, readUpTo }, { findAlike }] = await Promise.all([
     import("../../../../lib/server/auth"),
     import("../../../../lib/server/guard"),
-    import("../../../../lib/server/people"),
-    import("../../../../lib/server/worker"),
+    import("../../../../lib/server/village"),
   ]);
   if (!isFromHere(request)) return no(403);
   const session = await auth.api.getSession({ headers: request.headers });
-  // Only Cloudflare's own header says for sure which computer it is.
-  const computer = (IS_WORKER && request.headers.get("cf-connecting-ip")) || "here";
-  const who = session?.user.id ?? createHash("sha256").update(computer).digest("hex");
-  if (!(await isWithin(`alike:${who}`, ASKS_PER_MINUTE, 60))) return no(429);
+  if (!(await isWithin(`alike:${askerOf(request.headers, session?.user.id)}`, ASKS_PER_MINUTE, 60))) return no(429);
 
   const text = await readUpTo(request, MOST_BYTES);
   if (text === null) return no(413);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Anime } from "../../lib/catalog";
-import type { Person } from "../../lib/people";
+import type { Person } from "../../lib/village";
 import { profileHref } from "../../lib/site";
 import { remember } from "../anime/known";
 import { Poster } from "../board/poster";
@@ -15,7 +15,7 @@ function Cover({ show: { label, cover }, anime }: { show: Favorite; anime: numbe
   const peek = usePeek(about, true);
   return (
     <li>
-      <Link className="art" href={`/anime?id=${anime}&from=people`} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(about); }}>
+      <Link className="art" href={`/anime?id=${anime}&from=village`} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(about); }}>
         <Poster show={{ label, cover }} />
         <span className="sr-only">{label}</span>
       </Link>

@@ -19,9 +19,12 @@ model User {
   image         String?
   /// The end of their profile's address. They get one when they pick a name, and keep it when they change it.
   handle        String?  @unique
+  /// The number they give out to be found, like a player ID: names don't have to be unique, this is. Never changes.
+  /// The database makes it, so everyone has one, also the accounts from before it.
+  code          String   @unique @default(dbgenerated("(((floor((random() * (900000000)::double precision)) + (100000000)::double precision))::bigint)::text"))
   /// Only they see their profile. Once there are friends, friends see it too.
   isPrivate     Boolean  @default(false)
-  /// Shown on the People page. Only once they've said yes, and never while they're private.
+  /// Shown in the Village. Only once they've said yes, and never while they're private.
   isListed      Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -66,7 +69,7 @@ model Activity {
   @@map("activity")
 }
 
-/// What people on the People page have ranked, one row for each anime, so others can be matched with them.
+/// What people in the Village have ranked, one row for each anime, so others can be matched with them.
 /// It's a copy of what's in `Collection`. Whoever isn't on that page has no rows here.
 model Taste {
   userId String

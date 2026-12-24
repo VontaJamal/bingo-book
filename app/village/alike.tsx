@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rankedOf, toAsked } from "../../lib/alike";
 import type { Board } from "../../lib/board";
-import type { Person } from "../../lib/people";
+import type { Person } from "../../lib/village";
 import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
 import { useCollection } from "../collection";
@@ -28,9 +28,9 @@ export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
     if (!isReady || isEmpty || last?.asked === asked) return;
     const controller = new AbortController();
     setHasFailed(false);
-    fetch("/api/people/alike", { method: "POST", headers: { "Content-Type": "application/json" }, body: asked, signal: controller.signal })
+    fetch("/api/village/alike", { method: "POST", headers: { "Content-Type": "application/json" }, body: asked, signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error(`The People page answered ${response.status}`);
+        if (!response.ok) throw new Error(`The Village answered ${response.status}`);
         last = { asked, people: (await response.json()) as Person[] };
         setAnswer(last);
       })

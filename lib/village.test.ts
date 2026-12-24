@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { EMPTY } from "./board";
-import { fourOf, toPattern, toSearch } from "./people";
+import { fourOf, sayCode, toCode } from "./village";
 import { SHOWS, START } from "./shows";
 
 const anime = (id: number) => ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2020, isSequel: false });
@@ -20,13 +20,10 @@ it("starts the owner from the list", () => {
   expect(graded).toBe(SHOWS.length);
 });
 
-it("only takes text to search for, and not too much of it", () => {
-  expect(toSearch("  Mika ")).toBe("Mika");
-  expect(toSearch(["a", "b"])).toBe("");
-  expect(toSearch("a".repeat(99))).toHaveLength(40);
-});
+it.each([["482913067", "482913067"], [" 482 913 067 ", "482913067"], ["ID: 482-913-067", "482913067"], ["４８２９１３０６７", "482913067"], ["48291306", null], ["4829130670", null], ["Mika", null]])("reads %j as an ID", (typed, code) =>
+  expect(toCode(typed)).toBe(code));
 
-it("doesn't let a search match everyone with % or _", () => expect(toPattern("50%_\\")).toBe("%50\\%\\_\\\\%"));
+it("says an ID in threes", () => expect(sayCode("482913067")).toBe("482 913 067"));
 
 it("knows which anime each cover opens, also for a franchise", () => {
   const whole = { "anime-1": { label: "The Saga", ids: [1, 2], cover: null } };

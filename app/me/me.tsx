@@ -10,6 +10,7 @@ import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { type Connection, Connections } from "./connect";
@@ -34,9 +35,9 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
       </label>
       {asksListing && (
         <fieldset>
-          <legend>Can people find you on the People page?</legend>
+          <legend>Can people find you in the Village?</legend>
           <label><input type="radio" name="listed" value="yes" required />Yes, show me there</label>
-          <label><input type="radio" name="listed" value="no" required />No, only people with my link</label>
+          <label><input type="radio" name="listed" value="no" required />No, only people with my ID or link</label>
         </fieldset>
       )}
       <button type="submit">Save</button>
@@ -61,9 +62,10 @@ function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: str
   return (
     <div className="sharing">
       <p>
-        {profile.isPrivate ? "Only you can see your profile." : profile.isListed && !isWaiting ? "Anyone can find you on the People page and see your rankings, what you’re watching and what you want to watch." : "Anyone with the link can see your rankings, what you’re watching and what you want to watch."}{" "}
+        {profile.isPrivate ? "Only you can see your profile." : profile.isListed && !isWaiting ? "Anyone can find you in the Village and see your rankings, what you’re watching and what you want to watch." : "Anyone with your ID or link can see your rankings, what you’re watching and what you want to watch."}{" "}
         <Link href={href}>See it</Link>
       </p>
+      {!profile.isPrivate && <YourId code={profile.code} />}
       {isWaiting && <p><FinishFour four={four} hasShows={hasShows} /></p>}
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
@@ -104,7 +106,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
         <header>
           {!profile || isNaming ? (
             <NameForm asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && <p>This is the name people see. Your profile gets a link anyone can open. You can make it private, or change whether people find you, at any time.</p>}
+              {!profile && <p>Use any name you want, even one somebody else has. You get an ID that’s only yours, and that’s what you give people to find you. You can make it private, or change whether people find you, at any time.</p>}
             </NameForm>
           ) : (
             <>

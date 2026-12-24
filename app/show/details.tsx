@@ -5,7 +5,7 @@ import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
 import { LatestNews } from "../news/latest-news";
-import { WhoLikes } from "../people/who-likes";
+import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 

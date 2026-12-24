@@ -8,7 +8,7 @@ import { db } from "./db";
 const isSameRow = (a: Ranked, b: Ranked) =>
   a.show === b.show && a.label === b.label && a.cover === b.cover && a.isMain === b.isMain && a.place === b.place;
 
-/** Brings what others are matched with up to date. Someone who isn't on the People page keeps nothing there. */
+/** Brings what others are matched with up to date. Someone who isn't in the Village keeps nothing there. */
 export async function syncTaste(userId: string): Promise<void> {
   await db.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true, emailVerified: true, isListed: true, isPrivate: true } });

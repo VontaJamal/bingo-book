@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Asked, compare, rankedOf, readAsked, toAsked } from "./alike";
 import { EMPTY } from "./board";
-import { toIds } from "./people";
+import { toIds } from "./village";
 import { type Show, SHOWS, START, toShow } from "./shows";
 
 const show = (id: number): Show => toShow({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2020, isSequel: false });

@@ -3,7 +3,7 @@ import type { Anime } from "./catalog";
 import { fromRow } from "./saved-data";
 import { collect, type Show } from "./shows";
 
-/** Someone on the People page. */
+/** Someone in the Village. */
 export interface Person {
   name: string;
   handle: string;
@@ -44,11 +44,16 @@ export const toIds = (typed: unknown): number[] =>
     ? [...new Set(typed.split(",").filter((id) => /^\d{1,9}$/.test(id)).map(Number))].slice(0, MOST_IDS)
     : [];
 
-/** What someone looked for: short, and without the spaces around it. */
-export const toSearch = (typed: unknown): string => (typeof typed === "string" ? typed.trim().slice(0, 40) : "");
+const CODE_LENGTH = 9;
 
-/** Matches the text as it is. In a LIKE, % and _ stand for anything. */
-export const toPattern = (search: string): string => `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+/** Reads an ID however it was typed or pasted: "482 913 067" or "ID: 482-913-067". Null when it can't be one. */
+export function toCode(typed: string): string | null {
+  const digits = typed.normalize("NFKC").replace(/\D/g, "");
+  return digits.length === CODE_LENGTH ? digits : null;
+}
+
+/** An ID in threes, which is easier to read out loud. */
+export const sayCode = (code: string): string => code.replace(/(\d{3})(?=\d)/g, "$1 ");
 
 /** Mt. Rushmore the way its owner set it up, with franchises under their own name and cover. */
 export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): { four: Person["four"]; graded: number } {

@@ -3,7 +3,7 @@
 import "./who-likes.css";
 import Link from "next/link";
 import { useId, useLayoutEffect, useState } from "react";
-import type { Who } from "../../lib/people";
+import type { Who } from "../../lib/village";
 import { HAS_ACCOUNTS, profileHref } from "../../lib/site";
 import { useAccount } from "../account";
 import { Place } from "./place";
@@ -22,7 +22,7 @@ export function WhoLikes({ ids }: { ids: number[] }) {
     if (!HAS_ACCOUNTS || !key) return;
     const controller = new AbortController();
     // The page is complete without it, so when this fails there's just no section.
-    fetch(`/api/people/who?anime=${key}`, { priority: "low", signal: controller.signal })
+    fetch(`/api/village/who?anime=${key}`, { priority: "low", signal: controller.signal })
       .then(async (response) => { if (response.ok) setFound({ key, ...((await response.json()) as Found) }); })
       .catch(() => {});
     return () => controller.abort();
@@ -38,7 +38,7 @@ export function WhoLikes({ ids }: { ids: number[] }) {
           <li key={handle}><Link href={profileHref(handle)}><Place place={place} /><span className="name">{name}</span></Link></li>
         ))}
       </ul>
-      <Link className="quiet" href={`/people?anime=${key}`}>{found.hasMore ? "See everyone who’s into it" : "See what else they like"}</Link>
+      <Link className="quiet" href={`/village?anime=${key}`}>{found.hasMore ? "See everyone who’s into it" : "See what else they like"}</Link>
     </section>
   );
 }

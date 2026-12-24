@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${profile.name}: anime rankings`;
   const four = profile.board.four.flatMap((name) => profile.shows.find((show) => show.name === name)?.label ?? []);
   const description = four.length > 0 ? `Mt. Rushmore: ${four.join(", ")}` : "Every anime they've seen, graded.";
-  // A profile that isn't on the People page is only for whoever has the link.
+  // A profile that isn't in the Village is only for whoever has the link.
   const isOnPeople = profile.isListed && four.length === SPOTS;
   return { title, description, openGraph: { title, description }, ...(!isOnPeople && { robots: { index: false } }) };
 }

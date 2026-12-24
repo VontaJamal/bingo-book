@@ -1,5 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { db } from "./db";
+import { IS_WORKER } from "./worker";
 
 /**
  * Whether a change comes from this site's own pages. The sign-in cookie already stays
@@ -39,3 +40,7 @@ export async function isWithin(key: string, most: number, seconds: number): Prom
     RETURNING count`;
   return !!row && row.count <= most;
 }
+
+/** Who to count tries for: the account, or else the computer. Only Cloudflare's own header says for sure which one that is. */
+export const askerOf = (headers: Headers, userId: string | undefined): string =>
+  userId ?? createHash("sha256").update((IS_WORKER && headers.get("cf-connecting-ip")) || "here").digest("hex");

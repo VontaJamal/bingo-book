@@ -1,7 +1,7 @@
 /**
- * Puts made-up people in the database, to look at the People page before real ones sign up:
+ * Puts made-up people in the database, to look at the Village before real ones sign up:
  * `npm run people:sample`, and `npm run people:sample -- --remove` to take them out again.
- * Every name starts with "Sample". It only works on a database on this computer, so they can't end up online.
+ * Every name starts with "Sample", and their IDs are 100 000 001 and up. It only works on a database on this computer, so they can't end up online.
  */
 import { existsSync, readFileSync } from "node:fs";
 import pg from "pg";
@@ -51,14 +51,14 @@ if (!process.argv.includes("--remove")) {
     const watch = next.map((one, n) => ({ ...one, ...(n > 2 && i % 3 !== 2 && { episode: n + i }) }));
     const changed = new Date(Date.now() - i * 7 * 3_600_000);
     await client.query(
-      `INSERT INTO "user" (id, name, email, "emailVerified", handle, "isListed", "updatedAt") VALUES ($1, $2, $3, false, $4, true, $5)`,
-      [id, `Sample ${first}`, `${id}@example.invalid`, id, changed],
+      `INSERT INTO "user" (id, name, email, "emailVerified", handle, code, "isListed", "updatedAt") VALUES ($1, $2, $3, false, $4, $5, true, $6)`,
+      [id, `Sample ${first}`, `${id}@example.invalid`, id, `${100_000_001 + i}`, changed],
     );
     await client.query(
       `INSERT INTO collection ("userId", board, seen, watch, "updatedAt") VALUES ($1, $2, $3, $4, $5)`,
       [id, board && JSON.stringify(board), JSON.stringify(isNew ? [] : picks), JSON.stringify(isNew ? [] : watch), changed],
     );
-    // What the site itself writes when someone who's on the People page saves. See lib/server/taste.ts.
+    // What the site itself writes when someone who's in the Village saves. See lib/server/taste.ts.
     for (const [n, one] of (isNew ? [] : picks).entries()) {
       const place = n < 4 ? 0 : SCALE.indexOf(board?.grades[`anime-${one.id}`] as Grade) + 1;
       await client.query(

@@ -28,10 +28,10 @@ function Switch({ label, isOn, toChange }: { label: string; isOn: boolean; toCha
 /** Hides someone's profile from everyone else. */
 export const PrivateSwitch = ({ isPrivate }: { isPrivate: boolean }) => <Switch label="Private" isOn={isPrivate} toChange={(next) => ({ isPrivate: next })} />;
 
-/** Puts someone on the People page, or takes them off. */
-export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me on People" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
+/** Puts someone in the Village, or takes them off. */
+export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me in the Village" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
 
-/** Someone without a whole Mt. Rushmore isn't on the People page, whatever the switch says. This is what's left to do. */
+/** Someone without a whole Mt. Rushmore isn't in the Village, whatever the switch says. This is what's left to do. */
 export const FinishFour = ({ four, hasShows }: { four: string[]; hasShows: boolean }) => (
-  <>You’ll show up on People once your Mt. Rushmore has all four. <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link></>
+  <>You’ll show up in the Village once your Mt. Rushmore has all four. <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link></>
 );
