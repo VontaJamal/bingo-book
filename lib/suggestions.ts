@@ -8,7 +8,7 @@ const WORTH_A_ROW = 4;
 const MOST = 60;
 
 /** What an anime is like. */
-export interface About {
+export interface Likeness {
   /** How many people have it on a list. */
   popularity: number;
   /** Its genres and tags, like "Shounen", with how many agree, from 0 to 1. */
@@ -16,14 +16,14 @@ export interface About {
 }
 
 /** An anime that people suggest to fans of another one. */
-export interface Match extends About {
+export interface Match extends Likeness {
   anime: Anime;
   /** How many more people agree than disagree. */
   votes: number;
 }
 
 /** An anime they graded, and what its fans suggest. */
-export interface Fans extends About {
+export interface Fans extends Likeness {
   matches: Match[];
 }
 
@@ -54,19 +54,19 @@ const MADE_FOR = new Set(["Shounen", "Seinen", "Shoujo", "Josei", "Kids"]);
 const MADE_FOR_COUNTS = 3;
 
 /** How much an anime is like what they grade high and unlike what they grade low, from `LEAST_FIT` to 1. */
-export type Taste = (about: About) => number;
+export type Taste = (about: Likeness) => number;
 
 /**
  * What someone likes, learned from everything they graded: with mostly shonen up high, shonen fits. A trait that few
  * anime have says more than one that most have.
  */
 export function tasteOf(weights: ReadonlyMap<number, number>, found: ReadonlyMap<number, Fans>): Taste {
-  const all = new Map<number, About>(found);
+  const all = new Map<number, Likeness>(found);
   for (const { matches } of found.values()) for (const match of matches) all.set(match.anime.id, match);
   const having = new Map<string, number>();
   for (const { traits } of all.values()) for (const trait of traits.keys()) having.set(trait, (having.get(trait) ?? 0) + 1);
 
-  const measured = ({ traits }: About) => {
+  const measured = ({ traits }: Likeness) => {
     const told = [...traits].map(([trait, share]) => [trait, share * (MADE_FOR.has(trait) ? MADE_FOR_COUNTS : 1) * Math.sqrt(Math.log(1 + all.size / (having.get(trait) ?? 1)))] as const);
     const length = Math.hypot(...told.map(([, size]) => size)) || 1;
     return told.map(([trait, size]) => [trait, size / length] as const);
@@ -136,7 +136,7 @@ const REASON = 1 / 3;
  * for more, and so does what's to their taste. What goes more with the ones they graded low is left out.
  */
 export function rank(weights: ReadonlyMap<number, number>, found: ReadonlyMap<number, Fans>, taste: Taste): Ranked[] {
-  const total = new Map<number, Scored & { about: About; because: Map<number, number> }>();
+  const total = new Map<number, Scored & { about: Likeness; because: Map<number, number> }>();
   for (const [id, weight] of weights) {
     const fans = found.get(id);
     if (!fans || weight === 0) continue;
