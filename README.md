@@ -52,7 +52,7 @@ The pages:
 
 - `/`: your rankings. Mt. Rushmore, then every grade. Drag a show to regrade it, with an undo, or click it to open its page. A show going on Mt. Rushmore can stand for its whole franchise, with the cover you pick. Shows without a grade yet wait at the top.
 - `/grade`: grade what you picked, one show at a time. A tap or a typed grade brings up the next one, and at the end they're all in the rankings. Skipped shows wait there under "Not graded yet".
-- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The rows of suggestions, studios and shows that aren't out yet keep loading more as they're scrolled. The + on a cover asks whether you've seen it, are watching it or want to watch it, or hides it. Pointing at a cover shows the whole name and what it's about. A search also finds what you've graded, with the grade.
+- `/discover`: every anime you haven't graded, by suggestion, category, studio or name. The rows of suggestions, studios and shows that aren't out yet keep loading more as they're scrolled. The categories are one strip at the top, and picking one shows what's coming soon in it, then what's out. The + on a cover asks whether you've seen it, are watching it or want to watch it, or hides it. Pointing at a cover shows the whole name and what it's about. A search also finds what you've graded, with the grade.
 - `/discover?mark=seen`: the same page, ready for marking many shows as seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/discover?show=hidden`: the shows you've hidden, to bring them back. A hidden show and its other seasons are never suggested, but a search still finds them.
