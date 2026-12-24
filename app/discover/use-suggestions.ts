@@ -85,11 +85,13 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
     const [favorites, weights] = JSON.parse(key) as [number[], [number, number][]];
     const others = weights.filter(([id, weight]) => weight !== 0 && !favorites.includes(id)).map(([id]) => id);
     // Without suggestions, the page still has every category, so a failure stays quiet.
-    Promise.all([askAbout(favorites, TIMES_25, signal), askAbout(others, 1, signal)]).then(
-      (parts) => {
-        const found = new Map(parts.flat());
+    // When only the best shows get an answer, that's still enough for their rows. The next visit asks for the rest again.
+    Promise.all([askAbout(favorites, TIMES_25, signal), askAbout(others, 1, signal).catch(() => null)]).then(
+      ([best, rest]) => {
+        if (signal.aborted) return;
+        const found = new Map([...best, ...(rest ?? [])]);
         const fresh = { found, taste: tasteOf(new Map(weights), found), added: new Map() };
-        answers.set(key, fresh);
+        if (rest) answers.set(key, fresh);
         setAnswer(fresh);
       },
       () => !signal.aborted && setHasFailed(true),
