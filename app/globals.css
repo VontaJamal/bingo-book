@@ -50,9 +50,9 @@ main:focus { outline: none; }
 .studios img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .studios .pair { transition: translate var(--snap); }
 .studios a:hover .pair { translate: 0 -5px; }
+.studios > .blank { flex: none; width: 196px; height: 132px; }
 .studios .name { display: block; margin-top: 8px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; }
 .studios a:hover .pair, .studios a:focus-visible .pair { background: #e8160c; }
-.studios a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /*
  * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
