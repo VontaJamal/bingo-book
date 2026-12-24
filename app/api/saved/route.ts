@@ -67,8 +67,9 @@ export async function PUT(request: Request) {
   const { db, user } = opened;
   const userId = user.id;
   const data = JSON.parse(JSON.stringify(toRow(saved))) as { board: object | null; seen: object[]; watch: object[] };
-  const { board, ...lists } = data;
-  const columns = { ...lists, ...(board && { board }) };
+  const { Prisma } = await import("../../../generated/prisma/client");
+  // Leaving out an empty board would keep the old one, with everything that was hidden in it.
+  const columns = { ...data, board: data.board ?? Prisma.DbNull };
 
   const isSaved = await db.$transaction(async (tx) => {
     if (version === 0) {
