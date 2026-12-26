@@ -8,7 +8,7 @@ export function WhereToWatch({ streams }: { streams: Stream[] | null | undefined
   if (streams === null) return null;
   if (streams === undefined) return <div className="streams" />;
   if (streams.length === 0) {
-    return <p className="streams">Not in any port we know. You’ll have to sail the internet seas for this one.</p>;
+    return <p className="streams">Set sail to watch.</p>;
   }
   return (
     <div className="streams">
@@ -16,7 +16,7 @@ export function WhereToWatch({ streams }: { streams: Stream[] | null | undefined
       <ul>
         {streams.map(({ service, href }) => (
           <li key={service}>
-            <a href={href} target="_blank" rel="noopener noreferrer">{service}<span className="sr-only"> (opens in a new tab)</span></a>
+            <a data-service={service} href={href} target="_blank" rel="noopener noreferrer">{service}<span className="sr-only"> (opens in a new tab)</span></a>
           </li>
         ))}
       </ul>
