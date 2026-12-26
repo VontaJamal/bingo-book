@@ -100,6 +100,7 @@ export function savePicks(saved: Saved, { four, graded }: Picks): Saved {
   return {
     seen,
     watch: saved.watch.filter(({ id }) => !kept.has(id)),
+    hidden: saved.hidden.filter(({ id }) => !kept.has(id)),
     board: { four: names, grades, was: only(old.was, Object.keys(grades)), ...(Object.keys(whole).length > 0 && { whole }) },
   };
 }

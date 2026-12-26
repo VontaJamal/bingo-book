@@ -3726,14 +3726,6 @@
     "isSequel": false
    },
    {
-    "id": 211496,
-    "title": "Kagurabachi",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx211496-zBucCHCPFFgy.png",
-    "color": "#d61a35",
-    "year": 2027,
-    "isSequel": false
-   },
-   {
     "id": 617,
     "title": "Ninja Scroll",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx617-yo9IcTEQRNuN.jpg",
@@ -3819,14 +3811,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx98747-HB9210l6MDmO.jpg",
     "color": "#5d93f1",
     "year": 2018,
-    "isSequel": false
-   },
-   {
-    "id": 197620,
-    "title": "Sekiro: No Defeat",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx197620-COEsbB1otIdR.png",
-    "color": "#e42893",
-    "year": 2027,
     "isSequel": false
    },
    {
@@ -8702,22 +8686,6 @@
     "isSequel": false
    },
    {
-    "id": 98656,
-    "title": "Yuuri!!! on ICE The Movie: ICE ADOLESCENCE",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx98656-HRsD7skIzzGq.jpg",
-    "color": "#1a356b",
-    "year": null,
-    "isSequel": true
-   },
-   {
-    "id": 179068,
-    "title": "Omniscient Reader",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx179068-wlmOf8c4HnXf.jpg",
-    "color": "#e4865d",
-    "year": null,
-    "isSequel": false
-   },
-   {
     "id": 567,
     "title": "The Big O",
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx567-iWOJNRu4begJ.png",
@@ -8731,14 +8699,6 @@
     "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx85-zdvoyoXDpjSs.jpg",
     "color": "#d6501a",
     "year": 1985,
-    "isSequel": true
-   },
-   {
-    "id": 213846,
-    "title": "Solo Leveling: Beyond the System",
-    "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx213846-M5s9a58Vng7Q.png",
-    "color": null,
-    "year": null,
     "isSequel": true
    },
    {
