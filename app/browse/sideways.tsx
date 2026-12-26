@@ -35,7 +35,7 @@ interface Room {
 }
 
 /** Whether there's more of the row on either side. */
-export function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => void): Room {
+function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => void): Room {
   const [room, setRoom] = useState<Room>({ before: false, after: false });
   const nearEnd = useRef(onNearEnd);
   useEffect(() => void (nearEnd.current = onNearEnd));
@@ -68,7 +68,7 @@ export function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => vo
   return room;
 }
 
-export function Arrows({ row, room, title }: { row: RefObject<HTMLElement | null>; room: Room; title: string }) {
+function Arrows({ row, room, title }: { row: RefObject<HTMLElement | null>; room: Room; title: string }) {
   /** Moves on by as many as fit, so nothing is skipped and the first one is never cut in half. */
   const go = (way: 1 | -1) => {
     const element = row.current;
