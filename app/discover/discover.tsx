@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Board } from "../../lib/board";
-import { type Anime, CATEGORIES, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
+import { type Anime, CATEGORIES, type CategoryId, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { print } from "../board/grade-mark";
 import { Blanks } from "../browse/blanks";
-import { Browser, DARK, LIGHT } from "../browse/browser";
+import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
+import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { UndoBar } from "../undo-bar";
+import { ComingSoon } from "./coming-soon";
 import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
 import { useSuggestions } from "./use-suggestions";
@@ -33,7 +35,12 @@ export function Discover(props: Props) {
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
-const ROW = "suggested sideways -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:mx-0 sm:auto-cols-[158px] sm:px-0";
+const ROW = "suggested -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:auto-cols-[200px]";
+
+const ALL = [...NEW_CATEGORIES, ...CATEGORIES];
+/** These aren't about what a show is, so what's coming isn't split up by them. */
+const NOT_A_KIND: readonly CategoryId[] = ["airing", "popular", "classics"];
+const HEADING = "mt-7 text-2xl leading-tight font-bold";
 
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean }) {
@@ -43,7 +50,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
   const [isMarking, setIsMarking] = useState(startsMarking);
 
   const isKnown = ({ id }: Anime) => !changed.has(id) && !!(ranked(id) ?? find(id));
-  const { rows: suggestions, coming } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
+  const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
@@ -56,12 +63,47 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
     setLast(null);
   };
 
+  /** What isn't out yet. Nobody has seen that, so it would be in the way of marking. */
+  const comingSoon = (category: CategoryId, title: string) => !isMarking && (
+    <ComingSoon key={category} category={category} title={title} className={ROW} isKnown={isKnown} tile={(anime, when) => tile(anime, false, when)} />
+  );
+
+  const above = (tab: Tab) => {
+    if (tab !== "all") {
+      if (NOT_A_KIND.includes(tab)) return null;
+      const name = ALL.find(({ id }) => id === tab)?.name;
+      return <>{comingSoon(tab, `Coming soon in ${name}`)}<h2 className={HEADING}>Out now in {name}</h2></>;
+    }
+    return (
+      <>
+        {Array.from({ length: coming }, (_, i) => (
+          <section key={i} className="mt-7" aria-hidden="true">
+            <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+            <div className={ROW}><Blanks count={16} /></div>
+          </section>
+        ))}
+        {suggestions.map(({ id, because: show, anime, hasMore }) => (
+          <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW} onNearEnd={() => grow(id)}>
+            {anime.map((one) => tile(one, isMarking))}
+            {hasMore && <Blanks count={3} />}
+          </Sideways>
+        ))}
+        {comingSoon("popular", "Coming soon")}
+        <Studios rankedShows={rankedShows} />
+        <h2 className={HEADING}>Airing now</h2>
+      </>
+    );
+  };
+
   return (
     <>
     <Browser
       title="Discover"
-      categories={[...NEW_CATEGORIES, ...CATEGORIES]}
-      first={startsMarking ? "popular" : NEW_CATEGORIES[0].id}
+      categories={ALL}
+      // Someone who came to add what they've seen gets the covers first.
+      first={startsMarking ? "popular" : "all"}
+      last="airing"
+      above={above}
       // A new season of something they know is news. An old one isn't.
       isLeftOut={(anime, category) => isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show)))}
       tile={(anime) => tile(anime, isMarking)}
@@ -73,26 +115,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       }
       alsoFound={(search) => <StudioMatches search={search} />}
       after={(showing) => isMarking && showing.some(({ id }) => !ranked(id) && !statusOf(id)) && <button type="button" className={LIGHT} onClick={() => markAll(showing)}>Seen all of these</button>}
-    >
-      {/* Someone who came to add what they've seen gets the covers first. */}
-      {!startsMarking && (
-        <>
-          {Array.from({ length: coming }, (_, i) => (
-            <section key={i} className="mt-7" aria-hidden="true">
-              <span className="blank block h-[2lh] w-80 max-w-full text-2xl leading-tight sm:h-[1lh]" />
-              <div className={ROW}><Blanks count={9} /></div>
-            </section>
-          ))}
-          {suggestions.map(({ because: show, anime }) => (
-            <section key={show.name} className="mt-7">
-              <h2 className="flex min-h-[2lh] items-end text-2xl leading-tight font-bold sm:min-h-[1lh]">{because(show, board.grades[show.name])}</h2>
-              <div className={ROW}>{anime.map((one) => tile(one, isMarking))}</div>
-            </section>
-          ))}
-          <Studios rankedShows={rankedShows} />
-        </>
-      )}
-    </Browser>
+    />
     {isMarking && (
       <div className="marking font-pick">
         <p role="status">{toGrade === 0 ? "Tap every show you’ve seen." : `${toGrade} to grade`}</p>

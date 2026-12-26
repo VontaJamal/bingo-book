@@ -1,6 +1,6 @@
 import { PageSearch } from "./page-search";
 
-export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))]";
+export const GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(184px,1fr))]";
 
 /** Empty covers in the places the real ones will take. */
 export function Blanks({ count = 12 }: { count?: number }) {
