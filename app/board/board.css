@@ -39,7 +39,11 @@
 .four li:first-child .art, .four li:first-child .poster { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .four li:last-child .art, .four li:last-child .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .four .plate { position: absolute; bottom: 26px; left: 22px; max-width: calc(100% - var(--slant) - 40px); padding: 7px 13px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); }
-.four .plate p { margin-top: 3px; color: #c9c7c0; font: 600 1.0625rem/1.1 "Barlow Condensed", sans-serif; }
+/* All of it is up there, not one series: a cut-out slapped onto the corner of its name */
+.four .plate p { position: absolute; bottom: calc(100% - 1px); left: -12px; isolation: isolate; padding: 5px 20px 7px 18px; rotate: -4deg; color: #fff; font: 400 1.1875rem/1.1 Anton, Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.four .plate p::before, .four .plate p::after { position: absolute; z-index: -1; background: #e8160c; clip-path: polygon(9px 0, 100% 8%, calc(100% - 7px) 100%, 0 92%); content: ""; }
+.four .plate p::before { inset: -4px -5px; background: var(--line); }
+.four .plate p::after { inset: 0; }
 .four h2 { font: 400 clamp(1.1875rem, 2.2vw, 2.125rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four [data-over] .poster { opacity: 0.35; }
 @media (prefers-reduced-motion: no-preference) {
@@ -183,7 +187,8 @@
   .four li:nth-child(odd) .art, .four li:nth-child(odd) .poster { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .four li:nth-child(even) .art, .four li:nth-child(even) .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
   .four .plate { bottom: 10px; left: 10px; max-width: calc(100% - var(--slant) - 16px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); }
-  .four .plate p { font-size: 0.9375rem; }
+  .four .plate p { bottom: calc(100% + 1px); left: -6px; padding: 3px 13px 5px 12px; font-size: 0.875rem; }
+  .four .plate p::before { inset: -3px -4px; }
   .four li .off { top: 10px; }
   .four li:nth-child(odd) .off { left: 10px; }
   .four h2 { font-size: 1.0625rem; }

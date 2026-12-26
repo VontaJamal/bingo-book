@@ -153,7 +153,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             }
             const { show } = one;
             const mark = markOf(show);
-            const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
+            const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
                 <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>

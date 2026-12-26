@@ -12,7 +12,7 @@ type Favorite = Person["four"][number];
 /** Pointing at a cover says what it is, for whoever has never heard of it, and it opens the anime's page. */
 function Cover({ show: { label, cover, isFranchise }, anime }: { show: Favorite; anime: number }) {
   const about: Anime = { id: anime, title: label, cover: cover?.large ?? "", color: cover?.color ?? null, year: null, isSequel: false };
-  const peek = usePeek(about, true, isFranchise ? "Whole franchise" : null);
+  const peek = usePeek(about, true, isFranchise ? "Franchise" : null);
   return (
     <li>
       <Link className="art" href={`/anime?id=${anime}&from=village`} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(about); }}>

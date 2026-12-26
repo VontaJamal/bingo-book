@@ -34,7 +34,7 @@ interface Props {
 export function Details({ id, label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
-    ? ["The whole franchise"]
+    ? ["Franchise"]
     : [facts?.year, facts?.format, facts?.episodes && facts.episodes > 1 && `${facts.episodes} episodes`].filter(Boolean);
   const rank = byRank(board);
   const alsoMade = shows
