@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Board } from "../../lib/board";
-import { type Anime, CATEGORIES, type CategoryId, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
+import { type Anime, CATEGORIES, type CategoryId, isHiddenWith, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
 import type { Grade } from "../../lib/rankings";
 import { ROWS } from "../../lib/rows";
 import type { Show } from "../../lib/shows";
@@ -16,6 +16,8 @@ import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { UndoBar } from "../undo-bar";
 import { ComingSoon } from "./coming-soon";
+import { Hidden } from "./hidden";
+import { HIDDEN } from "./hidden-href";
 import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
 import { TypeRow } from "./type-row";
@@ -29,11 +31,12 @@ interface Props {
   start: Board;
 }
 
-/** Discover, or everything from one studio when the address names one. With `mark=seen` it opens for marking many. */
+/** Discover, everything from one studio when the address names one, or what they've hidden. With `mark=seen` it opens for marking many. */
 export function Discover(props: Props) {
   const params = useSearchParams();
   const studio = params.get("studio");
   const isMarking = params.get("mark") === "seen";
+  if (params.get("show") === "hidden") return <Hidden {...props} />;
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
@@ -47,11 +50,14 @@ const HEADING = "mt-7 text-2xl leading-tight font-bold";
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean }) {
   const collection = useCollection(listed, start);
-  const { shows, board, find, ranked, rankedShows, ungraded, statusOf } = collection;
+  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
   const [isMarking, setIsMarking] = useState(startsMarking);
 
-  const isKnown = ({ id }: Anime) => !changed.has(id) && !!(ranked(id) ?? find(id));
+  // One that was hidden just now stays in its place, and so do its other seasons.
+  const hiddenBefore = hidden.filter(({ id }) => !changed.has(id));
+  /** One they don't need to see here: they have it, or they never want to. */
+  const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)));
   const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   // A new season of something they know is news. An old one isn't.
@@ -98,7 +104,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
           </section>
         ))}
         {suggestions.map(({ id, because: show, anime, hasMore }) => (
-          <Sideways key={show.name} title={because(show, board.grades[show.name])} className={ROW} onNearEnd={() => grow(id)}>
+          <Sideways key={id} title={show ? because(show, board.grades[show.name]) : "Your best matches"} className={ROW} onNearEnd={() => grow(id)}>
             {anime.map((one) => tile(one, isMarking))}
             {hasMore && <Blanks count={3} />}
           </Sideways>
@@ -124,11 +130,16 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       lead={
         <div className="mt-5 flex min-h-[3.5rem] flex-wrap items-center gap-x-5 gap-y-3 text-xl leading-tight font-semibold">
           <button type="button" className={isMarking ? DARK : LIGHT} aria-pressed={isMarking} onClick={isMarking ? stop : begin}>Mark many as seen</button>
-          <p className="max-sm:min-h-[2lh]">{isMarking ? "Tap every show you’ve seen." : "Tap + on a show you’ve seen, you’re watching or you want to watch."}</p>
+          <p className="max-sm:min-h-[2lh]">{isMarking ? "Tap every show you’ve seen." : "Tap + on a show to add it, or to hide it for good."}</p>
         </div>
       }
       alsoFound={(search) => <StudioMatches search={search} />}
-      after={(showing) => isMarking && showing.some(({ id }) => !ranked(id) && !statusOf(id)) && <button type="button" className={LIGHT} onClick={() => markAll(showing)}>Seen all of these</button>}
+      after={(showing) => (
+        <>
+          {isMarking && showing.some(({ id }) => !ranked(id) && !statusOf(id)) && <button type="button" className={LIGHT} onClick={() => markAll(showing)}>Seen all of these</button>}
+          {hidden.length > 0 && <Link href={HIDDEN.href} className={`${LIGHT} inline-flex items-center`}>Hidden shows ({hidden.length})</Link>}
+        </>
+      )}
     />
     {isMarking && (
       <div className="marking font-pick">

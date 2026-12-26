@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isPartOf, kindsOf, NOT, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isHiddenWith, isPartOf, kindsOf, NOT, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -256,13 +256,16 @@ describe("fetchRecommendations", () => {
   it("keeps the anime that are out, of every page, with their votes, by the show they go with", async () => {
     const node = (id: number, type = "ANIME", isAdult = false, status = "FINISHED") => {
       const { relations: _, ...rest } = media(id, `Show ${id}`);
-      return { rating: id * 10, mediaRecommendation: { ...rest, type, isAdult, status } };
+      return { rating: id * 10, mediaRecommendation: { ...rest, type, isAdult, status, popularity: 900, genres: ["Action"], tags: [{ name: "Shounen", rank: 80 }] } };
     };
     stubFetch(Response.json({ data: { Page: { media: [
-      { id: 1, page1: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), node(9, "ANIME", false, "NOT_YET_RELEASED"), { rating: 1, mediaRecommendation: null }] }, page2: { nodes: [node(8)] } },
+      { id: 1, popularity: null, genres: null, tags: null, page1: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), node(9, "ANIME", false, "NOT_YET_RELEASED"), { rating: 1, mediaRecommendation: null }] }, page2: { nodes: [node(8)] } },
     ] } } }));
     const found = await fetchRecommendations([1], 2);
-    expect(found.get(1)?.map(({ anime, votes }) => [anime.id, votes])).toEqual([[5, 50], [8, 80]]);
+    const fans = found.get(1);
+    expect(fans?.matches.map(({ anime, votes }) => [anime.id, votes])).toEqual([[5, 50], [8, 80]]);
+    expect(fans?.matches[0]).toMatchObject({ popularity: 900, traits: new Map([["Shounen", 0.8], ["Action", 1]]) });
+    expect(fans).toMatchObject({ popularity: 0, traits: new Map() });
   });
 });
 
@@ -311,7 +314,25 @@ describe("isPartOf", () => {
     expect(sharesTitle(show(3, "Monster Musume"), monster)).toBe(true);
     expect(sharesTitle(show(5, "Super Dragon Ball Heroes"), { label: "Dragon Ball" })).toBe(true);
     expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
+    expect(sharesTitle(show(6, "HUNTER×HUNTER Pilot"), { label: "Hunter x Hunter" })).toBe(true);
+    expect(sharesTitle(show(7, "Ushio and Tora 2 (TV)"), { label: "Ushio & Tora" })).toBe(true);
   });
+});
+
+describe("isHiddenWith", () => {
+  it.each([
+    ["Black Clover Season 2", "Black Clover"],
+    ["Black Clover", "Black Clover Season 2"],
+    ["Black Clover: Sword of the Wizard King", "Black Clover Season 2"],
+    ["Attack on Titan", "Attack on Titan: The Final Season Part 2"],
+    ["Mob Psycho 100", "Mob Psycho 100 II"],
+  ])("%s goes with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(true));
+
+  it.each([
+    ["Monster Musume", "Monster"],
+    ["Black Butler", "Black Clover"],
+    ["Season 2", "Black Clover Season 2"],
+  ])("%s doesn't go with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(false));
 });
 
 describe("kindsOf", () => {
