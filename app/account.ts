@@ -66,6 +66,7 @@ function tell() {
     profile: kept?.profile ?? null,
     isMember: !!kept && status !== "out",
   };
+  document.documentElement.toggleAttribute("data-member", next.isMember);
   if (isSame(next, shown)) return;
   shown = next;
   for (const listener of listeners) listener();

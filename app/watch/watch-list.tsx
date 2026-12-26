@@ -10,12 +10,13 @@ import type { Show } from "../../lib/shows";
 import { bySoonest, type Episodes, guessComing, isDone, type Listed, sayNext, sayRelease } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { NoCover } from "../board/poster";
-import { GRID } from "../browse/blanks";
+import { Blanks, GRID } from "../browse/blanks";
 import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { useIsHere } from "../use-is-here";
 import { EpisodeCounter } from "./episode-counter";
 import { useEpisodeName } from "./use-episode-name";
 import { useEpisodes } from "./use-episodes";
@@ -67,6 +68,22 @@ function WatchingCard({ anime, episodes = { total: null, next: null, coming: nul
   );
 }
 
+/** The shapes of shows they've started. globals.css shows as many as there are, up to these three. */
+const BlankWatching = () => (
+  <ul className="watching mt-5" aria-hidden="true">
+    {[1, 2, 3].map((one) => (
+      <li key={one} className="started">
+        <span className="blank block aspect-[2/3]" />
+        <div>
+          <span className="blank block h-6 w-3/5" />
+          <span className="blank mt-9 block h-[53px] w-[min(100%,270px)]" />
+          <span className="blank mt-10 block h-12 w-32" />
+        </div>
+      </li>
+    ))}
+  </ul>
+);
+
 /** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const { watching, wanted, setWatch, setStatus, startWatching, setEpisode } = useCollection(listed, start);
@@ -77,6 +94,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   });
   const out = waiting.filter(({ coming }) => !coming).map(({ anime }) => anime);
   const upcoming = waiting.flatMap(({ anime, coming }) => (coming ? [{ anime, coming }] : [])).sort((a, b) => bySoonest(a.coming, b.coming));
+  const isHere = useIsHere();
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const router = useRouter();
@@ -99,8 +117,9 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
             <h2 id="watching" className={HEADING}>Watching</h2>
             <button type="button" className={watching.length === 0 ? DARK : LIGHT} onClick={() => setIsAdding(true)}>Add a show</button>
           </div>
+          {!isHere && <div className="if-watching"><BlankWatching /></div>}
           {watching.length === 0 ? (
-            <p className="mt-3 text-xl font-semibold">Shows you’ve started go here, with the episode you’re on.</p>
+            <p className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-watching"}`}>Shows you’ve started go here, with the episode you’re on.</p>
           ) : (
             <ul className="watching mt-5">
               {watching.map((anime) => (
@@ -117,10 +136,11 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
-        <section aria-labelledby="wanted" className="mt-12">
+        <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
           <h2 id="wanted" className={HEADING}>Want to watch</h2>
+          {!isHere && <div className="if-wanted"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {out.length === 0 ? (
-            <div className="mt-3 text-xl font-semibold">
+            <div className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-wanted"}`}>
               <p>Shows you want to watch go here.</p>
               <Link href="/discover" className={`${LIGHT} mt-4 inline-flex items-center`}>Find something on Discover</Link>
             </div>

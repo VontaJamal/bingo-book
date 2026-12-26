@@ -25,6 +25,12 @@ interface Props {
   start: Board;
 }
 
+interface FindProps extends Props {
+  startsMarking?: boolean;
+  /** The page as it's built, before anyone's grades are known. */
+  isBlank?: boolean;
+}
+
 /** Discover, or everything from one studio when the address names one. With `mark=seen` it opens for marking many. */
 export function Discover(props: Props) {
   const params = useSearchParams();
@@ -35,8 +41,16 @@ export function Discover(props: Props) {
 
 const ROW = "suggested sideways -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:mx-0 sm:auto-cols-[158px] sm:px-0";
 
+/** A place for a row of suggestions. */
+const BlankRow = () => (
+  <section className="mt-7" aria-hidden="true">
+    <span className="blank block h-[2lh] w-80 max-w-full text-2xl leading-tight sm:h-[1lh]" />
+    <div className={ROW}><Blanks count={9} /></div>
+  </section>
+);
+
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
-function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean }) {
+export function Find({ listed, start, startsMarking = false, isBlank = false }: FindProps) {
   const collection = useCollection(listed, start);
   const { shows, board, find, ranked, rankedShows, ungraded, statusOf } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
@@ -68,7 +82,6 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       lead={
         <div className="mt-5 flex min-h-[3.5rem] flex-wrap items-center gap-x-5 gap-y-3 text-xl leading-tight font-semibold">
           <button type="button" className={isMarking ? DARK : LIGHT} aria-pressed={isMarking} onClick={isMarking ? stop : begin}>Mark many as seen</button>
-          <p className="max-sm:min-h-[2lh]">{isMarking ? "Tap every show you’ve seen." : "Tap + on a show you’ve seen, you’re watching or you want to watch."}</p>
         </div>
       }
       alsoFound={(search) => <StudioMatches search={search} />}
@@ -77,12 +90,8 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       {/* Someone who came to add what they've seen gets the covers first. */}
       {!startsMarking && (
         <>
-          {Array.from({ length: coming }, (_, i) => (
-            <section key={i} className="mt-7" aria-hidden="true">
-              <span className="blank block h-[2lh] w-80 max-w-full text-2xl leading-tight sm:h-[1lh]" />
-              <div className={ROW}><Blanks count={9} /></div>
-            </section>
-          ))}
+          {Array.from({ length: coming }, (_, i) => <BlankRow key={i} />)}
+          {isBlank && coming === 0 && <div className="if-rows"><BlankRow /><BlankRow /><BlankRow /></div>}
           {suggestions.map(({ because: show, anime }) => (
             <section key={show.name} className="mt-7">
               <h2 className="flex min-h-[2lh] items-end text-2xl leading-tight font-bold sm:min-h-[1lh]">{because(show, board.grades[show.name])}</h2>
