@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
-import { CATEGORIES, type CategoryId } from "../../lib/catalog";
+import { CATEGORIES, type CategoryId, isHiddenWith } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { Blanks, GRID } from "../browse/blanks";
 import { DARK, LIGHT, Loading } from "../browse/browser";
@@ -21,14 +21,16 @@ const GENRES = CATEGORIES.filter(({ id }) => id !== "popular");
 /** The genre that was open for each studio, so coming back from a show continues there. */
 const opened = new Map<string, CategoryId | null>();
 
-/** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. */
+/** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. Hidden ones don't. */
 export function StudioPage({ studio, listed, start }: { studio: string; listed: Show[]; start: Board }) {
-  const { tile, bar } = useTiles(useCollection(listed, start), `studio:${studio}`);
+  const collection = useCollection(listed, start);
+  const { tile, changed, bar } = useTiles(collection, `studio:${studio}`);
+  const hiddenBefore = collection.hidden.filter(({ id }) => !changed.has(id));
   const [genre, setGenre] = useState<CategoryId | null>(() => opened.get(studio) ?? null);
   const { anime, page, status, hasMore, loadMore } = useCatalog({ studio });
   const place = usePlace(`studio:${studio}`);
 
-  const showing = genre ? anime.filter(({ kinds }) => kinds?.includes(genre)) : anime;
+  const showing = anime.filter((one) => (!genre || one.kinds?.includes(genre)) && (changed.has(one.id) || collection.ranked(one.id) || !hiddenBefore.some((other) => isHiddenWith(one, other))));
   const isFilling = genre !== null && hasMore && showing.length < ENOUGH && page < PAGES;
 
   useEffect(() => void opened.set(studio, genre), [studio, genre]);

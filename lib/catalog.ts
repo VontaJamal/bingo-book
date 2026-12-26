@@ -192,6 +192,18 @@ export const isPartOf = (anime: Anime, show: { label: string; related: number[] 
     show.related.includes(anime.id) ||
     anime.title.toLowerCase().startsWith(`${show.label.toLowerCase()}:`));
 
+/** The name of a whole show: "Black Clover" for "Black Clover Season 2". */
+function showName(title: string): string {
+  const season = LATER_SEASON.exec(title);
+  return (season && title.slice(0, season.index).replace(/[\s:–-]+(?:the)?\s*$/i, "")) || title;
+}
+
+/** Whether hiding one anime hides another: the show it belongs to, and that show's other seasons and films. */
+export function isHiddenWith(anime: Anime, hidden: Anime): boolean {
+  const label = showName(hidden.title);
+  return anime.id === hidden.id || anime.title.toLowerCase() === label.toLowerCase() || isPartOf(anime, { label, related: [] });
+}
+
 /**
  * Adds a page to what's already loaded. AniList lists every season separately,
  * but people grade the show, so a category hides a sequel when the show it
