@@ -523,6 +523,7 @@ export const toPlainText = (description: string): string =>
     .replace(/(\*\*|__|~~~)(.+?)\1/gs, "$2")
     .replace(/\s*[([]\s*(?:Source|Written by)\b[^)\]]*[)\]][\s\S]*$/i, "")
     .replace(/\n\s*(?:Source|Notes?)\s*:[\s\S]*$/i, "")
+    .replace(/\n\s*\*?\s*This includes the following\b[^\n]*:[\s\S]*$/i, "") // a list of special episodes
     .replace(/[\u200b\ufeff]/g, "")
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ \n/g, "\n")

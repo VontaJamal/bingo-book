@@ -139,6 +139,8 @@ describe("toPlainText", () => {
     ["The end.\n\n[Written by MAL Rewrite]", "The end."],
     ["The end. (Source: Funimation, edited)\nMore about the release.", "The end."],
     ["The end.\nSource: Someone", "The end."],
+    ["The end.<br><br>*This includes the following special episodes:<br><br>- The Rescue! (Episode 336)<br>- The Team (Episode 492)", "The end."],
+    ["This includes the following: a cat.", "This includes the following: a cat."],
     ["Read __this__ at [their site](https://example.com/a).", "Read this at their site."],
     ["He wins. ~!Then he loses.!~", "He wins."],
     ["\u200bOne evil.  (Aired\ttwice.) \nTwo.", "One evil. (Aired twice.)\nTwo."],
