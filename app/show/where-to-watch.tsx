@@ -8,7 +8,7 @@ export function WhereToWatch({ streams }: { streams: Stream[] | null | undefined
   if (streams === null) return null;
   if (streams === undefined) return <div className="streams" />;
   if (streams.length === 0) {
-    return <p className="streams">Not on Crunchyroll, Netflix, Hulu or Prime Video, as far as we know. Get creative.</p>;
+    return <p className="streams">Not in any port we know. You’ll have to sail the internet seas for this one.</p>;
   }
   return (
     <div className="streams">

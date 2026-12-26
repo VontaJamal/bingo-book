@@ -63,7 +63,7 @@ The pages:
 - `/u/<handle>`: someone's profile as other people see it. Anyone can open it, unless they've made it private.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
-`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When none of them has it, the page says to get creative. Nothing is there for what isn't out yet.
+`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When none of them has it, the page says to sail the internet seas. Nothing is there for what isn't out yet.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
