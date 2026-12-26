@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { whenFree } from "../../lib/catalog";
 
+/** When AniList is full, the browser sometimes can't tell that from a lost connection. So a list that has nothing yet asks again. */
+const TRIES = 4;
+const TRY_AGAIN_MS = 20_000;
+
 interface Pages<T> {
   items: T[];
   page: number;
@@ -20,7 +24,10 @@ export function pagesOf<T, Of extends string = "">(load: (page: number, signal: 
     const [state, setState] = useState(() => listOf(of));
     const [hasFailed, setHasFailed] = useState(false);
     const request = useRef<AbortController | null>(null);
+    const tries = useRef(0);
+    const again = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => {
+      clearTimeout(again.current);
       request.current?.abort();
       request.current = null;
     }, []);
@@ -44,8 +51,11 @@ export function pagesOf<T, Of extends string = "">(load: (page: number, signal: 
         }
         setState(all);
       } catch {
-        // The next bit of scrolling asks again.
-        if (!signal.aborted) setHasFailed(true);
+        if (signal.aborted) return;
+        tries.current += 1;
+        if (all.page === 0 && tries.current < TRIES) again.current = setTimeout(() => void loadMore(), TRY_AGAIN_MS);
+        // After that, or further along, the next bit of scrolling asks again.
+        else setHasFailed(true);
       } finally {
         if (request.current === controller) request.current = null;
       }

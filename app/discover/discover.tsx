@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId, isHiddenWith, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
 import type { Grade } from "../../lib/rankings";
+import { ROWS } from "../../lib/rows";
 import type { Show } from "../../lib/shows";
 import { print } from "../board/grade-mark";
 import { Blanks } from "../browse/blanks";
@@ -19,6 +20,7 @@ import { Hidden } from "./hidden";
 import { HIDDEN } from "./hidden-href";
 import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
+import { TypeRow } from "./type-row";
 import { useSuggestions } from "./use-suggestions";
 
 const because = (show: Show, grade: Grade | undefined) =>
@@ -58,6 +60,10 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
   const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)));
   const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
+  // A new season of something they know is news. An old one isn't.
+  const isLeftOut = (anime: Anime, category: CategoryId) =>
+    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show)));
+
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
   const stop = () => {
@@ -78,7 +84,16 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
     if (tab !== "all") {
       if (NOT_A_KIND.includes(tab)) return null;
       const name = ALL.find(({ id }) => id === tab)?.name;
-      return <>{comingSoon(tab, `Coming soon in ${name}`)}<h2 className={HEADING}>Out now in {name}</h2></>;
+      const rows = ROWS[tab] ?? [];
+      return (
+        <>
+          {comingSoon(tab, `Coming soon in ${name}`)}
+          {rows.map((row) => (
+            <TypeRow key={`${tab}/${row.id}`} category={tab} row={row} className={ROW} isLeftOut={(anime) => isLeftOut(anime, tab)} tile={(anime) => tile(anime, isMarking)} />
+          ))}
+          <h2 className={HEADING}>{rows.length > 0 ? `Everything in ${name}` : `Out now in ${name}`}</h2>
+        </>
+      );
     }
     return (
       <>
@@ -110,8 +125,7 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       first={startsMarking ? "popular" : "all"}
       last="airing"
       above={above}
-      // A new season of something they know is news. An old one isn't.
-      isLeftOut={(anime, category) => isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show)))}
+      isLeftOut={isLeftOut}
       tile={(anime) => tile(anime, isMarking)}
       lead={
         <div className="mt-5 flex min-h-[3.5rem] flex-wrap items-center gap-x-5 gap-y-3 text-xl leading-tight font-semibold">
