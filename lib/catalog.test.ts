@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchDetails, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isHiddenWith, isPartOf, kindsOf, NOT, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,
@@ -49,21 +49,57 @@ describe("isLaterSeason", () => {
 });
 
 describe("toVariables", () => {
-  it("asks for a category by popularity", () => {
+  it("asks for what's out in a category, by popularity", () => {
     expect(toVariables({ category: "mecha" }, 2)).toEqual({
-      page: 2, perPage: 50, sort: ["POPULARITY_DESC"], format_in: ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"], genre_in: ["Mecha"],
+      page: 2, perPage: 50, sort: ["POPULARITY_DESC"], format_in: ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"],
+      status_not_in: ["NOT_YET_RELEASED", "CANCELLED"], genre_in: ["Mecha"],
     });
   });
 
+  it("asks for a row with what the category and the row both ask for", () => {
+    expect(toVariables({ category: "isekai", row: "reborn" }, 1)).toMatchObject({ tag_in: ["Isekai", "Reincarnation"], minimumTagRank: 60 });
+    expect(toVariables({ category: "horror", row: "comedy" }, 1)).toMatchObject({ genre_in: ["Horror", "Comedy"] });
+    expect(toVariables({ category: "horror", row: "vampires" }, 1)).toMatchObject({ genre_in: ["Horror"], tag_in: ["Vampire"] });
+    expect(toVariables({ category: "mecha", row: "gundam" }, 1)).toMatchObject({ genre_in: ["Mecha"], search: "Gundam" });
+  });
+
   // Anime that was just announced often has no format yet, and asking for formats leaves it out.
-  it.each([{ search: "ghost of tsushima" }, { category: "coming" as const }])("doesn't ask for formats with %o", (query) => {
-    expect(toVariables(query, 1)).not.toHaveProperty("format_in");
+  it("finds everything in a search, out or not", () => {
+    const variables = toVariables({ search: "ghost of tsushima" }, 1);
+    expect(variables).not.toHaveProperty("format_in");
+    expect(variables).not.toHaveProperty("status_not_in");
   });
 
   it("asks for a search, most popular first", () => {
     expect(toVariables({ search: "bleach" }, 1)).toMatchObject({
       search: "bleach", sort: ["POPULARITY_DESC"],
     });
+  });
+});
+
+describe("transforming and energy", () => {
+  const kinds = (id: number) => kindsOf({ id, genres: [], tags: [], startDate: { year: 2013 } });
+
+  it("puts Dragon Ball Z in both, and Attack on Titan only in the first", () => {
+    expect(kinds(813)).toEqual(expect.arrayContaining(["transforms", "energy"]));
+    expect(kinds(16498)).toEqual(["transforms"]);
+  });
+
+  it("starts with Dragon Ball Z, next to Dragon Ball", () => {
+    const loaded = addPage([], [show(269, "Bleach"), show(223, "Dragon Ball"), show(813, "Dragon Ball Z", true)], { category: "energy" });
+    expect(loaded.map(({ id }) => id)).toEqual([813, 269, 223]);
+  });
+});
+
+describe("Gundam", () => {
+  const gundam = [show(80, "Mobile Suit Gundam"), show(85, "Mobile Suit Gundam Z", true), show(96, "Mobile Fighter G Gundam")];
+
+  it("has every series in its row, G Gundam first", () => {
+    expect(addPage([], gundam, { category: "mecha", row: "gundam" }).map(({ id }) => id)).toEqual([96, 80, 85]);
+  });
+
+  it("has G Gundam first in Mecha too", () => {
+    expect(addPage([], gundam, { category: "mecha" }).map(({ id }) => id)).toEqual([96, 80]);
   });
 });
 
@@ -217,17 +253,42 @@ describe("whenFree", () => {
 });
 
 describe("fetchRecommendations", () => {
-  it("keeps the anime, by the show they go with", async () => {
-    const node = (id: number, type = "ANIME", isAdult = false) => {
+  it("keeps the anime that are out, of every page, with their votes, by the show they go with", async () => {
+    const node = (id: number, type = "ANIME", isAdult = false, status = "FINISHED") => {
       const { relations: _, ...rest } = media(id, `Show ${id}`);
-      return { mediaRecommendation: { ...rest, type, isAdult } };
+      return { rating: id * 10, mediaRecommendation: { ...rest, type, isAdult, status, popularity: 900, genres: ["Action"], tags: [{ name: "Shounen", rank: 80 }] } };
     };
     stubFetch(Response.json({ data: { Page: { media: [
-      { id: 1, recommendations: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), { mediaRecommendation: null }, node(8)] } },
+      { id: 1, popularity: null, genres: null, tags: null, page1: { nodes: [node(5), node(6, "MANGA"), node(7, "ANIME", true), node(9, "ANIME", false, "NOT_YET_RELEASED"), { rating: 1, mediaRecommendation: null }] }, page2: { nodes: [node(8)] } },
     ] } } }));
-    const found = await fetchRecommendations([1]);
-    expect(found.get(1)?.map(({ id }) => id)).toEqual([5, 8]);
+    const found = await fetchRecommendations([1], 2);
+    const fans = found.get(1);
+    expect(fans?.matches.map(({ anime, votes }) => [anime.id, votes])).toEqual([[5, 50], [8, 80]]);
+    expect(fans?.matches[0]).toMatchObject({ popularity: 900, traits: new Map([["Shounen", 0.8], ["Action", 1]]) });
+    expect(fans).toMatchObject({ popularity: 0, traits: new Map() });
   });
+});
+
+it("knows when what isn't out yet will be, without a format too", async () => {
+  const dates = (year: number | null, month: number | null) => ({ startDate: { year, month, day: null }, season: null, seasonYear: null });
+  stubFetch(answer([{ ...media(1, "Kagurabachi"), format: "TV", ...dates(2027, 4) }, { ...media(2, "Evangelion"), format: null, ...dates(null, null) }, { ...media(3, "A song"), format: "MUSIC", ...dates(2027, 1) }], true));
+  const { coming, hasMore } = await fetchComing("popular", 1);
+  expect(coming.map(({ anime, release }) => [anime.title, release.year, release.month])).toEqual([["Kagurabachi", 2027, 4], ["Evangelion", null, null]]);
+  expect(hasMore).toBe(true);
+});
+
+it("asks for what's coming in a category the way it asks for the rest of it", async () => {
+  const fetch = stubFetch(answer([]));
+  await fetchComing("isekai", 2);
+  expect(JSON.parse(String(fetch.mock.calls[0]?.[1].body)).variables).toEqual({ page: 2, tag_in: ["Isekai"], minimumTagRank: 69, id_not_in: NOT.isekai });
+});
+
+it("keeps animation studios with two covers and nothing for adults", async () => {
+  const studio = (name: string, covers: number, isAdult = false, isAnimationStudio = true) => ({
+    name, isAnimationStudio, media: { nodes: Array.from({ length: covers }, (_, i) => ({ isAdult, coverImage: { large: `${name}${i}` } })) },
+  });
+  stubFetch(Response.json({ data: { Page: { pageInfo: { hasNextPage: true }, studios: [studio("A", 2), studio("B", 1), studio("C", 2, true), studio("D", 2, false, false)] } } }));
+  expect(await fetchFavoriteStudios(2)).toEqual({ studios: [{ name: "A", covers: ["A0", "A1"] }], hasMore: true });
 });
 
 it("keeps new seasons among the shows that are airing", () => {
@@ -253,7 +314,25 @@ describe("isPartOf", () => {
     expect(sharesTitle(show(3, "Monster Musume"), monster)).toBe(true);
     expect(sharesTitle(show(5, "Super Dragon Ball Heroes"), { label: "Dragon Ball" })).toBe(true);
     expect(sharesTitle(show(4, "Mob Psycho 100"), monster)).toBe(false);
+    expect(sharesTitle(show(6, "HUNTER×HUNTER Pilot"), { label: "Hunter x Hunter" })).toBe(true);
+    expect(sharesTitle(show(7, "Ushio and Tora 2 (TV)"), { label: "Ushio & Tora" })).toBe(true);
   });
+});
+
+describe("isHiddenWith", () => {
+  it.each([
+    ["Black Clover Season 2", "Black Clover"],
+    ["Black Clover", "Black Clover Season 2"],
+    ["Black Clover: Sword of the Wizard King", "Black Clover Season 2"],
+    ["Attack on Titan", "Attack on Titan: The Final Season Part 2"],
+    ["Mob Psycho 100", "Mob Psycho 100 II"],
+  ])("%s goes with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(true));
+
+  it.each([
+    ["Monster Musume", "Monster"],
+    ["Black Butler", "Black Clover"],
+    ["Season 2", "Black Clover Season 2"],
+  ])("%s doesn't go with %s", (title, hidden) => expect(isHiddenWith(show(1, title), show(2, hidden))).toBe(false));
 });
 
 describe("kindsOf", () => {
@@ -268,11 +347,11 @@ describe("kindsOf", () => {
   });
 
   it("counts a show as swords when it's about them, and the ones added by hand", () => {
-    const swords = (id: number, rank: number) => kindsOf({ id, genres: [], tags: [{ name: "Swordplay", rank }], startDate: { year: null } });
-    expect(swords(269, 96)).toEqual(["swords"]); // Bleach
-    expect(swords(21, 70)).toEqual([]); // One Piece
-    expect(swords(97940, 70)).toEqual(["swords"]); // Black Clover
-    expect(swords(160389, 90)).toEqual([]); // Tales of Wedding Rings
+    const swords = (id: number, rank: number) => kindsOf({ id, genres: [], tags: [{ name: "Swordplay", rank }], startDate: { year: null } }).includes("swords");
+    expect(swords(269, 96)).toBe(true); // Bleach
+    expect(swords(21, 70)).toBe(false); // One Piece
+    expect(swords(97940, 70)).toBe(true); // Black Clover
+    expect(swords(160389, 90)).toBe(false); // Tales of Wedding Rings
   });
 });
 

@@ -62,7 +62,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
   const [typed, setTyped] = useState("");
   const text = typed.trim();
   const asked = useDebounced(text, 300);
-  const { shows, board, find, ranked, episodeOf } = useCollection(SHOWS, START);
+  const { shows, board, find, ranked, episodeOf, hidden, isHidden, statusOf } = useCollection(SHOWS, START);
   const hasSaved = useSavedShows();
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
@@ -81,8 +81,8 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       return show ? { show } : { anime };
     };
     // To add one, the shows they already have only come up by name.
-    if (!text && to) return [...answer, ...famous.values()].filter(({ id }, i, all) => !find(id) && !ranked(id) && episodeOf(id) === undefined && all.findIndex((one) => one.id === id) === i).map(toFound).slice(0, MOST);
-    if (!text) return answer.map(toFound).slice(0, MOST);
+    if (!text && to) return [...answer, ...famous.values()].filter((one, i, all) => !isHidden(one) && !find(one.id) && !ranked(one.id) && episodeOf(one.id) === undefined && all.findIndex(({ id }) => id === one.id) === i).map(toFound).slice(0, MOST);
+    if (!text) return answer.filter((one) => find(one.id) || !isHidden(one)).map(toFound).slice(0, MOST);
     const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
     // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
     const found = [
@@ -92,7 +92,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       ...named(answered),
     ];
     return exactFirst([...new Map(found.map((one) => [keyOf(one), one])).values()], text, titleOf).slice(0, MOST);
-  }, [text, asked, answer, shows, board, to, isOpen, hasSaved]);
+  }, [text, asked, answer, shows, board, hidden.length, to, isOpen, hasSaved]);
 
   const close = () => dialog.current?.close();
   /** Another page cuts this away along with the old one. Only a link within the page has to close it. */
@@ -147,7 +147,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             if ("anime" in one) {
               const { anime } = one;
               const href = `/anime?id=${anime.id}`;
-              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: to && episodeOf(anime.id) !== undefined && <span className="mark-none">On your list</span> };
+              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" ? <span className="mark-none">Hidden</span> : to && episodeOf(anime.id) !== undefined && <span className="mark-none">On your list</span> };
               return (
                 <li key={anime.id}>
                   {onPick

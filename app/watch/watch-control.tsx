@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { isComing, sayListed, sayNext } from "../../lib/watching";
 import type { useCollection } from "../collection";
+import { HIDDEN } from "../discover/hidden-href";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { EpisodeCounter } from "./episode-counter";
 import { useEpisodeName } from "./use-episode-name";
@@ -12,7 +13,7 @@ import { useEpisodes } from "./use-episodes";
 interface Props {
   anime: Anime;
   total: number | null;
-  lists: Pick<ReturnType<typeof useCollection>, "isOnWatchList" | "episodeOf" | "setStatus" | "setWatch" | "startWatching" | "setEpisode">;
+  lists: Pick<ReturnType<typeof useCollection>, "statusOf" | "isOnWatchList" | "episodeOf" | "setStatus" | "setWatch" | "startWatching" | "setEpisode">;
   /** The page they came from. */
   back?: { href: string; label: string } | undefined;
   /** They've graded it before, so it's only here while it's on the watch list. */
@@ -26,7 +27,7 @@ const canGoBack = () => (window as { navigation?: { canGoBack: boolean } }).navi
 
 /** What to do with an anime they haven't seen: keep it for later, or keep track of the episode. */
 export function WatchControl({ anime, total, lists, back, isAgain = false, onSeen }: Props) {
-  const { isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
+  const { statusOf, isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
   const [last, setLast] = useState<Undoable | null>(null);
   /** Takes back "I'm watching it", until they save or leave. */
   const [cancel, setCancel] = useState<(() => void) | null>(null);
@@ -40,6 +41,7 @@ export function WatchControl({ anime, total, lists, back, isAgain = false, onSee
   const isWaiting = isComing(anime);
   const isLast = total !== null && total > 0 && episode === total;
   const takeOff = () => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
+  const hide = () => setLast({ text: `${anime.title} is hidden.`, undo: setStatus([anime], "hidden"), link: HIDDEN });
 
   const finish = () => {
     const undo = onSeen();
@@ -59,6 +61,13 @@ export function WatchControl({ anime, total, lists, back, isAgain = false, onSee
             </p>
           ) : (
             <button type="button" className="seen" onClick={() => setWatch(anime, true)}>{isWaiting ? "I’m waiting on it" : "I want to watch it"}</button>
+          )}
+          {statusOf(anime.id) === "hidden" ? (
+            <p className="where" role="status">
+              <Link href={HIDDEN.href}>Hidden</Link>, so it isn’t suggested. <button type="button" className="quiet" onClick={() => setLast({ text: `${anime.title} isn’t hidden anymore.`, undo: setStatus([anime], null) })}>Unhide</button>
+            </p>
+          ) : (
+            <button type="button" className="quiet" onClick={hide}>Hide it</button>
           )}
         </div>
         <UndoBar last={last} onDone={() => setLast(null)} />

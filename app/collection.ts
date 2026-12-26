@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { type Board, type Drop, EMPTY, move, standFor, takeOut, type Whole } from "../lib/board";
-import type { Anime } from "../lib/catalog";
+import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { collect, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
@@ -22,7 +22,7 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   const hasList = !HAS_ACCOUNTS || isOwner;
   const listed = hasList ? ownersList : NO_SHOWS;
   const start = hasList ? ownersBoard : EMPTY;
-  const { board: savedBoard, seen, watch } = useSaved();
+  const { board: savedBoard, seen, watch, hidden } = useSaved();
 
   const { shows, board } = useMemo(() => collect(listed, start, { board: savedBoard, seen }), [listed, start, seen, savedBoard]);
 
@@ -40,9 +40,9 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   const setStatus = (anime: Anime[], to: Status | null): (() => void) => {
     const free = anime.filter(({ id }) => !hasGrade(id));
     const graded = anime.filter(({ id }) => hasGrade(id));
-    const next = moveTo({ seen, watch }, free, to);
-    save({ ...next, watch: moveTo({ seen, watch: next.watch }, graded, to).watch });
-    return () => save(putBack(readSaved(), { seen, watch }, anime.map(({ id }) => id)));
+    const next = moveTo({ seen, watch, hidden }, free, to);
+    save({ ...next, watch: moveTo(next, graded, to).watch });
+    return () => save(putBack(readSaved(), { seen, watch, hidden }, anime.map(({ id }) => id)));
   };
 
   return {
@@ -80,7 +80,7 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     },
     /** Puts back a board from before a change. */
     undo: (before: Board) => save({ board: before }),
-    statusOf: (id: number) => (byId.has(id) ? "seen" : statusOf({ seen, watch }, id)),
+    statusOf: (id: number) => (byId.has(id) ? "seen" : statusOf({ seen, watch, hidden }, id)),
     setStatus,
     /** Takes an added anime back off the board, grade and all. What it returns puts the anime back. */
     forget(id: number): () => void {
@@ -88,6 +88,10 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
       save({ board: { ...board, grades }, seen: without(seen, [id]) });
       return () => save({ seen });
     },
+    /** What they never want to see suggested, newest first. */
+    hidden: [...hidden].reverse(),
+    /** Whether an anime is hidden, by itself or along with its show. */
+    isHidden: (anime: Anime) => hidden.some((one) => isHiddenWith(anime, one)),
     /** What they've started and what they want to watch, newest first. */
     watchList: [...watch].reverse(),
     /** Only what they've started, the last one they started first. */

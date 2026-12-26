@@ -6,13 +6,14 @@ import { UP_NEXT, WAITING } from "../../lib/watching";
 import { calm } from "../board/calm";
 import { setUpFirst } from "../grade/up-first";
 
-const CHOICES: { status: Status; choice: string; tag: string }[] = [
+const CHOICES: { status: Exclude<Status, "hidden">; choice: string; tag: string }[] = [
   { status: "seen", choice: "Seen it", tag: "Seen" },
   { status: "watching", choice: "Watching it", tag: "Watching" },
   { status: "wanted", choice: UP_NEXT, tag: UP_NEXT },
 ];
 
-const tagOf = (status: Status, isComing: boolean) => (isComing && status === "wanted" ? WAITING.tag : CHOICES.find((one) => one.status === status)?.tag);
+const tagOf = (status: Status, isComing: boolean) =>
+  status === "hidden" ? "Hidden" : isComing && status === "wanted" ? WAITING.tag : CHOICES.find((one) => one.status === status)?.tag;
 
 /** A second click this soon was part of the first one. */
 const DOUBLE_MS = 700;
@@ -35,7 +36,7 @@ interface Props {
 /** The corner of a cover, which asks where they are with the show. Nothing is saved until they say. */
 export function Choose({ title, status, name, isComing, onChoose }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const ask = isComing ? "Waiting on it?" : "Seen it, watching it, or up next?";
+  const ask = isComing ? "Waiting on it, or hide it?" : "Seen it, watching it, up next or hide it?";
   const root = useRef<HTMLDivElement>(null);
   const corner = useRef<HTMLButtonElement>(null);
   const choices = useRef<HTMLDivElement>(null);
@@ -113,6 +114,10 @@ export function Choose({ title, status, name, isComing, onChoose }: Props) {
             CHOICES.filter(({ status: to }) => !isComing || to === "wanted" || to === status).map(({ status: to, choice }) => (
               <button key={to} type="button" onClick={() => choose(to === status ? null : to)}>{to === status ? "Take it off" : isComing ? WAITING.choice : choice}</button>
             ))
+          )}
+          {/* Beside the way out and not in line with the rest, so nobody hides a show they wanted to add. */}
+          {status !== "seen" && (
+            <button type="button" className="hide" aria-label={`${status === "hidden" ? "Unhide" : "Hide"} ${title}`} onClick={() => choose(status === "hidden" ? null : "hidden")}>{status === "hidden" ? "Unhide" : "Hide"}</button>
           )}
         </div>
       )}

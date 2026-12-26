@@ -36,7 +36,7 @@ model User {
 model Collection {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The three parts of `Saved` in lib/saved-data.ts.
+  /// `Saved` in lib/saved-data.ts. What's hidden is inside the board, see `toRow` there.
   board     Json?    @db.Json
   seen      Json     @db.Json
   watch     Json     @db.Json
