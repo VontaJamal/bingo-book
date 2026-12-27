@@ -4,8 +4,9 @@ import { animate, stagger } from "animejs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { HAS_ACCOUNTS } from "../lib/site";
 import { useAccount } from "./account";
-import { AccountMenu, hasAccountMenu } from "./account-menu";
+import { AccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 import { SearchButton } from "./search/search-button";
 
@@ -19,14 +20,17 @@ const PAGES = [
 export function SiteNav() {
   const here = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const account = useAccount();
-  const isOut = account.status === "out";
+  const { status, isMember } = useAccount();
+  // Visitors don't get this menu on the main address, and "/me" sends them away.
+  const isForMembers = here === "/" || here === "/me";
+  // Until it's known who this is, it's the menu for visitors. For a member, globals.css hides what isn't for them.
+  const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
-  const first = isOut
-    ? [{ href: "/", name: "Home" }, { href: "/rankings", name: "Rankings" }]
+  const first = isVisitor
+    ? [{ href: "/", name: "Home", className: "visitor" }, { href: "/rankings", name: "Rankings" }]
     : [{ href: here === "/rankings" ? here : "/", name: "Rankings" }];
-  const links = [...first, ...PAGES].map(({ href, name }) => (
-    <Link key={href} href={href} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
+  const links = [...first, ...PAGES].map(({ href, name, className }: { href: string; name: string; className?: string }) => (
+    <Link key={name} href={href} className={className} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
       <span>{name}</span>
     </Link>
   ));
@@ -38,7 +42,7 @@ export function SiteNav() {
   };
 
   return (
-    <header className="site-nav" data-mine={hasAccountMenu(account) || undefined}>
+    <header className="site-nav" data-mine={HAS_ACCOUNTS || undefined}>
       <nav aria-label="Site">{links}</nav>
       <button type="button" onClick={open}><span>Menu</span></button>
       <dialog ref={menu} aria-label="Menu">
@@ -46,7 +50,7 @@ export function SiteNav() {
         <nav aria-label="Site">{links}</nav>
       </dialog>
       <SearchButton />
-      <AccountMenu />
+      <AccountMenu isForMembers={isForMembers} />
     </header>
   );
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { News as Story } from "../../lib/news/story";
 import type { Show } from "../../lib/shows";
 import { DARK, LIGHT } from "../browse/browser";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
-import { Card } from "./card";
+import { useIsHere } from "../use-is-here";
+import { BlankCard, Card } from "./card";
 import { type FeedCard, useFeed } from "./use-feed";
 
 const AT_FIRST = 24;
@@ -23,9 +24,27 @@ function Section({ title, lead, children }: { title: string; lead?: string; chil
   );
 }
 
-const never = () => () => {};
-/** False while the page is being built, when nobody's lists are known yet. */
-const useIsHere = () => useSyncExternalStore(never, () => true, () => false);
+/** For someone without any shows yet. */
+const Invite = () => (
+  <div className="mt-6 text-xl font-semibold">
+    <p>This is news about every show. Add yours, and the page picks out what’s for you.</p>
+    <Link href="/discover?mark=seen" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Add shows you’ve seen</Link>
+  </div>
+);
+
+/** The page before anyone's lists are known, in the shape it's about to have. */
+const BlankNews = () => (
+  <>
+    <div className="unless-lists">
+      <Invite />
+      <div className="stories">{Array.from({ length: 8 }, (_, i) => <BlankCard key={i} />)}</div>
+    </div>
+    <div className="if-lists">
+      <div className="mt-4 flex gap-2 py-2" aria-hidden="true"><span className="blank h-12 w-24" /><span className="blank h-12 w-32" /></div>
+      <Section title="Your shows"><BlankCard isLead /></Section>
+    </div>
+  </>
+);
 
 interface Props {
   stories: Story[];
@@ -67,7 +86,7 @@ export function News({ stories, listed, start }: Props) {
         {stories.length === 0 ? (
           <p className="mt-8 text-xl font-semibold">The news didn’t load. It’s tried again every few minutes, so come back soon.</p>
         ) : !isHere ? (
-          <div className="stories" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span key={i} className="blank block aspect-[4/3]" />)}</div>
+          <BlankNews />
         ) : (
           <>
             {hasLists ? (
@@ -76,10 +95,7 @@ export function News({ stories, listed, start }: Props) {
                 <button type="button" aria-pressed={isAll} className={isAll ? DARK : LIGHT} onClick={() => setWantsAll(true)}>Every show</button>
               </div>
             ) : (
-              <div className="mt-6 text-xl font-semibold">
-                <p>This is news about every show. Add yours, and the page picks out what’s for you.</p>
-                <Link href="/discover?mark=seen" className="site-button mt-4 inline-flex min-h-12 items-center bg-paper px-6 font-bold text-page-dark">Add shows you’ve seen</Link>
-              </div>
+              <Invite />
             )}
 
             {isAll ? (
@@ -101,7 +117,7 @@ export function News({ stories, listed, start }: Props) {
                   </Section>
                 )}
                 {manga.length > 0 && (
-                  <Section title="New manga"><div className="stories">{manga.map(cardFor)}</div></Section>
+                  <Section title="New manga"><div className="stories">{manga.map((card) => <Card key={card.news.href} card={card} hasKind={false} />)}</div></Section>
                 )}
               </>
             )}
