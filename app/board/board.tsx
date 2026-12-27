@@ -229,7 +229,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
                   <span className="art"><Poster show={show} big /></span>
                   <div className="plate">
                     <h2>{show.label}</h2>
-                    {show.isFranchise && <p>Whole franchise</p>}
+                    {show.isFranchise && <p className="franchise">Franchise</p>}
                   </div>
                 </Link>
                 <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />

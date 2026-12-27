@@ -5,6 +5,7 @@ import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
 import { LatestNews } from "../news/latest-news";
+import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 
@@ -33,7 +34,7 @@ interface Props {
 export function Details({ id, label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
-    ? ["The whole franchise"]
+    ? ["Franchise"]
     : [facts?.year, facts?.format, facts?.episodes && facts.episodes > 1 && `${facts.episodes} episodes`].filter(Boolean);
   const rank = byRank(board);
   const alsoMade = shows
@@ -77,6 +78,7 @@ export function Details({ id, label, cover, facts, synopsis, note, isFranchise =
         </section>
       )}
 
+      <WhoLikes ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
       <LatestNews id={id} label={label} />
 
       {facts && facts.related.length > 0 && (
