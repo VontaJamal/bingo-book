@@ -150,8 +150,8 @@ export function Landing({ popular, genres, kinds }: Props) {
 
         <section className="yours" aria-labelledby="yours">
           <div>
-            <h2 id="yours">Defend your four</h2>
-            <p>{isVisitor ? "Pick four, grade what you’ve seen, then send it to the friend with terrible taste. Sign in to get your link." : isMember ? "You’re signed in, so nothing you try here changes your own rankings." : "This is how your picks and grades look together."}</p>
+            <h2 id="yours">What’s your four?</h2>
+            <p>{isVisitor ? "Pick them, grade what you’ve seen, then send your page to the friend with terrible taste. Sign in to get your link." : isMember ? "You’re signed in, so nothing you try here changes your own rankings." : "This is how your picks and grades look together."}</p>
             {hasPicks
               ? isVisitor ? <Link href="/sign-in" className="go">Sign in to keep it</Link> : seeRankings
               : <a href="#pick" className="go">Pick your four</a>}
