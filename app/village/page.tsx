@@ -4,6 +4,7 @@ import "./village.css";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { popular } from "../../data/catalog.json";
 import { toCode, toIds } from "../../lib/village";
 import { SHOWS, START } from "../../lib/shows";
 import { HAS_ACCOUNTS, profileHref } from "../../lib/site";
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 
 const MOST_PAGES = 1000;
 const LOOKUPS_PER_MINUTE = 20;
+/** Enough to fill a wide screen. */
+const MOST_COVERS = 36;
 
 /** People who said they can be found: by taste, by a show they like, or by the ID they gave out. */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<"id" | "page" | "anime", string | string[] | undefined>> }) {
@@ -42,5 +45,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     }
   }
   const [found, top] = await Promise.all([findPeople(page, viewerId), page === 1 ? findTopShows() : []]);
-  return <Village typed={typed} problem={problem} page={page} top={top} listed={SHOWS} start={START} {...found} />;
+  const isAlone = page === 1 && !found.hasMore && found.people.every(({ isMe }) => isMe);
+  return <Village typed={typed} problem={problem} page={page} top={top} popular={isAlone ? popular.anime.slice(0, MOST_COVERS) : null} listed={SHOWS} start={START} {...found} />;
 }
