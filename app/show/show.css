@@ -61,9 +61,9 @@
 .show [data-service="Hulu"] { --service: #1ce783; }
 .show [data-service="Prime Video"] { --service: #1a98ff; }
 /* Let the illustration shrink beside the label on narrow screens. */
-.show .set-sail { flex-wrap: nowrap; gap: clamp(6px, 1vw, 16px); max-width: 100%; }
-.show .set-sail span { flex: none; transform: skewX(-9deg); color: #ffd84a; font: 400 clamp(1.25rem, 2vw, 1.625rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c, 2px 2px #e8160c; text-transform: uppercase; }
-.show .set-sail svg { width: clamp(156px, 15vw, 216px); min-width: 0; height: auto; }
+.show .set-sail { flex-wrap: nowrap; gap: 8px; max-width: 100%; }
+.show .set-sail span { flex: none; transform: skewX(-9deg); color: #ffd84a; font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c; text-transform: uppercase; }
+.show .set-sail svg { width: clamp(144px, 14vw, 184px); min-width: 0; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .show .set-sail .wake { transform-origin: 134px 134px; animation: swell 3.2s ease-in-out infinite; }
   .show .set-sail .foam { animation: drift 3.2s ease-in-out infinite; }
