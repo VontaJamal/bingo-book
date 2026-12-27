@@ -5,7 +5,7 @@
 .starting .slab > *, .starting .slab::after { pointer-events: auto; }
 .starting .slab::before, .starting .slab::after { position: absolute; z-index: -1; inset: 0; background: var(--page); clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); content: ""; }
 .starting .slab::before { right: -14px; background: #e8160c; }
-.village .starting h1 { transform: skewX(-9deg); transform-origin: 0 100%; font-size: clamp(3.75rem, 8.2vw, 12rem); line-height: 1.04; }
+.village .starting h1 { transform: skewX(-9deg); transform-origin: 0 60%; font-size: clamp(3.75rem, 8.2vw, 12rem); line-height: 1.04; }
 .starting h1 em { position: relative; z-index: 0; display: inline-block; margin-left: -0.08em; padding: 0 0.16em; font-style: normal; }
 .starting h1 em::before, .starting h1 em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: #e8160c; clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .starting h1 em::before { background: var(--line); translate: 0.07em 0.07em; }
@@ -20,7 +20,8 @@
 .village .starting search { flex: none; max-width: 360px; margin-top: 28px; }
 
 .starting .wall { --tall: calc(var(--height) / 3); --slant: calc(var(--tall) * 0.16); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-.wall ul { flex: none; display: flex; justify-content: flex-end; }
+/* The best known go on the right, where the slab isn't. */
+.wall ul { flex: none; display: flex; flex-direction: row-reverse; }
 /* Each row leans on from the one above it. */
 .wall ul:nth-child(1) { margin-right: calc(var(--slant) * -1); }
 .wall ul:nth-child(2) { margin-right: calc(var(--tall) * -0.34); }
