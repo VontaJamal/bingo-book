@@ -1,32 +1,46 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import saved from "../../data/studios.json";
-import { fetchStudios, type Studio } from "../../lib/catalog";
+import { fetchFavoriteStudios, fetchStudios, type Studio, type StudioCovers } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { Poster } from "../board/poster";
+import { Sideways } from "../browse/sideways";
+import { pagesOf } from "./pages-of";
 
-const STUDIOS: { name: string; covers: string[] }[] = saved;
+const STUDIOS: StudioCovers[] = saved;
+/** After this many pages, the studios are ones that hardly anyone knows. */
+const LAST_PAGE = 8;
+
+const isSaved = new Set(STUDIOS.map(({ name }) => name.toLowerCase()));
+
+/** The studios after the well-known ones. */
+const useOtherStudios = pagesOf(
+  async (page, signal) => {
+    const { studios, hasMore } = await fetchFavoriteStudios(page, signal);
+    return { items: studios.filter(({ name }) => !isSaved.has(name.toLowerCase())), hasMore: hasMore && page < LAST_PAGE };
+  },
+  ({ name }) => name,
+);
 
 export const studioHref = (name: string): string => `/discover?studio=${encodeURIComponent(name)}`;
 
-/** Well-known studios with what they're known for. The ones behind this person's own shows come first. */
+/** Studios with what they're known for. The ones behind this person's own shows come first, and more come while it's scrolled. */
 export function Studios({ rankedShows }: { rankedShows: Show[] }) {
+  const { items: others, hasMore, loadMore } = useOtherStudios("");
   if (STUDIOS.length === 0) return null;
   const count = ({ name }: { name: string }) => rankedShows.filter(({ studio }) => studio === name).length;
   return (
-    <section className="mt-7">
-      <h2 className="text-2xl leading-tight font-bold">By animation studio</h2>
-      <div className="studios sideways">
-        {[...STUDIOS].sort((a, b) => count(b) - count(a)).map(({ name, covers }) => (
-          <Link key={name} href={studioHref(name)}>
-            <span className="pair">
-              {covers.map((cover) => <span key={cover}><Poster show={{ label: name, cover: { large: cover, extraLarge: cover } }} /></span>)}
-            </span>
-            <span className="name">{name}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <Sideways title="By animation studio" className="studios" onNearEnd={loadMore}>
+      {[...[...STUDIOS].sort((a, b) => count(b) - count(a)), ...others].map(({ name, covers }) => (
+        <Link key={name} href={studioHref(name)}>
+          <span className="pair">
+            {covers.map((cover) => <span key={cover}><Poster show={{ label: name, cover: { large: cover, extraLarge: cover } }} /></span>)}
+          </span>
+          <span className="name">{name}</span>
+        </Link>
+      ))}
+      {hasMore && Array.from({ length: 3 }, (_, i) => <span key={i} className="blank" aria-hidden="true" />)}
+    </Sideways>
   );
 }
 

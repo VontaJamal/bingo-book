@@ -4,7 +4,10 @@
  */
 import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
-import { readNames } from "./episode-names";
+import { readNames } from "./episode-names.ts";
+import { ENERGY, TRANSFORMS } from "./main-character.ts";
+import { ROW_RANK, ROWS } from "./rows.ts";
+import type { Fans, Likeness } from "./suggestions";
 import type { Episodes, Release } from "./watching";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -17,13 +20,15 @@ export interface Anime {
   /** Average colour of the cover, shown while the picture loads. */
   color: string | null;
   year: number | null;
+  /** The day it comes out, as a number like 20270403. Only for one that wasn't out when the catalog answered. */
+  starts?: number;
   /** AniList knows an anime that comes before this one. */
   isSequel: boolean;
   /** The categories it's in. Only known for a studio's anime. */
   kinds?: CategoryId[];
 }
 
-/** A category's first pages, saved in data/catalog.json by `npm run catalog`. */
+/** The first pages of a category or of a row in one, saved in data/ by `npm run catalog`. */
 export interface SavedCategory {
   anime: Anime[];
   /** The last page that's in here. */
@@ -31,23 +36,36 @@ export interface SavedCategory {
   hasMore: boolean;
 }
 
+/** A lot of shows are in more than one row, so each is saved once. */
+export interface SavedRows {
+  anime: Record<string, Anime>;
+  /** By category and row, like "isekai/reborn". */
+  rows: Record<string, { ids: number[]; page: number; hasMore: boolean }>;
+}
+
 export interface CatalogPage {
   anime: Anime[];
   hasMore: boolean;
 }
 
-interface Filter {
+export interface Filter {
   genre_in?: string[];
   tag_in?: string[];
   /** More than this many percent of voters have to agree with every tag. */
   minimumTagRank?: number;
   /** AniList dates are numbers like 20001231. */
   startDate_lesser?: number;
-  status?: "RELEASING" | "NOT_YET_RELEASED";
+  status?: "RELEASING";
+  id_in?: number[];
+  search?: string;
 }
+
+const idsOf = (picked: Record<number, string>) => Object.keys(picked).map(Number);
 
 export const CATEGORIES = [
   { id: "popular", name: "Popular", filter: {} },
+  { id: "transforms", name: "Transformations", filter: { id_in: idsOf(TRANSFORMS) } },
+  { id: "energy", name: "Ki, Chakra & Nen", filter: { id_in: idsOf(ENERGY) } },
   { id: "shonen", name: "Shonen", filter: { tag_in: ["Shounen"] } },
   { id: "action", name: "Action", filter: { genre_in: ["Action"] } },
   { id: "fantasy", name: "Fantasy", filter: { genre_in: ["Fantasy"] } },
@@ -68,6 +86,17 @@ export const CATEGORIES = [
 export const ALSO: Partial<Record<string, number[]>> = {
   // Black Clover, Akame ga Kill!, Inuyasha and Fate/stay night: Unlimited Blade Works
   swords: [97940, 20613, 249, 19603],
+  // Mobile Fighter G Gundam
+  mecha: [96],
+};
+
+/** What leads a category and its rows. Everything else is most popular first. */
+const FIRST: Partial<Record<string, number>> = {
+  // Dragon Ball Z, the pioneer of both
+  transforms: 813,
+  energy: 813,
+  // Mobile Fighter G Gundam
+  mecha: 96,
 };
 
 /** Shows the voters put in a category where most fans wouldn't look for them. */
@@ -83,27 +112,30 @@ export const NOT: Partial<Record<string, number[]>> = {
   "mind-games": [101921, 141391, 21507, 114535, 100668, 16782, 99457, 99423, 120377, 107660],
 };
 
-/** For finding something to watch. These change every week, so they aren't saved with the site. */
+/** For finding something to watch. This changes every week, so it isn't saved with the site. */
 export const NEW_CATEGORIES = [
   { id: "airing", name: "Airing now", filter: { status: "RELEASING" } },
-  { id: "coming", name: "Coming soon", filter: { status: "NOT_YET_RELEASED" } },
 ] as const satisfies readonly { id: string; name: string; filter: Filter }[];
 
 const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
-export type Query = { category: CategoryId } | { search: string } | { studio: string };
+/** A category, a type of show inside one, or a search. */
+export type Query = { category: CategoryId; row?: string } | { search: string } | { studio: string };
+
+/** There's nothing to watch of these yet. The ones that will come are in a row of their own. */
+const NOT_OUT = ["NOT_YET_RELEASED", "CANCELLED"];
 
 /** Everything but music videos and specials. */
 const SHOWN = ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"];
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus) {
+const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus, $status_not_in: [MediaStatus]) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status) {
-      id format
+    media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status, status_not_in: $status_not_in) {
+      id format status
       title { english romaji }
       coverImage { large color }
-      startDate { year }
+      startDate { year month day }
       relations { edges { relationType(version: 2) node { type } } }
     }
   }
@@ -119,7 +151,7 @@ const STUDIO_QUERY = `query ($id: Int, $page: Int) {
         tags { name rank }
         title { english romaji }
         coverImage { large color }
-        startDate { year }
+        startDate { year month day }
         relations { edges { relationType(version: 2) node { type } } }
       }
     }
@@ -130,9 +162,10 @@ interface AniListMedia {
   id: number;
   /** Null for something announced so early that nobody knows if it's a series or a film. */
   format?: string | null;
+  status?: string | null;
   title: { english: string | null; romaji: string | null };
   coverImage: { large: string; color: string | null };
-  startDate: { year: number | null };
+  startDate: { year: number | null; month?: number | null; day?: number | null };
   relations?: { edges: { relationType: string; node: { type: string } }[] };
 }
 
@@ -156,7 +189,8 @@ const split = new Map<string, string[]>();
 function words(title: string): string[] {
   const known = split.get(title);
   if (known) return known;
-  const found = title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  // "HUNTER×HUNTER" is "Hunter x Hunter", and "Ushio & Tora" is "Ushio and Tora".
+  const found = title.toLowerCase().replaceAll("×", " x ").replaceAll("&", " and ").match(/[\p{L}\p{N}]+/gu) ?? [];
   split.set(title, found);
   return found;
 }
@@ -189,17 +223,35 @@ export const isPartOf = (anime: Anime, show: { label: string; related: number[] 
     show.related.includes(anime.id) ||
     anime.title.toLowerCase().startsWith(`${show.label.toLowerCase()}:`));
 
+/** The name of a whole show: "Black Clover" for "Black Clover Season 2". */
+function showName(title: string): string {
+  const season = LATER_SEASON.exec(title);
+  return (season && title.slice(0, season.index).replace(/[\s:–-]+(?:the)?\s*$/i, "")) || title;
+}
+
+/** Whether hiding one anime hides another: the show it belongs to, and that show's other seasons and films. */
+export function isHiddenWith(anime: Anime, hidden: Anime): boolean {
+  const label = showName(hidden.title);
+  return anime.id === hidden.id || anime.title.toLowerCase() === label.toLowerCase() || isPartOf(anime, { label, related: [] });
+}
+
 /**
  * Adds a page to what's already loaded. AniList lists every season separately,
  * but people grade the show, so a category hides a sequel when the show it
  * continues is there too: "Dr. STONE New World" goes, "Monster Musume" stays
  * even with "Monster" on the page. A search shows everything, and so do new
- * shows, because there a new season is news.
+ * shows, because there a new season is news. What was picked by hand stays too.
  */
 export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   const known = new Set(loaded.map((a) => a.id));
   const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
-  if ("search" in query || ("category" in query && NEW_CATEGORIES.some(({ id }) => id === query.category))) return all;
+  if ("search" in query) return all;
+  if ("category" in query) {
+    const first = FIRST[query.category];
+    all.sort((a, b) => Number(b.id === first) - Number(a.id === first));
+    const isPicked = query.category === "transforms" || query.category === "energy";
+    if (isPicked || rowOf(query)?.hasAll || NEW_CATEGORIES.some(({ id }) => id === query.category)) return all;
+  }
   return all.filter(
     (anime) =>
       !isLaterSeason(anime.title) &&
@@ -207,20 +259,31 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   );
 }
 
+const rowOf = (query: { category: CategoryId; row?: string }) => ROWS[query.category]?.find(({ id }) => id === query.row);
+
 export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
   if ("search" in query) {
     return { ...base, search: query.search, sort: ["POPULARITY_DESC"] };
   }
   const category = ALL_CATEGORIES.find((c) => c.id === query.category);
-  // Something announced without a format would be missing, and that's what this category is for.
-  const formats = query.category === "coming" ? {} : { format_in: SHOWN };
   const without = NOT[query.category];
-  return { ...base, sort: ["POPULARITY_DESC"], ...formats, ...category?.filter, ...(without && { id_not_in: without }) };
+  const filter: Filter = category?.filter ?? {};
+  const row = rowOf(query)?.filter;
+  const both = row && {
+    ...row,
+    // AniList looks for anime that has every genre and every tag.
+    ...((filter.genre_in ?? row.genre_in) && { genre_in: [...(filter.genre_in ?? []), ...(row.genre_in ?? [])] }),
+    ...((filter.tag_in ?? row.tag_in) && { tag_in: [...(filter.tag_in ?? []), ...(row.tag_in ?? [])], minimumTagRank: ROW_RANK }),
+  };
+  return { ...base, sort: ["POPULARITY_DESC"], format_in: SHOWN, status_not_in: NOT_OUT, ...filter, ...both, ...(without && { id_not_in: without }) };
 }
 
 export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
   decodeHTML(title.english ?? title.romaji ?? "Untitled");
+
+/** The day a show comes out, as a number like 20270403. Without a day or a month it's the last one it could be, because the rest isn't settled. */
+const toStart = ({ year, month, day }: AniListMedia["startDate"]): number => (year ?? 9999) * 10_000 + (month ?? 12) * 100 + (day ?? 31);
 
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
@@ -229,6 +292,7 @@ const toAnime = (media: AniListMedia): Anime => ({
   color: media.coverImage.color,
   year: media.startDate.year,
   isSequel: (media.relations?.edges ?? []).some((e) => e.relationType === "PREQUEL" && e.node.type === "ANIME"),
+  ...(media.status === "NOT_YET_RELEASED" && { starts: toStart(media.startDate) }),
 });
 
 export async function ask<Data>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<Data> {
@@ -281,6 +345,7 @@ export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" 
   CATEGORIES.filter(({ id: category, filter }: { id: CategoryId; filter: Filter }) => {
     if (ALSO[category]?.includes(id)) return true;
     if (NOT[category]?.includes(id)) return false;
+    if (filter.id_in) return filter.id_in.includes(id);
     if (filter.genre_in) return filter.genre_in.some((genre) => genres.includes(genre));
     if (filter.tag_in) return tags.some(({ name, rank }) => rank > (filter.minimumTagRank ?? TAG_COUNTS_ABOVE) && filter.tag_in?.includes(name));
     if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
@@ -300,6 +365,40 @@ export async function fetchStudios(search: string, signal?: AbortSignal): Promis
     signal,
   );
   return Page.studios.filter(({ isAnimationStudio }) => isAnimationStudio).map(({ id, name }) => ({ id, name }));
+}
+
+export interface StudioCovers {
+  name: string;
+  /** Of its two most popular anime. */
+  covers: string[];
+}
+
+/** Animation studios with what they're known for, the ones most people like first. */
+export async function fetchFavoriteStudios(page: number, signal?: AbortSignal): Promise<{ studios: StudioCovers[]; hasMore: boolean }> {
+  interface Found {
+    name: string;
+    isAnimationStudio: boolean;
+    media: { nodes: { isAdult: boolean; coverImage: { large: string } }[] };
+  }
+  const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; studios: Found[] } }>(
+    `query ($page: Int) {
+      Page(page: $page, perPage: ${PER_PAGE}) {
+        pageInfo { hasNextPage }
+        studios(sort: [FAVOURITES_DESC]) {
+          name isAnimationStudio
+          media(isMain: true, sort: [POPULARITY_DESC], perPage: 2) { nodes { isAdult coverImage { large } } }
+        }
+      }
+    }`,
+    { page },
+    signal,
+  );
+  return {
+    studios: Page.studios
+      .filter(({ isAnimationStudio, media }) => isAnimationStudio && media.nodes.length === 2 && !media.nodes.some(({ isAdult }) => isAdult))
+      .map(({ name, media }) => ({ name, covers: media.nodes.map(({ coverImage }) => coverImage.large) })),
+    hasMore: Page.pageInfo.hasNextPage,
+  };
 }
 
 const studioIds = new Map<string, number>();
@@ -333,6 +432,40 @@ interface AiringMedia {
   streamingEpisodes: { title: string | null }[] | null;
 }
 
+const toRelease = ({ startDate: { year, month, day }, season, seasonYear }: Pick<AiringMedia, "startDate" | "season" | "seasonYear">): Release => ({
+  year, month, day, season: season && seasonYear !== null ? { name: season, year: seasonYear } : null,
+});
+
+export interface Coming {
+  anime: Anime;
+  release: Release;
+}
+
+/** What isn't out yet in a category, most popular first. */
+export async function fetchComing(category: CategoryId, page: number, signal?: AbortSignal): Promise<{ coming: Coming[]; hasMore: boolean }> {
+  type ComingMedia = AniListMedia & Pick<AiringMedia, "startDate" | "season" | "seasonYear">;
+  const filter = CATEGORIES.find(({ id }) => id === category)?.filter;
+  const without = NOT[category];
+  const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: ComingMedia[] } }>(
+    `query ($page: Int, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int]) {
+      Page(page: $page, perPage: ${PER_PAGE}) {
+        pageInfo { hasNextPage }
+        media(type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC], id_in: $id_in, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_not_in: $id_not_in) {
+          id format status title { english romaji } coverImage { large color } startDate { year month day } season seasonYear
+        }
+      }
+    }`,
+    { page, ...filter, ...(without && { id_not_in: without }) },
+    signal,
+  );
+  return {
+    coming: Page.media
+      .filter(({ format }) => !format || SHOWN.includes(format))
+      .map((media) => ({ anime: toAnime(media), release: toRelease(media) })),
+    hasMore: Page.pageInfo.hasNextPage,
+  };
+}
+
 /** How many episodes these anime have, when the next one comes, and when the ones that aren't out will be. */
 export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promise<Map<number, Episodes>> {
   const { Page } = await ask<{ Page: { media: AiringMedia[] } }>(
@@ -340,10 +473,10 @@ export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promis
     { ids: ids.slice(0, PER_PAGE) },
     signal,
   );
-  return new Map(Page.media.map(({ id, status, episodes, nextAiringEpisode: next, startDate: { year, month, day }, season, seasonYear, idMal, streamingEpisodes }) => [id, {
+  return new Map(Page.media.map(({ id, status, episodes, nextAiringEpisode: next, idMal, streamingEpisodes, ...dates }) => [id, {
     total: episodes,
     next: next && { episode: next.episode, at: new Date(next.airingAt * 1000) },
-    coming: status === "NOT_YET_RELEASED" ? { year, month, day, season: season && seasonYear !== null ? { name: season, year: seasonYear } : null } : null,
+    coming: status === "NOT_YET_RELEASED" ? toRelease(dates) : null,
     malId: idMal,
     names: readNames((streamingEpisodes ?? []).map(({ title }) => title ?? ""), episodes),
   }]));
@@ -376,7 +509,7 @@ export interface AnimeDetails {
 
 /** What `toFacts` reads. */
 export const FACTS_FIELDS = `
-  id type format title { english romaji } startDate { year } coverImage { large extraLarge color }
+  id type format status title { english romaji } startDate { year month day } coverImage { large extraLarge color }
   episodes genres bannerImage
   studios(isMain: true) { nodes { name } }
   relations { edges { relationType(version: 2) node { id type format title { english romaji } startDate { year } coverImage { large } } } }`;
@@ -443,34 +576,53 @@ export async function fetchDetails(id: number, signal?: AbortSignal): Promise<An
   };
 }
 
-/** What people who liked these also liked, best first, by the id it goes with. */
-export async function fetchRecommendations(ids: number[], signal?: AbortSignal): Promise<Map<number, Anime[]>> {
-  interface Recommended extends AniListMedia {
-    type: string;
-    isAdult: boolean;
+/** The most anime `fetchRecommendations` takes in one question. */
+export const MOST_ASKED = 25;
+
+/**
+ * What people who liked these also liked, with their votes, by the id it goes with, and what each anime is like.
+ * AniList gives 25 at a time, strongest first, but takes a few times 25 in one question.
+ */
+export async function fetchRecommendations(ids: number[], times25: number, signal?: AbortSignal): Promise<Map<number, Fans>> {
+  interface Described {
+    popularity: number | null;
+    genres: string[] | null;
+    tags: { name: string; rank: number }[] | null;
   }
-  const { Page } = await ask<{
-    Page: { media: { id: number; recommendations: { nodes: { mediaRecommendation: Recommended | null }[] } }[] };
-  }>(
+  interface Suggested {
+    rating: number;
+    mediaRecommendation: (AniListMedia & Described & { type: string; isAdult: boolean; status: string | null }) | null;
+  }
+  const describe = ({ popularity, genres, tags }: Described): Likeness => ({
+    popularity: popularity ?? 0,
+    // Everyone agrees on a genre. How many agree on a tag is its rank, in percent.
+    traits: new Map([...(tags ?? []).map(({ name, rank }) => [name, rank / 100] as const), ...(genres ?? []).map((genre) => [genre, 1] as const)]),
+  });
+  const pages = Array.from({ length: times25 }, (_, i) => i + 1);
+  const { Page } = await ask<{ Page: { media: ({ id: number } & Described & Record<`page${number}`, { nodes: Suggested[] }>)[] } }>(
     `query ($ids: [Int]) {
-      Page(perPage: 25) {
+      Page(perPage: ${MOST_ASKED}) {
         media(id_in: $ids, type: ANIME) {
-          id
-          recommendations(sort: [RATING_DESC], perPage: 20) {
-            nodes { mediaRecommendation { id type isAdult title { english romaji } coverImage { large color } startDate { year } } }
-          }
+          id popularity genres tags { name rank }
+          ${pages.map((page) => `page${page}: recommendations(sort: [RATING_DESC], page: ${page}, perPage: 25) { ...suggested }`).join("\n          ")}
         }
       }
+    }
+    fragment suggested on RecommendationConnection {
+      nodes { rating mediaRecommendation { id type isAdult status popularity genres tags { name rank } title { english romaji } coverImage { large color } startDate { year month day } } }
     }`,
     { ids },
     signal,
   );
   return new Map(
-    Page.media.map(({ id, recommendations }) => [
-      id,
-      recommendations.nodes.flatMap(({ mediaRecommendation: one }) =>
-        one && one.type === "ANIME" && !one.isAdult ? [toAnime(one)] : [],
-      ),
+    Page.media.map((media) => [
+      media.id,
+      {
+        ...describe(media),
+        matches: pages.flatMap((page) => media[`page${page}`]?.nodes ?? []).flatMap(({ rating, mediaRecommendation: one }) =>
+          one && one.type === "ANIME" && !one.isAdult && !NOT_OUT.includes(one.status ?? "") ? [{ anime: toAnime(one), votes: rating, ...describe(one) }] : [],
+        ),
+      },
     ]),
   );
 }
@@ -523,6 +675,7 @@ export const toPlainText = (description: string): string =>
     .replace(/(\*\*|__|~~~)(.+?)\1/gs, "$2")
     .replace(/\s*[([]\s*(?:Source|Written by)\b[^)\]]*[)\]][\s\S]*$/i, "")
     .replace(/\n\s*(?:Source|Notes?)\s*:[\s\S]*$/i, "")
+    .replace(/\n\s*\*?\s*This includes the following\b[^\n]*:[\s\S]*$/i, "") // a list of special episodes
     .replace(/[\u200b\ufeff]/g, "")
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ \n/g, "\n")
