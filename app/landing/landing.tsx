@@ -143,7 +143,7 @@ export function Landing({ popular, genres, kinds }: Props) {
         </section>
 
         <section className="find" aria-labelledby="find">
-          <h2 id="find">Find your next one</h2>
+          <h2 id="find">Find your next watch</h2>
           <p>Open anything that looks good and put it on your watch list.</p>
           <Genres genres={genres} />
           <Link href="/discover" className="go">See everything</Link>
