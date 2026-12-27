@@ -1,6 +1,6 @@
 import { EMPTY, restore } from "./board";
 import type { Anime, SavedCategory } from "./catalog";
-import type { Grade } from "./rankings";
+import { type Grade, GRADES } from "./rankings";
 import type { Saved } from "./saved-data";
 import { hasLarge, nameOf } from "./shows";
 
@@ -23,6 +23,8 @@ export interface Picks {
   four: Anime[];
   graded: { anime: Anime; grade: Grade }[];
 }
+
+export const bestFirst = (graded: Picks["graded"]) => graded.toSorted((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
 
 /** The categories each popular show is in, by its id. */
 export type Kinds = Record<number, string[]>;

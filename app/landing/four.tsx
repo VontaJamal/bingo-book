@@ -15,13 +15,15 @@ const ROLL = 4;
 
 interface Props {
   popular: Anime[];
+  /** What they may want to pick, before the popular ones. */
+  first: Anime[];
   four: (Anime | null)[];
   onPick: (anime: Anime) => void;
   onDrop: (spot: number) => void;
 }
 
 /** A row of covers, and four spots under it. Tapping a cover drops it into the next spot. */
-export function PickFour({ popular, four, onPick, onDrop }: Props) {
+export function PickFour({ popular, first, four, onPick, onDrop }: Props) {
   const frames = useRef<HTMLOListElement>(null);
   const sword = useRef<HTMLCanvasElement>(null);
   /** Where the last cover was tapped, so that it can fly from there. */
@@ -69,7 +71,7 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
 
   return (
     <>
-      <Tray popular={popular} picked={picked} isFull={isFull} onPick={pick} />
+      <Tray popular={popular} first={first} picked={picked} isFull={isFull} onPick={pick} />
       <div className="spots">
         <ol ref={frames}>
           {SPOTS.map((spot) => {
