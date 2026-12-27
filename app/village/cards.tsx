@@ -17,9 +17,9 @@ function Cover({ show: { label, cover, isFranchise }, anime }: { show: Favorite;
     <li>
       <Link className="art" href={`/anime?id=${anime}&from=village`} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(about); }}>
         <Poster show={{ label, cover }} />
-        <span className="sr-only">{label}</span>
-        {isFranchise && <span className="whole">Franchise</span>}
+        <span className="sr-only">{label}{isFranchise && ", the whole franchise"}</span>
       </Link>
+      {isFranchise && <span className="franchise" aria-hidden="true">Franchise</span>}
       {peek.card}
     </li>
   );

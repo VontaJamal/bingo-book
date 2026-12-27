@@ -35,19 +35,20 @@
 .village article li { flex: 0 0 calc((100% + 3 * (var(--slant) - 6px)) / 4); margin-left: calc(6px - var(--slant)); }
 .village article li:first-child { margin-left: 0; }
 .village article .art { aspect-ratio: 5 / 8; transition: translate var(--snap); }
-/* On the cover of someone who has all of it up there, not only this one */
-.village article .art { position: relative; }
-.village article .whole { position: absolute; right: var(--slant); bottom: 0; left: 0; padding: 2px 0 4px; background: var(--line); color: var(--page); font: 400 clamp(0.8125rem, 3.9cqi, 1rem)/1.25 Anton, Impact, sans-serif; letter-spacing: 0.03em; text-align: center; text-transform: uppercase; }
-.village article .art:focus-visible .whole { background: #ffd84a; }
+/* On its cover, over the edge. The cover can't hold it, because that's cut to its shape. */
+.village article li { position: relative; }
+.village article .franchise { bottom: 10%; left: -3px; padding: 2px 9px 3px 8px; font-size: clamp(0.75rem, 3.5cqi, 0.9375rem); pointer-events: none; transition: translate var(--snap); }
+.village article .franchise::before { inset: -2px -3px; }
+.village article .franchise::before, .village article .franchise::after { clip-path: polygon(5px 0, 100% 8%, calc(100% - 4px) 100%, 0 92%); }
 .village article .art:focus-visible { --edge: #ffd84a; --rule: 6px; outline: none; }
 .village article > p:last-child { display: flex; gap: 4px 18px; margin-top: 10px; color: #c9c7c0; white-space: nowrap; }
 .village article > p:last-child span { overflow: hidden; color: var(--line); text-overflow: ellipsis; }
 @media (hover: hover) {
   .village article a.art:hover { --edge: #e8160c; translate: 0 -5px; }
-  .village article a.art:hover .whole { background: #e8160c; color: #fff; }
+  .village article a.art:hover ~ .franchise { translate: 0 -5px; }
   .village article :is(h2, h3) a:hover { color: #ff4a3d; }
 }
-@media (prefers-reduced-motion: reduce) { .village article .art { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .village article :is(.art, .franchise) { transition: none; } }
 
 .village article .why { margin-top: 10px; font-weight: 700; line-height: 1.2; text-wrap: pretty; }
 .village article .why + p { margin-top: 2px !important; }
