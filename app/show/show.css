@@ -7,16 +7,16 @@
 .show .banner[data-plain] { filter: invert(1); }
 /*
  * A border like a panel cut out by hand: no two sides are the same, and the bottom is the heaviest.
- * It's drawn around the button, with a hole in it that closes under the mouse.
+ * It's drawn around the button, with a hole in it that closes under the mouse. A streaming service's fills with its color instead.
  */
 .show :is(.back, .seen, .streams a)::before {
   position: absolute; inset: var(--edge, -4px -5px -6px -4px); z-index: -1; background: var(--line);
   clip-path: polygon(evenodd, 0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px), 0 5px, 5px 9px, 8px calc(100% - 9px), calc(100% - 9px) calc(100% - 7px), calc(100% - 5px) 4px, 5px 9px);
   content: "";
 }
-.show :is(.back, .seen, .streams a):hover { color: var(--page); }
-.show :is(.back, .seen, .streams a):hover::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
-@media (hover: hover) { .show :is(.back, .seen, .streams a):hover:not(:disabled) { box-shadow: 9px 11px 0 -1px var(--pop); } }
+.show :is(.back, .seen):hover { color: var(--page); }
+.show :is(.back, .seen):hover::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
+@media (hover: hover) { .show :is(.back, .seen):hover:not(:disabled) { box-shadow: 9px 11px 0 -1px var(--pop); } }
 
 .show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
 
@@ -52,7 +52,10 @@
 .show .streams ul { display: flex; flex-wrap: wrap; gap: 14px; }
 .show .streams a { --edge: -3px -4px -6px -3px; position: relative; display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px; }
 /* Each service's own color along the bottom, which also tells these apart from the buttons for your list. */
-.show .streams a::before { background: linear-gradient(var(--service), var(--service)) 0 100% / 100% 7px no-repeat var(--line); }
+.show .streams a { --pop: #0000; }
+.show .streams a::before { background: linear-gradient(var(--service), var(--service)) 0 100% / 100% 7px no-repeat var(--line); transition: background-size 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+/* The color rises until it's all the way around. */
+.show .streams a:is(:hover, :focus-visible)::before { background-size: 100% 100%; }
 .show [data-service="Crunchyroll"] { --service: #f47521; }
 .show [data-service="Netflix"] { --service: #e50914; }
 .show [data-service="Hulu"] { --service: #1ce783; }
@@ -115,7 +118,7 @@
   .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
   /* It takes more than one line here, so it goes under the buttons instead of pushing them down. */
-  .show .streams { order: 1; margin-top: 22px; }
+  .show :is(.streams, .set-sail) { order: 1; margin-top: 22px; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }
