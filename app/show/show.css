@@ -60,10 +60,11 @@
 .show [data-service="Netflix"] { --service: #e50914; }
 .show [data-service="Hulu"] { --service: #1ce783; }
 .show [data-service="Prime Video"] { --service: #1a98ff; }
-/* Let the illustration shrink beside the label on narrow screens. */
+/* Let the message wrap while keeping the ship and “Set sail!” intact. */
 .show .set-sail { flex-wrap: nowrap; gap: 8px; max-width: 100%; margin-top: 8px; }
-.show .set-sail span { flex: none; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
-.show .set-sail svg { width: clamp(88px, 8vw, 104px); min-width: 0; height: auto; }
+.show .set-sail span { font-size: 1.125rem; font-weight: 600; }
+.show .set-sail strong { display: inline-block; white-space: nowrap; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
+.show .set-sail svg { flex: none; width: clamp(88px, 8vw, 104px); height: auto; }
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
