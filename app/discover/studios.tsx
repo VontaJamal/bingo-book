@@ -26,7 +26,7 @@ export const studioHref = (name: string): string => `/discover?studio=${encodeUR
 
 /** Studios with what they're known for. The ones behind this person's own shows come first, and more come while it's scrolled. */
 export function Studios({ rankedShows }: { rankedShows: Show[] }) {
-  const { items: others, hasMore, loadMore } = useOtherStudios("");
+  const { items: others, hasMore, hasFailed, loadMore } = useOtherStudios("");
   if (STUDIOS.length === 0) return null;
   const count = ({ name }: { name: string }) => rankedShows.filter(({ studio }) => studio === name).length;
   return (
@@ -39,7 +39,7 @@ export function Studios({ rankedShows }: { rankedShows: Show[] }) {
           <span className="name">{name}</span>
         </Link>
       ))}
-      {hasMore && Array.from({ length: 3 }, (_, i) => <span key={i} className="blank" aria-hidden="true" />)}
+      {hasMore && !hasFailed && Array.from({ length: 3 }, (_, i) => <span key={i} className="blank" aria-hidden="true" />)}
     </Sideways>
   );
 }

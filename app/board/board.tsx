@@ -222,7 +222,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
       <main>
         <section className="four" aria-labelledby="four">
           <h1 id="four">Mt. Rushmore</h1>
-          <ol>
+          <ol data-none={(isHere && board.four.length === 0) || undefined} data-waiting={!isHere || undefined}>
             {find(board.four).map((show, i) => (
               <li key={show.name} data-show={show.name} data-cover={show.cover?.id} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
                 <Link href={show.href} draggable={false}>
@@ -235,26 +235,24 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
                 <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />
               </li>
             ))}
-            {Array.from({ length: 4 - board.four.length }, (_, i) => board.four.length + i).map((spot) => (
-              <li key={spot} className="empty" data-drop={`four:${spot}`} data-over={drag?.over === `four:${spot}` || undefined}>
-                <span className="art"><span className="poster" /></span>
+            {!isHere && Array.from({ length: 4 }, (_, i) => <li key={i} className="if-four" aria-hidden="true"><span className="art"><span className="poster blank" /></span></li>)}
+            {board.four.length < 4 && (
+              <li className={`room ${isHere ? "" : "unless-four"}`} data-drop={`four:${board.four.length}`} data-over={drag?.over === `four:${board.four.length}` || undefined}>
+                <p className={isHere ? undefined : "unless-lists"}>
+                  {shows.length === 0
+                    ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> <span>Then grade them, and put your best four up here.</span></>
+                    : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
+                </p>
               </li>
-            ))}
+            )}
           </ol>
           {isOut && (
-            <div className="signed-out" data-over-frames={board.four.length === 0 || undefined}>
+            <div className="signed-out" data-in-room={board.four.length === 0 || undefined}>
               <h2>You’re not signed in</h2>
               <p>{shows.length > 0 ? "These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have." : "Sign in to see your own rankings. Anything you grade before that joins them."}</p>
               <Link href="/sign-in" className="go">Sign in</Link>
               {board.four.length > 0 && <Link href="/" className="quiet">Change your four</Link>}
             </div>
-          )}
-          {board.four.length < 4 && (
-            <p className={`start ${isHere ? "" : "unless-lists"}`}>
-              {shows.length === 0
-                ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
-                : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
-            </p>
           )}
         </section>
 
