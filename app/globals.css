@@ -50,9 +50,9 @@ main:focus { outline: none; }
 .studios img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .studios .pair { transition: translate var(--snap); }
 .studios a:hover .pair { translate: 0 -5px; }
+.studios > .blank { flex: none; width: 196px; height: 132px; }
 .studios .name { display: block; margin-top: 8px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; }
 .studios a:hover .pair, .studios a:focus-visible .pair { background: #e8160c; }
-.studios a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /*
  * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
@@ -189,6 +189,22 @@ html[data-quick]::view-transition-group(slash) { display: none; }
   ::view-transition-old(root) { animation: fade-out 0.2s ease-out both !important; }
   ::view-transition-group(slash) { display: none; }
 }
+
+/*
+ * What shows before React knows what this browser has saved. lib/first-look.ts notes that on
+ * <html>, and app/use-is-here.ts says when these classes are needed. The menu always has `visitor`.
+ */
+html[data-member] .visitor { display: none; }
+:is(.if-lists, .if-watching, .if-wanted, .if-rows) { display: none; }
+html[data-lists] .if-lists, html[data-watching] .if-watching, html[data-wanted] .if-wanted, html[data-rows] .if-rows { display: block; }
+html[data-lists] .unless-lists, html[data-watching] .unless-watching, html[data-wanted] .unless-wanted { display: none; }
+/* Only as many as they have. */
+html[data-rows="1"] .if-rows > :nth-child(n + 2), html[data-watching="1"] .if-watching .blank:nth-child(n + 2), html[data-wanted="1"] .if-wanted .blank:nth-child(n + 2) { display: none; }
+html[data-rows="2"] .if-rows > :nth-child(n + 3), html[data-watching="2"] .if-watching .blank:nth-child(n + 3), html[data-wanted="2"] .if-wanted .blank:nth-child(n + 3) { display: none; }
+html[data-rows="3"] .if-rows > :nth-child(n + 4), html[data-watching="3"] .if-watching .blank:nth-child(n + 4), html[data-wanted="3"] .if-wanted .blank:nth-child(n + 4) { display: none; }
+html[data-watching="4"] .if-watching .blank:nth-child(n + 5), html[data-wanted="4"] .if-wanted .blank:nth-child(n + 5) { display: none; }
+html[data-watching="5"] .if-watching .blank:nth-child(n + 6), html[data-wanted="5"] .if-wanted .blank:nth-child(n + 6) { display: none; }
+html[data-elsewhere] .unless-elsewhere main { visibility: hidden; }
 
 /* Buttons lean like the words in the menu. */
 .site-button { position: relative; transform: skewX(-9deg); }

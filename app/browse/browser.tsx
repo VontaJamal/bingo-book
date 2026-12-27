@@ -5,16 +5,15 @@ import { exactFirst } from "../../lib/search";
 import { calm } from "../board/calm";
 import { SiteNav } from "../site-nav";
 import { Blanks, GRID } from "./blanks";
+import { Categories, LIGHT, type Tab } from "./categories";
 import { PageSearch } from "./page-search";
 import { useCatalog } from "./use-catalog";
 import { usePlace } from "./use-place";
 
-const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
-export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
-export const DARK = `${BUTTON} bg-paper text-page-dark`;
+export { DARK, LIGHT, type Tab } from "./categories";
 
 /** What was open on each page, so coming back continues there. */
-const opened = new Map<string, { category: CategoryId; typed: string }>();
+const opened = new Map<string, { tab: Tab; typed: string }>();
 
 export function useDebounced(value: string, ms: number): string {
   const [settled, setSettled] = useState(value);
@@ -37,16 +36,19 @@ export function Loading() {
 
 interface Props {
   title: string;
+  /** After "All", which is always there. */
   categories: readonly { id: CategoryId; name: string }[];
-  /** The category to open with. */
-  first: CategoryId;
+  /** What to open with. */
+  first: Tab;
+  /** The category that "All" ends with. */
+  last: CategoryId;
   /** Left out of the categories. A search still finds these. */
   isLeftOut: (anime: Anime, category: CategoryId) => boolean;
   tile: (anime: Anime) => ReactNode;
   /** What to do here, under the title. */
   lead: ReactNode;
-  /** Shown above the categories, except during a search. */
-  children?: ReactNode;
+  /** Shown between the categories and the covers, except during a search. */
+  above?: (tab: Tab) => ReactNode;
   /** Shown above what a search found. */
   alsoFound?: (search: string) => ReactNode;
   /** Shown after the covers. */
@@ -54,9 +56,11 @@ interface Props {
 }
 
 /** A page of anime by category or by name. */
-export function Browser({ title, categories, first, isLeftOut, tile, lead, children, alsoFound, after }: Props) {
+export function Browser({ title, categories, first, last, isLeftOut, tile, lead, above, alsoFound, after }: Props) {
   const before = opened.get(title);
-  const [category, setCategory] = useState<CategoryId>(before?.category ?? first);
+  // A page that opens with a category is about its covers, so "All" from the last time doesn't count.
+  const [tab, setTab] = useState<Tab>(before && (before.tab !== "all" || first === "all") ? before.tab : first);
+  const category = tab === "all" ? last : tab;
   const [typed, setTyped] = useState(before?.typed ?? "");
   const search = useDebounced(typed.trim(), 350);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
@@ -65,7 +69,7 @@ export function Browser({ title, categories, first, isLeftOut, tile, lead, child
   /** The tiles that have been on screen. Null until the first time there are any to look at. */
   const shown = useRef<WeakSet<Element> | null>(null);
 
-  useEffect(() => void opened.set(title, { category, typed }), [title, category, typed]);
+  useEffect(() => void opened.set(title, { tab, typed }), [title, tab, typed]);
 
   // Only the tiles that just arrived bounce in. The ones a page opens with are already in place.
   useLayoutEffect(() => {
@@ -91,19 +95,9 @@ export function Browser({ title, categories, first, isLeftOut, tile, lead, child
         </div>
 
         {lead}
-        {!search && children}
+        <Categories categories={categories} open={search ? null : tab} onOpen={(id) => { setTab(id); setTyped(""); }} />
 
-        <nav aria-label="Categories" className="sideways -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-2 sm:flex-wrap sm:overflow-visible">
-          {categories.map(({ id, name }) => {
-            const on = !search && id === category;
-            return (
-              <button key={id} type="button" aria-pressed={on} className={on ? DARK : LIGHT} onClick={() => { setCategory(id); setTyped(""); }}>
-                {name}
-              </button>
-            );
-          })}
-        </nav>
-
+        {!search && above?.(tab)}
         {search && <p className="mt-4 text-xl font-bold">Matches for “{search}”</p>}
         {search && alsoFound?.(search)}
         <div ref={grid} className={`${GRID} mt-4`}>

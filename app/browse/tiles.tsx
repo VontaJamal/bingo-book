@@ -5,8 +5,9 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
-import { nameOf } from "../../lib/shows";
+import { nameOf, toLarge } from "../../lib/shows";
 import type { Status } from "../../lib/status";
+import { isComing } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { calm } from "../board/calm";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -14,15 +15,31 @@ import { NoCover } from "../board/poster";
 import { Choose, StatusTag } from "./choose";
 import { usePeek } from "./peek";
 
+/** Keeps "Season 2" together, so the number is never alone on a line. */
+const keepNumber = (title: string) => title.replace(/ (?=\d+$)/, "\u00a0");
+
 const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
 function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState<"large" | "both" | null>(null);
+  const large = toLarge(anime.cover);
+  const hasBoth = large !== anime.cover && !broken;
   return (
     <span className="cover-box" {...pointer}>
       <span className={`relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
-        {isPicture(anime.cover) && !broken
-          ? <img src={anime.cover} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="size-full object-cover" />
+        {isPicture(anime.cover) && broken !== "both"
+          ? (
+            <img
+              sizes="(min-width: 640px) 200px, 31vw"
+              srcSet={hasBoth ? `${anime.cover} 230w, ${large} 460w` : undefined}
+              src={anime.cover}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setBroken(hasBoth ? "large" : "both")}
+              className="size-full object-cover"
+            />
+          )
           : <NoCover label={anime.title} />}
         {children}
       </span>
@@ -59,13 +76,13 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
   const peek = usePeek(anime, hasPeek && !onMark);
   const isSeen = status === "seen";
   return (
-    <div data-tile className="relative min-w-0">
-      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="group flex flex-col">
+    <div data-tile data-hidden-show={status === "hidden" || undefined} className="relative min-w-0">
+      <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="flex flex-col">
         <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={TITLE}>{keepNumber(anime.title)}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
-      {onMark ? (
+      {onMark && !isComing(anime) ? (
         <button
           type="button"
           className="tap-seen"
@@ -77,11 +94,11 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
             if (cover && !calm()) animate(cover, { scale: [0.92, 1], ease: spring({ stiffness: 420, damping: 18 }) });
           }}
         >
-          {status && !isSeen && <StatusTag status={status} />}
+          {status && !isSeen && <StatusTag status={status} isComing={isComing(anime)} />}
           <span className="box">{isSeen && <Tick />}</span>
         </button>
       ) : (
-        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} onChoose={onChoose} />
+        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} isComing={isComing(anime)} onChoose={onChoose} />
       )}
       {peek.card}
       {children}
@@ -94,7 +111,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
   const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
   return (
     <div data-tile className="relative min-w-0">
-      <Link href={href} onClick={() => remember(anime)} className="group flex flex-col">
+      <Link href={href} onClick={() => remember(anime)} className="flex flex-col">
         <Cover anime={anime}>
           <span
             className={`absolute top-0 right-0 py-0.5 pr-2.5 pl-4 font-poster [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)] ${grade && grade !== "four" ? "text-4xl leading-tight" : "text-sm whitespace-nowrap uppercase sm:text-lg"}`}
@@ -103,7 +120,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
             {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : "Seen"}
           </span>
         </Cover>
-        <span className={`${TITLE} group-hover:underline`}>{anime.title}</span>
+        <span className={TITLE}>{keepNumber(anime.title)}</span>
         {anime.year && <span className="text-lg leading-tight font-semibold text-paper/70">{anime.year}</span>}
       </Link>
     </div>

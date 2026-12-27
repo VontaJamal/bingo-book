@@ -1,10 +1,12 @@
 /**
- * Saves the first pages of every category to data/catalog.json, so the site opens
- * with shows on screen. Run it now and then to pick up new anime: `npm run catalog`.
- * With names after it, only those change: `npm run catalog -- swords isekai`.
+ * Saves the first pages of every category to data/catalog.json, and of the rows
+ * inside them to data/rows.json, so the site opens with shows on screen. Run it now and then to pick up new anime: `npm run catalog`.
+ * With names after it, only those change: `npm run catalog -- swords isekai`, or
+ * `npm run catalog -- rows` for every row and nothing else.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { addPage, ALSO, type Anime, CATEGORIES, CatalogBusyError, fetchByIds, fetchPage, type SavedCategory } from "../lib/catalog.ts";
+import { addPage, ALSO, type Anime, CATEGORIES, CatalogBusyError, fetchByIds, fetchPage, type SavedCategory, type SavedRows } from "../lib/catalog.ts";
+import { ROWS } from "../lib/rows.ts";
 
 const PAGES = 2;
 const PAUSE_SECONDS = 2.5; // AniList allows 30 requests a minute
@@ -46,10 +48,27 @@ for (const { id, name } of CATEGORIES.filter((category) => asked.length === 0 ||
     await sleep(PAUSE_SECONDS);
   }
   const also = ALSO[id];
-  if (also) anime = await withAlso(anime, also);
+  if (also) anime = addPage([], await withAlso(anime, also), { category: id });
   if (anime.length === 0) throw new Error(`${name} came back empty`);
   saved[id] = { anime, page, hasMore };
   console.log(`${name}: ${anime.length} shows`);
 }
 
 await writeFile(FILE, `${JSON.stringify(saved, null, 1)}\n`);
+
+const ROWS_FILE = new URL("../data/rows.json", import.meta.url);
+const { anime: known, rows }: SavedRows = asked.length > 0 ? JSON.parse(await readFile(ROWS_FILE, "utf8")) : { anime: {}, rows: {} };
+for (const { id: category } of CATEGORIES.filter(({ id }) => asked.length === 0 || asked.includes(id) || asked.includes("rows"))) {
+  for (const { id, name } of ROWS[category] ?? []) {
+    const query = { category, row: id };
+    const { anime: found, hasMore } = await patiently(() => fetchPage(query, 1));
+    const anime = addPage([], found, query);
+    for (const one of anime) known[one.id] = one;
+    rows[`${category}/${id}`] = { ids: anime.map((one) => one.id), page: 1, hasMore };
+    console.log(`${category}, ${name}: ${anime.length} shows, ${anime.slice(0, 5).map(({ title }) => title).join(", ")}`);
+    await sleep(PAUSE_SECONDS);
+  }
+}
+const used = new Set(Object.values(rows).flatMap(({ ids }) => ids));
+const kept = Object.fromEntries(Object.entries(known).filter(([id]) => used.has(Number(id))));
+await writeFile(ROWS_FILE, `${JSON.stringify({ anime: kept, rows })}\n`);

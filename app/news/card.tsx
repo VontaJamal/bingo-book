@@ -12,12 +12,14 @@ const MOST_SHOWS = 2;
 interface CardProps {
   card: FeedCard;
   isLead?: boolean;
+  /** Left out where the heading already says what kind of news it is. */
+  hasKind?: boolean;
   isOnWatchList?: boolean;
   onWatch?: (anime: Anime, isOn: boolean) => void;
 }
 
 /** One story. It opens on the site that wrote it. */
-export function Card({ card: { news, shows, because }, isLead = false, isOnWatchList = false, onWatch }: CardProps) {
+export function Card({ card: { news, shows, because }, isLead = false, hasKind = true, isOnWatchList = false, onWatch }: CardProps) {
   const { href, title, summary, picture, source, at, kind, coming } = news;
   const [broken, setBroken] = useState(false);
   const hasPicture = picture !== null && !broken;
@@ -37,7 +39,7 @@ export function Card({ card: { news, shows, because }, isLead = false, isOnWatch
         </div>
       )}
       <div className="words">
-        <p className="kind">{KINDS[kind]}</p>
+        {hasKind && <p className="kind">{KINDS[kind]}</p>}
         <h3>
           <a href={href} target="_blank" rel="noopener noreferrer">{title}<span className="sr-only"> (opens in a new tab)</span></a>
         </h3>
@@ -56,3 +58,15 @@ export function Card({ card: { news, shows, because }, isLead = false, isOnWatch
     </article>
   );
 }
+
+/** The shape of a story, for the moment before the real ones are there. */
+export const BlankCard = ({ isLead = false }: { isLead?: boolean }) => (
+  <div className="story" data-lead={isLead || undefined} aria-hidden="true">
+    <span className="cover-box blank block" />
+    <span className="words block">
+      <span className="blank block h-[17px] w-24" />
+      <span className={`blank mt-2 block ${isLead ? "h-28" : "h-12"}`} />
+      <span className="blank mt-3 block h-[18px] w-40" />
+    </span>
+  </div>
+);

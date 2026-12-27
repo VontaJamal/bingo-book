@@ -12,6 +12,7 @@ import { justGraded, setJustGraded } from "../grade/just-graded";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
 import { Ghost, GHOST } from "./ghost";
@@ -57,6 +58,7 @@ const SETTLE_MS = 700;
 export function BoardPage(props: { listed: Show[]; start: Board }) {
   const { shows, board, start, ungraded, place, takeOut, undo } = useCollection(props.listed, props.start);
   const isOut = useAccount().status === "out";
+  const isHere = useIsHere();
   /** With the ones they took out, which can come back. */
   const byName = new Map([...props.listed, ...shows].map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
@@ -248,7 +250,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
             </div>
           )}
           {board.four.length < 4 && (
-            <p className="start">
+            <p className={`start ${isHere ? "" : "unless-lists"}`}>
               {shows.length === 0
                 ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
                 : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}

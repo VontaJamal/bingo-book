@@ -2,15 +2,18 @@ import { useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { nameOf } from "../../lib/shows";
 import type { Status } from "../../lib/status";
+import { isComing, sayListed } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { setUpFirst } from "../grade/up-first";
 import type { Undoable } from "../undo-bar";
+import { HIDDEN } from "../discover/hidden-href";
 import { FindTile, KnownTile } from "./tiles";
 
 const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
   if (to === "seen") return `${title} is marked as seen.`;
-  if (to === "watching") return `${title} is under Watching on your watch list.`;
-  if (to === "wanted") return `${title} is on your watch list.`;
+  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted");
+  if (to === "hidden") return `${title} is hidden.`;
+  if (from === "hidden") return `${title} isn’t hidden anymore.`;
   return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
 };
 
@@ -29,8 +32,8 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
 
   const choose = (anime: Anime, to: Status | null) => {
     const undo = change([anime], to);
-    const link = { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
-    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(to === "seen" && { link }) });
+    const link = to === "hidden" ? HIDDEN : to === "seen" && { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
+    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(link && { link }) });
   };
 
   /** For marking many. Tapping one again puts it back where it was, on the watch list or nowhere. */
@@ -43,13 +46,13 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
     else change([anime], null);
   };
 
-  /** Marks all that aren't on a list yet. Someone who's still watching a show hasn't seen it. */
+  /** Marks all that aren't on a list yet. Someone who's still watching a show hasn't seen it, and nobody has seen one that isn't out. */
   const markAll = (anime: Anime[]) => {
-    const free = anime.filter(({ id }) => !statusOf(id));
+    const free = anime.filter((one) => !statusOf(one.id) && !isComing(one));
     setLast({ text: `${free.length === 1 ? "1 show is" : `${free.length} shows are`} marked as seen.`, undo: change(free, "seen") });
   };
 
-  const tile = (anime: Anime, isMarking = false) => {
+  const tile = (anime: Anime, isMarking = false, when?: string) => {
     const show = ranked(anime.id);
     if (show) return <KnownTile key={anime.id} anime={anime} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
     return (
@@ -58,6 +61,7 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
         anime={anime}
         from={from}
         hasPeek
+        when={when}
         status={statusOf(anime.id)}
         onChoose={(to) => choose(anime, to)}
         {...(isMarking && { onMark: () => toggle(anime) })}
