@@ -34,7 +34,7 @@ export function ComingSoon({ category, title, className, isKnown, tile }: Props)
   return (
     <Sideways title={title} className={className} onNearEnd={loadMore}>
       {shown.map(({ anime, release }) => tile(anime, sayRelease(release)))}
-      {hasMore && <Blanks count={page === 0 ? 16 : 3} />}
+      {hasMore && !hasFailed && <Blanks count={page === 0 ? 16 : 3} />}
     </Sideways>
   );
 }

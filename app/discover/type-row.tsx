@@ -24,7 +24,7 @@ export function TypeRow({ category, row, className, isLeftOut, tile }: Props) {
   return (
     <Sideways title={row.name} className={className} onNearEnd={() => { if (hasMore && status !== "loading") loadMore(); }}>
       {shown.map(tile)}
-      {anime.length === 0 ? <Blanks count={16} /> : hasMore && <Blanks count={3} />}
+      {anime.length === 0 ? <Blanks count={16} /> : hasMore && status !== "error" && <Blanks count={3} />}
     </Sideways>
   );
 }

@@ -9,6 +9,7 @@
  * - `data-lists`: has shows of their own, so there's news "For you".
  * - `data-watching`: how many shows they've started, up to 6.
  * - `data-wanted`: how many shows are in Up Next, up to 6.
+ * - `data-four`: how many shows are on their Mt. Rushmore.
  * - `data-rows`: how many rows of suggestions Discover starts with, up to 4: useSuggestions decides that.
  * - `data-elsewhere`: Discover is about to show a studio, what they've hidden, or shows to mark as seen.
  */
@@ -28,6 +29,7 @@ export const firstLook = (hasAccounts: boolean): string => `(() => {
   note("lists", hasList || seen.length + watch.length > 0);
   note("watching", Math.min(6, started));
   note("wanted", Math.min(6, watch.filter((one) => one && one.episode === undefined && isOut(one)).length));
+  note("four", board ? Math.min(4, (board.four ?? []).length) : hasList ? 4 : 0);
   note("rows", Math.min(4, ranked));
   note("elsewhere", asked.has("studio") || asked.get("show") === "hidden" || asked.get("mark") === "seen");
 })()`;
