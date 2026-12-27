@@ -1,0 +1,67 @@
+/* One two-swell cycle. The bow hits the water at 20% and 70%. */
+@media (prefers-reduced-motion: no-preference) {
+  .galleon .vessel { transform-origin: 375px 390px; animation: ride 4.8s ease-in-out infinite; }
+  .galleon .pennant { transform-origin: 276px 27px; animation: flutter 1.2s linear infinite, gust 2.4s ease-in-out infinite; }
+  .galleon .mizzen { transform-origin: 100px 155px; animation: fill-sail 1.6s ease-in-out -0.4s infinite; }
+  .galleon .jib { animation: catch-wind 1.6s ease-in-out infinite; }
+  .galleon .canvas { animation: billow 1.6s ease-in-out -0.2s infinite; }
+  .galleon .insignia { transform-origin: 306px 121px; animation: fill-sail 1.6s ease-in-out -0.2s infinite; }
+  .galleon .swell { transform-origin: 400px 446px; animation: swell 2.4s ease-in-out infinite; }
+  .galleon .foam { animation: wash 1.2s ease-in-out infinite alternate; }
+  .galleon .breaker { transform-origin: 526px 443px; animation: break-wave 2.4s ease-in-out infinite; }
+  .galleon .spray { animation: spray 2.4s ease-out -1.94s infinite; }
+  .galleon .spindrift { animation: spray 2.4s ease-out -1.64s infinite; }
+  .galleon .streaks { animation: wake 1.2s linear infinite; }
+}
+
+@keyframes ride {
+  0%, 100% { transform: translate(8px, -17px) rotate(-5deg); }
+  20% { transform: translate(-11px, 18px) rotate(6deg); }
+  44% { transform: translate(12px, -21px) rotate(-6deg); }
+  70% { transform: translate(-9px, 15px) rotate(4deg); }
+}
+
+/* The free ends curl as a fold travels away from the mast. */
+@keyframes flutter {
+  0%, 100% { d: path("M276 11 C227 34 209 -6 159 29 S84 27 21 74 L100 60 19 108 C90 65 127 112 176 68 S231 57 280 46Z"); }
+  25% { d: path("M276 11 C220 8 220 49 154 37 S74 41 29 40 L94 66 17 82 C101 78 114 55 165 79 S240 47 280 46Z"); }
+  50% { d: path("M276 11 C217 3 211 29 161 14 S93 74 19 38 L88 77 26 93 C98 129 132 44 163 54 S239 35 280 46Z"); }
+  75% { d: path("M276 11 C218 37 197 -5 148 16 S88 40 22 86 L91 70 34 122 C109 76 101 90 157 58 S231 71 280 46Z"); }
+}
+@keyframes gust {
+  50% { transform: rotate(7deg); }
+}
+@keyframes fill-sail {
+  50% { transform: skewX(7deg) scale(0.96, 0.92); }
+}
+@keyframes billow {
+  50% { d: path("M135 90 Q260 96 421 126 Q525 204 446 261 Q325 223 120 297 Q250 156 135 90Z"); }
+}
+@keyframes catch-wind {
+  50% { d: path("M384 156 Q514 161 607 73 Q541 130 513 197 Q445 151 432 258Z"); }
+}
+
+@keyframes swell {
+  50% { transform: translateY(-20px) skewX(-12deg) scaleX(0.93); }
+}
+@keyframes wash {
+  from { transform: translate(24px, -5px); }
+  to { transform: translate(-22px, 6px); }
+}
+@keyframes break-wave {
+  0%, 100% { transform: scale(0.8, 0.66); }
+  21% { transform: scale(1.08, 1.12); }
+  57% { transform: scale(0.88, 0.46); }
+  76% { transform: translateY(-15px) scale(0.94, 0.73); }
+}
+@keyframes spray {
+  0% { transform: translate(-8px, 52px); opacity: 0; }
+  9% { transform: translate(10px, -15px); opacity: 1; }
+  18% { transform: translate(-10px, -35px); opacity: 1; }
+  43%, 100% { transform: translate(-68px, 42px); opacity: 0; }
+}
+@keyframes wake {
+  from { transform: translateX(32px); opacity: 0; }
+  20%, 70% { opacity: 1; }
+  to { transform: translateX(-55px); opacity: 0; }
+}

@@ -64,25 +64,6 @@
 .show .set-sail { flex-wrap: nowrap; gap: 8px; max-width: 100%; margin-top: 8px; }
 .show .set-sail span { flex: none; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 .show .set-sail svg { width: clamp(88px, 8vw, 104px); min-width: 0; height: auto; }
-@media (prefers-reduced-motion: no-preference) {
-  .show .set-sail .wake { transform-origin: 134px 134px; animation: swell 3.2s ease-in-out infinite; }
-  .show .set-sail .foam { animation: drift 3.2s ease-in-out infinite; }
-  .show .set-sail .spray { animation: spray 1.6s ease-out infinite; }
-}
-@keyframes drift {
-  0%, 100% { transform: translate(3px, 1px); }
-  50% { transform: translate(-6px, -3px); }
-}
-@keyframes swell {
-  0%, 100% { transform: skewX(-8deg); }
-  50% { transform: translateY(-2px) scaleX(0.96); }
-}
-@keyframes spray {
-  0% { transform: translate(6px, 13px); opacity: 0; }
-  22% { opacity: 1; }
-  56% { transform: translate(-3px, -5px); opacity: 1; }
-  100% { transform: translate(-16px, 10px); opacity: 0; }
-}
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
