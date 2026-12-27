@@ -4,26 +4,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
-import { type Account, useAccount } from "./account";
+import { useAccount } from "./account";
 import { PrivateSwitch } from "./profile/private-switch";
 import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";
 
-/** Nothing is there until it's known whether someone is signed in. */
-export const hasAccountMenu = ({ status, isMember }: Pick<Account, "status" | "isMember">) => HAS_ACCOUNTS && (isMember || status === "out");
+interface Props {
+  /** Only people with an account get here, so it doesn't offer to sign in while it isn't known who this is. */
+  isForMembers?: boolean;
+}
 
 /** The right end of the menu: signing in, or everything about someone's own account. */
-export function AccountMenu() {
+export function AccountMenu({ isForMembers = false }: Props) {
   const here = usePathname();
   const panel = useRef<HTMLDivElement>(null);
   const { status, isMember, name, email, profile } = useAccount();
   const { leave, isLeaving, isStuck } = useSignOut();
-  if (!hasAccountMenu({ status, isMember })) return null;
+  if (!HAS_ACCOUNTS || (isForMembers && status === "loading" && !isMember)) return null;
 
   if (!isMember) {
     return (
-      <div className="mine">
+      <div className="mine visitor">
         <Link href="/sign-in" aria-current={here === "/sign-in" ? "page" : undefined}><span>Sign in</span></Link>
       </div>
     );

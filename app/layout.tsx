@@ -2,6 +2,8 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { preconnect, preload } from "react-dom";
+import { firstLook } from "../lib/first-look";
+import { HAS_ACCOUNTS } from "../lib/site";
 import { AccountSync } from "./account";
 import { FIRST_FONTS } from "./fonts";
 import { PageChange } from "./page-change";
@@ -18,9 +20,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   for (const font of FIRST_FONTS) preload(font, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     // Named here so that React keeps the whole page in the transition, not just the slash.
-    <html lang="en" style={{ viewTransitionName: "root" }}>
+    // The script below adds attributes to this tag before React starts.
+    <html lang="en" style={{ viewTransitionName: "root" }} suppressHydrationWarning>
       {/* Browser extensions add attributes here before React starts. This hides that, and only on this tag. */}
       <body className="antialiased" suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: firstLook(HAS_ACCOUNTS) }} />
         <AccountSync />
         {children}
         <PageChange />
