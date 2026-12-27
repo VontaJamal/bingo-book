@@ -63,25 +63,18 @@
 /* On none of them: a loud little line, and a pirate ship on the water next to it. */
 .show .set-sail { gap: 10px; }
 .show .set-sail span { transform: skewX(-9deg); color: #ffd84a; font: 400 1.25rem/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c, 2px 2px #e8160c; text-transform: uppercase; }
-.show .set-sail svg { width: 75px; height: 44px; mask: linear-gradient(90deg, #0000, #000 14% 86%, #0000); }
-.show .set-sail .mast { fill: none; stroke: #b98450; stroke-width: 2.5; }
-.show .set-sail .flag { fill: #e8160c; }
-.show .set-sail .sail { fill: #1d1d22; stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
-.show .set-sail .bones { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
-.show .set-sail .skull { fill: var(--line); }
-.show .set-sail .eyes { fill: #1d1d22; }
-.show .set-sail .hull { fill: #8f4f24; }
-.show .set-sail .trim { fill: none; stroke: #ffd84a; stroke-width: 2; }
+/* The ship is taller than the line and reaches into the space around it, so the line stays as high as the one with links. */
+.show .set-sail svg { width: 83px; height: 56px; margin-block: -7px -5px; mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000); }
 .show .set-sail .far { fill: #14578c; }
 .show .set-sail .near { fill: #2f9fe8; }
-.show .set-sail .ship { transform-origin: 48px 50px; }
+.show .set-sail .ship { transform-origin: 62px 82px; }
 @media (prefers-reduced-motion: no-preference) {
   .show .set-sail .ship { animation: rock 3.2s ease-in-out infinite; }
   .show .set-sail .near { animation: flow 2.4s linear infinite; }
   .show .set-sail .far { animation: flow 4s linear infinite reverse; }
 }
-@keyframes rock { 0%, 100% { transform: translateY(1px) rotate(-5deg); } 50% { transform: translateY(-2px) rotate(5deg); } }
-@keyframes flow { to { transform: translateX(-24px); } }
+@keyframes rock { 0%, 100% { transform: translateY(1.5px) rotate(-4deg); } 50% { transform: translateY(-2.5px) rotate(4deg); } }
+@keyframes flow { to { translate: -24px; } }
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
