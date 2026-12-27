@@ -160,6 +160,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .shelf [data-shelf] .art { --rule: 5px; }
 .shelf [aria-hidden] .poster { display: block; height: 100%; background: #e9e6dc; }
 .shelf .tag { position: absolute; bottom: -10px; left: -2px; padding: 1px 20px 5px 12px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 Anton, Impact, sans-serif; }
+/* Its margin moves, and would run together with the one inside it. */
+.below { display: flow-root; }
 .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
 .keep[data-empty] { visibility: hidden; }
 :is(.keep, .after, .done) .go { background: var(--color-page-dark); color: var(--color-paper); --pop: #e8160c; }
