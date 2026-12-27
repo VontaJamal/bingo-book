@@ -1,4 +1,5 @@
 import type { Stream } from "../../lib/streaming";
+import { SetSail } from "./set-sail";
 
 /**
  * The services that have it. Nothing until that's known (undefined), so the line keeps its place,
@@ -7,9 +8,7 @@ import type { Stream } from "../../lib/streaming";
 export function WhereToWatch({ streams }: { streams: Stream[] | null | undefined }) {
   if (streams === null) return null;
   if (streams === undefined) return <div className="streams" />;
-  if (streams.length === 0) {
-    return <p className="streams">Set sail to watch.</p>;
-  }
+  if (streams.length === 0) return <SetSail />;
   return (
     <div className="streams">
       <h2>Watch it on</h2>
