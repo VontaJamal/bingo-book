@@ -230,6 +230,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .card[data-picks="1"]:not([data-rows="0"]) .top li { width: 17vw; }
 .card[data-picks="1"]:not([data-rows="0"]) .top .art { height: 100%; min-height: clamp(260px, 26vw, 380px); }
 .card[data-picks="1"]:not([data-rows="0"]) .tiers { align-content: center; }
+/* Next to a long list the cover keeps its shape. */
+.card[data-picks="1"][data-long] .top .art { height: auto; min-height: 0; aspect-ratio: 0.62; }
 
 @media (max-width: 900px) {
   .pitch { grid-template-columns: minmax(0, 1fr); align-content: center; }
