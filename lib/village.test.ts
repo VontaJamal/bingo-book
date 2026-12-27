@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { EMPTY } from "./board";
-import { fourOf, sayCode, toCode } from "./village";
+import { fourOf, toCode } from "./village";
 import { SHOWS, START } from "./shows";
 
 const anime = (id: number) => ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2020, isSequel: false });
@@ -20,10 +20,8 @@ it("starts the owner from the list", () => {
   expect(graded).toBe(SHOWS.length);
 });
 
-it.each([["482913067", "482913067"], [" 482 913 067 ", "482913067"], ["ID: 482-913-067", "482913067"], ["４８２９１３０６７", "482913067"], ["48291306", null], ["4829130670", null], ["Mika", null]])("reads %j as an ID", (typed, code) =>
+it.each([["K7M2Q", "K7M2Q"], [" k7m2q ", "K7M2Q"], ["ID: K7M-2Q", "K7M2Q"], ["id k7m2q", "K7M2Q"], ["Ｋ７Ｍ２Ｑ", "K7M2Q"], ["K7M2", null], ["K7M2QQ", null], ["K7M2O", null], ["K7M21", null], ["482913067", null], ["Mika", null]])("reads %j as an ID", (typed, code) =>
   expect(toCode(typed)).toBe(code));
-
-it("says an ID in threes", () => expect(sayCode("482913067")).toBe("482 913 067"));
 
 it("knows which anime each cover opens, also for a franchise", () => {
   const whole = { "anime-1": { label: "The Saga", ids: [1, 2], cover: null } };

@@ -35,13 +35,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   let problem: string | null = null;
   if (typed) {
     const code = toCode(typed);
-    if (!code) problem = "An ID is 9 numbers, like 482 913 067.";
-    // So nobody can go through all the numbers.
+    if (!code) problem = "An ID is 5 letters and numbers, like K7M2Q.";
+    // So nobody can go through all of them.
     else if (!(await isWithin(`id:${askerOf(from, viewerId)}`, LOOKUPS_PER_MINUTE, 60))) problem = "That’s a lot of IDs. Try again in a minute.";
     else {
       const handle = await handleFor(code, viewerId);
       if (handle) redirect(profileHref(handle));
-      problem = "That ID didn’t open a profile. Check the numbers, or it may be private.";
+      problem = "That ID didn’t open a profile. Check it again, or it may be private.";
     }
   }
   const [found, top] = await Promise.all([findPeople(page, viewerId), page === 1 ? findTopShows() : []]);
