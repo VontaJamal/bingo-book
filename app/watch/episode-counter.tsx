@@ -8,11 +8,13 @@ interface Props {
   total: number | null;
   /** What that episode is called, when it's known. */
   name: string | undefined;
+  /** What else is out, and when the next one comes. */
+  next: string | null;
   onChange: (episode: number) => void;
 }
 
 /** The last episode someone watched: one more, one less, or any number typed in. */
-export function EpisodeCounter({ title, episode, total, name, onChange }: Props) {
+export function EpisodeCounter({ title, episode, total, name, next, onChange }: Props) {
   /** What's being typed. It counts when they leave the box, so "12" doesn't pass through 1. */
   const [typed, setTyped] = useState<string | null>(null);
   const id = useId();
@@ -47,8 +49,11 @@ export function EpisodeCounter({ title, episode, total, name, onChange }: Props)
         <button type="button" disabled={episode >= (total ?? MOST_EPISODES)} aria-label={`One more: ${title}`} onClick={() => change(episode + 1)}><span aria-hidden="true">+</span></button>
       </div>
       <progress value={total ? episode : 0} max={total || 1} aria-hidden="true" data-unknown={total === null || undefined} />
-      {/* Always there, so what's under it stays put. */}
-      <p className="name" title={name} aria-hidden="true">{episode === 0 ? "Not started yet" : name && `“${name}”`}</p>
+      {/* The name's line is always there, so what's under it stays put. */}
+      <div className="about-it">
+        <p className="name" title={name} aria-hidden="true">{episode === 0 ? "Not started yet" : name && `“${name}”`}</p>
+        {next && <p className="next">{next}</p>}
+      </div>
       <span className="sr-only" role="status">{episode}{total !== null && ` of ${total}`} watched{name && `, “${name}”`}</span>
     </div>
   );
