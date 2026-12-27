@@ -2,7 +2,7 @@
 
 import { animate, spring } from "animejs";
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
@@ -15,6 +15,7 @@ import { cutTo } from "./cut-to";
 import { PickFour } from "./four";
 import { Genres } from "./genres";
 import { GradeSome } from "./grade-some";
+import { celebrate } from "./party";
 import { Sliced } from "./sliced";
 import { YourPage } from "./your-page";
 
@@ -52,6 +53,10 @@ export function Landing({ popular, genres, kinds }: Props) {
   const [offered, setOffered] = useState<Anime[]>(NONE);
   const [last, setLast] = useState<Undoable | null>(null);
   const pitch = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  /** Where the bits fly when all four are up. */
+  const air = useRef<HTMLDivElement>(null);
+  /** Four that were already here when the page opened don't get a party. */
   const hasJustPicked = useRef(false);
   const wasVisitor = useRef(false);
 
@@ -73,6 +78,10 @@ export function Landing({ popular, genres, kinds }: Props) {
 
   useLayoutEffect(() => {
     if (isFull && hasJustPicked.current && pitch.current && !calm()) animate(pitch.current, { x: [-60, 0], ease: spring({ stiffness: 300, damping: 21 }) });
+  }, [isFull]);
+
+  useEffect(() => {
+    if (isFull && hasJustPicked.current && hero.current && air.current && !calm()) return celebrate(hero.current, air.current);
   }, [isFull]);
 
   const change = (next: typeof NOTHING_YET) => {
@@ -101,7 +110,7 @@ export function Landing({ popular, genres, kinds }: Props) {
 
   const seeRankings = <Link href="/rankings" className="go">See your rankings</Link>;
   const startAgain = hasPicks && <button type="button" className="quiet" onClick={clear}>Start over</button>;
-  const keepThem = isVisitor && <Link href="/sign-in" className="quiet">Sign in to keep them</Link>;
+  const keepThem = isVisitor && <Link href="/sign-in" className="quiet">Make a profile to save them</Link>;
 
   return (
     <div className="manga landing">
@@ -116,14 +125,22 @@ export function Landing({ popular, genres, kinds }: Props) {
       </header>
 
       <main>
-        <section className="hero" aria-labelledby="pick">
+        <section className="hero" aria-labelledby="pick" ref={hero}>
           <div className="pitch" ref={pitch}>
             <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
             {isFull
-              ? <p><a href="#grade-some" className="go" onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>{HAS_ACCOUNTS && <Link href="/village" className="go">See who likes these</Link>}{keepThem}{startAgain}</p>
+              ? (
+                <p>
+                  {isVisitor && <Link href="/sign-in" className="go keep-four">Make a profile to save them</Link>}
+                  <a href="#grade-some" className={isVisitor ? "quiet" : "go"} onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>
+                  {HAS_ACCOUNTS && <Link href="/village" className={isVisitor ? "quiet who" : "go"}>See who likes these</Link>}
+                  {startAgain}
+                </p>
+              )
               : <p>{TO_GO[picked.length]} {startAgain}</p>}
           </div>
           <PickFour popular={popular} first={offered} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />
+          <div className="air" ref={air} aria-hidden="true" />
         </section>
 
         <section className="honest" id="grade-some" tabIndex={-1} aria-labelledby="grade">
@@ -156,10 +173,10 @@ export function Landing({ popular, genres, kinds }: Props) {
         <section className="yours" aria-labelledby="yours">
           <div>
             <h2 id="yours">What’s your four?</h2>
-            <p>{isVisitor ? "Pick them, grade what you’ve seen, then send your page to the friend with terrible taste. Sign in to get your link." : isMember ? "You’re signed in, so nothing you try here changes your own rankings." : "This is how your picks and grades look together."}</p>
+            <p>{isVisitor ? "Pick them, grade what you’ve seen, then send your page to the friend with terrible taste. Make a profile to get your link." : isMember ? "You’re signed in, so nothing you try here changes your own rankings." : "This is how your picks and grades look together."}</p>
             <p className="onward">
               {!isFull && <a href="#pick" className="go" onClick={() => setOffered(bestFirst(graded).map(({ anime }) => anime))}>{picked.length > 0 ? "Finish your four" : "Pick your four"}</a>}
-              {hasPicks && (isVisitor ? <Link href="/sign-in" className={isFull ? "go" : "quiet"}>Sign in to keep it</Link> : isFull && seeRankings)}
+              {hasPicks && (isVisitor ? <Link href="/sign-in" className={isFull ? "go" : "quiet"}>Make a profile to save it</Link> : isFull && seeRankings)}
             </p>
           </div>
           <YourPage popular={popular} four={picked} graded={graded} />
