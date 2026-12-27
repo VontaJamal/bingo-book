@@ -159,7 +159,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             const { show } = one;
             const mark = markOf(show);
             const own = to && onPick ? toAnime(show) : null;
-            const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Whole franchise" : null, mark: <Mark mark={mark} /> };
+            const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
                 {own && onPick

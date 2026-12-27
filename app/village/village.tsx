@@ -1,0 +1,153 @@
+"use client";
+
+import Form from "next/form";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { type Board, SPOTS } from "../../lib/board";
+import type { Anime } from "../../lib/catalog";
+import { type Person, type TopShow, toCode } from "../../lib/village";
+import type { Show } from "../../lib/shows";
+import { useAccount } from "../account";
+import { usePeek } from "../browse/peek";
+import { useCollection } from "../collection";
+import { Poster } from "../board/poster";
+import { PageSearch } from "../browse/page-search";
+import { Sideways } from "../browse/sideways";
+import { FinishFour, ListedSwitch } from "../profile/switches";
+import { YourId } from "../profile/your-id";
+import { SiteNav } from "../site-nav";
+import { Alike } from "./alike";
+import { Cards } from "./cards";
+
+const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
+
+/** Everyone who likes a show. A franchise is all of its parts. */
+export const whoLikesHref = (ids: number[], page = 1) => `/village?anime=${ids.join(",")}${page > 1 ? `&page=${page}` : ""}`;
+
+/** The box for an ID someone gave out. A whole one opens their profile right away. Enter works too, also before the page is ready. */
+function IdSearch({ typed: before, problem }: { typed: string; problem: string | null }) {
+  const router = useRouter();
+  const [typed, setTyped] = useState(before);
+  const asked = useRef(toCode(before));
+
+  const type = (next: string) => {
+    setTyped(next);
+    const code = toCode(next);
+    if (code && code !== asked.current) router.push(`/village?id=${code}`, { scroll: false });
+    asked.current = code;
+  };
+
+  return (
+    <search>
+      <Form action="/village" scroll={false}>
+        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} inputMode="numeric" placeholder="482 913 067" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
+      </Form>
+      <p id="id-problem" role="status">{problem}</p>
+    </search>
+  );
+}
+
+/** Whether you're on this page yourself, and the way to change it. */
+function You({ listed, start }: { listed: Show[]; start: Board }) {
+  const { status, profile } = useAccount();
+  const { shows, board } = useCollection(listed, start);
+  if (status === "out") return <p className="you"><Link href="/sign-in">Sign in</Link> to join, and get an ID to give your friends.</p>;
+  if (status !== "in") return <p className="you" />;
+  if (!profile) return <p className="you"><Link href="/me">Pick your name</Link> to get a profile.</p>;
+  if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
+  return (
+    <div className="you">
+      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} hasShows={shows.length > 0} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone can find you and see your rankings and watch list."}</p>
+      <ListedSwitch isListed={profile.isListed} />
+      <YourId code={profile.code} />
+    </div>
+  );
+}
+
+function Pages({ page, hasMore, hrefOf }: { page: number; hasMore: boolean; hrefOf: (page: number) => string }) {
+  if (page === 1 && !hasMore) return null;
+  return (
+    <nav aria-label="Pages">
+      {page > 1 && <Link className="go" href={hrefOf(page - 1)}>Back</Link>}
+      {hasMore && <Link className="go" href={hrefOf(page + 1)}>More people</Link>}
+    </nav>
+  );
+}
+
+/** The preview says what it is, and it leads to the people who like it. */
+function TopShow({ show: { anime, label, cover, count } }: { show: TopShow }) {
+  const about: Anime = { id: anime, title: label, cover: cover ?? "", color: null, year: null, isSequel: false };
+  const peek = usePeek(about, true);
+  return (
+    <div>
+      <Link href={whoLikesHref([anime])} {...peek.trigger} onClick={peek.close}>
+        <span className="art cover-box" {...peek.cover}><Poster show={{ label, cover: cover ? { large: cover, extraLarge: cover } : null }} /></span>
+        <span className="name">{label}</span>
+        <span className="count">{count} {count === 1 ? "person is" : "people are"} into it</span>
+      </Link>
+      {peek.card}
+    </div>
+  );
+}
+
+const TopShows = ({ top }: { top: TopShow[] }) => (
+  <Sideways title="Pick a show, see who’s into it" className="tops">
+    {top.map((show) => <TopShow key={show.anime} show={show} />)}
+  </Sideways>
+);
+
+interface Props {
+  /** The ID someone looked for, and why it didn't open a profile. */
+  typed: string;
+  problem: string | null;
+  page: number;
+  people: Person[];
+  hasMore: boolean;
+  /** Only on the first page. */
+  top: TopShow[];
+  listed: Show[];
+  start: Board;
+}
+
+/** People who like the same things first, then the ones behind a show, then everyone. */
+export function Village({ typed, problem, page, people, hasMore, top, listed, start }: Props) {
+  return (
+    <div className="manga village">
+      <SiteNav />
+      <main>
+        <header>
+          <h1>Find your village</h1>
+          <IdSearch typed={typed} problem={problem} />
+        </header>
+        <You listed={listed} start={start} />
+        {page === 1 && <Alike listed={listed} start={start} />}
+        {top.length > 0 && <TopShows top={top} />}
+        <section aria-labelledby="everyone">
+          <h2 id="everyone">Everyone</h2>
+          <p role="status">
+            {people.length === 0 && (page > 1 ? "That’s everyone." : "Nobody’s here yet.")}
+          </p>
+          <Cards people={people} />
+          <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
+        </section>
+      </main>
+    </div>
+  );
+}
+
+/** The people who like one show, the ones with it on Mt. Rushmore first and then the best grades. */
+export function WhoLikesShow({ ids, label, page, people, hasMore }: { ids: number[]; label: string | null; page: number; people: Person[]; hasMore: boolean }) {
+  return (
+    <div className="manga village">
+      <SiteNav />
+      <main>
+        <header><h1 data-long>{label ? `Who’s into ${label}` : "Nobody here is into this one yet"}</h1></header>
+        <p className="rule">On their Mt. Rushmore, or graded B or higher.</p>
+        <p><Link className="all" href="/village">See everyone</Link></p>
+        <Cards people={people} />
+        <Pages page={page} hasMore={hasMore} hrefOf={(to) => whoLikesHref(ids, to)} />
+      </main>
+    </div>
+  );
+}
