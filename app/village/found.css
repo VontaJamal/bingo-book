@@ -1,9 +1,0 @@
-.village .found { max-width: 640px; margin-top: 34px; }
-.village article .empty .art { --edge: #55555c; }
-.village article .empty .poster { display: block; height: 100%; background: #17171b; }
-.village .me-mark[data-not-yet] { background: none; box-shadow: inset 0 0 0 2px #8a8a92; color: #c9c7c0; }
-/* It keeps its room until it's known who's looking. */
-.village .found .next { min-height: 100px; margin-top: 26px; }
-.village .found .next > p:not(.your-id) { margin-top: 12px; color: #c9c7c0; }
-.village .found .next > p:empty { display: none; }
-.village .found .switch { margin-top: 10px; }
