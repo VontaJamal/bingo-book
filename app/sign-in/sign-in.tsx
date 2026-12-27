@@ -87,7 +87,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
           </form>
         ) : (
           <>
-            <p>Your rankings and watch list come with you, on every device.</p>
+            <p>New here? This makes your profile too. Your rankings and watch list come with you, on every device.</p>
             {providers.map(({ way, name, mark }) => (
               <button key={way} type="button" className="provider site-button" disabled={isBusy} onClick={() => void goTo(way)}>{mark}Continue with {name}</button>
             ))}
