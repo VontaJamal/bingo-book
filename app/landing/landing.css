@@ -217,6 +217,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .card:is([data-picks="0"], [data-picks="1"]) { --room: 42vw; --tall: 150px; --pick: 0px; justify-self: center; width: fit-content; }
 .card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 220px; }
 .card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 300px; }
+.card:is([data-picks="0"], [data-picks="1"])[data-long] { --tall: 100px; }
 .card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 74px auto; justify-content: start; }
 .card:is([data-picks="0"], [data-picks="1"]) .tier .tag { max-height: 110px; }
 .card:is([data-picks="0"], [data-picks="1"]) .tier li { width: min(calc(var(--tall) * 0.76), calc((var(--room) - var(--pick) - 84px) / var(--most))); }
@@ -309,6 +310,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .card:is([data-picks="0"], [data-picks="1"]) { --room: calc(100vw - 72px); --tall: 116px; }
   .card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 160px; }
   .card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 240px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-long] { --tall: 86px; }
   .card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 58px auto; }
   .card[data-picks="1"] { --pick: 32vw; }
   .card[data-picks="1"] .top li { width: 48vw; }

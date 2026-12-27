@@ -9,7 +9,6 @@ import { Poster } from "../board/poster";
 
 const EXAMPLE: Grade[] = ["S+", "S+", "S", "S", "S", "A", "A", "A", "A", "A"];
 /** More than this doesn't fit on the card. */
-const ROWS = 3;
 const PER_ROW = 5;
 
 interface Props extends Picks {
@@ -25,11 +24,10 @@ export function YourPage({ popular, four, graded }: Props) {
   const top = isExample ? popular.slice(0, 4) : four;
   const rest = isExample ? EXAMPLE.flatMap((grade, i) => popular[i + 4] ? [{ anime: popular[i + 4]!, grade }] : []) : graded;
   const rows = GRADES.map((grade) => ({ grade, anime: rest.filter((one) => one.grade === grade).map(({ anime }) => anime).slice(0, PER_ROW) }))
-    .filter(({ anime }) => anime.length > 0)
-    .slice(0, ROWS);
+    .filter(({ anime }) => anime.length > 0);
 
   return (
-    <figure className="card" data-picks={top.length} data-rows={rows.length}>
+    <figure className="card" data-picks={top.length} data-rows={rows.length} data-long={rows.length > 3 || undefined}>
       <figcaption>{isExample ? "Could be yours" : "On the record"}</figcaption>
       {top.length > 0 && (
         <ol className="top" aria-label="Mt. Rushmore">
