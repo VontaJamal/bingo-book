@@ -73,7 +73,7 @@ export function Start({ people, popular, listed, start, search }: Props) {
 
   const next = () => {
     if (status === "loading") return null;
-    if (status === "out") return <Link className="go" href="/sign-in">Sign in to start</Link>;
+    if (status === "out") return <Link className="go" href="/sign-in">Sign in to join</Link>;
     if (!profile) return <Link className="go" href="/me">Pick your name</Link>;
     if (!isWhole) return <Link className="go" href={shows.length > 0 ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link>;
     if (profile.isPrivate) return <Link className="go" href="/me">Make your profile public</Link>;
@@ -84,7 +84,7 @@ export function Start({ people, popular, listed, start, search }: Props) {
   return (
     <main className="starting">
       <div className="slab">
-        <h1>{isIn ? <>You’re in the <em>village</em></> : <>Start the <em>village</em></>}</h1>
+        <h1>{isIn ? <>You’re in the <em>village</em></> : <>Find your <em>village</em></>}</h1>
         <p className="lead">{isIn ? "Give your friends your ID so they can find you." : "Find people who love the same anime you do."}</p>
         {four.length > 0 && <article><Covers four={four} /></article>}
         <div className="next">{next()}</div>
