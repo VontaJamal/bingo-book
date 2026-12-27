@@ -317,6 +317,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .card[data-picks="1"] { --pick: 32vw; }
   .card[data-picks="1"] .top li { width: 48vw; }
   .card[data-picks="1"]:not([data-rows="0"]) .top li { width: 30vw; }
+  .card[data-picks="1"]:not([data-rows="0"]) .top .art { height: auto; min-height: 0; aspect-ratio: 0.62; }
   .card[data-picks="1"] .tier { grid-template-columns: 40px auto; }
   .card[data-picks="1"] .tier .tag { font-size: 1.25rem; }
 }
