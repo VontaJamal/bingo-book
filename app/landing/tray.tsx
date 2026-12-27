@@ -7,13 +7,15 @@ import { Poster } from "../board/poster";
 
 interface Props {
   popular: Anime[];
+  /** What they may want to pick, before the popular ones. */
+  first: Anime[];
   picked: Anime[];
   isFull: boolean;
   onPick: (anime: Anime, tile: Element) => void;
 }
 
 /** A row of covers to pick from, or whatever someone searches for. */
-export function Tray({ popular, ...rest }: Props) {
+export function Tray({ popular, first, ...rest }: Props) {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
   const row = useRef<HTMLUListElement>(null);
@@ -23,6 +25,8 @@ export function Tray({ popular, ...rest }: Props) {
     const timer = setTimeout(() => setSearch(text), text ? 350 : 0);
     return () => clearTimeout(timer);
   }, [typed]);
+
+  useEffect(() => { if (first.length > 0) row.current?.scrollTo({ left: 0, behavior: "instant" }); }, [first]);
 
   const list = { ...rest, row };
   return (
@@ -37,7 +41,7 @@ export function Tray({ popular, ...rest }: Props) {
           <Step row={row} way={1} label="More covers" />
         </div>
       </div>
-      {search ? <Found key={search} search={search} {...list} /> : <Covers anime={popular} {...list} />}
+      {search ? <Found key={search} search={search} {...list} /> : <Covers anime={[...first, ...popular.filter(({ id }) => !first.some((one) => one.id === id))]} {...list} />}
     </div>
   );
 }
@@ -53,7 +57,7 @@ function Step({ row, way, label }: { row: RefObject<HTMLUListElement | null>; wa
   );
 }
 
-type ListProps = Omit<Props, "popular"> & { row: RefObject<HTMLUListElement | null> };
+type ListProps = Omit<Props, "popular" | "first"> & { row: RefObject<HTMLUListElement | null> };
 
 function Found({ search, ...list }: ListProps & { search: string }) {
   const { anime, status, loadMore } = useCatalog({ search });

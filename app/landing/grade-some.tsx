@@ -2,7 +2,7 @@ import { animate, spring } from "animejs";
 import { type CSSProperties, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
-import type { Picks } from "../../lib/landing";
+import { bestFirst, type Picks } from "../../lib/landing";
 import { type Grade, GRADES } from "../../lib/rankings";
 import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
@@ -18,9 +18,6 @@ const SearchDialog = lazy(async () => ({ default: (await load()).SearchDialog })
 type Graded = Picks["graded"][number];
 
 const LETTERS = [...new Set(GRADES.map((grade) => grade.charAt(0)))];
-
-/** How many places the shelf starts with. */
-const SHELF = 8;
 
 /** What the page says back, by letter. */
 const REACTIONS: Record<string, string> = {
@@ -62,7 +59,7 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
   /** Null until it's needed, because the search brings a lot with it. */
   const [isSearching, setIsSearching] = useState<boolean | null>(null);
   const [now, ...next] = queue;
-  const shelf = graded.toSorted((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
+  const shelf = bestFirst(graded);
 
   const give = (grade: Grade) => {
     const cover = root.current?.querySelector(".now");
@@ -85,8 +82,8 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
     from.current = null;
     wasAt.current = null;
     if (calm()) return;
-    // The page below makes way for the shelf, and closes up again when it's gone.
-    if (before !== null && graded.length === (flight ? 1 : 0)) slideFrom(below.current, before);
+    // The page below makes way when the shelf shows up or gets another row, and closes up again after.
+    if (before !== null) slideFrom(below.current, before);
     if (!flight) return;
     const landed = root.current?.querySelector<HTMLElement>(`[data-shelf="${flight.id}"]`);
     if (landed) flyFrom(landed, flight.box);
@@ -151,7 +148,6 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
             <span className="tag"><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}, {anime.title}</span></span>
           </li>
         ))}
-        {queue.slice(0, Math.max(0, SHELF - graded.length)).map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
       </ol>}
       <div ref={below} className="below">{children}</div>
       {isSearching !== null && (

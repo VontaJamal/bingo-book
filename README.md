@@ -64,7 +64,7 @@ The pages:
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
-`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When none of them has it, the page says "Set sail to watch." Nothing is there for what isn't out yet.
+`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 

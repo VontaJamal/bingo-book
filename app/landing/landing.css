@@ -158,7 +158,6 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .shelf .off { top: 7px; right: 7px; height: 28px; padding: 0 7px; }
 .shelf .art { --edge: var(--c, #c9c6bc); height: clamp(130px, 15vw, 218px); }
 .shelf [data-shelf] .art { --rule: 5px; }
-.shelf [aria-hidden] .poster { display: block; height: 100%; background: #e9e6dc; }
 .shelf .tag { position: absolute; bottom: -10px; left: -2px; padding: 1px 20px 5px 12px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 Anton, Impact, sans-serif; }
 /* Its margin moves, and would run together with the one inside it. */
 .below { display: flow-root; }
@@ -196,6 +195,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .yours { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: calc(5vw + 64px) 48px 96px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
 .yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); line-height: 1.12; }
 .yours > div > p { max-width: 22em; margin: 26px 0 28px; font-size: clamp(1.375rem, 2.1vw, 1.75rem); font-weight: 700; line-height: 1.2; }
+.yours > div > .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; max-width: none; margin: 0; font-size: 1.375rem; }
+.yours .onward .quiet { color: #fff; }
 .yours .go:hover { background: var(--page); }
 .card { position: relative; display: grid; gap: 14px; margin: 0; padding: 26px 26px 30px; rotate: 1.5deg; background: var(--page); box-shadow: 0 0 0 4px var(--line), 14px 16px 0 #0b0b0d; }
 .card figcaption { position: absolute; top: -20px; left: 22px; padding: 5px 16px 6px; transform: skewX(-9deg); background: var(--line); color: var(--page); font-size: 1.25rem; font-weight: 700; }
@@ -203,12 +204,31 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .card .top li { flex: 1 1 0; margin-left: calc(6px - var(--slant)); }
 .card .top li:first-child { margin-left: 0; }
 .card .top .art { height: clamp(150px, 15vw, 220px); }
-.card .top span.poster { display: block; height: 100%; background: #1c1c21; }
+/* Two or three picks share the row, and they're taller when there's nothing under them. */
+.card[data-picks="2"] .top li { max-width: 50%; }
+.card[data-rows="0"] .top .art { height: clamp(260px, 26vw, 380px); }
+.tiers { display: grid; gap: 14px; }
 .tier { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; }
 .tier .tag { display: grid; place-items: center; height: 100%; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 2rem/1 Anton, Impact, sans-serif; }
 .tier ul { --slant: 9px; --rule: 2px; display: flex; gap: 2px; }
 .tier li { width: 74px; }
 .tier .art { height: 82px; }
+/* With one pick or none there's no row on top. The grades get bigger, and the card is only as wide as what's on it. */
+.card:is([data-picks="0"], [data-picks="1"]) { --room: 42vw; --tall: 150px; --pick: 0px; justify-self: center; width: fit-content; }
+.card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 220px; }
+.card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 300px; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 74px auto; justify-content: start; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier .tag { max-height: 110px; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier li { width: min(calc(var(--tall) * 0.76), calc((var(--room) - var(--pick) - 84px) / var(--most))); }
+.card:is([data-picks="0"], [data-picks="1"]) .tier .art { height: auto; aspect-ratio: 0.76; }
+.card:is([data-picks="0"], [data-picks="1"]) .tiers { margin-top: 8px; }
+.card[data-picks="1"] { --pick: 19vw; }
+.card[data-picks="1"] .top li { flex: none; width: 21vw; }
+/* A single pick stands next to the grades. */
+.card[data-picks="1"]:not([data-rows="0"]) { grid-template-columns: auto auto; }
+.card[data-picks="1"]:not([data-rows="0"]) .top li { width: 17vw; }
+.card[data-picks="1"]:not([data-rows="0"]) .top .art { height: 100%; min-height: clamp(260px, 26vw, 380px); }
+.card[data-picks="1"]:not([data-rows="0"]) .tiers { align-content: center; }
 
 @media (max-width: 900px) {
   .pitch { grid-template-columns: minmax(0, 1fr); align-content: center; }
@@ -220,6 +240,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .genres { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .genres .names { display: flex; flex-wrap: wrap; gap: 2px 4px; }
   .yours { grid-template-columns: minmax(0, 1fr); padding: calc(5vw + 56px) 24px 72px; }
+  .card:is([data-picks="0"], [data-picks="1"]) { --room: calc(100vw - 104px); justify-self: start; }
 }
 
 @media (max-width: 720px) {
@@ -285,6 +306,15 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .tier { grid-template-columns: 58px minmax(0, 1fr); }
   .tier li { width: 52px; }
   .tier .art { height: 60px; }
+  .card:is([data-picks="0"], [data-picks="1"]) { --room: calc(100vw - 72px); --tall: 116px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 160px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 240px; }
+  .card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 58px auto; }
+  .card[data-picks="1"] { --pick: 32vw; }
+  .card[data-picks="1"] .top li { width: 48vw; }
+  .card[data-picks="1"]:not([data-rows="0"]) .top li { width: 30vw; }
+  .card[data-picks="1"] .tier { grid-template-columns: 40px auto; }
+  .card[data-picks="1"] .tier .tag { font-size: 1.25rem; }
 }
 
 /* Every page after this one has the whole menu. */

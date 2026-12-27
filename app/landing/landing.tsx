@@ -4,7 +4,7 @@ import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
-import { type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
+import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
@@ -24,6 +24,7 @@ interface Props {
   kinds: Kinds;
 }
 
+const NONE: Anime[] = [];
 const NOTHING_YET: { four: (Anime | null)[]; graded: Picks["graded"] } = { four: [null, null, null, null], graded: [] };
 /** Tells two sets of picks apart, whatever gaps they have. */
 const toKey = ({ four, graded }: typeof NOTHING_YET) =>
@@ -47,6 +48,8 @@ export function Landing({ popular, genres, kinds }: Props) {
   const [skipped, setSkipped] = useState<number[]>([]);
   /** Shows they searched for to grade, newest first. They go before ours. */
   const [wanted, setWanted] = useState<Anime[]>([]);
+  /** Their best grades, when they came to pick their four from those. They stay put while they pick. */
+  const [offered, setOffered] = useState<Anime[]>(NONE);
   const [last, setLast] = useState<Undoable | null>(null);
   const pitch = useRef<HTMLDivElement>(null);
   const hasJustPicked = useRef(false);
@@ -90,6 +93,7 @@ export function Landing({ popular, genres, kinds }: Props) {
     setPicks(NOTHING_YET);
     setSkipped([]);
     setWanted([]);
+    setOffered(NONE);
     if (isVisitor) startOver();
     setLast({ text: "All clear. Pick a new four.", undo: () => { setPicks(picks); if (isVisitor) save(before); } });
     document.getElementById("pick")?.scrollIntoView({ block: "center", behavior: calm() ? "instant" : "smooth" });
@@ -119,7 +123,7 @@ export function Landing({ popular, genres, kinds }: Props) {
               ? <p><a href="#grade-some" className="go" onClick={(event) => { if (cutTo("grade-some")) event.preventDefault(); }}>Grade a few shows</a>{HAS_ACCOUNTS && <Link href="/village" className="go">See who likes these</Link>}{keepThem}{startAgain}</p>
               : <p>{TO_GO[picked.length]} {startAgain}</p>}
           </div>
-          <PickFour popular={popular} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />
+          <PickFour popular={popular} first={offered} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />
         </section>
 
         <section className="honest" id="grade-some" tabIndex={-1} aria-labelledby="grade">
@@ -153,9 +157,10 @@ export function Landing({ popular, genres, kinds }: Props) {
           <div>
             <h2 id="yours">What’s your four?</h2>
             <p>{isVisitor ? "Pick them, grade what you’ve seen, then send your page to the friend with terrible taste. Sign in to get your link." : isMember ? "You’re signed in, so nothing you try here changes your own rankings." : "This is how your picks and grades look together."}</p>
-            {hasPicks
-              ? isVisitor ? <Link href="/sign-in" className="go">Sign in to keep it</Link> : seeRankings
-              : <a href="#pick" className="go">Pick your four</a>}
+            <p className="onward">
+              {!isFull && <a href="#pick" className="go" onClick={() => setOffered(bestFirst(graded).map(({ anime }) => anime))}>{picked.length > 0 ? "Finish your four" : "Pick your four"}</a>}
+              {hasPicks && (isVisitor ? <Link href="/sign-in" className={isFull ? "go" : "quiet"}>Sign in to keep it</Link> : isFull && seeRankings)}
+            </p>
           </div>
           <YourPage popular={popular} four={picked} graded={graded} />
         </section>

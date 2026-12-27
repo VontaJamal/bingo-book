@@ -4,7 +4,7 @@ import { PirateShip } from "./pirate-ship";
 export function SetSail() {
   return (
     <p className="streams set-sail">
-      <span>Set sail to watch</span>
+      <span>No streaming services found. <strong>Set sail!</strong></span>
       <PirateShip />
     </p>
   );

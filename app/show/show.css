@@ -46,7 +46,7 @@
 .show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
 .show .studio a:hover, .show .where a:hover { color: var(--line); }
 .show .where { min-height: 27px; margin-top: 12px; }
-/* Where to watch it. It has its height before the answer is in, so the title above it stays put. */
+/* Reserve space for a row of streaming links while the services load. */
 .show .streams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; margin-top: 14px; font: 700 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
 .show .streams h2 { margin: 0; font: inherit; text-transform: none; }
 .show .streams ul { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -60,21 +60,11 @@
 .show [data-service="Netflix"] { --service: #e50914; }
 .show [data-service="Hulu"] { --service: #1ce783; }
 .show [data-service="Prime Video"] { --service: #1a98ff; }
-/* On none of them: a loud little line, and a pirate ship on the water next to it. */
-.show .set-sail { gap: 10px; }
-.show .set-sail span { transform: skewX(-9deg); color: #ffd84a; font: 400 1.25rem/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c, 2px 2px #e8160c; text-transform: uppercase; }
-/* The ship is taller than the line and reaches into the space around it, so the line stays as high as the one with links. */
-.show .set-sail svg { width: 83px; height: 56px; margin-block: -7px -5px; mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000); }
-.show .set-sail .far { fill: #14578c; }
-.show .set-sail .near { fill: #2f9fe8; }
-.show .set-sail .ship { transform-origin: 62px 82px; }
-@media (prefers-reduced-motion: no-preference) {
-  .show .set-sail .ship { animation: rock 3.2s ease-in-out infinite; }
-  .show .set-sail .near { animation: flow 2.4s linear infinite; }
-  .show .set-sail .far { animation: flow 4s linear infinite reverse; }
-}
-@keyframes rock { 0%, 100% { transform: translateY(1.5px) rotate(-4deg); } 50% { transform: translateY(-2.5px) rotate(4deg); } }
-@keyframes flow { to { translate: -24px; } }
+/* Let the message wrap while keeping the ship and “Set sail!” intact. */
+.show .set-sail { flex-wrap: nowrap; gap: 8px; max-width: 100%; margin-top: 8px; }
+.show .set-sail span { font-size: 1.125rem; font-weight: 600; }
+.show .set-sail strong { display: inline-block; white-space: nowrap; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
+.show .set-sail svg { flex: none; width: clamp(88px, 8vw, 104px); height: auto; }
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
@@ -126,6 +116,10 @@
 .show .line.big { width: min(620px, 100%); height: clamp(2.875rem, 7vw, 6rem); }
 .show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 1.625rem/1.2 "Barlow Condensed", sans-serif; }
 
+@media (width > 720px) {
+  .show .set-sail + :is(.keep, .grade) { margin-top: 12px; }
+}
+
 @media (max-width: 720px) {
   .show .banner { height: 300px; }
   .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; padding: 0 14px; }
@@ -134,6 +128,8 @@
   .show .scale { flex-basis: 100%; }
   /* It takes more than one line here, so it goes under the buttons instead of pushing them down. */
   .show .streams { order: 1; margin-top: 22px; }
+  .show .set-sail { margin-top: 12px; }
+  .show header:has(.set-sail) + .body { margin-top: 16px; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }

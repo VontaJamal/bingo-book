@@ -1,61 +1,136 @@
-const INK = "#0b0b0d";
-const PAPER = "#f4f1ea";
-const SAIL = "#24242b";
-const SHINE = "#4b4b57";
-const WOOD = "#9a5426";
-const GOLD = "#ffd84a";
+import { useId } from "react";
+import "./pirate-ship.css";
 
-/** One wave is 24 wide. There's one more than fits, so the water can move along by a wave and start over. */
-const WATER = `M-36 0${"q6 -7 12 0t12 0".repeat(9)}V30H-36Z`;
-
-const HULL = "M2 38L34 46 38 60Q64 71 92 60L97 51 119 44C115 66 105 82 93 96H28C14 82 6 62 2 38Z";
-const MAIN_SAIL = "M41 13Q62 3 85 8C103 23 104 42 91 56L83 51 79 55 70 49Q54 47 38 55C51 41 51 27 41 13Z";
-const FRONT_SAIL = "M97 13Q120 22 134 35 114 35 102 47 107 30 97 13Z";
-const BACK_SAIL = "M7 16Q20 11 32 14C42 23 42 33 35 41Q22 36 5 39C13 31 13 24 7 16Z";
-const FLAG = "M64-8Q74-4 84-10 81-3 85 2 74 4 64 0Z";
-const MASTS = "M64-8V62M20 8V46";
-const BOWSPRIT = "M107 48L135 32";
-
-/** A pirate ship in ink. The light edge around all of it is what keeps its shape readable at 56 pixels tall. */
-export function PirateShip() {
+function Rigging() {
   return (
-    <svg viewBox="-12 -14 160 108" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-      <path className="far" d={WATER} transform="translate(0 79)" />
-      <g className="ship" fill="none" stroke={INK} strokeWidth="2.6">
-        <path d={HULL + MAIN_SAIL + FRONT_SAIL + BACK_SAIL + FLAG + MASTS + BOWSPRIT} fill={PAPER} stroke={PAPER} strokeWidth="6" />
-        <path d="M64-2L3 36M64 0L134 32" stroke={PAPER} strokeWidth="1.5" />
-        <path d={MASTS + BOWSPRIT} strokeWidth="6.5" />
-        <path d={MASTS + BOWSPRIT} stroke={WOOD} />
-
-        <path d={BACK_SAIL} fill={SAIL} />
-        <path d="M10 17Q15 15 19 14.5C26 23 25 31 19 37Q14 36 9 37C15 30 15 24 10 17Z" fill={SHINE} stroke="none" />
-        <path d={FRONT_SAIL} fill="#e8160c" />
-        <path d="M103 18Q111 27 107 41 113 36 121 34 115 25 103 18Z" fill="#a80f08" stroke="none" />
-        <path d={MAIN_SAIL} fill={SAIL} />
-        <path d="M44.5 14Q53 9.5 60 8.5C71 23 70 36 60 46Q51 46.5 43 51C54 39 54 27 44.5 14Z" fill={SHINE} stroke="none" />
-        <Skull />
-        <path d={FLAG} fill="#e8160c" />
-
-        <path d={HULL} fill={WOOD} />
-        <path d="M7 58Q24 66 40 71 66 82 94 71 106 66 113 62C108 77 101 87 93 96H28C17 86 11 73 7 58Z" fill="#5e2f14" stroke="none" />
-        <path d="M5 48L36 56 40 67Q65 77 91 67L97 59 115 53" stroke={GOLD} strokeWidth="3.4" />
-        <path d={HULL} />
-        <path d="M4 38V31" />
-        <circle cx="4" cy="28" r="4" fill={GOLD} strokeWidth="2" />
+    <g stroke="#160f17" strokeWidth="6">
+      <path stroke="#f8e6b9" fill="none" d="M29 264 104 126 276 49 612 71 310 126 272 54 131 88 58 288M193 331 294 80 385 307M277 48 521 246" />
+      <path fill="#aa5823" d="m95 126 17-1 11 174H86ZM267 8l15-2 42 342-55 4Z" />
+      <path fill="#f5ab40" d="m475 281 151-233 15 10-132 243Z" />
+      <circle cx="633" cy="54" r="12" fill="#ffcf58" />
+      {/* The three corners of the jib stay tied to the stays and bowsprit. */}
+      <path className="jib" fill="#f02724" stroke="#fff1c9" d="M384 156 Q500 136 607 73 Q557 129 513 197 Q467 181 432 258Z" />
+      <path fill="#9e0d1e" stroke="none" d="m428 193 127-86-89 78 44-20-70 76Z" />
+      <g className="mizzen">
+        <path fill="#f32423" stroke="#fff0cf" d="M40 146 Q101 150 183 185 L151 260 Q106 219 29 248 Q80 199 40 146Z" />
+        <path fill="#fff0cf" stroke="none" d="M66 152 Q96 197 58 239 L85 236 Q120 190 93 158ZM119 164 Q146 202 109 238 L134 248 Q173 203 145 173Z" />
       </g>
-      <path className="near" d={WATER} transform="translate(-3 84)" />
-    </svg>
+      <path stroke="#ffd265" strokeWidth="9" d="m38 143 141 37" />
+      <path className="pennant" fill="#f52621" stroke="#ffe5ad" d="M276 11 C227 34 209 -6 159 29 S84 27 21 74 L100 60 19 108 C90 65 127 112 176 68 S231 57 280 46Z" />
+      <circle cx="274" cy="12" r="10" fill="#ffd348" />
+      <path fill="#ffaa26" stroke="#fff1ce" d="M239 66 Q274 34 323 57 L313 87 259 93Z" />
+      <path fill="#743017" d="M250 68 Q282 56 319 62 L311 82 265 92Z" />
+      <path stroke="#ffdd76" d="m272 66 4 18m16-21 3 18" />
+    </g>
   );
 }
 
-function Skull() {
+function MainSail() {
   return (
-    <g transform="translate(77 29) rotate(-4) scale(1.15)" stroke={PAPER}>
-      <path d="M-11 9L11-4M-11-4L11 9" strokeWidth="3.6" />
-      <path d="M-12.5 8h0M-10.5 10.5h0M12.5 8h0M10.5 10.5h0M-12.5-3h0M-10.5-5.5h0M12.5-3h0M10.5-5.5h0" strokeWidth="4.6" />
-      <path d="M0-12c6.5 0 9.5 4.5 9.5 9.5 0 3-1.5 5-4 6V8h-11V3.5c-2.5-1-4-3-4-6 0-5 3-9.5 9.5-9.5z" fill={PAPER} stroke={SAIL} strokeWidth="2" />
-      <path d="M-6.8-3.5l5 1.5c0 3-1 4-2.6 4s-2.9-2-2.4-5.5zM6.8-3.5l-5 1.5c0 3 1 4 2.6 4s2.9-2 2.4-5.5z" fill={SAIL} stroke="none" />
-      <path d="M-2 5v2M2 5v2" stroke={SAIL} strokeWidth="1.4" />
+    <>
+      <path d="M122 85 433 125" stroke="#36170e" strokeWidth="20" />
+      <path d="M122 81 433 121" stroke="#ffcb61" strokeWidth="10" />
+      <path className="canvas" fill="#0d0e20" stroke="#fff1d8" strokeWidth="6" d="M135 90 Q260 96 421 126 Q489 186 446 261 Q331 247 120 297 Q201 166 135 90Z" />
+      <g className="insignia" fill="#fff1d8">
+        <path fill="#323656" d="m149 99 79 25-31 1 26 44-40-44 8 40ZM148 282l80-68-28 42 44-5ZM377 135l36 7 30 58-33-38 1 25Z" />
+        <path stroke="#fff1d8" strokeWidth="20" d="M225 198 379 238M247 251 389 197" />
+        <path d="M236 205a14 14 0 1 1 4-16 14 14 0 1 1-4 16Zm136 22a14 14 0 1 1-4 16 14 14 0 1 1 4-16Zm-112 16a14 14 0 1 1-3-15 14 14 0 1 1 3 15Zm119-44a14 14 0 1 1-5-14 14 14 0 1 1 5 14Z" />
+        <g transform="rotate(6 305 167)" stroke="#100f19" strokeWidth="7">
+          <path d="M271 173v27q36 47 77 0v-28Z" />
+          <path strokeWidth="5" d="M272 198q36 19 74 0m-56-10 5 32m14-30v32m17-32-4 30" />
+          <path d="M246 161c0-67 121-69 124-3 2 44-45 31-58 29-25 5-65 14-66-26Z" />
+          <g fill="#100f19" stroke="none">
+            <ellipse cx="281" cy="159" rx="19" ry="17" />
+            <ellipse cx="338" cy="159" rx="19" ry="17" />
+            <path d="m309 162-9 15 9-2 9 2Z" />
+          </g>
+        </g>
+      </g>
+    </>
+  );
+}
+
+function Hull() {
+  return (
+    <g stroke="#210e19" strokeWidth="7" strokeLinejoin="round">
+      <path fill="#883625" stroke="#fff2ce" d="M13 307 90 261 123 301 120 333 320 307 341 277 552 213 Q497 362 408 442 L68 442Z" />
+      <path fill="#471826" d="M34 346 111 334 82 424H64ZM74 432 Q333 360 482 304 L406 432Z" />
+      <path fill="#c25633" stroke="none" d="M106 354 320 317 489 259 451 311 119 397Z" />
+      <path fill="none" d="M59 395Q271 361 486 292M87 425Q338 373 458 320" />
+      {/* Stern windows and gunports */}
+      <path fill="#ffd75b" d="M8 305 99 263 98 326 11 351Z" />
+      <path fill="none" strokeWidth="5" d="m34 295-1 48m32-63-1 56M11 322l86-29" />
+      <path stroke="#ffed9c" strokeWidth="8" d="m15 299 81-38" />
+      <path fill="none" stroke="#ffbd36" strokeWidth="12" d="M15 351 100 326 106 347 314 310 335 280 497 232M327 314 503 261" />
+      <path fill="#4f2524" stroke="#ffbd36" d="m98 322 207-42 8 26-207 37Z" />
+      <path fill="none" stroke="#ffda65" d="m139 315 5 21m40-30 4 21m40-30 4 21m38-29 5 21" />
+      {[155, 217, 279].map((x, i) => (
+        <g key={x} transform={`translate(${x} ${366 - i * 11})`}>
+          <path fill="#1c1016" stroke="#ffba3b" d="M-12-13 25-21 23 15-14 23Z" />
+          <circle cx="-5" cy="-3" r="13" fill="#100f16" stroke="#be8b78" />
+        </g>
+      ))}
+      <path fill="#f5a61c" d="M384 436 Q418 382 435 341 C341 312 426 235 455 284 Q424 276 425 298 C443 334 488 270 468 244 L496 248 Q554 143 580 191 C613 243 537 260 545 218 Q577 221 565 198 Q546 184 520 264 Q497 338 384 436Z" />
+      <path fill="#ffef82" stroke="none" d="M403 308 Q410 266 449 282 Q411 278 431 309 Q462 324 503 240 L541 202 Q515 248 508 274 Q473 335 449 355 L456 327Z" />
     </g>
+  );
+}
+
+function Wake() {
+  const waterline = useId();
+
+  return (
+    <>
+      <path fill="#1056a5" d="M4 451Q72 449 110 435T247 431Q351 449 491 419T696 434L789 441Q446 539 4 451Z" />
+      {/* Each crest moves one wavelength toward the stern before the strip repeats. */}
+      <clipPath id={waterline}>
+        <path d="M5 451 Q128 363 312 385 L630 385 Q731 405 791 442 Q362 517 5 451Z" />
+      </clipPath>
+      <g clipPath={`url(#${waterline})`}>
+        <g className="foam">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i} transform={`translate(${i * 240} 0)`}>
+              <path fill="#0d95de" d="M0 434Q47 448 96 426T192 421Q218 429 241 434V484H0Z" />
+              <path fill="#36cff3" d="M0 450Q55 454 114 427Q155 409 196 432L172 431Q206 446 241 450V464Q186 477 118 462T0 464Z" />
+              <path fill="#eefeff" d="M66 438Q104 428 124 415Q157 395 194 423Q173 416 157 421L174 426Q144 422 122 431Q99 438 66 438Z" />
+            </g>
+          ))}
+        </g>
+      </g>
+      <g className="breaker">
+        <path fill="#22bdec" d="M344 458Q477 440 522 396Q579 341 636 395Q602 381 589 403Q576 425 727 432Q683 463 533 469L578 454Z" />
+        <path fill="#f1feff" d="M394 446Q487 440 526 388Q553 353 580 365Q605 351 625 375Q651 372 662 397Q625 377 608 401Q578 393 569 417Q574 433 699 433Q645 451 545 433Q509 427 473 443L497 431Q459 448 394 446Z" />
+        <path fill="#8deaff" d="M511 425Q536 388 583 384Q555 391 557 410Q544 403 511 425Z" />
+      </g>
+      <g className="spray" fill="#f1feff">
+        <circle cx="591" cy="372" r="9" />
+        <circle cx="636" cy="398" r="6" />
+        <path d="M600 383Q605 353 624 358Q643 367 600 383Z" />
+      </g>
+      <g className="spindrift" fill="#bff6ff">
+        <circle cx="624" cy="396" r="8" />
+        <circle cx="660" cy="410" r="5" />
+      </g>
+      <path className="streaks" fill="#cbf8ff" d="M119 458Q183 449 229 461L181 464ZM331 472Q402 462 492 466L405 474ZM568 454Q624 441 689 449L630 455Z" />
+    </>
+  );
+}
+
+export function PirateShip() {
+  return (
+    <svg className="galleon" viewBox="0 0 800 514" width="240" height="154" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+      <path className="swell" fill="#146cb5" d="M24 450Q67 440 81 420T131 410Q180 444 285 425T562 414Q631 428 680 407Q715 389 750 430L782 443Q466 492 24 450Z" />
+      {/* The moving keel disappears behind the foreground water. */}
+      <g clipPath="inset(0 0 12% 0)">
+        <g className="vessel">
+          <g transform="translate(74 36)">
+            <Rigging />
+            <MainSail />
+            <Hull />
+          </g>
+        </g>
+      </g>
+      <Wake />
+    </svg>
   );
 }
