@@ -194,7 +194,7 @@ html[data-quick]::view-transition-group(slash) { display: none; }
  * What shows before React knows what this browser has saved. lib/first-look.ts notes that on
  * <html>, and app/use-is-here.ts says when these classes are needed. The menu always has `visitor`.
  */
-html[data-member] .visitor { display: none; }
+html[data-member] .visitor { display: none !important; }
 :is(.if-lists, .if-watching, .if-wanted, .if-rows, .if-four) { display: none; }
 html[data-lists] .if-lists, html[data-watching] .if-watching, html[data-wanted] .if-wanted, html[data-rows] .if-rows, html[data-four] .if-four { display: block; }
 html[data-lists] .unless-lists, html[data-watching] .unless-watching, html[data-wanted] .unless-wanted, html[data-four="4"] .unless-four { display: none; }
