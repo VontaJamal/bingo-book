@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     else {
       const handle = await handleFor(code, viewerId);
       if (handle) redirect(profileHref(handle));
-      problem = "Nobody has that ID. Check the numbers, or their profile may be private.";
+      problem = "That ID didn’t open a profile. Check the numbers, or it may be private.";
     }
   }
   const [found, top] = await Promise.all([findPeople(page, viewerId), page === 1 ? findTopShows() : []]);
