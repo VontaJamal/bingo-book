@@ -9,9 +9,12 @@ import { Poster } from "../board/poster";
 
 const nameOf = (id: string | undefined) => CATEGORIES.find((category) => category.id === id)?.name;
 
-/** Genres as a big slanted menu. Pointing at one deals its covers. */
+/** The genre they clicked. It's still picked when they come back from one of its shows. */
+let picked: string | undefined;
+
+/** Genres as a big slanted menu. Pointing at one deals its covers, until they click one. Then only another click changes it. */
 export function Genres({ genres }: { genres: Genre[] }) {
-  const [on, setOn] = useState(genres[0]?.id);
+  const [on, setOn] = useState(picked ?? genres[0]?.id);
   const hand = useRef<HTMLUListElement>(null);
   const dealt = useRef(on);
 
@@ -21,11 +24,17 @@ export function Genres({ genres }: { genres: Genre[] }) {
     if (!calm()) animate(hand.current.children, { x: [120, 0], opacity: [0, 1], delay: stagger(35), ease: spring({ stiffness: 300, damping: 23 }) });
   }, [on]);
 
+  const preview = (id: string) => { if (!picked) setOn(id); };
+  const pick = (id: string) => {
+    picked = id;
+    setOn(id);
+  };
+
   return (
     <div className="genres">
       <div className="names" role="group" aria-label="Genres">
         {genres.map(({ id }) => (
-          <button key={id} type="button" aria-pressed={id === on} onPointerEnter={(event) => { if (event.pointerType === "mouse") setOn(id); }} onFocus={() => setOn(id)} onClick={() => setOn(id)}>
+          <button key={id} type="button" aria-pressed={id === on} onPointerEnter={(event) => { if (event.pointerType === "mouse") preview(id); }} onFocus={() => preview(id)} onClick={() => pick(id)}>
             <span>{nameOf(id)}</span>
           </button>
         ))}

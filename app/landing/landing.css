@@ -178,7 +178,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .genres .names button::before { background: var(--red); translate: 6px 6px; }
 .genres .names button::after { background: var(--line); }
 .genres .names button:nth-child(even)::after { clip-path: polygon(0 0, 100% 9%, 96% 100%, 3% 91%); }
-.genres .names [aria-pressed="true"] { color: var(--page); }
+@media (hover: hover) { .genres .names button:hover { color: #ff5a4d; } }
+.genres .names [aria-pressed="true"], .genres .names [aria-pressed="true"]:hover { color: var(--page); }
 .genres .names [aria-pressed="true"]::before, .genres .names [aria-pressed="true"]::after { opacity: 1; transform: rotate(-2.5deg); }
 .landing .hand { --slant: 34px; --rule: 4px; display: flex; }
 .hand li { flex: 1 1 0; margin-left: calc(8px - var(--slant)); transition: flex-grow var(--soft); }
