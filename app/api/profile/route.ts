@@ -17,7 +17,7 @@ function parse(text: string | null): ProfileRequest | null {
   }
 }
 
-/** Changes someone's own name, or who can see their profile. */
+/** Changes someone's own name, or who can see and find their profile. */
 export async function POST(request: Request) {
   if (!HAS_ACCOUNTS) return no(404);
   const [{ auth }, { changeProfile }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/profile")]);
@@ -31,12 +31,14 @@ export async function POST(request: Request) {
   const body = parse(await readUpTo(request, MOST_BYTES));
   const name = typeof body?.name === "string" ? body.name.replace(HIDDEN, "").trim() : body?.name;
   const isPrivate = body?.isPrivate;
+  const isListed = body?.isListed;
   const isName = typeof name === "string" && name.length > 0 && name.length <= 40;
-  if (!body || (name !== undefined && !isName) || (isPrivate !== undefined && typeof isPrivate !== "boolean")) return no(400);
+  if (!body || (name !== undefined && !isName) || (isPrivate !== undefined && typeof isPrivate !== "boolean") || (isListed !== undefined && typeof isListed !== "boolean")) return no(400);
 
   const profile = await changeProfile(session.user.id, {
     ...(name !== undefined && { name }),
     ...(isPrivate !== undefined && { isPrivate }),
+    ...(isListed !== undefined && { isListed }),
   });
   return profile ? Response.json(profile) : no(400);
 }

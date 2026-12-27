@@ -14,6 +14,8 @@ const PAGES = [
   { href: "/discover", name: "Discover" },
   { href: "/news", name: "News" },
   { href: "/watch", name: "Watch list" },
+  // Without accounts there's nobody to find.
+  ...(HAS_ACCOUNTS ? [{ href: "/village", name: "Village" }] : []),
 ];
 
 /** The menu. On a phone it opens over the whole screen, because the words don't fit side by side. */

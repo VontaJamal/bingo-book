@@ -42,6 +42,7 @@ const PLACES: Record<string, { href: string; label: string } | undefined> = {
   discover: { href: "/discover", label: "Discover" },
   watch: { href: "/watch", label: "watch list" },
   hidden: { href: HIDDEN.href, label: "hidden shows" },
+  village: { href: "/village", label: "the Village" },
 };
 
 /** The page's own shapes, so nothing moves when the rest arrives. That's also why its `main` is `data-late`. The cover and title are often known already. */
