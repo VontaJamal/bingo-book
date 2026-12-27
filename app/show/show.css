@@ -5,8 +5,20 @@
 .show .banner:not([data-plain]) { filter: grayscale(1) contrast(1.15); }
 .show .banner:not([data-plain])::after { display: block; height: 100%; background: linear-gradient(#0b0b0d80, #0b0b0dd9); content: ""; }
 .show .banner[data-plain] { filter: invert(1); }
-.show .back { --rim: 0 0 0 3px var(--line); position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
-.show .back:hover { background: var(--line); color: var(--page); }
+/*
+ * A border like a panel cut out by hand: no two sides are the same, and the bottom is the heaviest.
+ * It's drawn around the button, with a hole in it that closes under the mouse. A streaming service's fills with its color instead.
+ */
+.show :is(.back, .seen, .streams a)::before {
+  position: absolute; inset: var(--edge, -4px -5px -6px -4px); z-index: -1; background: var(--line);
+  clip-path: polygon(evenodd, 0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px), 0 5px, 5px 9px, 8px calc(100% - 9px), calc(100% - 9px) calc(100% - 7px), calc(100% - 5px) 4px, 5px 9px);
+  content: "";
+}
+.show :is(.back, .seen):hover { color: var(--page); }
+.show :is(.back, .seen):hover::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
+@media (hover: hover) { .show :is(.back, .seen):hover:not(:disabled) { box-shadow: 9px 11px 0 -1px var(--pop); } }
+
+.show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
 
 /*
  * These slide in while the slash uncovers the page. They're here because React runs a page's
@@ -34,13 +46,32 @@
 .show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
 .show .studio a:hover, .show .where a:hover { color: var(--line); }
 .show .where { min-height: 27px; margin-top: 12px; }
+/* Reserve space for a row of streaming links while the services load. */
+.show .streams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; margin-top: 14px; font: 700 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
+.show .streams h2 { margin: 0; font: inherit; text-transform: none; }
+.show .streams ul { display: flex; flex-wrap: wrap; gap: 14px; }
+.show .streams a { --edge: -3px -4px -6px -3px; position: relative; display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px; }
+/* Each service's own color along the bottom, which also tells these apart from the buttons for your list. */
+.show .streams a { --pop: #0000; }
+.show .streams a::before { background: linear-gradient(var(--service), var(--service)) 0 100% / 100% 7px no-repeat var(--line); transition: background-size 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+/* The color rises until it's all the way around. */
+.show .streams a:is(:hover, :focus-visible)::before { background-size: 100% 100%; }
+.show [data-service="Crunchyroll"] { --service: #f47521; }
+.show [data-service="Netflix"] { --service: #e50914; }
+.show [data-service="Hulu"] { --service: #1ce783; }
+.show [data-service="Prime Video"] { --service: #1a98ff; }
+/* Let the message wrap while keeping the ship and “Set sail!” intact. */
+.show .set-sail { flex-wrap: nowrap; gap: 8px; max-width: 100%; margin-top: 8px; }
+.show .set-sail span { font-size: 1.125rem; font-weight: 600; }
+.show .set-sail strong { display: inline-block; white-space: nowrap; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
+.show .set-sail svg { flex: none; width: clamp(88px, 8vw, 104px); height: auto; }
+.show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
+.show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-top: 22px; }
 .show .keep .where { margin: 0; }
-.show .seen { --rim: inset 0 0 0 3px var(--line); position: relative; min-height: 50px; transform: skewX(-9deg); padding: 0 22px; font: 700 1.375rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
-.show .seen:hover { background: var(--line); color: var(--page); }
+.show .seen { position: relative; min-height: 50px; transform: skewX(-9deg); padding: 0 22px; font: 700 1.375rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
 
 .show .choose { scroll-margin-bottom: 90px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }
 .show .save { position: relative; min-height: 48px; transform: skewX(-9deg); padding: 0 22px; background: var(--line); color: var(--page); font: 700 1.3125rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
@@ -85,12 +116,20 @@
 .show .line.big { width: min(620px, 100%); height: clamp(2.875rem, 7vw, 6rem); }
 .show .wait { display: grid; place-content: center; justify-items: center; min-height: 80vh; font: 700 1.625rem/1.2 "Barlow Condensed", sans-serif; }
 
+@media (width > 720px) {
+  .show .set-sail + :is(.keep, .grade) { margin-top: 12px; }
+}
+
 @media (max-width: 720px) {
   .show .banner { height: 300px; }
   .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; padding: 0 14px; }
   .show .cover { --slant: 26px; width: 58%; }
   .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
+  /* It takes more than one line here, so it goes under the buttons instead of pushing them down. */
+  .show .streams { order: 1; margin-top: 22px; }
+  .show .set-sail { margin-top: 12px; }
+  .show header:has(.set-sail) + .body { margin-top: 16px; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }

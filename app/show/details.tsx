@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { type Board, byRank, type ShowFacts } from "../../lib/board";
 import type { Show } from "../../lib/shows";
+import type { Stream } from "../../lib/streaming";
 import { Poster } from "../board/poster";
 import { studioHref } from "../discover/studios";
 import { LatestNews } from "../news/latest-news";
 import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
+import { WhereToWatch } from "./where-to-watch";
 
 interface Props {
   /** Its catalog id. A franchise has none. */
@@ -16,6 +18,8 @@ interface Props {
   cover: { large: string; extraLarge: string } | null;
   facts: ShowFacts | null;
   synopsis: string | null;
+  /** Where to watch it. Undefined while that's on its way, and null when there's nothing to say. */
+  streams: Stream[] | null | undefined;
   note?: string | null;
   isFranchise?: boolean;
   shows: Show[];
@@ -31,7 +35,7 @@ interface Props {
 }
 
 /** One anime's page, whether it's on the board or not. */
-export function Details({ id, label, cover, facts, synopsis, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
+export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
     ? ["Franchise"]
@@ -67,6 +71,7 @@ export function Details({ id, label, cover, facts, synopsis, note, isFranchise =
               )}
             </p>
           )}
+          <WhereToWatch streams={streams} />
           {children}
         </div>
       </header>
