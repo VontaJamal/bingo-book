@@ -27,6 +27,17 @@ const REACTIONS: Record<string, string> = {
   S: "Say less.", A: "Respect.", B: "That’s fair.", C: "Mid. Got it.", D: "Ouch.", F: "Violence.",
 };
 
+/** The height the shelf adds to the page. */
+const roomFor = (root: HTMLElement | null) => {
+  const shelf = root?.querySelector<HTMLElement>(".shelf");
+  return shelf ? shelf.offsetHeight + parseFloat(getComputedStyle(shelf).marginTop) : 0;
+};
+
+/** Moves an element to its place from this far below it, with everything after it. */
+const slide = (element: HTMLElement | null, by: number) => {
+  if (element) animate(element, { marginTop: [by, 0], duration: 320, ease: "out(3)", onComplete: () => { element.style.marginTop = ""; } });
+};
+
 const color = (grade: Grade) => ({ "--c": COLORS[grade][0], "--on": COLORS[grade][1] }) as CSSProperties;
 
 interface Props {
@@ -42,10 +53,13 @@ interface Props {
   children: ReactNode;
 }
 
-/** A few shows to grade. Each one flies onto a shelf that stays sorted, best first. */
+/** A few shows to grade. Each one flies onto a shelf that stays sorted, best first. There's no shelf until the first one. */
 export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
+  const below = useRef<HTMLDivElement>(null);
+  /** How much room the shelf took before they took a show off. Null when that isn't what just happened. */
+  const room = useRef<number | null>(null);
   const [last, setLast] = useState<Graded | null>(null);
   /** Null until it's needed, because the search brings a lot with it. */
   const [isSearching, setIsSearching] = useState<boolean | null>(null);
@@ -60,10 +74,22 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
     onGrade(now, grade);
   };
 
+  const takeOff = (anime: Anime) => {
+    room.current = roomFor(root.current);
+    setLast(null);
+    onTakeOff(anime);
+  };
+
   useLayoutEffect(() => {
     const flight = from.current;
+    const before = room.current;
     from.current = null;
-    if (!flight || calm()) return;
+    room.current = null;
+    if (calm()) return;
+    // The page below makes way for the shelf, and closes up again when it's gone.
+    if (flight && graded.length === 1) slide(below.current, -roomFor(root.current));
+    if (before && graded.length === 0) slide(below.current, before);
+    if (!flight) return;
     const landed = root.current?.querySelector<HTMLElement>(`[data-shelf="${flight.id}"]`);
     if (landed) flyFrom(landed, flight.box);
     const coming = root.current?.querySelector(".now");
@@ -86,7 +112,13 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
               <div key={now.id} className="now"><span className="art"><Poster show={toShow(now)} big /></span></div>
             </div>
             <div className="ask">
-              <h3 aria-live="polite" data-long={now.title.length > 24 || undefined}>{now.title}</h3>
+              <h3 aria-live="polite" data-long={now.title.length > 24 || undefined}>
+                <small>What grade does</small> <span>{now.title} <small>get?</small></span>
+              </h3>
+              <p className="ends">
+                <span><span className="sr-only">S+: </span>All‑timer</span>
+                <span><span className="sr-only">F: </span>Want my time back</span>
+              </p>
               <div className="pad" role="group" aria-label={`Grade ${now.title}`}>
                 {LETTERS.map((letter) => (
                   <div key={letter}>
@@ -111,10 +143,10 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
         )}
       </div>
 
-      <ol className="shelf" aria-label="What you’ve graded, best first">
+      {graded.length > 0 && <ol className="shelf" aria-label="What you’ve graded, best first">
         {shelf.map(({ anime, grade }) => (
           <li key={anime.id} data-shelf={anime.id} style={color(grade)}>
-            <button type="button" onClick={() => { setLast(null); onTakeOff(anime); }} aria-label={`Take ${anime.title} off`}>
+            <button type="button" onClick={() => takeOff(anime)} aria-label={`Take ${anime.title} off`}>
               <span className="art"><Poster show={toShow(anime)} /></span>
               <span className="off" aria-hidden="true"><Cross /></span>
             </button>
@@ -122,8 +154,8 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
           </li>
         ))}
         {queue.slice(0, Math.max(0, SHELF - graded.length)).map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
-      </ol>
-      {children}
+      </ol>}
+      <div ref={below}>{children}</div>
       {isSearching !== null && (
         <Suspense fallback={null}>
           <SearchDialog isOpen={isSearching} onPick={onWant} onClose={() => setIsSearching(false)} />
