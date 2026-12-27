@@ -27,15 +27,13 @@ const REACTIONS: Record<string, string> = {
   S: "Say less.", A: "Respect.", B: "That’s fair.", C: "Mid. Got it.", D: "Ouch.", F: "Violence.",
 };
 
-/** The height the shelf adds to the page. */
-const roomFor = (root: HTMLElement | null) => {
-  const shelf = root?.querySelector<HTMLElement>(".shelf");
-  return shelf ? shelf.offsetHeight + parseFloat(getComputedStyle(shelf).marginTop) : 0;
-};
+const bottomOf = (element: HTMLElement | null) => element?.getBoundingClientRect().bottom ?? 0;
 
-/** Moves an element to its place from this far below it, with everything after it. */
-const slide = (element: HTMLElement | null, by: number) => {
-  if (element) animate(element, { marginTop: [by, 0], duration: 320, ease: "out(3)", onComplete: () => { element.style.marginTop = ""; } });
+/** Moves an element to its place from where its bottom was, with everything after it. */
+const slideFrom = (element: HTMLElement | null, bottom: number) => {
+  if (!element) return;
+  element.style.marginTop = "";
+  animate(element, { marginTop: [bottom - bottomOf(element), 0], duration: 320, ease: "out(3)", onComplete: () => { element.style.marginTop = ""; } });
 };
 
 const color = (grade: Grade) => ({ "--c": COLORS[grade][0], "--on": COLORS[grade][1] }) as CSSProperties;
@@ -58,8 +56,8 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
   const root = useRef<HTMLDivElement>(null);
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
   const below = useRef<HTMLDivElement>(null);
-  /** How much room the shelf took before they took a show off. Null when that isn't what just happened. */
-  const room = useRef<number | null>(null);
+  /** Where what's under the shelf ended before they graded a show or took one off. Null when neither just happened. */
+  const wasAt = useRef<number | null>(null);
   const [last, setLast] = useState<Graded | null>(null);
   /** Null until it's needed, because the search brings a lot with it. */
   const [isSearching, setIsSearching] = useState<boolean | null>(null);
@@ -71,24 +69,24 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
     if (!now || !cover) return;
     from.current = { id: now.id, box: cover.getBoundingClientRect() };
     setLast({ anime: now, grade });
+    wasAt.current = bottomOf(below.current);
     onGrade(now, grade);
   };
 
   const takeOff = (anime: Anime) => {
-    room.current = roomFor(root.current);
+    wasAt.current = bottomOf(below.current);
     setLast(null);
     onTakeOff(anime);
   };
 
   useLayoutEffect(() => {
     const flight = from.current;
-    const before = room.current;
+    const before = wasAt.current;
     from.current = null;
-    room.current = null;
+    wasAt.current = null;
     if (calm()) return;
     // The page below makes way for the shelf, and closes up again when it's gone.
-    if (flight && graded.length === 1) slide(below.current, -roomFor(root.current));
-    if (before && graded.length === 0) slide(below.current, before);
+    if (before !== null && graded.length === (flight ? 1 : 0)) slideFrom(below.current, before);
     if (!flight) return;
     const landed = root.current?.querySelector<HTMLElement>(`[data-shelf="${flight.id}"]`);
     if (landed) flyFrom(landed, flight.box);
