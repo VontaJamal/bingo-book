@@ -37,9 +37,9 @@
 .village article .art { aspect-ratio: 5 / 8; transition: translate var(--snap); }
 /* On its cover, over the edge. The cover can't hold it, because that's cut to its shape. */
 .village article li { position: relative; }
-.village article .franchise { bottom: 10%; left: -3px; padding: 2px 9px 3px 8px; font-size: clamp(0.75rem, 3.5cqi, 0.9375rem); pointer-events: none; transition: translate var(--snap); }
-.village article .franchise::before { inset: -2px -3px; }
-.village article .franchise::before, .village article .franchise::after { clip-path: polygon(5px 0, 100% 8%, calc(100% - 4px) 100%, 0 92%); }
+.village article .franchise { bottom: 10%; left: -3px; padding: 1px 6px 2px; font-size: 0.65625rem; pointer-events: none; transition: translate var(--snap); }
+.village article .franchise::before { inset: -1.5px -2px; }
+.village article .franchise::before, .village article .franchise::after { clip-path: polygon(3px 0, 100% 8%, calc(100% - 3px) 100%, 0 92%); }
 .village article .art:focus-visible { --edge: #ffd84a; --rule: 6px; outline: none; }
 .village article > p:last-child { display: flex; gap: 4px 18px; margin-top: 10px; color: #c9c7c0; white-space: nowrap; }
 .village article > p:last-child span { overflow: hidden; color: var(--line); text-overflow: ellipsis; }

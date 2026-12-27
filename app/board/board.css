@@ -40,11 +40,11 @@
 .four li:last-child .art, .four li:last-child .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .four .plate { position: absolute; bottom: 26px; left: 22px; max-width: calc(100% - var(--slant) - 40px); padding: 7px 13px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); }
 /* All of it is up there, not one series: a cut-out slapped onto the corner */
-.manga .franchise { position: absolute; isolation: isolate; rotate: -4deg; color: #fff; font: 400 1.1875rem/1.1 Anton, Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
-.manga .franchise::before, .manga .franchise::after { position: absolute; z-index: -1; background: #e8160c; clip-path: polygon(9px 0, 100% 8%, calc(100% - 7px) 100%, 0 92%); content: ""; }
-.manga .franchise::before { inset: -4px -5px; background: var(--line); }
+.manga .franchise { position: absolute; isolation: isolate; rotate: -4deg; color: #fff; font: 400 0.9375rem/1.1 Anton, Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.manga .franchise::before, .manga .franchise::after { position: absolute; z-index: -1; background: #e8160c; clip-path: polygon(6px 0, 100% 8%, calc(100% - 5px) 100%, 0 92%); content: ""; }
+.manga .franchise::before { inset: -3px -4px; background: var(--line); }
 .manga .franchise::after { inset: 0; }
-.four .plate .franchise { bottom: calc(100% - 1px); left: -12px; padding: 5px 20px 7px 18px; }
+.four .plate .franchise { bottom: calc(100% - 1px); left: -10px; padding: 3px 14px 5px 13px; }
 .four h2 { font: 400 clamp(1.1875rem, 2.2vw, 2.125rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four [data-over] .poster { opacity: 0.35; }
 @media (prefers-reduced-motion: no-preference) {
@@ -188,8 +188,8 @@
   .four li:nth-child(odd) .art, .four li:nth-child(odd) .poster { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .four li:nth-child(even) .art, .four li:nth-child(even) .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
   .four .plate { bottom: 10px; left: 10px; max-width: calc(100% - var(--slant) - 16px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); }
-  .four .plate .franchise { bottom: calc(100% + 1px); left: -6px; padding: 3px 13px 5px 12px; font-size: 0.875rem; }
-  .manga .franchise::before { inset: -3px -4px; }
+  .four .plate .franchise { bottom: calc(100% + 1px); left: -6px; padding: 2px 9px 3px 8px; font-size: 0.75rem; }
+  .manga .franchise::before { inset: -2px -3px; }
   .four li .off { top: 10px; }
   .four li:nth-child(odd) .off { left: 10px; }
   .four h2 { font-size: 1.0625rem; }
