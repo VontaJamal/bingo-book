@@ -46,7 +46,7 @@ export interface FeedCard extends Card {
 }
 
 /** The news in the order someone would want it. */
-export function useFeed(news: News[], board: Board, { shows, watchList, isOnWatchList }: Pick<ReturnType<typeof useCollection>, "shows" | "watchList" | "isOnWatchList">) {
+export function useFeed(news: News[], board: Board, { shows, watchList, isOnWatchList, isHidden }: Pick<ReturnType<typeof useCollection>, "shows" | "watchList" | "isOnWatchList" | "isHidden">) {
   const { followed, liked } = useMemo(() => {
     const gradeOf = ({ name }: Show) => board.grades[name] ?? "";
     const wanted = watchList.map(toShow);
@@ -85,11 +85,11 @@ export function useFeed(news: News[], board: Board, { shows, watchList, isOnWatc
     return {
       everything: cards,
       mine: cards.filter(isMine),
-      maybe: taste === "loading" ? null : others.filter(({ news: { coming } }) => coming && suits(taste, coming.genres)).slice(0, MOST_MAYBE),
+      maybe: taste === "loading" ? null : others.filter(({ news: { coming } }) => coming && !isHidden(coming.anime) && suits(taste, coming.genres)).slice(0, MOST_MAYBE),
       // A show they've never seen can get a manga too, but that's not a new story to start.
       manga: others.filter(({ news: { kind, coming, names } }) => kind === "manga" && !coming && names.length === 0),
       hasLists: followed.length > 0,
       keepPlace: (id: number) => setAdded((before) => new Set([...before, id])),
     };
-  }, [news, about, taste, added, followed, isOnWatchList]);
+  }, [news, about, taste, added, followed, isOnWatchList, isHidden]);
 }

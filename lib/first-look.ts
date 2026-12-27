@@ -7,10 +7,10 @@
  *
  * - `data-member`: signed in, as far as this browser knows. app/account.ts keeps it right after that.
  * - `data-lists`: has shows of their own, so there's news "For you".
- * - `data-watching`: how many shows they've started, up to 3.
- * - `data-wanted`: wants to watch something that's out.
- * - `data-rows`: how many rows of suggestions Discover starts with, up to 3.
- * - `data-elsewhere`: Discover is about to show a studio, or shows to mark as seen.
+ * - `data-watching`: how many shows they've started, up to 6.
+ * - `data-wanted`: how many shows are in Up Next, up to 6.
+ * - `data-rows`: how many rows of suggestions Discover starts with, up to 4: useSuggestions decides that.
+ * - `data-elsewhere`: Discover is about to show a studio, what they've hidden, or shows to mark as seen.
  */
 export const firstLook = (hasAccounts: boolean): string => `(() => {
   const look = document.documentElement.dataset;
@@ -20,12 +20,14 @@ export const firstLook = (hasAccounts: boolean): string => `(() => {
   const account = read("account"), board = read("board"), seen = list("seen-anime"), watch = list("watch-list");
   const hasList = ${!hasAccounts} || !!account?.isOwner;
   const started = watch.filter((one) => one?.episode !== undefined).length;
-  const ranked = board ? new Set([...(board.four ?? []), ...Object.keys(board.grades ?? {})]).size : hasList ? 3 : 0;
+  const ranked = board ? new Set([...(board.four ?? []), ...Object.keys(board.grades ?? {})]).size : hasList ? 4 : 0;
+  const now = new Date(), today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const isOut = ({ year, starts }) => !!year && (starts === undefined ? year <= now.getFullYear() : starts <= today);
   const asked = new URLSearchParams(location.search);
   note("member", !!account);
   note("lists", hasList || seen.length + watch.length > 0);
-  note("watching", Math.min(3, started));
-  note("wanted", watch.some((one) => one?.episode === undefined && one?.year && one.year <= new Date().getFullYear()));
-  note("rows", Math.min(3, ranked));
-  note("elsewhere", asked.has("studio") || asked.get("mark") === "seen");
+  note("watching", Math.min(6, started));
+  note("wanted", Math.min(6, watch.filter((one) => one && one.episode === undefined && isOut(one)).length));
+  note("rows", Math.min(4, ranked));
+  note("elsewhere", asked.has("studio") || asked.get("show") === "hidden" || asked.get("mark") === "seen");
 })()`;

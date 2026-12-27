@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { addPage, type Anime, fetchPage, type Query, type SavedCategory, whenFree } from "../../lib/catalog";
+import { addPage, type Anime, fetchPage, type Query, type SavedCategory, type SavedRows, whenFree } from "../../lib/catalog";
 
 interface State {
   anime: Anime[];
@@ -10,9 +10,15 @@ interface State {
 
 const EMPTY: State = { anime: [], page: 0, hasMore: false, status: "loading" };
 
-/** The first pages of a category come with the site, so they show without asking AniList. */
+/** The first pages of a category and its rows come with the site, so they show without asking AniList. */
 async function saved(query: Query): Promise<State | null> {
   if (!("category" in query)) return null;
+  if (query.row) {
+    const { default: saved } = await import("../../data/rows.json");
+    const { anime, rows } = saved as SavedRows;
+    const row = rows[`${query.category}/${query.row}`];
+    return row ? { anime: row.ids.flatMap((id) => anime[id] ?? []), page: row.page, hasMore: row.hasMore, status: "ready" } : null;
+  }
   const { default: categories } = await import("../../data/catalog.json");
   const category = (categories as Record<string, SavedCategory | undefined>)[query.category];
   return category ? { ...category, status: "ready" } : null;
@@ -21,7 +27,7 @@ async function saved(query: Query): Promise<State | null> {
 /** What has loaded, kept while someone moves around the site, so going back shows the same list. */
 const cache = new Map<string, State>();
 
-/** Loads a category or search page by page. */
+/** Loads a category, a row in one, or a search, page by page. */
 export function useCatalog(query: Query) {
   const key = JSON.stringify(query);
   const request = useRef<AbortController | null>(null);
