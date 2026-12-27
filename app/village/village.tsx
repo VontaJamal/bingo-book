@@ -42,7 +42,7 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   return (
     <search>
       <Form action="/village" scroll={false}>
-        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} inputMode="numeric" placeholder="482 913 067" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
+        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
       </Form>
       <p id="id-problem" role="status">{problem}</p>
     </search>

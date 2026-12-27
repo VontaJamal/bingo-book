@@ -1,7 +1,7 @@
 /**
  * Puts made-up people in the database, to look at the Village before real ones sign up:
  * `npm run people:sample`, and `npm run people:sample -- --remove` to take them out again.
- * Every name starts with "Sample", and their IDs are 100 000 001 and up. It only works on a database on this computer, so they can't end up online.
+ * Every name starts with "Sample", and their IDs go from SM2PB to SM2PQ. It only works on a database on this computer, so they can't end up online.
  */
 import { existsSync, readFileSync } from "node:fs";
 import pg from "pg";
@@ -65,7 +65,7 @@ if (!process.argv.includes("--remove")) {
     const changed = new Date(Date.now() - i * 7 * 3_600_000);
     await client.query(
       `INSERT INTO "user" (id, name, email, "emailVerified", handle, code, "isListed", "updatedAt") VALUES ($1, $2, $3, false, $4, $5, true, $6)`,
-      [id, `Sample ${first}`, `${id}@example.invalid`, id, `${100_000_001 + i}`, changed],
+      [id, `Sample ${first}`, `${id}@example.invalid`, id, `SM2P${"BCDFGHJKMNPQ"[i]}`, changed],
     );
     await client.query(
       `INSERT INTO collection ("userId", board, seen, watch, "updatedAt") VALUES ($1, $2, $3, $4, $5)`,
