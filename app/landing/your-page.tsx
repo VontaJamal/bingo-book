@@ -28,7 +28,7 @@ export function YourPage({ popular, four, graded }: Props) {
 
   return (
     <figure className="card">
-      <figcaption>{isExample ? "My bingo book" : "Yours so far"}</figcaption>
+      <figcaption>{isExample ? "Mika’s four" : "Yours so far"}</figcaption>
       <ol className="top" aria-label="Mt. Rushmore">
         {SPOTS.map((spot) => {
           const anime = top[spot];
