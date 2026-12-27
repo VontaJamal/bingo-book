@@ -66,7 +66,7 @@ const isGrades = (value: unknown) =>
   Object.entries(value).every(([name, grade]) => isShort(name) && (GRADES as readonly unknown[]).includes(grade));
 
 /** Only AniList's pictures: other people's browsers load them on a profile, and any other address could keep track of who looks. */
-const isAddress = (value: unknown): value is string => isShort(value) && /^https:\/\/[a-z0-9-]+\.anilist\.co\//.test(value);
+export const isAddress = (value: unknown): value is string => isShort(value) && /^https:\/\/[a-z0-9-]+\.anilist\.co\//.test(value);
 const isCover = (value: unknown) =>
   isObject(value) && Number.isSafeInteger(value.id) && isShort(value.title) &&
   isAddress(value.large) && isAddress(value.extraLarge) && (value.color == null || isShort(value.color));

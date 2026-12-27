@@ -14,9 +14,9 @@ const REASONS: Record<string, string> = {
   code_not_sent: "We can’t email that address yet. Pick another way to sign in.",
   access_denied: "You stopped before signing in. Try again when you’re ready.",
 };
-const HOME = "/me";
 
-export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; error?: string }) {
+/** `home` is where they go once they're in: their profile, or the club they were invited to. */
+export function SignIn({ ways, error, home }: { ways: Record<Way | "email", boolean>; error?: string | undefined; home: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -35,7 +35,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
   };
 
   const goTo = (provider: Way) =>
-    attempt(() => authClient.signIn.social({ provider, callbackURL: HOME, errorCallbackURL: "/sign-in" }), FAILED);
+    attempt(() => authClient.signIn.social({ provider, callbackURL: home, errorCallbackURL: "/sign-in" }), FAILED);
 
   const send = async () => {
     const to = email.trim();
@@ -51,7 +51,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
       "That code isn’t right, or it ran out. Check it, or get a new one.",
     );
     // A full load, so the account and this browser's list come together from the start.
-    if (isIn) location.assign(HOME);
+    if (isIn) location.assign(home);
   };
 
   const submit = (step: () => Promise<void>) => (event: FormEvent) => {

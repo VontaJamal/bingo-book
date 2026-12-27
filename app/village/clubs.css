@@ -1,0 +1,10 @@
+.village .clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 20px 36px; margin-top: 18px; }
+.clubs a { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; }
+.clubs .art { --slant: 14px; aspect-ratio: 2 / 3; transition: translate var(--snap); }
+.clubs .words { display: grid; }
+.clubs .name { overflow: hidden; font: 400 1.875rem/1.2 Anton, Impact, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.clubs .show { font-weight: 700; line-height: 1.15; }
+.clubs .at { min-height: 1lh; margin-top: 4px; color: var(--color-sun); }
+.village section > p:has(> .go) { margin-top: 16px; }
+@media (hover: hover) { .clubs a:hover .art { --edge: #e8160c; translate: 0 -5px; } .clubs a:hover .name { color: #ff4a3d; } }
+@media (prefers-reduced-motion: reduce) { .clubs .art { transition: none; } }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
+import { type ClubCard, clubHref } from "../../lib/club";
 import { mainOf, type Show } from "../../lib/shows";
 import type { Person } from "../../lib/village";
 import { changeProfile, useAccount } from "../account";
@@ -49,6 +50,8 @@ function JoinButton() {
 }
 
 interface Props {
+  /** The clubs they're in. */
+  clubs: ClubCard[];
   people: Person[];
   popular: Anime[];
   listed: Show[];
@@ -58,7 +61,7 @@ interface Props {
 }
 
 /** The Village before anyone else is in it: a wall of shows, what it's for, and the one thing left to do. */
-export function Start({ people, popular, listed, start, search }: Props) {
+export function Start({ clubs, people, popular, listed, start, search }: Props) {
   const router = useRouter();
   const { status, profile } = useAccount();
   const { shows, board } = useCollection(listed, start);
@@ -88,6 +91,10 @@ export function Start({ people, popular, listed, start, search }: Props) {
         <p className="lead">{isIn ? "Give your friends your ID so they can find you." : "Find people who love the same anime you do."}</p>
         {four.length > 0 && <article><Covers four={four} /></article>}
         <div className="next">{next()}</div>
+        <p className="clubs-line">
+          {clubs.map(({ id, name }) => <Link key={id} href={clubHref(id)}>{name}</Link>)}
+          <Link href="/club">{clubs.length > 0 ? "Start or join another anime club" : "Start or join an anime club"}</Link>
+        </p>
         {search}
       </div>
       <div className="wall" aria-hidden="true">

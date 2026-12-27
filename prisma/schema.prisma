@@ -34,6 +34,9 @@ model User {
   collection Collection?
   activity   Activity[]
   taste      Taste[]
+  clubs      ClubMember[]
+  clubTakes  ClubTake[]
+  clubBans   ClubBan[]
 
   @@map("user")
 }
@@ -88,6 +91,112 @@ model Taste {
   @@id([userId, anime])
   @@index([anime, place])
   @@map("taste")
+}
+
+/// A few friends who watch the same show and then meet up about it.
+/// Whoever has been in it the longest runs it, so there's always someone, also after people leave.
+model Club {
+  id        String   @id
+  name      String
+  /// The end of the invite link. It's a new one after someone is taken out, so the old link doesn't let them back in.
+  invite    String   @unique
+  /// Anyone can find it in the Village and join. Otherwise it takes the invite link.
+  isPublic  Boolean  @default(false)
+  /// How many days they get for each show.
+  days      Int
+  /// How many people can be in it.
+  most      Int
+  /// The video call they talk in, or empty. Members get it once it's time.
+  video     String
+  createdAt DateTime @default(now())
+
+  members ClubMember[]
+  rounds  ClubRound[]
+  wishes  ClubWish[]
+  bans    ClubBan[]
+
+  @@index([isPublic])
+  @@map("club")
+}
+
+model ClubMember {
+  clubId   String
+  club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+  /// Where they were when they joined, like "Europe/Berlin", so the others see what time a meeting is for them.
+  zone     String?
+
+  wishes ClubWish[]
+
+  @@id([clubId, userId])
+  @@index([userId])
+  @@map("club_member")
+}
+
+/// Someone who was taken out. They can't come back in by themselves, only with a new invite.
+model ClubBan {
+  clubId String
+  club   Club   @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([clubId, userId])
+  @@index([userId])
+  @@map("club_ban")
+}
+
+/// A show the club watches, up to the meeting about it. The one with the last meeting is the one they're on.
+model ClubRound {
+  id       String   @id
+  clubId   String
+  club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  /// Its catalog id.
+  anime    Int
+  title    String
+  cover    String
+  color    String?
+  /// Null when the catalog doesn't know.
+  episodes Int?
+  meetsAt  DateTime
+
+  takes ClubTake[]
+
+  @@index([clubId, meetsAt(sort: Desc)])
+  @@map("club_round")
+}
+
+/// What someone has to say about a show. Nobody else gets to see it before the meeting.
+model ClubTake {
+  roundId String
+  round   ClubRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text    String
+
+  @@id([roundId, userId])
+  @@index([userId])
+  @@map("club_take")
+}
+
+/// Someone wants the club to watch this next. The shows to choose from are the ones at least one member wants.
+model ClubWish {
+  clubId   String
+  club     Club       @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  userId   String
+  /// Someone who leaves takes their votes along.
+  member   ClubMember @relation(fields: [clubId, userId], references: [clubId, userId], onDelete: Cascade)
+  anime    Int
+  title    String
+  cover    String
+  color    String?
+  episodes Int?
+  at       DateTime   @default(now())
+
+  @@id([clubId, anime, userId])
+  @@index([clubId, userId])
+  @@map("club_wish")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.

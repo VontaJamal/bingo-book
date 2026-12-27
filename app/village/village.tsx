@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
+import type { ClubCard, OpenClub } from "../../lib/club";
 import { type Person, type TopShow, toCode } from "../../lib/village";
 import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
@@ -19,6 +20,7 @@ import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { Alike } from "./alike";
 import { Cards } from "./cards";
+import { Clubs } from "./clubs";
 import { Start } from "./start";
 
 const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
@@ -105,6 +107,10 @@ interface Props {
   page: number;
   people: Person[];
   hasMore: boolean;
+  /** The clubs they're in, only on the first page. */
+  clubs: ClubCard[];
+  /** The ones they could join, also only there. */
+  open: OpenClub[];
   /** Only on the first page. */
   top: TopShow[];
   /** Shows to fill the page with, while there's nobody else in the Village. */
@@ -114,13 +120,13 @@ interface Props {
 }
 
 /** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
-export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+export function Village({ typed, problem, page, people, hasMore, clubs, open, top, popular, listed, start }: Props) {
   const search = <IdSearch typed={typed} problem={problem} />;
   if (popular) {
     return (
       <div className="manga village">
         <SiteNav />
-        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} />
+        <Start clubs={clubs} people={people} popular={popular} listed={listed} start={start} search={typed && search} />
       </div>
     );
   }
@@ -133,6 +139,7 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
           {search}
         </header>
         <You listed={listed} start={start} />
+        {page === 1 && <Clubs clubs={clubs} open={open} />}
         {page === 1 && <Alike listed={listed} start={start} />}
         {top.length > 0 && <TopShows top={top} />}
         <section aria-labelledby="everyone">

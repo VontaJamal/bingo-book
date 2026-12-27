@@ -62,6 +62,11 @@ The pages:
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
 - `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID like K7M2Q to give out, and it opens this too. Anyone can open it, unless they've made it private.
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
+- `/club`: starting an anime club: a first show, a name, how long everyone gets to watch, open or private, how many people fit, and a video link. Open clubs are listed here and on `/village`, and anyone can join them. `lib/one-season.ts` has the shows it suggests, picked by hand, which are one season long. Any other show works too.
+- `/club/<id>`: a club, for the people in it: the show they're on, when they meet, in everyone's own time zone, and the video call once it's time. Everyone can write a take, and nobody else gets it before the meeting starts. Members put shows up and vote, and the one who's been in the club the longest runs it and picks. The club's pick is also on everyone's `/watch`. Which episode someone is on never leaves their own account.
+- `/club/<id>/grades`: what everyone graded the show. The server only sends the others' grades to someone who has graded it too.
+- `/club/<id>/history`: every show the club has watched, with its grades and takes.
+- `/club/join/<invite>`: the link friends join with. Taking someone out of a club makes a new one, so the old link stops working.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.

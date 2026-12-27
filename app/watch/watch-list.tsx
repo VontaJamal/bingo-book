@@ -16,6 +16,7 @@ import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
+import { ClubPicks, useClubPicks } from "./club-picks";
 import { splitWanted } from "./split-wanted";
 import { useEpisodes } from "./use-episodes";
 
@@ -27,10 +28,16 @@ const HEADING = "font-poster text-3xl leading-tight uppercase";
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]";
 const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
-/** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
+/** What someone's clubs picked and what they're watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching, wanted, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
-  const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
+  const lists = useCollection(listed, start);
+  const { setWatch, setStatus, startWatching, isOnWatchList } = lists;
+  const picks = useClubPicks(lists);
+  /** What a club is watching has a place of its own. */
+  const isPick = ({ id }: Anime) => picks.some(({ show }) => show.id === id);
+  const watching = lists.watching.filter((one) => !isPick(one));
+  const wanted = lists.wanted.filter((one) => !isPick(one));
+  const episodesOf = useEpisodes([...picks.map(({ show }) => show.id), ...[...watching, ...wanted].map(({ id }) => id)]);
   const { upNext, upcoming } = splitWanted(wanted, episodesOf);
   const isHere = useIsHere();
   const [last, setLast] = useState<Undoable | null>(null);
@@ -53,6 +60,8 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
       <SiteNav />
       <main {...place} className="px-5 pt-5">
         <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Watch list</h1>
+
+        {picks.length > 0 && <ClubPicks picks={picks} heading={HEADING} lists={lists} episodesOf={episodesOf} small={SMALL} onChange={setLast} />}
 
         <section aria-labelledby="watching" className="mt-8">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { popular } from "../../data/catalog.json";
 import { toCode, toIds } from "../../lib/village";
+import type { ClubCard } from "../../lib/club";
 import { SHOWS, START } from "../../lib/shows";
 import { HAS_ACCOUNTS, profileHref } from "../../lib/site";
 import { Village, WhoLikesShow } from "./village";
@@ -17,6 +18,7 @@ const MOST_PAGES = 1000;
 const LOOKUPS_PER_MINUTE = 20;
 /** Enough to fill a wide screen. */
 const MOST_COVERS = 36;
+const MOST_OPEN = 6;
 
 /** People who said they can be found: by taste, by a show they like, or by the ID they gave out. */
 export default async function Page({ searchParams }: { searchParams: Promise<Record<"id" | "page" | "anime", string | string[] | undefined>> }) {
@@ -44,7 +46,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       problem = "That ID didn’t open a profile. Check it again, or it may be private.";
     }
   }
-  const [found, top] = await Promise.all([findPeople(page, viewerId), page === 1 ? findTopShows() : []]);
+  const [found, top, clubs, open] = await Promise.all([
+    findPeople(page, viewerId),
+    page === 1 ? findTopShows() : [],
+    viewerId && page === 1 ? import("../../lib/server/club").then(({ clubsOf }) => clubsOf(viewerId)) : ([] as ClubCard[]),
+    page === 1 ? import("../../lib/server/club").then(({ openClubs }) => openClubs(viewerId, MOST_OPEN)) : [],
+  ]);
   const isAlone = page === 1 && !found.hasMore && found.people.every(({ isMe }) => isMe);
-  return <Village typed={typed} problem={problem} page={page} top={top} popular={isAlone ? popular.anime.slice(0, MOST_COVERS) : null} listed={SHOWS} start={START} {...found} />;
+  return <Village typed={typed} problem={problem} page={page} clubs={clubs} open={open} top={top} popular={isAlone ? popular.anime.slice(0, MOST_COVERS) : null} listed={SHOWS} start={START} {...found} />;
 }
