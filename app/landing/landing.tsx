@@ -123,9 +123,9 @@ export function Landing({ popular, genres, kinds }: Props) {
         </section>
 
         <section className="honest" id="grade-some" tabIndex={-1} aria-labelledby="grade">
-          <Sliced id="grade">{queue.length > 0 ? "Seen any of these?" : "Seen anything else?"}</Sliced>
+          <Sliced id="grade">{queue.length > 0 ? "Grade what you’ve seen" : "Seen anything else?"}</Sliced>
           <p className="lead">{queue.length > 0
-            ? `${hasTaste(picked, kinds) ? "Popular shows a lot like your picks" : "A few famous shows people argue about"}. Grade the ones you’ve seen and skip the others. S+ is an all‑timer, and F is hours of your life you want back.`
+            ? hasTaste(picked, kinds) ? "Popular shows a lot like your picks." : "A few famous shows people argue about."
             : "That’s all of ours. Look up any other show you’ve seen and give it a grade."}</p>
           <GradeSome
             queue={queue}

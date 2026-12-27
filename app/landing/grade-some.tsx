@@ -112,7 +112,13 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
               <div key={now.id} className="now"><span className="art"><Poster show={toShow(now)} big /></span></div>
             </div>
             <div className="ask">
-              <h3 aria-live="polite" data-long={now.title.length > 24 || undefined}>{now.title}</h3>
+              <h3 aria-live="polite" data-long={now.title.length > 24 || undefined}>
+                <small>What grade does</small> <span>{now.title} <small>get?</small></span>
+              </h3>
+              <p className="ends">
+                <span><span className="sr-only">S+: </span>All‑timer</span>
+                <span><span className="sr-only">F: </span>Want my time back</span>
+              </p>
               <div className="pad" role="group" aria-label={`Grade ${now.title}`}>
                 {LETTERS.map((letter) => (
                   <div key={letter}>
