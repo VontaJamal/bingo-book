@@ -200,6 +200,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .four h2 { font-size: 1.0625rem; }
   .four .signed-out h2 { font-size: 1.625rem; }
   .four .room { min-height: 154px; padding: 18px 16px 18px calc(var(--slant) + 12px); font-size: 1.375rem; }
+  .four .room a { padding: 8px 14px; }
   .four .room:nth-child(odd):not(html:is([data-four="1"], [data-four="3"]) [data-waiting] *) { grid-column: 1 / -1; padding-left: 20px; clip-path: none; }
   html:is([data-four="1"], [data-four="3"]) .four [data-waiting] .room { margin-left: calc(12px - var(--slant)); }
   .four ol:is([data-none], html:not([data-four]) [data-waiting]) { height: auto; }
