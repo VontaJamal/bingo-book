@@ -60,6 +60,7 @@ export function Waiting({ anime }: { anime?: Anime | undefined }) {
           <p className="facts"><span className="blank line" /></p>
           <p className="genres"><span className="blank line" /></p>
           <p className="studio"><span className="blank line" /></p>
+          <div className="streams" />
           <div className="keep" />
         </div>
       </header>
@@ -106,7 +107,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     );
   }
 
-  const { anime, coverLarge, facts, synopsis } = details;
+  const { anime, coverLarge, facts, synopsis, streams } = details;
   const show = find(anime.id);
   const grading = show && { show, shows, board, place, stand, onTakeDown: () => takeDown(show), onForget: () => takeOut(show) };
   return (
@@ -118,6 +119,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       cover={{ large: anime.cover, extraLarge: coverLarge }}
       facts={facts}
       synopsis={synopsis}
+      streams={streams}
       shows={shows}
       board={board}
       from={from}
