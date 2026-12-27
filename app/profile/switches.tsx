@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { useState } from "react";
+import { SPOTS } from "../../lib/board";
+import { changeProfile } from "../account";
+import type { ProfileRequest } from "../api/profile/types";
+
+function Switch({ label, isOn, toChange }: { label: string; isOn: boolean; toChange: (next: boolean) => ProfileRequest }) {
+  const [isBusy, setIsBusy] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const change = async (next: boolean) => {
+    setIsBusy(true);
+    setHasFailed(!(await changeProfile(toChange(next))));
+    setIsBusy(false);
+  };
+
+  return (
+    <>
+      <label className="switch">
+        <input type="checkbox" role="switch" checked={isOn} disabled={isBusy} onChange={(event) => void change(event.target.checked)} />
+        {label}
+      </label>
+      <span role="status">{hasFailed && "That didn’t save. Try again."}</span>
+    </>
+  );
+}
+
+/** Hides someone's profile from everyone else. */
+export const PrivateSwitch = ({ isPrivate }: { isPrivate: boolean }) => <Switch label="Private" isOn={isPrivate} toChange={(next) => ({ isPrivate: next })} />;
+
+/** Puts someone in the Village, or takes them off. */
+export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me in the Village" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
+
+/** Someone without a whole Mt. Rushmore isn't in the Village, whatever the switch says. This is what's left to do. */
+export const FinishFour = ({ four, hasShows }: { four: string[]; hasShows: boolean }) => (
+  <>You’ll show up in the Village once your Mt. Rushmore has all four. <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link></>
+);

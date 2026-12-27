@@ -1,0 +1,2 @@
+.your-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.your-id strong { padding: 2px 14px 4px; background: var(--line); color: var(--page); font: 400 1.75rem/1.2 Anton, Impact, sans-serif; letter-spacing: 0.04em; white-space: nowrap; user-select: all; }
