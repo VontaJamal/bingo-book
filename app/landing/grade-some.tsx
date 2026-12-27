@@ -155,7 +155,7 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
         ))}
         {queue.slice(0, Math.max(0, SHELF - graded.length)).map(({ id }) => <li key={id} aria-hidden="true"><span className="art"><span className="poster" /></span></li>)}
       </ol>}
-      <div ref={below}>{children}</div>
+      <div ref={below} className="below">{children}</div>
       {isSearching !== null && (
         <Suspense fallback={null}>
           <SearchDialog isOpen={isSearching} onPick={onWant} onClose={() => setIsSearching(false)} />
