@@ -19,6 +19,7 @@ import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { Alike } from "./alike";
 import { Cards } from "./cards";
+import { Found } from "./found";
 
 const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
 
@@ -110,27 +111,30 @@ interface Props {
   start: Board;
 }
 
-/** People who like the same things first, then the ones behind a show, then everyone. */
+/** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to found. */
 export function Village({ typed, problem, page, people, hasMore, top, listed, start }: Props) {
+  const { profile } = useAccount();
+  const isAlone = page === 1 && !hasMore && people.every(({ isMe }) => isMe);
+  const isFounded = people.length > 0 && profile?.isListed !== false;
   return (
     <div className="manga village">
       <SiteNav />
       <main>
         <header>
-          <h1>Find your village</h1>
+          <h1>{!isAlone ? "Find your village" : isFounded ? "Village founded" : "Found the village"}</h1>
           <IdSearch typed={typed} problem={problem} />
         </header>
-        <You listed={listed} start={start} />
-        {page === 1 && <Alike listed={listed} start={start} />}
-        {top.length > 0 && <TopShows top={top} />}
-        <section aria-labelledby="everyone">
-          <h2 id="everyone">Everyone</h2>
-          <p role="status">
-            {people.length === 0 && (page > 1 ? "That’s everyone." : "Nobody’s here yet.")}
-          </p>
-          <Cards people={people} />
-          <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
-        </section>
+        {isAlone ? <Found people={people} listed={listed} start={start} /> : <>
+          <You listed={listed} start={start} />
+          {page === 1 && <Alike listed={listed} start={start} />}
+          {top.length > 0 && <TopShows top={top} />}
+          <section aria-labelledby="everyone">
+            <h2 id="everyone">Everyone</h2>
+            <p role="status">{people.length === 0 && "That’s everyone."}</p>
+            <Cards people={people} />
+            <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
+          </section>
+        </>}
       </main>
     </div>
   );
@@ -142,8 +146,8 @@ export function WhoLikesShow({ ids, label, page, people, hasMore }: { ids: numbe
     <div className="manga village">
       <SiteNav />
       <main>
-        <header><h1 data-long>{label ? `Who’s into ${label}` : "Nobody here is into this one yet"}</h1></header>
-        <p className="rule">On their Mt. Rushmore, or graded B or higher.</p>
+        <header><h1 data-long>{label ? `Who’s into ${label}` : "Be the first one into it"}</h1></header>
+        {label ? <p className="rule">On their Mt. Rushmore, or graded B or higher.</p> : <p className="rule"><Link className="go" href={`/anime?id=${ids[0]}`}>Go to its page</Link></p>}
         <p><Link className="all" href="/village">See everyone</Link></p>
         <Cards people={people} />
         <Pages page={page} hasMore={hasMore} hrefOf={(to) => whoLikesHref(ids, to)} />
