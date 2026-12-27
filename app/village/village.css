@@ -36,7 +36,9 @@
 .village article li:first-child { margin-left: 0; }
 .village article .art { aspect-ratio: 5 / 8; transition: translate var(--snap); }
 /* On its cover, over the edge. The cover can't hold it, because that's cut to its shape. */
-.village article li { position: relative; }
+/* The covers lean, so each one's box lies over a corner of the cover before it. Only the cover itself is for pointing at. */
+.village article li { position: relative; pointer-events: none; }
+.village article li .art { pointer-events: auto; }
 .village article .franchise { bottom: 10%; left: -3px; padding: 1px 6px 2px; font-size: 0.65625rem; pointer-events: none; transition: translate var(--snap); }
 .village article .franchise::before { inset: -1.5px -2px; }
 .village article .franchise::before, .village article .franchise::after { clip-path: polygon(3px 0, 100% 8%, calc(100% - 3px) 100%, 0 92%); }
