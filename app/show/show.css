@@ -60,6 +60,9 @@
 .show [data-service="Netflix"] { --service: #e50914; }
 .show [data-service="Hulu"] { --service: #1ce783; }
 .show [data-service="Prime Video"] { --service: #1a98ff; }
+/* On none of them: a label, flat and without a border, because it doesn't lead anywhere. */
+.show .set-sail { display: flex; align-items: center; gap: 14px; height: 44px; padding-right: 20px; transform: skewX(-9deg); background: #ffffff14; font: 400 1.375rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.show .set-sail svg { box-sizing: border-box; width: 46px; height: 44px; padding: 9px 10px; background: #e8160c; fill: var(--line); }
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
@@ -118,7 +121,7 @@
   .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
   /* It takes more than one line here, so it goes under the buttons instead of pushing them down. */
-  .show :is(.streams, .set-sail) { order: 1; margin-top: 22px; }
+  .show .streams { order: 1; margin-top: 22px; }
   .show .foot { margin-top: 48px; padding: 0 14px; }
   .show .body { margin-top: 32px; padding: 0 14px; }
   .show .related { margin-top: 44px; padding: 0 14px; }

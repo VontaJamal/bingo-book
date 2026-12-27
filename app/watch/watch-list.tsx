@@ -8,12 +8,14 @@ import type { Anime } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
 import { isComing, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
 import { remember } from "../anime/known";
+import { Blanks } from "../browse/blanks";
 import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
 import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { useIsHere } from "../use-is-here";
 import { splitWanted } from "./split-wanted";
 import { useEpisodes } from "./use-episodes";
 
@@ -30,6 +32,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const { watching, wanted, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
   const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
   const { upNext, upcoming } = splitWanted(wanted, episodesOf);
+  const isHere = useIsHere();
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const router = useRouter();
@@ -56,8 +59,9 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
             <h2 id="watching" className={HEADING}>Watching</h2>
             <button type="button" className={watching.length === 0 ? DARK : LIGHT} onClick={() => setIsAdding(true)}>Add a show</button>
           </div>
+          {!isHere && <div className="if-watching"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {watching.length === 0 ? (
-            <p className="mt-3 text-xl font-semibold">Shows you’ve started go here, with the episode you’re on.</p>
+            <p className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-watching"}`}>Shows you’ve started go here, with the episode you’re on.</p>
           ) : (
             <div className={`${GRID} mt-5`}>
               {watching.map((anime) => <FindTile key={anime.id} anime={anime} from="watch" when={sayProgress(anime.episode ?? 0, episodesOf(anime.id))} />)}
@@ -65,10 +69,11 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
-        <section aria-labelledby="wanted" className="mt-12">
+        <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
           <h2 id="wanted" className={HEADING}>{UP_NEXT}</h2>
+          {!isHere && <div className="if-wanted"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {upNext.length === 0 ? (
-            <div className="mt-3 text-xl font-semibold">
+            <div className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-wanted"}`}>
               <p>Nothing lined up yet. What’s your next obsession?</p>
               <Link href="/discover" className={`${LIGHT} mt-4 inline-flex items-center`}>Find something on Discover</Link>
             </div>

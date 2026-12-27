@@ -31,6 +31,12 @@ interface Props {
   start: Board;
 }
 
+interface FindProps extends Props {
+  startsMarking?: boolean;
+  /** The page as it's built, before anyone's grades are known. */
+  isBlank?: boolean;
+}
+
 /** Discover, everything from one studio when the address names one, or what they've hidden. With `mark=seen` it opens for marking many. */
 export function Discover(props: Props) {
   const params = useSearchParams();
@@ -47,8 +53,16 @@ const ALL = [...NEW_CATEGORIES, ...CATEGORIES];
 const NOT_A_KIND: readonly CategoryId[] = ["airing", "popular", "classics"];
 const HEADING = "mt-7 text-2xl leading-tight font-bold";
 
+/** A place for a row of suggestions. */
+const BlankRow = () => (
+  <section className="mt-7" aria-hidden="true">
+    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+    <div className={ROW}><Blanks count={16} /></div>
+  </section>
+);
+
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
-function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean }) {
+export function Find({ listed, start, startsMarking = false, isBlank = false }: FindProps) {
   const collection = useCollection(listed, start);
   const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
@@ -97,12 +111,8 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
     }
     return (
       <>
-        {Array.from({ length: coming }, (_, i) => (
-          <section key={i} className="mt-7" aria-hidden="true">
-            <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
-            <div className={ROW}><Blanks count={16} /></div>
-          </section>
-        ))}
+        {Array.from({ length: coming }, (_, i) => <BlankRow key={i} />)}
+        {isBlank && coming === 0 && <div className="if-rows"><BlankRow /><BlankRow /><BlankRow /><BlankRow /></div>}
         {suggestions.map(({ id, because: show, anime, hasMore }) => (
           <Sideways key={id} title={show ? because(show, board.grades[show.name]) : "Your best matches"} className={ROW} onNearEnd={() => grow(id)}>
             {anime.map((one) => tile(one, isMarking))}
@@ -130,7 +140,6 @@ function Find({ listed, start, startsMarking }: Props & { startsMarking: boolean
       lead={
         <div className="mt-5 flex min-h-[3.5rem] flex-wrap items-center gap-x-5 gap-y-3 text-xl leading-tight font-semibold">
           <button type="button" className={isMarking ? DARK : LIGHT} aria-pressed={isMarking} onClick={isMarking ? stop : begin}>Mark many as seen</button>
-          <p className="max-sm:min-h-[2lh]">{isMarking ? "Tap every show you’ve seen." : "Tap + on a show to add it, or to hide it for good."}</p>
         </div>
       }
       alsoFound={(search) => <StudioMatches search={search} />}
