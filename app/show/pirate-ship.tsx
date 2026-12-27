@@ -1,3 +1,4 @@
+import { useId } from "react";
 import "./pirate-ship.css";
 
 function Rigging() {
@@ -75,10 +76,50 @@ function Hull() {
   );
 }
 
+function Wake() {
+  const waterline = useId();
+
+  return (
+    <>
+      <path fill="#1056a5" d="M4 451Q72 449 110 435T247 431Q351 449 491 419T696 434L789 441Q446 539 4 451Z" />
+      {/* Each crest moves one wavelength toward the stern before the strip repeats. */}
+      <clipPath id={waterline}>
+        <path d="M5 451 Q128 363 312 385 L630 385 Q731 405 791 442 Q362 517 5 451Z" />
+      </clipPath>
+      <g clipPath={`url(#${waterline})`}>
+        <g className="foam">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i} transform={`translate(${i * 240} 0)`}>
+              <path fill="#0d95de" d="M0 434Q47 448 96 426T192 421Q218 429 241 434V484H0Z" />
+              <path fill="#36cff3" d="M0 450Q55 454 114 427Q155 409 196 432L172 431Q206 446 241 450V464Q186 477 118 462T0 464Z" />
+              <path fill="#eefeff" d="M66 438Q104 428 124 415Q157 395 194 423Q173 416 157 421L174 426Q144 422 122 431Q99 438 66 438Z" />
+            </g>
+          ))}
+        </g>
+      </g>
+      <g className="breaker">
+        <path fill="#22bdec" d="M344 458Q477 440 522 396Q579 341 636 395Q602 381 589 403Q576 425 727 432Q683 463 533 469L578 454Z" />
+        <path fill="#f1feff" d="M394 446Q487 440 526 388Q553 353 580 365Q605 351 625 375Q651 372 662 397Q625 377 608 401Q578 393 569 417Q574 433 699 433Q645 451 545 433Q509 427 473 443L497 431Q459 448 394 446Z" />
+        <path fill="#8deaff" d="M511 425Q536 388 583 384Q555 391 557 410Q544 403 511 425Z" />
+      </g>
+      <g className="spray" fill="#f1feff">
+        <circle cx="591" cy="372" r="9" />
+        <circle cx="636" cy="398" r="6" />
+        <path d="M600 383Q605 353 624 358Q643 367 600 383Z" />
+      </g>
+      <g className="spindrift" fill="#bff6ff">
+        <circle cx="624" cy="396" r="8" />
+        <circle cx="660" cy="410" r="5" />
+      </g>
+      <path className="streaks" fill="#cbf8ff" d="M119 458Q183 449 229 461L181 464ZM331 472Q402 462 492 466L405 474ZM568 454Q624 441 689 449L630 455Z" />
+    </>
+  );
+}
+
 export function PirateShip() {
   return (
     <svg className="galleon" viewBox="0 0 800 514" width="240" height="154" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <path className="swell" fill="#176fc3" d="M12 452 149 411 249 428 532 422 682 377 635 418 794 418 667 473 295 500 109 483 171 467Z" />
+      <path className="swell" fill="#146cb5" d="M24 450Q67 440 81 420T131 410Q180 444 285 425T562 414Q631 428 680 407Q715 389 750 430L782 443Q466 492 24 450Z" />
       {/* The moving keel disappears behind the foreground water. */}
       <g clipPath="inset(0 0 12% 0)">
         <g className="vessel">
@@ -89,12 +130,7 @@ export function PirateShip() {
           </g>
         </g>
       </g>
-      <path fill="#119ee4" d="M5 459 140 454 59 397Q151 438 211 439T400 443L626 414 596 436 787 421 653 464 300 497 73 478 183 469Z" />
-      <path className="foam" fill="#40ddff" d="M23 458 165 445 127 424Q199 450 263 450L489 429 431 452 704 424 669 441 767 435 576 468 428 472 490 456 249 486 101 462 236 461Z" />
-      <path className="breaker" fill="#f2feff" d="M367 456Q508 414 534 350L531 389 623 320 571 403 692 361 632 420 763 393 625 448 653 406 547 449 581 405 474 444 506 412Z" />
-      <path className="spray" fill="#e0fdff" d="M546 378q-9-42 25-56Zm77-17q15-35 58-33Zm31 21q43-28 69-16Z" />
-      <path className="spindrift" fill="#fff" d="M155 434Q110 377 67 392ZM595 365q6-43 52-50Z M683 394q34-39 67-26Z" />
-      <path className="streaks" fill="#fff" d="m45 442 89-10-53-26q62 6 125 39l93 1-119 10-63-26 22 14Zm137 26 147-27-30 19 141-14-77 20 7-11-93 18 25-18Zm261 16 128-30 63 8-71 4Zm153-11 144-34-58 25Z" />
+      <Wake />
     </svg>
   );
 }
