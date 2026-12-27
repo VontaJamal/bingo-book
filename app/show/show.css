@@ -46,7 +46,7 @@
 .show .studio a, .show .where a { text-decoration: underline; text-underline-offset: 4px; }
 .show .studio a:hover, .show .where a:hover { color: var(--line); }
 .show .where { min-height: 27px; margin-top: 12px; }
-/* Where to watch it. It has its height before the answer is in, so the title above it stays put. */
+/* Reserve space for a row of streaming links while the services load. */
 .show .streams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; margin-top: 14px; font: 700 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
 .show .streams h2 { margin: 0; font: inherit; text-transform: none; }
 .show .streams ul { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -60,21 +60,29 @@
 .show [data-service="Netflix"] { --service: #e50914; }
 .show [data-service="Hulu"] { --service: #1ce783; }
 .show [data-service="Prime Video"] { --service: #1a98ff; }
-/* On none of them: a loud little line, and a pirate ship on the water next to it. */
-.show .set-sail { gap: 10px; }
-.show .set-sail span { transform: skewX(-9deg); color: #ffd84a; font: 400 1.25rem/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c, 2px 2px #e8160c; text-transform: uppercase; }
-/* The ship is taller than the line and reaches into the space around it, so the line stays as high as the one with links. */
-.show .set-sail svg { width: 83px; height: 56px; margin-block: -7px -5px; mask: linear-gradient(90deg, #0000, #000 8% 92%, #0000); }
-.show .set-sail .far { fill: #14578c; }
-.show .set-sail .near { fill: #2f9fe8; }
-.show .set-sail .ship { transform-origin: 62px 82px; }
+/* Let the illustration shrink beside the label on narrow screens. */
+.show .set-sail { flex-wrap: nowrap; gap: clamp(6px, 1vw, 16px); max-width: 100%; }
+.show .set-sail span { flex: none; transform: skewX(-9deg); color: #ffd84a; font: 400 clamp(1.25rem, 2vw, 1.625rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-shadow: 1px 1px #e8160c, 2px 2px #e8160c; text-transform: uppercase; }
+.show .set-sail svg { width: clamp(156px, 15vw, 216px); min-width: 0; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .show .set-sail .ship { animation: rock 3.2s ease-in-out infinite; }
-  .show .set-sail .near { animation: flow 2.4s linear infinite; }
-  .show .set-sail .far { animation: flow 4s linear infinite reverse; }
+  .show .set-sail .wake { transform-origin: 134px 134px; animation: swell 3.2s ease-in-out infinite; }
+  .show .set-sail .foam { animation: drift 3.2s ease-in-out infinite; }
+  .show .set-sail .spray { animation: spray 1.6s ease-out infinite; }
 }
-@keyframes rock { 0%, 100% { transform: translateY(1.5px) rotate(-4deg); } 50% { transform: translateY(-2.5px) rotate(4deg); } }
-@keyframes flow { to { translate: -24px; } }
+@keyframes drift {
+  0%, 100% { transform: translate(3px, 1px); }
+  50% { transform: translate(-6px, -3px); }
+}
+@keyframes swell {
+  0%, 100% { transform: skewX(-8deg); }
+  50% { transform: translateY(-2px) scaleX(0.96); }
+}
+@keyframes spray {
+  0% { transform: translate(6px, 13px); opacity: 0; }
+  22% { opacity: 1; }
+  56% { transform: translate(-3px, -5px); opacity: 1; }
+  100% { transform: translate(-16px, 10px); opacity: 0; }
+}
 .show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
