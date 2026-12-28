@@ -4,6 +4,10 @@ import { SOURCES } from "./lib/news/sources";
 
 const isLive = process.env.NODE_ENV === "production";
 
+const ADDRESS = "https://kageville.com";
+/** These lead to the address above. It has to work before a version with this goes up. */
+const OTHER_HOSTS = ["www.kageville.com", "anime.nyxline.app"];
+
 /** What pages may load. A new place for pictures, fonts, players or data has to be added here. */
 const POLICY = [
   "default-src 'self'",
@@ -47,6 +51,9 @@ const config: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   headers: async () => [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }],
+  redirects: async () =>
+    // Temporary ones, because browsers keep a permanent one even after it's taken out here.
+    OTHER_HOSTS.map((host) => ({ source: "/:path*", has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }], destination: `${ADDRESS}/:path*`, permanent: false })),
   // Both versions of the main page are ready-made, so nothing has to be put together for each visit. The cookie only
   // picks which one comes first. It doesn't prove who anyone is.
   rewrites: async () => ({
