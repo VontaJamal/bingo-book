@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!HAS_ACCOUNTS) notFound();
-  const { auth, WAYS } = await import("../../lib/server/auth");
+  const [{ auth, WAYS }, { logsCodes }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/email")]);
   if (await auth.api.getSession({ headers: await headers() })) redirect("/me");
-  return <SignIn ways={WAYS} error={(await searchParams).error} />;
+  return <SignIn ways={WAYS} logsCodes={logsCodes} error={(await searchParams).error} />;
 }

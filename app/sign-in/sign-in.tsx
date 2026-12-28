@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useEffectEvent, useState } from "react";
+import { type LinkedCode, readLink } from "../../lib/sign-in-link";
 import { authClient } from "../auth-client";
 import { useBusy } from "../click-feedback";
 import { SiteNav } from "../site-nav";
@@ -16,11 +17,21 @@ const REASONS: Record<string, string> = {
   access_denied: "You stopped before signing in. Try again when you’re ready.",
 };
 const HOME = "/me";
+/** Which address this browser asked a link for. */
+const ASKED_KEY = "sign-in-email";
 
-export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; error?: string }) {
+interface Props {
+  ways: Record<Way | "email", boolean>;
+  /** This copy of the site can't send email, so codes are in its log. */
+  logsCodes: boolean;
+  error?: string;
+}
+
+export function SignIn({ ways, logsCodes, error }: Props) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [linked, setLinked] = useState<LinkedCode | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   useBusy(isBusy);
   const [problem, setProblem] = useState(error ? REASONS[error] ?? FAILED : "");
@@ -41,20 +52,56 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
 
   const send = async () => {
     const to = email.trim();
-    const isSent = await attempt(() => authClient.emailOtp.sendVerificationOtp({ email: to, type: "sign-in" }), "The code didn’t send. Check the address and try again.");
+    const isSent = await attempt(() => authClient.emailOtp.sendVerificationOtp({ email: to, type: "sign-in" }), "The email didn’t send. Check the address and try again.");
     if (!isSent) return;
+    try {
+      localStorage.setItem(ASKED_KEY, to.toLowerCase());
+    } catch {
+      // Storage is off, so the link asks before signing in.
+    }
     setCode("");
     setSentTo(to);
   };
 
-  const enter = async () => {
-    const isIn = await attempt(
-      () => authClient.signIn.emailOtp({ email: sentTo, otp: code.trim() }),
-      "That code isn’t right, or it ran out. Check it, or get a new one.",
-    );
+  const enter = async (link: LinkedCode, whenWrong: string) => {
+    const isIn = await attempt(() => authClient.signIn.emailOtp({ email: link.email, otp: link.code }), whenWrong);
     // A full load, so the account and this browser's list come together from the start.
     if (isIn) location.assign(HOME);
+    return isIn;
   };
+
+  const typeCode = async () => {
+    await enter({ email: sentTo, code }, "That code isn’t right, or it ran out. Check it, or get a new one.");
+  };
+
+  const followLink = async (link: LinkedCode) => {
+    if (await enter(link, "That link was already used, or it ran out. Get a new one.")) return;
+    setLinked(null);
+    setEmail(link.email);
+  };
+
+  const openLink = useEffectEvent(() => {
+    const link = readLink(location.hash);
+    if (!link) return;
+    history.replaceState(null, "", location.pathname);
+    setSentTo("");
+    setLinked(link);
+    // Someone else's link would put this browser's list in their account, so a browser that didn't ask for it checks first.
+    let asked: string | null = null;
+    try {
+      asked = localStorage.getItem(ASKED_KEY);
+    } catch {
+      // Storage is off.
+    }
+    if (asked === link.email.toLowerCase()) void followLink(link);
+  });
+
+  useEffect(() => {
+    openLink();
+    const onChange = () => openLink();
+    addEventListener("hashchange", onChange);
+    return () => removeEventListener("hashchange", onChange);
+  }, []);
 
   const submit = (step: () => Promise<void>) => (event: FormEvent) => {
     event.preventDefault();
@@ -65,11 +112,20 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
     <div className="manga">
       <SiteNav />
       <main className="sign-in">
-        <h1>{sentTo ? "Check your email" : "Sign in"}</h1>
-        {sentTo ? (
-          <form onSubmit={submit(enter)}>
+        <h1>{!sentTo ? "Sign in" : logsCodes ? "Enter your code" : "Check your email"}</h1>
+        {linked ? (
+          <>
+            <p>You’re signing in as {linked.email}.</p>
+            <button type="button" className="go site-button" disabled={isBusy} onClick={() => void followLink(linked)}>Sign in</button>
+            <div className="others">
+              <button type="button" className="quiet" disabled={isBusy} onClick={() => setLinked(null)}>Use another way</button>
+            </div>
+          </>
+        ) : sentTo ? (
+          <form onSubmit={submit(typeCode)}>
+            {!logsCodes && <p>We sent a link to {sentTo}. Click it and you’re in.</p>}
             <label>
-              The 6 numbers we sent to {sentTo}
+              {logsCodes ? `The 6 numbers for ${sentTo}, from this site’s log` : "Or type the 6 numbers from the email"}
               <input
                 key="code"
                 className="code"
@@ -83,7 +139,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
             </label>
             <button type="submit" className="go" disabled={isBusy || code.length < 6}>Sign in</button>
             <div className="others">
-              <button type="button" className="quiet" disabled={isBusy} onClick={() => void send()}>Send a new code</button>
+              <button type="button" className="quiet" disabled={isBusy} onClick={() => void send()}>{logsCodes ? "Get a new code" : "Send it again"}</button>
               <button type="button" className="quiet" onClick={() => { setSentTo(""); setProblem(""); }}>Use another way</button>
             </div>
           </form>
@@ -99,7 +155,8 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
                   {providers.length > 0 ? "Or use your email" : "Your email"}
                   <input key="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
                 </label>
-                <button type="submit" className="go" disabled={isBusy}>Email me a code</button>
+                {logsCodes && <p>This copy runs on your computer and can’t send email. Your link and code will be in its log.</p>}
+                <button type="submit" className="go" disabled={isBusy}>{logsCodes ? "Get a link" : "Email me a link"}</button>
               </form>
             )}
           </>
