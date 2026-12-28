@@ -74,7 +74,7 @@ main:focus { outline: none; }
  * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
  * Every cut-out has its own shape, so the marker never looks stamped.
  */
-.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; display: flex; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .site-nav::before { position: absolute; inset: 0 0 auto; height: 4.125rem; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
 .site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; }
 .site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
@@ -90,6 +90,14 @@ main:focus { outline: none; }
 .site-nav a:is(:hover, :focus-visible):not([aria-current]), .site-nav .who:is(:hover, :focus-visible):not([aria-current]) { color: var(--on-accent); }
 .site-nav a:is(:hover, :focus-visible):not([aria-current])::after, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::after { background: var(--accent); }
 .site-nav a:is(:hover, :focus-visible):not([aria-current])::before, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::before { background: var(--ink); }
+/* The logo. It's not a word in the menu, so it gets no cut-out. */
+.site-nav > .brand { flex: none; height: 3.75rem; margin-left: 20px; padding: 0 10px 0 0; }
+.site-nav > .brand::before, .site-nav > .brand::after { content: none; }
+.brand svg { width: 160px; overflow: visible; transition: translate var(--snap); }
+@media (hover: hover) { .brand:hover svg { translate: 0 -2px; } }
+.brand .edge { fill: var(--ink); }
+.brand .slab { fill: var(--brand); }
+.brand .letters { fill: var(--color-paper); stroke: var(--ink); stroke-width: 10; stroke-miterlimit: 3; paint-order: stroke; }
 /* The right end: signing in, or a panel about someone's account. */
 .site-nav .mine { position: absolute; top: 0; right: 12px; display: flex; height: 3.75rem; }
 .account { position: absolute; inset: 4.5rem 14px auto auto; width: min(340px, calc(100vw - 28px)); max-height: calc(100dvh - 4.5rem - 14px); margin: 0; padding: 18px 0 10px; border: 4px solid var(--color-paper); background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
@@ -120,7 +128,7 @@ main:focus { outline: none; }
 @media (forced-colors: active) { .accents label { forced-color-adjust: none; } }
 .account strong { display: block; color: var(--color-paper); font: 400 1.75rem/1.15 Anton, Impact, sans-serif; text-transform: uppercase; }
 .site-nav :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
-.site-nav > button, .site-nav dialog:not([open]) { display: none; }
+.site-nav > .open, .site-nav dialog:not([open]) { display: none; }
 
 /* Search sits by the right end, next to whatever is about the person. Safari can miss that .mine arrived when this asks with :has(), so the menu says it. */
 .site-nav > .find { position: absolute; top: 5px; right: 8.75rem; display: flex; gap: 10px; min-height: 38px; padding: 0 16px; background: var(--ink); color: var(--color-paper); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background-color 0.1s; }
@@ -155,22 +163,28 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
 .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::before, .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::after { transform: none; }
 .site-nav dialog a::before { translate: 8px 7px; background: var(--color-paper); }
 .site-nav dialog a:nth-child(even) { margin-left: 7vw; }
-.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
+.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; right: 0; }
 /* A phone on its side */
 @media (max-height: 30rem) and (min-width: 30rem) {
   .site-nav dialog nav { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 6px 4vw; }
   .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
 }
 
-@media (max-width: 62.5rem) {
+@media (max-width: 66.25rem) {
+  .site-nav { --open: 3.75rem; --mine: 5.75rem; }
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
   .site-nav::before { height: 3.5rem; }
   .site-nav > nav { display: none; }
-  .site-nav > button { display: flex; margin-left: -4px; }
+  .site-nav > .brand { height: 3.125rem; margin-left: 14px; }
+  /* On the narrowest phones it gets what the rest leaves. */
+  .brand svg { width: min(131px, 100vw - 222px); }
+  .site-nav :is(.open, .who), .site-nav .mine > a { padding: 0 9px; font-size: 1.3125rem; }
+  .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
   .site-nav .mine { right: 0; height: 3.25rem; }
+  .site-nav:has(> .open) .mine { right: var(--open); }
   .account { top: 3.875rem; }
-  .site-nav > .find { top: 0; right: 8.25rem; min-height: 48px; background: none; color: var(--ink); }
-  .site-nav:not([data-mine]) > .find { right: 4px; }
+  .site-nav > .find { top: 0; right: calc(var(--open) + var(--mine)); min-height: 48px; padding: 0 10px; background: none; color: var(--ink); }
+  .site-nav:not([data-mine]) > .find { right: var(--open); }
   .site-nav > .find:is(:hover, :focus-visible) { color: var(--on-accent); }
 }
 

@@ -10,7 +10,6 @@
 .landing button { cursor: pointer; }
 
 .landing .site-nav nav { display: flex; }
-.landing .site-nav nav > p { display: flex; align-items: center; padding: 0 22px 0 12px; color: var(--ink); }
 
 /* The first screen: the question, covers to pick from, and four spots to fill */
 .hero { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 4.625rem); padding: clamp(4px, 1.4vh, 18px) 0 22px; }
@@ -263,7 +262,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 @media (max-width: 720px) {
   .landing .site-nav nav { height: 3.25rem; padding: 0 4px; }
   .landing .site-nav :is(nav, .mine) > a { padding: 0 9px; }
-  .landing .site-nav nav > p { padding: 0 7px 0 9px; }
+  /* The logo gets what the words leave. */
+  .landing .brand svg { width: min(131px, 100vw - 274px); }
   .landing .site-nav { font-size: 1.1875rem; }
   .hero { min-height: calc(100svh - 3.875rem); padding-bottom: 12px; }
   .pitch { gap: 4px; min-height: 0; padding: 0 14px; }
@@ -338,8 +338,11 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 }
 
 /* Every page after this one has the whole menu. */
-@media (max-width: 410px) { .landing .site-nav a[href="/news"] { display: none; } }
-@media (max-width: 345px) { .landing .site-nav a[href="/discover"] { display: none; } }
+@media (max-width: 475px) { .landing .site-nav a[href="/news"] { display: none; } }
+@media (max-width: 359px) {
+  .landing .site-nav a[href="/discover"] { display: none; }
+  .landing .brand svg { width: 131px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tease .roll { animation: none; }

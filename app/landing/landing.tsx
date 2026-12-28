@@ -7,10 +7,11 @@ import type { Whole } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
 import { nameOf } from "../../lib/shows";
-import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
+import { HAS_ACCOUNTS } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
 import { calm } from "../board/calm";
+import { Brand } from "../brand";
 import { readSaved, save, useSaved } from "../saved";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { cutTo } from "./cut-to";
@@ -119,8 +120,8 @@ export function Landing({ popular, genres, kinds }: Props) {
   return (
     <div className="manga landing">
       <header className="site-nav">
+        <Brand />
         <nav aria-label="Site">
-          <p><span>{SITE_NAME}</span></p>
           <Link href="/discover"><span>Discover</span></Link>
           <Link href="/news"><span>News</span></Link>
           {HAS_ACCOUNTS && <Link href="/village"><span>Village</span></Link>}
