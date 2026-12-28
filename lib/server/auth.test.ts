@@ -12,8 +12,9 @@ vi.mock("./blocked", () => ({ hasBlockedEmail: async (email: string) => blocked.
     blocked.visits.push({ ...visit, email });
     return visit.token ?? visit.seen;
   } }));
-vi.mock("./guard", () => ({ isWithin: async () => true }));
-vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, sendCode: async (to: string, code: string) => {
+const today = vi.hoisted(() => ({ hasRoom: true }));
+vi.mock("./guard", () => ({ isWithin: async () => true, isWithinToday: async () => today.hasRoom }));
+vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, logsCodes: false, sendCode: async (to: string, code: string) => {
   if (to.startsWith("unreachable")) throw new Error("Not a verified address");
   codes.set(to, code);
 } }));
@@ -31,6 +32,19 @@ async function signIn(email: string) {
   const otp = codes.get(email.toLowerCase()) ?? "";
   return (await auth.auth.api.signInEmailOTP({ body: { email, otp } })).user;
 }
+
+it("says no email went out once the day's are used up", async () => {
+  const ask = () => auth.auth.handler(new Request("http://localhost:3000/api/auth/email-otp/send-verification-otp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
+    body: JSON.stringify({ email: "late@example.com", type: "sign-in" }),
+  }));
+  today.hasRoom = false;
+  expect(await (await ask()).json()).toMatchObject({ code: "code_not_sent" });
+  expect(codes.has("late@example.com")).toBe(false);
+  today.hasRoom = true;
+  expect((await ask()).status).toBe(200);
+});
 
 it("treats every email alias as an account of its own", async () => {
   const plain = await signIn("sam@example.com");
