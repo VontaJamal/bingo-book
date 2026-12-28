@@ -15,7 +15,7 @@ import { useFavorite } from "../favorite/use-favorite";
 import { MyMusic } from "../music/my-music";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { NameForm } from "../profile/name-form";
-import { FinishFour, Held, ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { FinishFour, Held, ListedSwitch, PrivateSwitch, Teen } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { FindHere, Finder } from "../search/find-here";
@@ -29,7 +29,7 @@ import { type Connection, Connections } from "./connect";
 const NEXT = 6;
 
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile, four, onPickFour }: { profile: ProfileReply; four: string[]; onPickFour: () => void }) {
+function Sharing({ profile, isTeen, four, onPickFour }: { profile: ProfileReply; isTeen: boolean; four: string[]; onPickFour: () => void }) {
   const [said, setSaid] = useState("");
   const href = profileHref(profile.handle);
   const isWaiting = profile.isListed && four.length < SPOTS;
@@ -40,6 +40,7 @@ function Sharing({ profile, four, onPickFour }: { profile: ProfileReply; four: s
       () => setSaid(`Copy it from here: ${location.origin}${href}`),
     );
 
+  if (isTeen) return <p className="sharing"><Teen /></p>;
   if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
@@ -68,6 +69,8 @@ interface Props {
   suggested: string;
   lately: Lately[];
   villagers: Villagers;
+  /** Too young for the Village and Connect. */
+  isTeen: boolean;
   listed: Show[];
   start: Board;
   ways: Connection[];
@@ -78,7 +81,7 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
 
-function Mine({ profile: savedProfile, suggested, lately, villagers, listed, start, ways, error }: Omit<Props, "copy">) {
+function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const [last, setLast] = useState<Undoable | null>(null);
@@ -101,19 +104,20 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, listed, sta
       <main>
         <header>
           {!profile || isNaming ? (
-            <NameForm autoFocus asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && <p>Use any name you want, even one somebody else has. You also get an ID that’s only yours, to give your friends.</p>}
+            <NameForm autoFocus asksListing={!profile && !isTeen} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
+              {!profile && isTeen && <p>Use any name you want. Nobody else sees it for now.</p>}
+              {!profile && !isTeen && <p>Use any name you want, even one somebody else has. You also get an ID that’s only yours, to give your friends.</p>}
             </NameForm>
           ) : (
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} four={board.four} onPickFour={four.ask} />
+              <Sharing profile={profile} isTeen={isTeen} four={board.four} onPickFour={four.ask} />
             </>
           )}
         </header>
 
-        {(!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
+        {!isTeen && (!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
 
         <section aria-labelledby="favorite">
           <h2 id="favorite">All-time favorite</h2>
