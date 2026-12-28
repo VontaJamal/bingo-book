@@ -68,5 +68,7 @@
 
 /* Being found is a question of its own, the first time someone picks their name. */
 .me .naming fieldset { flex-basis: 100%; margin: 6px 0; }
+.me .naming fieldset p { max-width: 34em; margin: 4px 0 6px; color: #c9c7c0; text-wrap: pretty; }
+.me .sharing .hint { max-width: 44em; margin-top: 6px; color: #c9c7c0; }
 .me .naming fieldset label { display: flex; align-items: center; gap: 14px; width: fit-content; min-height: 48px; cursor: pointer; }
 .me .naming input[type="radio"] { width: 24px; height: 24px; margin: 0; padding: 0; accent-color: #e8160c; }

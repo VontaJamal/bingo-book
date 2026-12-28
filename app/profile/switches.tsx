@@ -33,5 +33,5 @@ export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch lab
 
 /** Someone without a whole Mt. Rushmore isn't in the Village, whatever the switch says. This is what's left to do. */
 export const FinishFour = ({ four, hasShows }: { four: string[]; hasShows: boolean }) => (
-  <>You’ll show up in the Village once your Mt. Rushmore has all four. <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link></>
+  <>People can find you in the Village once you’ve picked your four favorite anime. <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link></>
 );

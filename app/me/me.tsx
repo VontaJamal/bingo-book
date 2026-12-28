@@ -40,9 +40,10 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
       </label>
       {asksListing && (
         <fieldset>
-          <legend>Can people find you in the Village?</legend>
-          <label><input type="radio" name="listed" value="yes" required />Yes, show me there</label>
-          <label><input type="radio" name="listed" value="no" required />No, only people with my ID or link</label>
+          <legend>Want other fans to find you?</legend>
+          <p id="what-village">The Village is a page where people find others who like the same anime. If you join, anyone online can see your name, rankings and watch list. You can leave any time.</p>
+          <label><input type="radio" name="listed" value="yes" required aria-describedby="what-village" />Yes, add me to the Village</label>
+          <label><input type="radio" name="listed" value="no" required />No, only people I give my ID or link to</label>
         </fieldset>
       )}
       <button type="submit">Save</button>
@@ -78,6 +79,7 @@ function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: str
         <PrivateSwitch isPrivate={profile.isPrivate} />
         <span role="status">{said}</span>
       </div>
+      {!profile.isPrivate && !profile.isListed && <p className="hint"><Link href="/village">The Village</Link> is where people find others who like the same anime. Turn it on and anyone can find your profile there.</p>}
     </div>
   );
 }
@@ -115,7 +117,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
         <header>
           {!profile || isNaming ? (
             <NameForm asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && <p>Use any name you want, even one somebody else has. You get an ID that’s only yours, and that’s what you give people to find you. You can make it private, or change whether people find you, at any time.</p>}
+              {!profile && <p>Use any name you want, even one somebody else has. You also get an ID that’s only yours, to give your friends.</p>}
             </NameForm>
           ) : (
             <>
