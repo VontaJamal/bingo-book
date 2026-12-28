@@ -42,7 +42,7 @@ const TO_GO = [
 
 /** What a visitor sees first. They pick and grade right here, and what they did goes with them. */
 export function Landing({ popular, genres, kinds }: Props) {
-  const { isMember } = useAccount();
+  const { isMember, profile } = useAccount();
   const saved = useSaved();
   /** Someone with a list of their own is only looking, so theirs stays as it is. */
   const isVisitor = HAS_ACCOUNTS && !isMember;
@@ -131,7 +131,11 @@ export function Landing({ popular, genres, kinds }: Props) {
       <main>
         <section className="hero" aria-labelledby="pick" ref={hero}>
           <div className="pitch" ref={pitch}>
-            <h1 id="pick" data-full={isFull || undefined}>{isFull ? "That’s your" : "Pick your"} <em>four</em></h1>
+            <h1 id="pick" data-full={isFull || undefined}>
+              {isFull
+                ? <><span className="whose">{profile ? `${profile.name}’s` : "Your"}</span> <span><em>Mt. Rushmore</em> {profile ? "set!" : "is set!"}</span></>
+                : <>Pick your <em>four</em></>}
+            </h1>
             {isFull
               ? (
                 <p>

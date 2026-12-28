@@ -16,6 +16,10 @@
 .hero { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 4.625rem); padding: clamp(4px, 1.4vh, 18px) 0 22px; }
 .pitch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 44px; min-height: clamp(5.5rem, 17vh, 10rem); padding: 0 24px; }
 .pitch h1 { transform: skewX(-9deg); font-size: clamp(4rem, min(9.6vw, 17vh), 9.5rem); line-height: 1.06; white-space: nowrap; }
+/* Two lines, as tall together as the one before them. */
+.pitch h1[data-full] { min-width: 0; font-size: clamp(2rem, min(4.8vw, 8.5vh), 4.75rem); }
+.pitch h1[data-full] > span { display: block; }
+.pitch h1 .whose { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
 .pitch em { position: relative; z-index: 0; display: inline-block; padding: 0 0.16em; font-style: normal; }
 .pitch em::before, .pitch em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: var(--red); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .pitch em::before { background: var(--line); translate: 0.07em 0.07em; }
@@ -264,10 +268,9 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .hero { min-height: calc(100svh - 3.875rem); padding-bottom: 12px; }
   .pitch { gap: 4px; min-height: 0; padding: 0 14px; }
   .pitch h1 { font-size: 14.2vw; }
-  .pitch h1[data-full] { font-size: 12.4vw; }
+  .pitch h1[data-full] { font-size: 7.1vw; }
   .pitch p { min-height: 2.6em; font-size: 1.1875rem; }
-  /* As tall as before the fourth pick, with the smaller heading made up for. */
-  .pitch p:has(.go) { min-height: calc(2.6em + 1.9vw); gap: 0 10px; }
+  .pitch p:has(.go) { gap: 0 10px; }
   .pitch p > :is(.go, .quiet) { padding: 0 11px; font-size: min(1.1875rem, 4.7vw); }
   .pitch p > .quiet { padding: 0; }
   .pitch :is(button.quiet, .who) { display: none; }
