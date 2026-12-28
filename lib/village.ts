@@ -1,7 +1,7 @@
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
 import { fromRow } from "./saved-data";
-import { collect, mainOf, type Show } from "./shows";
+import { collect, favoriteOf, mainOf, type Show } from "./shows";
 
 /** Someone in the Village. */
 export interface Person {
@@ -12,6 +12,8 @@ export interface Person {
     /** The anime its cover opens. For a franchise, its first series. */
     anime: number | null;
   })[];
+  /** Their one favorite, and why, when they picked one. */
+  favorite: { label: string; why: string | null } | null;
   graded: number;
   /** The last show they started, when there is one. */
   watching: string | null;
@@ -53,12 +55,14 @@ export function toCode(typed: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
-/** Mt. Rushmore the way its owner set it up, with franchises under their own name and cover. */
-export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): { four: Person["four"]; graded: number } {
+/** Mt. Rushmore and the favorite the way their owner set them up, with franchises under their own name and cover. */
+export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): Pick<Person, "four" | "favorite" | "graded"> {
   const { board: savedBoard, seen } = fromRow({ ...saved, watch: [] });
   const { shows, board } = collect(listed, start, { board: savedBoard, seen: (seen ?? []) as Anime[] });
   const byName = new Map(shows.map((show) => [show.name, show]));
+  const favorite = favoriteOf(shows, board);
   return {
+    favorite: favorite && { label: favorite.show.label, why: favorite.why },
     four: board.four.flatMap((one) => byName.get(one) ?? []).map((show) => ({ name: show.name, label: show.label, cover: show.cover, isFranchise: show.isFranchise, anime: mainOf(show) })),
     graded: Object.keys(board.grades).length + board.four.length,
   };

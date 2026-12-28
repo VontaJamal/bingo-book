@@ -6,6 +6,7 @@ import type { Board, ShowFacts } from "../../../lib/board";
 import { type About, fetchAbout } from "../../../lib/catalog";
 import type { Show } from "../../../lib/shows";
 import { useAccount } from "../../account";
+import { BestEver, useFavorite } from "../../favorite/use-favorite";
 import { useCollection } from "../../collection";
 import { UndoBar } from "../../undo-bar";
 import { Details } from "../details";
@@ -40,7 +41,8 @@ interface Props {
 export function ShowPage({ slug, show, facts, listed, start }: Props) {
   const collection = useCollection(listed, start);
   const { shows, board, place, stand, hasList } = collection;
-  const { bar, takeOut, takeDown } = useTakeOff(collection);
+  const { bar, say, takeOut, takeDown } = useTakeOff(collection);
+  const pick = useFavorite(collection, say);
   const { synopsis = null, streams } = useAbout(show.id);
   const router = useRouter();
   const { status } = useAccount();
@@ -54,7 +56,8 @@ export function ShowPage({ slug, show, facts, listed, start }: Props) {
   if (!hasList) return <main className="manga" />;
   return (
     <>
-    <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} streams={streams} shows={shows} board={board} from={slug} foot={<RareActions {...grading} onForget={() => takeOut(show)} />}>
+    <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} streams={streams} shows={shows} board={board} from={slug} foot={<><RareActions {...grading} pick={pick} onForget={() => takeOut(show)} />{pick.dialog}</>}>
+      <BestEver show={show} pick={pick} />
       <GradeControl {...grading} />
     </Details>
     <UndoBar {...bar} />

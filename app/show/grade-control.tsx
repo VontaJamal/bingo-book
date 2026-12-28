@@ -5,6 +5,7 @@ import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
+import type { FavoritePick } from "../favorite/use-favorite";
 import { RushmoreDialog } from "../board/rushmore-dialog";
 import { GradeSlider } from "./grade-slider";
 
@@ -101,16 +102,31 @@ function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "bo
 }
 
 /** What hardly ever gets used, as small links at the end of the page. */
-export function RareActions({ show, shows, board, place, onForget }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[] }) {
+export function RareActions({ show, shows, board, place, onForget, pick }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[]; pick: FavoritePick }) {
   const [asking, setAsking] = useState(false);
   const [justUp, setJustUp] = useState(false);
-  if (justUp && board.four.includes(show.name)) {
-    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p></div>;
+  const isUp = board.four.includes(show.name);
+  if (!isUp && !board.grades[show.name]) return null;
+  const favorite = pick.favorite?.show.name === show.name ? (
+    <>
+      <button type="button" className="quiet" onClick={() => pick.ask(show)}>{pick.favorite.why ? "Change why it’s your favorite" : "Say why it’s your favorite"}</button>
+      <button type="button" className="quiet" onClick={pick.remove}>It’s not my all-time favorite</button>
+    </>
+  ) : (
+    <button type="button" className="quiet" onClick={() => pick.ask(show)}>Make it my all-time favorite</button>
+  );
+  if (isUp) {
+    return (
+      <div className="foot">
+        {justUp && <p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p>}
+        {favorite}
+      </div>
+    );
   }
-  if (!board.grades[show.name]) return null;
   return (
     <>
       <div className="foot">
+        {favorite}
         <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
         {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
       </div>

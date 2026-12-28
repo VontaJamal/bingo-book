@@ -24,7 +24,8 @@ interface Row {
   emailVerified: boolean;
   four: unknown;
   whole: unknown;
-  /** Only the shows on Mt. Rushmore. */
+  favorite: unknown;
+  /** Only the shows on Mt. Rushmore and the favorite. */
   seen: unknown;
   graded: number;
   watching: string | null;
@@ -37,8 +38,10 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
     SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
       c.board->'four' AS four,
       c.board->'whole' AS whole,
+      c.board->'favorite' AS favorite,
       (SELECT json_agg(one) FROM json_array_elements(c.seen) one
-        WHERE 'anime-' || (one->>'id') IN (SELECT json_array_elements_text(c.board->'four'))) AS seen,
+        WHERE 'anime-' || (one->>'id') IN (SELECT json_array_elements_text(c.board->'four'))
+          OR 'anime-' || (one->>'id') = c.board->'favorite'->>'name') AS seen,
       (SELECT count(*)::int FROM json_object_keys(c.board->'grades'))
         + coalesce(json_array_length(c.board->'four'), 0) AS graded,
       (SELECT one->>'title' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
@@ -54,8 +57,8 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
       const saved = await db.collection.findUnique({ where: { userId: id }, select: { board: true, seen: true } });
       return [id, { ...about, ...fourOf(SHOWS, START, saved ?? { board: null, seen: [] }) }];
     }
-    const { four } = fourOf([], EMPTY, { board: { four: row.four, whole: row.whole }, seen: row.seen });
-    return [id, { ...about, four, graded: row.graded }];
+    const { four, favorite } = fourOf([], EMPTY, { board: { four: row.four, whole: row.whole, favorite: row.favorite ?? undefined }, seen: row.seen });
+    return [id, { ...about, four, favorite, graded: row.graded }];
   }));
   const byId = new Map(cards);
   return ids.flatMap((id) => byId.get(id) ?? []);

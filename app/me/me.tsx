@@ -9,10 +9,12 @@ import { UP_NEXT } from "../../lib/watching";
 import { changeProfile, useAccount } from "../account";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
-import { Covers, type Lately, News, Rushmore } from "../profile/parts";
+import { useFavorite } from "../favorite/use-favorite";
+import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
+import { type Undoable, UndoBar } from "../undo-bar";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
@@ -95,7 +97,10 @@ interface Props {
 
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export function Me({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Props) {
-  const { shows, board, watchList, watching, wanted } = useCollection(listed, start);
+  const collection = useCollection(listed, start);
+  const { shows, board, watchList, watching, wanted } = collection;
+  const [last, setLast] = useState<Undoable | null>(null);
+  const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   const { status, email, isBehind, profile: profileNow } = useAccount();
   // The page comes with it, so the name is there before the account is.
@@ -120,6 +125,26 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
             </>
           )}
         </header>
+
+        <section aria-labelledby="favorite">
+          <h2 id="favorite">All-time favorite</h2>
+          {favorite ? (
+            <AllTimeFavorite favorite={favorite}>
+              <div className="actions">
+                <button type="button" className="quiet" onClick={() => ask(favorite.show)}>{favorite.why ? "Change why" : "Say why it’s the best"}</button>
+                <button type="button" className="quiet" onClick={() => ask()}>Pick another</button>
+                <button type="button" className="quiet" onClick={remove}>Take it off</button>
+              </div>
+            </AllTimeFavorite>
+          ) : shows.length === 0 ? (
+            <p>The one anime you’d put above every other. <Link href="/discover?mark=seen">Add shows you’ve seen</Link></p>
+          ) : (
+            <>
+              <p>The one anime you’d put above every other. People see it on your profile.</p>
+              <button type="button" className="go pick" onClick={() => ask()}>Pick your favorite</button>
+            </>
+          )}
+        </section>
 
         {watching.length > 0 && (
           <section aria-labelledby="now">
@@ -175,6 +200,8 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
           <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>Sign out</button>
         </footer>
       </main>
+      <UndoBar last={last} onDone={() => setLast(null)} />
+      {dialog}
     </div>
   );
 }

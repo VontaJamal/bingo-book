@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { type Board, type Drop, EMPTY, move, standFor, takeOut, type Whole } from "../lib/board";
+import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, standFor, takeOut, type Whole } from "../lib/board";
 import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
-import { collect, nameOf, type Show } from "../lib/shows";
+import { collect, favoriteOf, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
 import { moveTo, putBack, type Status, statusOf, without } from "../lib/status";
 import { isWatching } from "../lib/watching";
@@ -67,6 +67,13 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     place: (name: string, to: Drop) => save({ board: move(board, name, to) }),
     /** Says whether a show on Mt. Rushmore is there for its whole franchise, or, with null, just for itself. */
     stand: (name: string, as: Whole | null) => save({ board: standFor(board, name, as) }),
+    /** Their all-time favorite, or null. */
+    favorite: favoriteOf(shows, board),
+    /** Picks the all-time favorite, or with null takes it away. What it returns puts back the one before. */
+    setFavorite(favorite: Favorite | null): () => void {
+      save({ board: setFavorite(board, favorite) });
+      return () => save({ board });
+    },
     /** A first grade, or a correction to it, so there's no older grade to go back to. */
     firstGrade(name: string, grade: Grade) {
       const { [name]: _, ...grades } = board.grades;

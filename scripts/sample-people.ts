@@ -15,6 +15,7 @@ const host = URL.canParse(address) ? new URL(address).hostname : "";
 if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) throw new Error("DATABASE_URL isn't a database on this computer");
 
 const PEOPLE = ["Mika", "Theo", "Priya", "Jonas", "Amara", "Kenji", "Lucía", "Sam", "Noor", "Dmitri", "Wren", "Tomás"];
+const REASONS = ["Nothing else has made me cry on a train.", "Every rewatch, I find something new.\nThe ending still isn’t topped."];
 const GRADES = ["S+", "S", "S-", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "D", "F"] as const;
 
 const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Record<string, SavedCategory>;
@@ -59,6 +60,8 @@ if (!process.argv.includes("--remove")) {
       grades: Object.fromEntries(names.slice(4).map((name, n) => [name, GRADES[(name.length + n * 5 + i) % GRADES.length]])),
       was: {},
       whole,
+      // Most of them have a favorite, and half of those say why.
+      ...(i % 4 < 3 && { favorite: { name: names[i % 5], ...(i % 2 === 0 && { why: REASONS[(i / 2) % REASONS.length] }) } }),
     };
     const next = anime.filter((one) => !picks.includes(one)).slice(i * 6, i * 6 + 5);
     const watch = next.map((one, n) => ({ ...one, ...(n > 2 && i % 3 !== 2 && { episode: n + i }) }));

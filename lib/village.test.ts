@@ -12,7 +12,7 @@ it("shows a Mt. Rushmore in its order, with a franchise under its own name", () 
 });
 
 it("shows nothing for someone who hasn't saved anything", () =>
-  expect(fourOf([], EMPTY, { board: { four: null, whole: null }, seen: null })).toEqual({ four: [], graded: 0 }));
+  expect(fourOf([], EMPTY, { board: { four: null, whole: null }, seen: null })).toEqual({ four: [], favorite: null, graded: 0 }));
 
 it("starts the owner from the list", () => {
   const { four, graded } = fourOf(SHOWS, START, { board: null, seen: [] });
@@ -29,4 +29,14 @@ it("knows which anime each cover opens, also for a franchise", () => {
   expect(four.map((one) => one.anime)).toEqual([3, 1]);
   expect(four.map((one) => one.isFranchise)).toEqual([false, true]);
   expect(fourOf(SHOWS, START, { board: null, seen: [] }).four.find(({ name }) => name === "Naruto (franchise)")?.anime).toBe(20);
+});
+
+it("shows the favorite and why, as the franchise it was picked for", () => {
+  const favorite = { name: "anime-1", whole: { label: "The Saga", ids: [1, 2], cover: null }, why: "It has everything." };
+  const of = (board: object) => fourOf([], EMPTY, { board: { four: ["anime-3"], whole: null, ...board }, seen: [anime(1), anime(3)] }).favorite;
+  expect(of({ favorite })).toEqual({ label: "The Saga", why: "It has everything." });
+  expect(of({ favorite: { name: "anime-3" } })).toEqual({ label: "Show 3", why: null });
+  // While it's on Mt. Rushmore, what it stands for there counts.
+  expect(of({ favorite, four: ["anime-1"] })?.label).toBe("Show 1");
+  expect(of({})).toBeNull();
 });

@@ -7,6 +7,7 @@ import type { Undoable } from "../undo-bar";
 export function useTakeOff({ board, place, takeOut, undo }: ReturnType<typeof useCollection>) {
   const [last, setLast] = useState<Undoable | null>(null);
   return {
+    say: setLast,
     bar: { last, onDone: () => setLast(null) },
     takeOut: ({ name, label }: Show) => setLast({ text: `${label} is out of your rankings.`, undo: takeOut(name) }),
     takeDown({ name, label }: Show) {

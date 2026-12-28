@@ -52,6 +52,13 @@ export const hasLarge = (cover: string): boolean => /\/cover\/medium\/[a-z]x\d/.
 /** The catalog keeps the bigger picture at the same address, one folder over. */
 export const toLarge = (cover: string): string => (hasLarge(cover) ? cover.replace("/cover/medium/", "/cover/large/") : cover);
 
+/** Someone's all-time favorite, under the franchise's name and cover when it's for all of it. Null when they haven't picked one. */
+export function favoriteOf(shows: Show[], { favorite, four }: Board): { show: Show; why: string | null } | null {
+  const show = favorite && shows.find(({ name }) => name === favorite.name);
+  if (!show) return null;
+  return { show: four.includes(show.name) ? show : standing(show, favorite.whole), why: favorite.why ?? null };
+}
+
 /** An anime picked from the catalog, as a show for the board. */
 export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   name: nameOf(id),
