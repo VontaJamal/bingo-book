@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Show } from "../../lib/shows";
+import { tabTitle } from "../../lib/site";
 import { GRID } from "../browse/blanks";
 import { LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
@@ -16,7 +17,7 @@ export function Hidden({ listed, start }: { listed: Show[]; start: Board }) {
   const [last, setLast] = useState<Undoable | null>(null);
   const place = usePlace("hidden");
   useEffect(() => {
-    document.title = "Hidden shows";
+    document.title = tabTitle("Hidden shows");
   }, []);
 
   return (

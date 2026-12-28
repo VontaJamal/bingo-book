@@ -1,8 +1,8 @@
-# Bingo Book 📓
+# Kageville
 
 **Rank every anime you've ever watched. No exceptions.**
 
-The Bingo Book is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
+Kageville is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
 
 ## What It Does
 
@@ -106,4 +106,4 @@ To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn
 
 ---
 
-*If you don't know what a Bingo Book is, this ain't for you.*
+*If you don't know what a Kage is, this ain't for you.*
