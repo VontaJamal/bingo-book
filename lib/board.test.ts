@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setFavorite, setMusic, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setAccent, setFavorite, setMusic, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -234,3 +234,19 @@ describe("the music", () => {
 
 it.each([["  One   line ", "One line"], ["a\r\n\n b", "a\nb"], ["a\nb\nc\nd", "a\nb\nc d"], [" \n ", ""], ["x".repeat(300), "x".repeat(200)]])("tidies the reason %j", (typed, why) =>
   expect(toWhy(typed)).toBe(why));
+
+describe("the color", () => {
+  const blue = setAccent(board, "#1f62f0");
+
+  it("stays through every other change", () => {
+    expect(move(blue, "Baki", { grade: "S" }).accent).toBe("#1f62f0");
+    expect(takeOut(blue, "Baki", true).accent).toBe("#1f62f0");
+    expect(restore(board, blue).accent).toBe("#1f62f0");
+    expect(joinList(board, blue).accent).toBe("#1f62f0");
+  });
+
+  it("goes back to the red, and is never anything but a color", () => {
+    expect(setAccent(blue, null)).toEqual(board);
+    expect(restore(board, { ...blue, accent: "red;}" })).not.toHaveProperty("accent");
+  });
+});

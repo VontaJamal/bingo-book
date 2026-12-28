@@ -12,12 +12,15 @@
  * - `data-four`: how many shows are on their Mt. Rushmore.
  * - `data-rows`: how many rows of suggestions Discover starts with, up to 4: useSuggestions decides that.
  * - `data-elsewhere`: Discover is about to show a studio, what they've hidden, or shows to mark as seen.
+ *
+ * It also puts the color they picked on the page: app/accent.tsx keeps its shades ready under "shades".
  */
 export const firstLook = (hasAccounts: boolean): string => `(() => {
   const look = document.documentElement.dataset;
   const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const list = (key) => { const value = read(key); return Array.isArray(value) ? value : []; };
   const note = (key, value) => { if (value) look[key] = value === true ? "" : String(value); };
+  for (const [name, shade] of Object.entries(read("shades") ?? {})) document.documentElement.style.setProperty(name, shade);
   const account = read("account"), board = read("board"), seen = list("seen-anime"), watch = list("watch-list");
   const hasList = ${!hasAccounts} || !!account?.isOwner;
   const started = watch.filter((one) => one?.episode !== undefined).length;

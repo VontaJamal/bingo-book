@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react";
 import { preconnect, preload } from "react-dom";
 import { firstLook } from "../lib/first-look";
 import { HAS_ACCOUNTS, SITE_NAME, tabTitle } from "../lib/site";
+import { AccentLook } from "./accent";
 import { AccountSync } from "./account";
 import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       {/* Browser extensions add attributes here before React starts. This hides that, and only on this tag. */}
       <body className="antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: firstLook(HAS_ACCOUNTS) }} />
+        <AccentLook />
         <AccountSync />
         {children}
         <PageChange />
