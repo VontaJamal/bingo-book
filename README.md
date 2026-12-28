@@ -95,7 +95,7 @@ Without a database, there's no sign-in and everything stays in the browser, star
 2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
 3. Restart `npm run dev`. On `localhost`, email links and codes are printed in the terminal, also with a finished build (`npm run build`, then `npx next start`), so nothing else is needed.
 
-Profiles are for people who are 13 or older. Someone new says which month they were born before the ways to sign in, and the server makes no account without that answer (`lib/age.ts`). It's kept with the account (`born`), and no page or answer from the server has it. Accounts from before it was asked have none. People who already have an account are never kept out by it.
+Profiles are for people who are 13 or older. Someone new says which month they were born before the ways to sign in, and the server makes no account without that answer (`lib/age.ts`). It's kept with the account (`born`), and no page or answer from the server has it. Someone whose account is from before that is asked once, on `/me`. People who already have an account are never kept out by it.
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
