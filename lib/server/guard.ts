@@ -41,6 +41,20 @@ export async function isWithin(key: string, most: number, seconds: number): Prom
   return !!row && row.count <= most;
 }
 
+/**
+ * Counts one for the whole site today, and says whether it's still within `most`. The day ends at midnight UTC, like Resend's.
+ * The row carries that time, so Better Auth doesn't drop it before.
+ */
+export async function isWithinToday(key: string, most: number): Promise<boolean> {
+  const day = 24 * 60 * 60 * 1000;
+  const end = (Math.floor(Date.now() / day) + 1) * day;
+  const [row] = await db.$queryRaw<{ count: number }[]>`
+    INSERT INTO rate_limit (id, key, count, "lastRequest") VALUES (${randomUUID()}, ${`${key}:${end}`}, 1, ${end})
+    ON CONFLICT (key) DO UPDATE SET count = rate_limit.count + 1
+    RETURNING count`;
+  return !!row && row.count <= most;
+}
+
 /** Who to count tries for: the account, or else the computer. Only Cloudflare's own header says for sure which one that is. */
 export const askerOf = (headers: Headers, userId: string | undefined): string =>
   userId ?? createHash("sha256").update((IS_WORKER && headers.get("cf-connecting-ip")) || "here").digest("hex");

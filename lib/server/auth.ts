@@ -5,10 +5,10 @@ import { APIError, createAuthMiddleware, getIP } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
 import { BROWSER_COOKIE, hasBlockedEmail, holdIfFamiliar, isBlocked } from "./blocked";
-import { CODE_MINUTES, hasCodes, sendCode } from "./email";
+import { CODE_MINUTES, hasCodes, logsCodes, sendCode } from "./email";
 import { db } from "./db";
 import { isFrom } from "../mailbox";
-import { isWithin } from "./guard";
+import { isWithin, isWithinToday } from "./guard";
 import { IS_WORKER } from "./worker";
 
 const env = process.env;
@@ -23,6 +23,8 @@ const unsent = new WeakSet<Request>();
 const SEND_CODE = "/email-otp/send-verification-otp";
 const CODES_PER_EMAIL = 5;
 const CODES_PER_COMPUTER = 20;
+/** Resend's free plan sends 100 a day for all of its owner's sites together, so this one leaves room for the others. */
+const CODES_PER_DAY = 40;
 
 /** Apple wants a signed token instead of a fixed secret, and takes one that's up to six months old. */
 async function appleSecret(clientId: string, teamId: string, keyId: string, privateKey: string) {
@@ -150,6 +152,7 @@ export const auth = betterAuth({
         storeOTP: "hashed",
         async sendVerificationOTP({ email, otp }, context) {
           try {
+            if (!logsCodes && !(await isWithinToday("codes", CODES_PER_DAY))) throw new Error("No more emails today");
             await sendCode(email, otp);
           } catch (error) {
             console.error("A code wasn't sent:", error);
