@@ -69,7 +69,12 @@ export function WhereToWatch({ id, streams }: { id: number | null; streams: Stre
               );
             })}
           </dl>
-          <p>Countries from <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>, by way of <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+          <p>Countries from <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>, by way of TMDB.</p>
+          <p className="credit">
+            <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer"><img src="/tmdb.svg" alt="TMDB" width="70" height="30" loading="lazy" /></a>
+            {/* TMDB's terms ask for the logo and these words. */}
+            This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+          </p>
         </div>
       )}
     </>
