@@ -203,16 +203,19 @@ export const startsWith = (title: string, start: string): boolean => {
   return first.length > 0 && first.every((word, i) => all[i] === word);
 };
 
+/** Whether a name is anywhere in a title, as whole words. */
+export const hasWords = (title: string, name: string): boolean => {
+  const all = words(title);
+  const wanted = words(name);
+  return wanted.length > 0 && all.some((_, start) => wanted.every((word, i) => all[start + i] === word));
+};
+
 /**
  * Whether an anime has a show's title in its own: "Super Dragon Ball Heroes" does, for
  * "Dragon Ball". So does "Monster Musume" for "Monster", so this is for suggestions, where
  * missing one is better than suggesting a show they know.
  */
-export function sharesTitle(anime: Anime, show: { label: string }): boolean {
-  const title = words(anime.title);
-  const label = words(show.label);
-  return label.length > 0 && title.some((_, start) => label.every((word, i) => title[start + i] === word));
-}
+export const sharesTitle = (anime: Anime, show: { label: string }): boolean => hasWords(anime.title, show.label);
 
 /**
  * Whether an anime is another season, film or remake of a show. "Fullmetal Alchemist" and
@@ -560,7 +563,12 @@ export interface CatalogFacts extends CatalogEntry {
   relations: { edges: { relationType: string; node: CatalogEntry }[] };
 }
 
-export const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+/** Recaps are linked like this, in both directions. Only the ones that came out as a film count, not the recap episodes. */
+const RECAP = new Set(["SUMMARY", "COMPILATION", "CONTAINS"]);
+export const isRelated = (relationType: string, { format }: { format: string | null }): boolean =>
+  RELATED.has(relationType) || (RECAP.has(relationType) && (format === "TV" || format === "MOVIE"));
+
 const FORMATS: Record<string, string> = {
   TV: "TV series", TV_SHORT: "TV shorts", MOVIE: "Movie", OVA: "OVA", ONA: "Web series", SPECIAL: "Special",
 };
@@ -569,7 +577,7 @@ export const toFormat = (format: string | null) => (format ? (FORMATS[format] ??
 /** The other seasons, films and spin-offs of an anime. */
 export const relationsOf = (media: CatalogFacts): CatalogEntry[] =>
   media.relations.edges
-    .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
+    .filter(({ relationType, node }) => isRelated(relationType, node) && node.type === "ANIME" && toFormat(node.format))
     .map(({ node }) => node);
 
 export const toFacts = (media: CatalogFacts, related = relationsOf(media)): ShowFacts => ({

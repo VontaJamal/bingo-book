@@ -83,6 +83,8 @@ With accounts on, anyone who isn't signed in gets the landing page at `/`, with 
 
 The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once an hour, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down. `lib/news/kind.ts` decides by the headline which stories stay: anything that isn't about something new to watch or read is left out. Announced anime comes from AniList, asked for every 6 hours. Pages about one anime show the stories about it and its franchise, from `/news/latest`. When there are none, there's no news section.
 
+"More of it" at the end of a page has every series and film of the franchise, found by following AniList's links (`lib/franchise.ts`, `app/show/use-more.ts`). Specials and OVAs are only on the pages of what they're linked to.
+
 ### Accounts
 
 Without a database, there's no sign-in and everything stays in the browser, starting from `data/anime_list.json`. To turn accounts on:

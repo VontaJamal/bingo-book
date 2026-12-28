@@ -13,6 +13,7 @@ import type { SeasonedShow } from "../../lib/seasons";
 import type { Way } from "../../lib/way-back";
 import { BackLink, usePageName } from "../way-back";
 import { Seasons } from "./seasons";
+import { useMore } from "./use-more";
 import { WhereToWatch } from "./where-to-watch";
 
 interface Props {
@@ -43,6 +44,8 @@ interface Props {
   isLate?: boolean;
 }
 
+const NONE: ShowFacts["related"] = [];
+
 /** One anime's page, whether it's on the board or not. */
 export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, seasoned, isBusy = false, shows, board, from, back, children, foot, isLate }: Props) {
   usePageName(label);
@@ -60,8 +63,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
   const pages = new Map(shows.filter((show) => show.id !== null && show.href.startsWith("/show/")).map((show) => [show.id, show.href]));
 
   const pageOf = (id: number) => pages.get(id) ?? `/anime?id=${id}${from ? `&from=${encodeURIComponent(from)}` : ""}`;
-  // The seasons have a place of their own, at the top.
-  const others = (facts?.related ?? []).filter((one) => !seasoned?.seasons.some((season) => season.id === one.id));
+  const { place, more, isLooking } = useMore(id, facts?.related ?? NONE, seasoned);
 
   return (
     <>
@@ -102,22 +104,31 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
       <WhoLikes ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
       <LatestNews id={id} label={label} />
 
-      {others.length > 0 && (
-        <section className="related" aria-labelledby="related">
-          <h2 id="related">{isFranchise ? "All of it counts" : "More of it"}</h2>
-          <ul>
-            {others.map(({ id, title, year, format, cover: art }) => (
-              <li key={id}>
-                <Link href={pageOf(id)}>
-                  <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
-                  <span className="name">{title}</span>
-                  <span className="when">{[year, format].filter(Boolean).join(", ")}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div ref={place}>
+        {more.length > 0 && (
+          <section className="related" aria-labelledby="related">
+            <h2 id="related">{isFranchise ? "All of it counts" : "More of it"}</h2>
+            <ul aria-busy={isLooking || undefined}>
+              {/* The rest of the franchise goes between these, so they wait for it instead of moving. */}
+              {isLooking ? more.map(({ id }) => (
+                <li key={`blank ${id}`} aria-hidden="true">
+                  <span className="art"><span className="poster blank" /></span>
+                  <span className="name"><span className="blank line" /></span>
+                  <span className="when"><span className="blank line" /></span>
+                </li>
+              )) : more.map(({ id, title, year, format, cover: art }) => (
+                <li key={id}>
+                  <Link href={pageOf(id)}>
+                    <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
+                    <span className="name">{title}</span>
+                    <span className="when">{[year, format].filter(Boolean).join(", ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
       {foot}
     </main>
     </>
