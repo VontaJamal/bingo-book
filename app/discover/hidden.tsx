@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Show } from "../../lib/shows";
-import { tabTitle } from "../../lib/site";
 import { GRID } from "../browse/blanks";
 import { LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
@@ -10,15 +9,14 @@ import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
 
 /** Everything someone has hidden, to bring back what they changed their mind about. */
 export function Hidden({ listed, start }: { listed: Show[]; start: Board }) {
   const { hidden, setStatus } = useCollection(listed, start);
   const [last, setLast] = useState<Undoable | null>(null);
   const place = usePlace("hidden");
-  useEffect(() => {
-    document.title = tabTitle("Hidden shows");
-  }, []);
+  useTabTitle("Hidden shows");
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">

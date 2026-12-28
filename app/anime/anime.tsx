@@ -1,12 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, type AnimeDetails, whenFree } from "../../lib/catalog";
 import { toAnime } from "../../lib/seasons";
 import { type Show, toLarge } from "../../lib/shows";
-import { tabTitle } from "../../lib/site";
 import { Poster } from "../board/poster";
 import { BestEver, useFavorite } from "../favorite/use-favorite";
 import { useBusy } from "../click-feedback";
@@ -21,6 +20,7 @@ import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
 import { WatchControl } from "../watch/watch-control";
 import { showOf } from "../use-seasons";
+import { useTabTitle } from "../use-tab-title";
 import { BackLink } from "../way-back";
 import { detailsOf, loadDetails, recall } from "./known";
 
@@ -101,9 +101,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     askNews().catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (details) document.title = tabTitle(showOf(details.anime.id)?.name ?? details.anime.title);
-  }, [details]);
+  useTabTitle(details && (showOf(details.anime.id)?.name ?? details.anime.title));
 
   if (!details) {
     return (
