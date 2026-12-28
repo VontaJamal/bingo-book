@@ -11,6 +11,7 @@ import { type AccountCopy, AccountCopyContext } from "../account-copy";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { useFavorite } from "../favorite/use-favorite";
+import { MyMusic } from "../music/my-music";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { NameForm } from "../profile/name-form";
 import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
@@ -132,6 +133,11 @@ function Mine({ profile: savedProfile, suggested, lately, listed, start, ways, e
           {board.four.length === 0 ? <p>Your best four go here.</p> : <Rushmore shows={shows} board={board} />}
           {left > 0 && <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={four.ask} />}
           {!isNew && shows.length > 0 && <Link href="/rankings" className="all">All your rankings</Link>}
+        </section>
+
+        <section aria-labelledby="music">
+          <h2 id="music">Music</h2>
+          <MyMusic collection={collection} say={setLast} />
         </section>
 
         {watching.length > 0 && (

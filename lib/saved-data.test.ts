@@ -169,3 +169,19 @@ describe("the all-time favorite", () => {
     expect(whatChanged(one, withFavorite({ name: "anime-1", why: "Because" }))).toEqual([]);
   });
 });
+
+describe("the music", () => {
+  const withMusic = (music?: unknown) => ({ ...NOTHING, board: { ...board({}), ...(music !== undefined && { music }) } }) as Saved;
+  const one = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT";
+  const other = "https://music.apple.com/us/song/1559523359";
+
+  it("is saved, and refused when a browser sends any other address", () => {
+    expect(toSaved(withMusic(one))).toEqual(withMusic(one));
+    for (const music of ["https://evil.example", `${one}?si=1`, "javascript:alert(1)", null, 1]) expect(toSaved(withMusic(music))).toBeNull();
+  });
+
+  it("follows the device that changed it", () => {
+    expect(merge(withMusic(one), withMusic(one), withMusic(other)).board?.music).toBe(other);
+    expect(merge(withMusic(one), withMusic(), withMusic(one)).board?.music).toBeUndefined();
+  });
+});

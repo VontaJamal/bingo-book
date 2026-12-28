@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setFavorite, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setFavorite, setMusic, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -213,6 +213,23 @@ describe("the all-time favorite", () => {
 
   it("comes along when the owner signs in for the first time", () =>
     expect(joinList(board, picked).favorite).toEqual(favorite));
+});
+
+describe("the music", () => {
+  const music = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT";
+  const playing = setMusic(board, music);
+
+  it("stays through grades, a restore and the owner's first sign-in", () => {
+    expect(move(playing, "Baki", { grade: "S" }).music).toBe(music);
+    expect(takeOut(playing, "Baki", true).music).toBe(music);
+    expect(restore(board, playing).music).toBe(music);
+    expect(joinList(board, playing).music).toBe(music);
+  });
+
+  it("goes away when it's taken off, or isn't music", () => {
+    expect(setMusic(playing, null)).toEqual(board);
+    expect(restore(board, { ...playing, music: "https://evil.example" })).not.toHaveProperty("music");
+  });
 });
 
 it.each([["  One   line ", "One line"], ["a\r\n\n b", "a\nb"], ["a\nb\nc\nd", "a\nb\nc d"], [" \n ", ""], ["x".repeat(300), "x".repeat(200)]])("tidies the reason %j", (typed, why) =>

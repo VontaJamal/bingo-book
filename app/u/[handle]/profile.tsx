@@ -8,6 +8,7 @@ import { COLORS } from "../../../lib/colors";
 import { favoriteOf, type Show } from "../../../lib/shows";
 import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
+import { Player } from "../../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
@@ -40,6 +41,12 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           <h1>{name}</h1>
           {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
         </header>
+
+        {board.music && (
+          <section aria-label="Music">
+            <Player url={board.music} />
+          </section>
+        )}
 
         {favorite && (
           <section aria-labelledby="favorite">
@@ -85,7 +92,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           </section>
         ))}
 
-        {!favorite && rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
+        {!favorite && !board.music && rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
       </main>
     </div>
   );
