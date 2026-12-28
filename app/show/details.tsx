@@ -10,6 +10,8 @@ import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import type { SeasonedShow } from "../../lib/seasons";
+import type { Way } from "../../lib/way-back";
+import { BackLink, usePageName } from "../way-back";
 import { Seasons } from "./seasons";
 import { WhereToWatch } from "./where-to-watch";
 
@@ -32,7 +34,8 @@ interface Props {
   board: Board;
   /** The show this page is about, or the one that led here, so the way back is one click. */
   from?: string | undefined;
-  back?: Pick<Show, "href" | "label"> | undefined;
+  /** Where the way back goes for someone who opened this page directly. */
+  back?: Way | undefined;
   /** What you can do with it, under the title. */
   children: ReactNode;
   foot?: ReactNode;
@@ -42,7 +45,7 @@ interface Props {
 
 /** One anime's page, whether it's on the board or not. */
 export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, seasoned, isBusy = false, shows, board, from, back, children, foot, isLate }: Props) {
-
+  usePageName(label);
   const line = isFranchise
     ? ["Franchise"]
     : [facts?.year, facts?.format, facts?.episodes && facts.episodes > 1 && `${facts.episodes} episodes`].filter(Boolean);
@@ -65,7 +68,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
     <SiteNav />
     <main className="manga show" data-late={isLate || undefined} aria-busy={isBusy || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
-      <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings")}>Back to {back?.label ?? "the rankings"}</Link>
+      <BackLink className="back" otherwise={back ?? { href: ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings", label: "your rankings" }} />
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>

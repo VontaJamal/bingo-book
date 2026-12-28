@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { Board } from "../../lib/board";
@@ -21,6 +20,7 @@ import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
 import { WatchControl } from "../watch/watch-control";
 import { showOf } from "../use-seasons";
+import { BackLink } from "../way-back";
 import { detailsOf, loadDetails, recall } from "./known";
 
 function useDetails(id: number) {
@@ -52,7 +52,7 @@ function useDetails(id: number) {
 /** The pages an anime can be opened from, besides a show's own. */
 const PLACES: Record<string, { href: string; label: string } | undefined> = {
   discover: { href: "/discover", label: "Discover" },
-  watch: { href: "/watch", label: "watch list" },
+  watch: { href: "/watch", label: "your watch list" },
   hidden: { href: HIDDEN.href, label: "hidden shows" },
   village: { href: "/village", label: "the Village" },
 };
@@ -109,7 +109,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       <>
       <SiteNav />
       <main className="manga show" data-late>
-        <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/rankings"}>Back to {back?.label ?? "the rankings"}</Link>
+        <BackLink className="back" otherwise={back ?? { href: "/rankings", label: "your rankings" }} />
         {failed ? (
           <div className="wait" role="status">
             <p>This one didn’t load.</p>
@@ -153,7 +153,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       {show && <BestEver key={`best ${anime.id}`} show={show} pick={pick} />}
       {grading && <GradeControl key={anime.id} {...grading} />}
       {(!grading || hasGrade(anime.id) || collection.episodeOf(anime.id) !== undefined) && (
-        <WatchControl anime={anime} total={season ? season.episodes : facts.episodes} seasoned={seasoned} onSeason={switchTo} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
+        <WatchControl anime={anime} total={season ? season.episodes : facts.episodes} seasoned={seasoned} onSeason={switchTo} lists={collection} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>
     <UndoBar {...bar} />
