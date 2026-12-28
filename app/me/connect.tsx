@@ -29,7 +29,7 @@ export function Connections({ ways, error }: { ways: Connection[]; error: string
   };
 
   return (
-    <section aria-labelledby="ways" className="ways">
+    <section aria-labelledby="ways" className="ways" data-busy={isBusy || undefined}>
       <h2 id="ways">Ways to sign in</h2>
       <ul>
         {PROVIDERS.flatMap(({ way, name, mark }) => {

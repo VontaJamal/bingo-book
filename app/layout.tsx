@@ -1,10 +1,11 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { preconnect, preload } from "react-dom";
 import { firstLook } from "../lib/first-look";
 import { HAS_ACCOUNTS } from "../lib/site";
 import { AccountSync } from "./account";
+import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
 import { PageChange } from "./page-change";
 
@@ -28,6 +29,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AccountSync />
         {children}
         <PageChange />
+        {/* The address is only known in the browser. */}
+        <Suspense><ClickFeedback /></Suspense>
       </body>
     </html>
   );

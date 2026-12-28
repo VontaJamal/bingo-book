@@ -62,7 +62,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
   return (
     <div className="manga">
       <SiteNav />
-      <main className="sign-in">
+      <main className="sign-in" data-busy={isBusy || undefined}>
         <h1>{sentTo ? "Check your email" : "Sign in"}</h1>
         {sentTo ? (
           <form onSubmit={submit(enter)}>

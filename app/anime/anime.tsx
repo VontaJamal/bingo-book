@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { Board } from "../../lib/board";
-import { type Anime, type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
+import { type Anime, type AnimeDetails, whenFree } from "../../lib/catalog";
 import { type Show, toLarge } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { BestEver, useFavorite } from "../favorite/use-favorite";
@@ -18,10 +18,10 @@ import { askNews } from "../news/latest-news";
 import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
 import { WatchControl } from "../watch/watch-control";
-import { recall } from "./known";
+import { detailsOf, loadDetails, recall } from "./known";
 
 function useDetails(id: number) {
-  const [details, setDetails] = useState<AnimeDetails | null>(null);
+  const [details, setDetails] = useState<AnimeDetails | null>(() => detailsOf(id) ?? null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
 
@@ -29,9 +29,10 @@ function useDetails(id: number) {
   useLayoutEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setDetails(null);
+    const known = detailsOf(id) ?? null;
+    setDetails(known);
     setFailed(false);
-    whenFree(() => fetchDetails(id, signal), signal).then(setDetails, () => signal.aborted || setFailed(true));
+    if (!known) whenFree(() => loadDetails(id), signal).then((found) => signal.aborted || setDetails(found), () => signal.aborted || setFailed(true));
     return () => controller.abort();
   }, [id, tries]);
 
@@ -94,7 +95,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <>
       <SiteNav />
-      <main className="manga show" data-late>
+      <main className="manga show" data-late data-busy={!failed || undefined}>
         <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/rankings"}>Back to {back?.label ?? "the rankings"}</Link>
         {failed ? (
           <div className="wait" role="status">

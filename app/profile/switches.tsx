@@ -5,19 +5,21 @@ import { changeProfile } from "../account";
 import type { ProfileRequest } from "../api/profile/types";
 
 function Switch({ label, isOn, toChange }: { label: string; isOn: boolean; toChange: (next: boolean) => ProfileRequest }) {
-  const [isBusy, setIsBusy] = useState(false);
+  /** Where they just put it. It moves right away, and goes back when it didn't save. */
+  const [asked, setAsked] = useState<boolean | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
 
   const change = async (next: boolean) => {
-    setIsBusy(true);
+    setAsked(next);
+    setHasFailed(false);
     setHasFailed(!(await changeProfile(toChange(next))));
-    setIsBusy(false);
+    setAsked(null);
   };
 
   return (
     <>
-      <label className="switch">
-        <input type="checkbox" role="switch" checked={isOn} disabled={isBusy} onChange={(event) => void change(event.target.checked)} />
+      <label className="switch" data-busy={asked !== null || undefined}>
+        <input type="checkbox" role="switch" checked={asked ?? isOn} disabled={asked !== null} onChange={(event) => void change(event.target.checked)} />
         {label}
       </label>
       <span role="status">{hasFailed && "That didn’t save. Try again."}</span>
