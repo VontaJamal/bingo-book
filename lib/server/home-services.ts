@@ -23,10 +23,10 @@ const covered = (kind: Kind) =>
 
 /** The services that have an anime in a country, by its AniList id. Null without a TMDB token, or when nobody knows. */
 export async function homeServicesOf(id: string, country: string): Promise<string[] | null> {
-  const found = Object.hasOwn(ids, id) ? (ids as unknown as Record<string, number | [number, number]>)[id] : undefined;
+  const found = Object.hasOwn(ids, id) ? (ids as unknown as Record<string, number | [number, number?]>)[id] : undefined;
   if (!process.env.TMDB_TOKEN || !found) return null;
-  // Services often have only some seasons, so a season is asked about by itself.
-  const [kind, path] = Array.isArray(found) ? (["tv", `tv/${found[0]}/season/${found[1]}`] as const) : (["movie", `movie/${found}`] as const);
+  // Services often have only some seasons, so a season is asked about by itself. One without a number is the whole series.
+  const [kind, path] = Array.isArray(found) ? (["tv", `tv/${found[0]}${found[1] ? `/season/${found[1]}` : ""}`] as const) : (["movie", `movie/${found}`] as const);
   const [offers, countries] = await Promise.all([ask<Offers>(`${path}/watch/providers`), covered(kind)]);
   return toHomeServices(offers, countries, country);
 }

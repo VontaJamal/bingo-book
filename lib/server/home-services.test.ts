@@ -25,6 +25,11 @@ it("asks about the season, not the whole series", async () => {
   expect(asked()).toEqual(["tv/1429/season/2/watch/providers", "watch/providers/tv"]);
 });
 
+it("asks about the whole series when that's one anime, like One Piece", async () => {
+  await homeServicesOf("21", "JP");
+  expect(asked()[0]).toBe("tv/37854/watch/providers");
+});
+
 it("asks about a film", async () => {
   await homeServicesOf("20954", "JP");
   expect(asked()).toEqual(["movie/378064/watch/providers", "watch/providers/movie"]);
