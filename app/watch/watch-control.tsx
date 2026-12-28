@@ -33,8 +33,8 @@ const canGoBack = () => (window as { navigation?: { canGoBack: boolean } }).navi
 export function WatchControl({ anime, total, seasoned, onSeason, lists, back, isAgain = false, onSeen }: Props) {
   const { statusOf, isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
   const [last, setLast] = useState<Undoable | null>(null);
-  /** Takes back "I'm watching it", until they save or leave. */
-  const [cancel, setCancel] = useState<(() => void) | null>(null);
+  /** Takes back what they chose, from the season they were on, until they save or leave. */
+  const [cancel, setCancel] = useState<{ undo: () => void; season: number } | null>(null);
   /** Every change is kept as it's made. Save says so, and that they're done choosing. */
   const [isSaved, setIsSaved] = useState(true);
   const router = useRouter();
@@ -57,7 +57,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, back, is
   const goOn = (to: Spot | null) => {
     if (!seasoned || !to) return;
     const undo = lists.setSpot(seasoned, to);
-    setCancel(() => cancel ?? (() => { undo(); onSeason?.(anime.id); }));
+    setCancel(cancel ?? { undo, season: anime.id });
     setIsSaved(false);
     if (to.season.id !== anime.id) onSeason?.(to.season.id);
   };
@@ -79,7 +79,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, back, is
         <div className="keep">
           {where}
           {!isWaiting && <button type="button" className="seen" onClick={finish}>I’ve seen it</button>}
-          {!isWaiting && <button type="button" className="seen" onClick={() => { const undo = start(); setCancel(() => undo); setIsSaved(false); setLast(null); }}>I’m watching it</button>}
+          {!isWaiting && <button type="button" className="seen" onClick={() => { setCancel({ undo: start(), season: anime.id }); setIsSaved(false); setLast(null); }}>I’m watching it</button>}
           {elsewhere ? null : isOnWatchList(anime.id) ? (
             <p className="where" role="status">
               On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
@@ -115,7 +115,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, back, is
         <span className="sr-only" role="status">{isSaved && "Saved"}</span>
         {goBack}
         {cancel ? (
-          <button type="button" className="quiet" onClick={() => { cancel(); setCancel(null); }}>Cancel</button>
+          <button type="button" className="quiet" onClick={() => { cancel.undo(); setCancel(null); if (cancel.season !== anime.id) onSeason?.(cancel.season); }}>Cancel</button>
         ) : (
           <div className="more">
             {!isLast && <button type="button" className="quiet" onClick={finish}>I finished it</button>}
