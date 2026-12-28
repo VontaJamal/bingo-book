@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { CATEGORIES, type CategoryId, isHiddenWith } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { tabTitle } from "../../lib/site";
 import { Blanks, GRID } from "../browse/blanks";
 import { LIGHT, Loading } from "../browse/browser";
 import { Categories } from "../browse/categories";
@@ -12,6 +11,7 @@ import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
 import { BackLink } from "../way-back";
 
 /** A genre keeps loading until there are this many, or this many pages. */
@@ -39,9 +39,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
   useEffect(() => {
     if (isFilling && status === "ready") loadMore();
   }, [isFilling, status]);
-  useEffect(() => {
-    document.title = tabTitle(studio);
-  }, [studio]);
+  useTabTitle(studio);
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
