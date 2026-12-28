@@ -30,7 +30,7 @@
 .board .ghost { position: fixed; z-index: 20; top: 0; left: 0; width: 104px; height: 156px; pointer-events: none; box-shadow: 0 0 0 3px var(--line), 0 18px 40px #000; }
 
 /* The four */
-.four { padding: 16px 20px 0; }
+.four { padding: 20px var(--gutter) 0; }
 .four h1 { font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four ol { --slant: 5.5vw; --rule: 5px; display: flex; height: min(72vh, 700px); margin-top: 14px; }
 .four li { position: relative; flex: 1 1 0; margin-left: calc(12px - var(--slant)); transition: flex-grow var(--soft); }
@@ -72,7 +72,7 @@
 .four { position: relative; }
 .four .signed-out { margin-top: 18px; padding: 20px 26px 24px; border: 4px solid var(--line); background: var(--page); }
 .four .signed-out p { margin: 8px 0 16px; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
-.four .signed-out:is([data-in-room], html:not([data-four]) [data-waiting] ~ *) { position: absolute; top: 58px; right: 20px; display: grid; align-content: center; justify-items: start; width: min(460px, 46%); height: 300px; margin: 0; }
+.four .signed-out:is([data-in-room], html:not([data-four]) [data-waiting] ~ *) { position: absolute; top: 62px; right: var(--gutter); display: grid; align-content: center; justify-items: start; width: min(460px, 46%); height: 300px; margin: 0; }
 .dragging .signed-out[data-in-room] { visibility: hidden; }
 .four .signed-out .quiet { margin-left: 22px; }
 html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none; }
@@ -97,16 +97,16 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .four .off { height: 38px; padding: 0 12px; }
   .strips .off { display: none; }
   [data-clearing] .strips .off { display: flex; height: 36px; padding: 0 11px; background: #e8160c; color: #fff; }
-  .rows .clear { display: flex; margin: 0 12px 10px; }
+  .rows .clear { display: flex; margin: 0 var(--gutter) 10px; }
 }
 
 /* The rankings */
 .rows { margin-top: 40px; }
-.row { position: relative; display: grid; grid-template-columns: 11.125rem minmax(0, 1fr); gap: 22px; padding: 0 20px; }
+.row { position: relative; display: grid; grid-template-columns: 11.125rem minmax(0, 1fr); gap: 22px; padding: 0 var(--gutter); }
 .row + .row { margin-top: 34px; }
 /* The grade stays in view while its row scrolls by, and the bar shows how far the row goes. */
 .row::before { position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--c); content: ""; }
-.row > .tag { position: sticky; top: 14px; align-self: start; margin-left: -20px; }
+.row > .tag { position: sticky; top: 14px; align-self: start; margin-left: calc(-1 * var(--gutter)); }
 .row > h2, .row > .tag h2 { --cut: 26px; padding: 10px 26px 12px 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font: 400 5.25rem/1.05 Anton, Impact, sans-serif; white-space: nowrap; }
 .manga .sign { margin-left: 0.03em; font-size: 1.42em; line-height: 0; vertical-align: -0.1em; }
 .row:is(.new, .next) { --c: var(--line); --on: var(--page); }
@@ -121,7 +121,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .scale:has([data-over]) li:not([data-over]) { opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) { .scale { animation: scale-in 0.2s cubic-bezier(0.2, 0.9, 0.2, 1); } }
 @keyframes scale-in { from { translate: -100% 0; } }
-.rows .hint { margin: 0 20px 16px calc(11.125rem + 42px); color: #b3b1aa; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
+.rows .hint { margin: 0 var(--gutter) 16px calc(11.125rem + 22px + var(--gutter)); color: #b3b1aa; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 @media not (hover: hover) { .rows .hint { display: none; } }
 .strips [data-fresh] .art { --edge: #ffe45c; --rule: 6px; }
 .row[data-over] { outline: 4px solid var(--c); outline-offset: 10px; }
@@ -194,7 +194,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 
 @media (max-width: 720px) {
   .manga { --slant: 16px; }
-  .four { padding: 12px 12px 0; }
+  .four { padding-top: 12px; }
   .four ol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 0; height: auto; --slant: 6vw; --rule: 3px; }
   .four li a, .four .art { height: 70vw; }
   .four li:nth-child(odd) { margin-left: 0; }
@@ -214,12 +214,12 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .four ol:is([data-none], html:not([data-four]) [data-waiting]) { height: auto; }
   .four ol:is([data-none], html:not([data-four]) [data-waiting]) .room { grid-column: 1 / -1; padding-left: 20px; }
   html:not([data-member]) .four ol:is([data-none], html:not([data-four]) [data-waiting]) .room { min-height: 338px; padding-bottom: 268px; }
-  .four .signed-out:is([data-in-room], html:not([data-four]) [data-waiting] ~ *) { top: auto; right: 24px; bottom: 12px; left: 24px; width: auto; height: 244px; }
-  .row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 12px; }
+  .four .signed-out:is([data-in-room], html:not([data-four]) [data-waiting] ~ *) { top: auto; right: calc(var(--gutter) + 12px); bottom: 12px; left: calc(var(--gutter) + 12px); width: auto; height: 244px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .row::before { content: none; }
-  .row > .tag { position: static; margin-left: -12px; }
+  .row > .tag { position: static; }
   .row > h2, .row > .tag h2 { width: 128px; padding: 6px 22px 8px 14px; font-size: 3.25rem; }
-  .rows .hint { margin-left: 12px; }
+  .rows .hint { margin-left: var(--gutter); }
   .row:is(.new, .next) > .tag h2 { width: 210px; font-size: 1.375rem; }
   .next .tag + div { margin-top: -20px; }
   .scale { width: 6rem; }

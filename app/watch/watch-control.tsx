@@ -72,14 +72,14 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain 
       <>
         <div className="keep">
           {where}
-          {!isWaiting && <button type="button" className="seen" onClick={finish}>I’ve seen it</button>}
+          {!isWaiting && <button type="button" className="seen lead" onClick={finish}>I’ve seen it</button>}
           {!isWaiting && <button type="button" className="seen" onClick={() => { setCancel({ undo: start(), season: anime.id }); setIsSaved(false); setLast(null); }}>I’m watching it</button>}
           {elsewhere ? null : isOnWatchList(anime.id) ? (
             <p className="where" role="status">
               On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
             </p>
           ) : (
-            <button type="button" className="seen" onClick={() => setWatch(anime, true)}>{isWaiting ? "I’m waiting on it" : "I want to watch it"}</button>
+            <button type="button" className={isWaiting ? "seen lead" : "seen"} onClick={() => setWatch(anime, true)}>{isWaiting ? "I’m waiting on it" : "I want to watch it"}</button>
           )}
           {elsewhere ? null : statusOf(anime.id) === "hidden" ? (
             <p className="where" role="status">

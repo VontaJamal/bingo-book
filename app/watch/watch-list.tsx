@@ -24,7 +24,6 @@ import { useEpisodes } from "./use-episodes";
 const SearchDialog = lazy(async () => ({ default: (await import("../search/search-dialog")).SearchDialog }));
 
 const SMALL = "min-h-11 cursor-pointer text-left text-lg font-semibold underline underline-offset-4";
-const HEADING = "font-poster text-3xl leading-tight uppercase";
 /** Wider covers than on Discover: there are fewer of them, and "Black Clover Season 2" fits on one line. */
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]";
 const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
@@ -63,12 +62,12 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main {...place} className="px-5 pt-5">
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Watch list</h1>
+      <main {...place} className="px-(--gutter) pt-5">
+        <h1 className="page-title">Watch list</h1>
 
         <section aria-labelledby="watching" className="mt-8">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <h2 id="watching" className={HEADING}>Watching</h2>
+            <h2 id="watching" className="heading">Watching</h2>
             <button type="button" className={watching.length === 0 ? DARK : LIGHT} onClick={() => setIsAdding(true)}>Add a show</button>
           </div>
           {!isHere && <div className="if-watching"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
@@ -82,7 +81,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
         </section>
 
         <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
-          <h2 id="wanted" className={HEADING}>{UP_NEXT}</h2>
+          <h2 id="wanted" className="heading">{UP_NEXT}</h2>
           {!isHere && <div className="if-wanted"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {upNext.length === 0 ? (
             <div className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-wanted"}`}>
@@ -112,7 +111,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming" className="mt-12">
-            <h2 id="upcoming" className={HEADING}>Upcoming</h2>
+            <h2 id="upcoming" className="heading">Upcoming</h2>
             <div className={`${GRID} mt-5`}>
               {upcoming.map(({ anime, coming }) => (
                 <FindTile key={anime.id} anime={anime} from="watch" when={sayRelease(coming)}>

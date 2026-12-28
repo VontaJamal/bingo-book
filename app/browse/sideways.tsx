@@ -21,7 +21,7 @@ export function Sideways({ title, className, children, onNearEnd }: Props) {
   return (
     <section className="mt-7" aria-labelledby={id}>
       <div className="flex min-h-[3.75rem] items-end justify-between gap-6 sm:min-h-12">
-        <h2 id={id} className="text-2xl leading-tight font-bold">{title}</h2>
+        <h2 id={id} className="heading">{title}</h2>
         <Arrows row={row} room={room} title={title} />
       </div>
       <div ref={row} className={`sideways ${className}`}>{children}</div>

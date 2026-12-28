@@ -39,7 +39,7 @@ export function NextWatch(props: Props) {
 
 const BlankRow = () => (
   <section aria-hidden="true">
-    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank heading block h-[1lh] w-80 max-w-full" /></span>
     <div className={ROW}><Blanks count={8} /></div>
   </section>
 );
