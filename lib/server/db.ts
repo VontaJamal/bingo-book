@@ -3,7 +3,8 @@ import { PrismaClient } from "../../generated/prisma/client";
 import { IS_WORKER } from "./worker";
 
 // Cloudflare doesn't let one visitor's request use a connection that another one opened.
-const connect = () => new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, maxUses: IS_WORKER ? 1 : undefined }) });
+// Anywhere else one stays open for a minute, because opening one takes longer than asking it something.
+const connect = () => new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, maxUses: IS_WORKER ? 1 : undefined, idleTimeoutMillis: 60_000 }) });
 
 // `next dev` reloads this file on every change, and each copy would open its own connections.
 const kept = globalThis as { db?: ReturnType<typeof connect> };

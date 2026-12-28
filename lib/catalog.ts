@@ -133,8 +133,8 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in:
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
     media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status, status_not_in: $status_not_in) {
-      id format status
-      title { english romaji }
+      id format status synonyms
+      title { english romaji native }
       coverImage { large color }
       startDate { year month day }
       relations { edges { relationType(version: 2) node { type } } }
@@ -164,7 +164,8 @@ interface AniListMedia {
   /** Null for something announced so early that nobody knows if it's a series or a film. */
   format?: string | null;
   status?: string | null;
-  title: { english: string | null; romaji: string | null };
+  title: { english: string | null; romaji: string | null; native?: string | null };
+  synonyms?: string[] | null;
   coverImage: { large: string; color: string | null };
   startDate: { year: number | null; month?: number | null; day?: number | null };
   relations?: { edges: { relationType: string; node: { type: string } }[] };
@@ -202,16 +203,19 @@ export const startsWith = (title: string, start: string): boolean => {
   return first.length > 0 && first.every((word, i) => all[i] === word);
 };
 
+/** Whether a name is anywhere in a title, as whole words. */
+export const hasWords = (title: string, name: string): boolean => {
+  const all = words(title);
+  const wanted = words(name);
+  return wanted.length > 0 && all.some((_, start) => wanted.every((word, i) => all[start + i] === word));
+};
+
 /**
  * Whether an anime has a show's title in its own: "Super Dragon Ball Heroes" does, for
  * "Dragon Ball". So does "Monster Musume" for "Monster", so this is for suggestions, where
  * missing one is better than suggesting a show they know.
  */
-export function sharesTitle(anime: Anime, show: { label: string }): boolean {
-  const title = words(anime.title);
-  const label = words(show.label);
-  return label.length > 0 && title.some((_, start) => label.every((word, i) => title[start + i] === word));
-}
+export const sharesTitle = (anime: Anime, show: { label: string }): boolean => hasWords(anime.title, show.label);
 
 /**
  * Whether an anime is another season, film or remake of a show. "Fullmetal Alchemist" and
@@ -285,6 +289,10 @@ export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
 
 /** The day a show comes out, as a number like 20270403. Without a day or a month it's the last one it could be, because the rest isn't settled. */
 const toStart = ({ year, month, day }: AniListMedia["startDate"]): number => (year ?? 9999) * 10_000 + (month ?? 12) * 100 + (day ?? 31);
+
+const otherNames = new Map<number, string[]>();
+/** What else an anime is called, like its Japanese title, for the ones AniList has said that about. */
+export const namesOf = (id: number): string[] => otherNames.get(id) ?? [];
 
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
@@ -483,6 +491,19 @@ export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promis
   }]));
 }
 
+/** How many titles fit in one question. */
+export const MOST_TITLES = 50;
+
+/** Only what these are called. */
+export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<Map<number, string>> {
+  const { Page } = await ask<{ Page: { media: Pick<AniListMedia, "id" | "title">[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${MOST_TITLES}) { media(id_in: $ids, type: ANIME) { id title { english romaji } } } }`,
+    { ids: ids.slice(0, MOST_TITLES) },
+    signal,
+  );
+  return new Map(Page.media.map((media) => [media.id, toTitle(media)]));
+}
+
 /** These anime, most popular first. */
 export async function fetchByIds(ids: number[]): Promise<Anime[]> {
   const { Page } = await ask<{ Page: { media: AniListMedia[] } }>(QUERY, { page: 1, perPage: PER_PAGE, sort: ["POPULARITY_DESC"], id_in: ids });
@@ -497,6 +518,7 @@ export async function fetchPage(query: Query, page: number, signal?: AbortSignal
     signal,
   );
   const media = Page.media.filter(({ format }) => !format || SHOWN.includes(format));
+  for (const { id, title, synonyms } of media) otherNames.set(id, [title.english, title.romaji, title.native, ...(synonyms ?? [])].filter((name) => !!name) as string[]);
   return { anime: media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
 }
 
@@ -554,7 +576,12 @@ export interface CatalogFacts extends CatalogEntry {
   relations: { edges: { relationType: string; node: CatalogEntry }[] };
 }
 
-export const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+const RELATED = new Set(["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE"]);
+/** Recaps are linked like this, in both directions. Only the ones that came out as a film count, not the recap episodes. */
+const RECAP = new Set(["SUMMARY", "COMPILATION", "CONTAINS"]);
+export const isRelated = (relationType: string, { format }: { format: string | null }): boolean =>
+  RELATED.has(relationType) || (RECAP.has(relationType) && (format === "TV" || format === "MOVIE"));
+
 const FORMATS: Record<string, string> = {
   TV: "TV series", TV_SHORT: "TV shorts", MOVIE: "Movie", OVA: "OVA", ONA: "Web series", SPECIAL: "Special",
 };
@@ -563,7 +590,7 @@ export const toFormat = (format: string | null) => (format ? (FORMATS[format] ??
 /** The other seasons, films and spin-offs of an anime. */
 export const relationsOf = (media: CatalogFacts): CatalogEntry[] =>
   media.relations.edges
-    .filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "ANIME" && toFormat(node.format))
+    .filter(({ relationType, node }) => isRelated(relationType, node) && node.type === "ANIME" && toFormat(node.format))
     .map(({ node }) => node);
 
 export const toFacts = (media: CatalogFacts, related = relationsOf(media)): ShowFacts => ({

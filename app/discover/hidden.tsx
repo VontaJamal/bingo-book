@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { GRID } from "../browse/blanks";
@@ -9,22 +9,21 @@ import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
 
 /** Everything someone has hidden, to bring back what they changed their mind about. */
 export function Hidden({ listed, start }: { listed: Show[]; start: Board }) {
   const { hidden, setStatus } = useCollection(listed, start);
   const [last, setLast] = useState<Undoable | null>(null);
   const place = usePlace("hidden");
-  useEffect(() => {
-    document.title = "Hidden shows";
-  }, []);
+  useTabTitle("Hidden shows");
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
+      <main className="px-(--gutter) pt-5" {...place}>
         <Link href="/discover" transitionTypes={["back"]} className={`${LIGHT} mb-5 inline-flex items-center`}>Back to Discover</Link>
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Hidden shows</h1>
+        <h1 className="page-title">Hidden shows</h1>
         <p className="mt-5 text-xl font-semibold">
           {hidden.length === 0 ? "Nothing is hidden. To hide a show, tap + on its cover, then Hide." : "These and their other seasons aren’t suggested to you. Only you can see this list."}
         </p>

@@ -9,6 +9,11 @@ import { LatestNews } from "../news/latest-news";
 import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
+import type { SeasonedShow } from "../../lib/seasons";
+import type { Way } from "../../lib/way-back";
+import { BackLink, usePageName } from "../way-back";
+import { Seasons } from "./seasons";
+import { useMore } from "./use-more";
 import { WhereToWatch } from "./where-to-watch";
 
 interface Props {
@@ -22,11 +27,16 @@ interface Props {
   streams: Stream[] | null | undefined;
   note?: string | null;
   isFranchise?: boolean;
+  /** The show it's a season of. */
+  seasoned?: SeasonedShow | undefined;
+  /** Another season was picked and is on its way. */
+  isBusy?: boolean;
   shows: Show[];
   board: Board;
   /** The show this page is about, or the one that led here, so the way back is one click. */
   from?: string | undefined;
-  back?: Pick<Show, "href" | "label"> | undefined;
+  /** Where the way back goes for someone who opened this page directly. */
+  back?: Way | undefined;
   /** What you can do with it, under the title. */
   children: ReactNode;
   foot?: ReactNode;
@@ -34,9 +44,11 @@ interface Props {
   isLate?: boolean;
 }
 
-/** One anime's page, whether it's on the board or not. */
-export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
+const NONE: ShowFacts["related"] = [];
 
+/** One anime's page, whether it's on the board or not. */
+export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, seasoned, isBusy = false, shows, board, from, back, children, foot, isLate }: Props) {
+  usePageName(label);
   const line = isFranchise
     ? ["Franchise"]
     : [facts?.year, facts?.format, facts?.episodes && facts.episodes > 1 && `${facts.episodes} episodes`].filter(Boolean);
@@ -50,17 +62,23 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
   // A franchise's cover belongs to one of its films, which has a page of its own.
   const pages = new Map(shows.filter((show) => show.id !== null && show.href.startsWith("/show/")).map((show) => [show.id, show.href]));
 
+  const pageOf = (id: number) => pages.get(id) ?? `/anime?id=${id}${from ? `&from=${encodeURIComponent(from)}` : ""}`;
+  const { place, more, isLooking } = useMore(id, facts?.related ?? NONE, seasoned);
+
   return (
     <>
     <SiteNav />
-    <main className="manga show" data-late={isLate || undefined}>
+    <main className="manga show" data-late={isLate || undefined} aria-busy={isBusy || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
-      <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings")}>Back to {back?.label ?? "the rankings"}</Link>
+      <BackLink className="back" otherwise={back ?? { href: ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings", label: "your rankings" }} />
 
       <header>
         <div className="cover art"><Poster show={{ label, cover }} big /></div>
         <div className="words">
           <h1 data-long={label.length > 26 || undefined}>{label}</h1>
+          {seasoned && id !== null && <Seasons show={seasoned} id={id} hrefOf={pageOf} />}
+          {/* Its line is there for every season when one of them has a name, so nothing moves on the way from one to the next. */}
+          {seasoned?.seasons.some(({ subtitle }) => subtitle) && <p className="subtitle">{seasoned.seasons.find((season) => season.id === id)?.subtitle}</p>}
           {line.length > 0 && <p className="facts">{line.join("  ·  ")}</p>}
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
           {facts?.studio && (
@@ -71,7 +89,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
               )}
             </p>
           )}
-          <WhereToWatch streams={streams} />
+          <WhereToWatch id={id} streams={streams} />
           {children}
         </div>
       </header>
@@ -86,22 +104,31 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
       <WhoLikes ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
       <LatestNews id={id} label={label} />
 
-      {facts && facts.related.length > 0 && (
-        <section className="related" aria-labelledby="related">
-          <h2 id="related">{isFranchise ? "All of it counts" : "More of it"}</h2>
-          <ul>
-            {facts.related.map(({ id, title, year, format, cover: art }) => (
-              <li key={id}>
-                <Link href={pages.get(id) ?? `/anime?id=${id}${from ? `&from=${from}` : ""}`}>
-                  <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
-                  <span className="name">{title}</span>
-                  <span className="when">{[year, format].filter(Boolean).join(", ")}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div ref={place}>
+        {more.length > 0 && (
+          <section className="related" aria-labelledby="related">
+            <h2 id="related">{isFranchise ? "All of it counts" : "More of it"}</h2>
+            <ul aria-busy={isLooking || undefined}>
+              {/* The rest of the franchise goes between these, so they wait for it instead of moving. */}
+              {isLooking ? more.map(({ id }) => (
+                <li key={`blank ${id}`} aria-hidden="true">
+                  <span className="art"><span className="poster blank" /></span>
+                  <span className="name"><span className="blank line" /></span>
+                  <span className="when"><span className="blank line" /></span>
+                </li>
+              )) : more.map(({ id, title, year, format, cover: art }) => (
+                <li key={id}>
+                  <Link href={pageOf(id)}>
+                    <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
+                    <span className="name">{title}</span>
+                    <span className="when">{[year, format].filter(Boolean).join(", ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
       {foot}
     </main>
     </>

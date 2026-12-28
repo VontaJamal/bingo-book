@@ -1,8 +1,10 @@
 import { animate, spring, stagger } from "animejs";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
-import { exactFirst } from "../../lib/search";
 import { calm } from "../board/calm";
+import { findByName, useSavedShows } from "../search/saved-shows";
+import { oneEach } from "../../lib/seasons";
+import { showOf } from "../use-seasons";
 import { SiteNav } from "../site-nav";
 import { Blanks, GRID } from "./blanks";
 import { Categories, LIGHT, type Tab } from "./categories";
@@ -64,6 +66,7 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
   const [typed, setTyped] = useState(before?.typed ?? "");
   const search = useDebounced(typed.trim(), 350);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { search } : { category });
+  useSavedShows(search !== "");
   const place = usePlace(title);
   const grid = useRef<HTMLDivElement>(null);
   /** The tiles that have been on screen. Null until the first time there are any to look at. */
@@ -83,14 +86,14 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
     }
   }, [anime]);
 
-  const showing = search ? exactFirst(anime, search, (one) => one.title) : anime.filter((one) => !isLeftOut(one, category));
+  const showing = search ? findByName(search, anime) : oneEach(anime.filter((one) => !isLeftOut(one, category)), showOf, "earliest");
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
+      <main className="px-(--gutter) pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
+          <h1 className="page-title flex-[1_1_300px]">{title}</h1>
           <PageSearch value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
 
@@ -102,12 +105,12 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
         {search && alsoFound?.(search)}
         <div ref={grid} className={`${GRID} mt-4`}>
           {showing.map(tile)}
-          {status === "loading" && anime.length === 0 && <Blanks />}
+          {status === "loading" && anime.length === 0 && showing.length === 0 && <Blanks />}
         </div>
 
         <div aria-live="polite" className="mt-6 text-xl font-bold">
           {status === "loading" && <Loading />}
-          {status === "ready" && anime.length === 0 && <p>Nothing by that name. Try the Japanese or English title.</p>}
+          {status === "ready" && showing.length === 0 && (search || anime.length === 0) && <p>Nothing yet. Try the whole name, in Japanese or English.</p>}
           {status === "ready" && anime.length > 0 && showing.length === 0 && !search && <p>You’ve got everything here already. Try another category.</p>}
           {status === "error" && <p>The shows didn’t load. Check your connection.</p>}
         </div>

@@ -12,7 +12,9 @@ import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
 import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
+import { isSameShow } from "../use-seasons";
 import { UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
 import { because } from "./because";
 import { ComingSoon } from "./coming-soon";
 import { Hidden } from "./hidden";
@@ -42,17 +44,17 @@ export function Discover(props: Props) {
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
-const ROW = "suggested -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:auto-cols-[200px]";
+const ROW = "suggested -mx-(--gutter) mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-2 pb-3 sm:auto-cols-[200px]";
 
 const ALL = [...NEW_CATEGORIES, ...CATEGORIES];
 /** These aren't about what a show is, so what's coming isn't split up by them. */
 const NOT_A_KIND: readonly CategoryId[] = ["airing", "popular", "classics"];
-const HEADING = "mt-7 text-2xl leading-tight font-bold";
+const HEADING = "heading mt-7";
 
 /** A place for a row of suggestions. */
 const BlankRow = () => (
   <section className="mt-7" aria-hidden="true">
-    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank heading block h-[1lh] w-80 max-w-full" /></span>
     <div className={ROW}><Blanks count={16} /></div>
   </section>
 );
@@ -60,19 +62,23 @@ const BlankRow = () => (
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 export function Find({ listed, start, startsMarking = false, isBlank = false }: FindProps) {
   const collection = useCollection(listed, start);
-  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden } = collection;
+  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden, watching } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
   const [isMarking, setIsMarking] = useState(startsMarking);
+  // A studio and the hidden shows are at this address too, so coming from there has to change it back.
+  useTabTitle(isBlank ? null : "Discover");
 
   // One that was hidden just now stays in its place, and so do its other seasons.
   const hiddenBefore = hidden.filter(({ id }) => !changed.has(id));
+  /** They're watching another season of it, and its page has them all. */
+  const isOnAnother = (anime: Anime) => !statusOf(anime.id) && watching.some(({ id }) => id !== anime.id && isSameShow(id, anime.id));
   /** One they don't need to see here: they have it, or they never want to. */
-  const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)));
+  const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)) || isOnAnother(anime));
   const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   // A new season of something they know is news. An old one isn't.
   const isLeftOut = (anime: Anime, category: CategoryId) =>
-    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show)));
+    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show) || (show.id !== null && isSameShow(show.id, anime.id))));
 
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };

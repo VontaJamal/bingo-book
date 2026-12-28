@@ -1,8 +1,8 @@
-# Bingo Book 📓
+# Kageville
 
 **Rank every anime you've ever watched. No exceptions.**
 
-The Bingo Book is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
+Kageville is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
 
 ## What It Does
 
@@ -57,26 +57,35 @@ The pages:
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/discover?show=hidden`: the shows you've hidden, to bring them back. A hidden show and its other seasons are never suggested, but a search still finds them.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
-- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page.
+- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page. A show is there once, at the season you're on.
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, who else is into it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
-- `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID of 9 numbers to give out, and it opens this too. Anyone can open it, unless they've made it private.
+  The profile has one all-time favorite on top, separate from Mt. Rushmore. It's any anime, or its whole franchise, with an optional line or a few on why. It's picked from a search on that page, like Mt. Rushmore and the watch list there, or at the bottom of a show's own page, and kept inside the board, so it needs no table of its own (`Favorite` in `lib/board.ts`).
+  Under Mt. Rushmore, they can paste a link to a song, album or playlist from a music service: Spotify, Apple Music, YouTube, YouTube Music, SoundCloud, Amazon Music, TIDAL, Deezer, Audiomack, Mixcloud or Bandcamp. It's at the top of the profile other people see, in the service's own player, and starts when someone presses play. Someone who isn't signed in to that service there may only hear a short preview. Pandora, Qobuz and Amazon lists people made themselves have no player for other sites, so those are a link. `lib/music.ts` decides which links count, and only the tidied address is kept, inside the board too. The server looks up short links from phones, and what Bandcamp's player needs (`lib/server/music.ts`).
+  In the menu's account box, on every page, they can pick the color of the site's highlights, or any color of their own. They see it everywhere, also on other people's pages, and nobody else does. The logo and the landing page stay Kageville's red, and the grades keep their own colors. `lib/accent.ts` keeps the words on it readable. It's kept inside the board, and its shades in the browser, so a page has them before it's drawn.
+- `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID like K7M2Q to give out, and it opens this too. Anyone can open it, unless they've made it private.
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
-- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. A show's seasons share the page, with a tab for each, and an episode past the last one goes on in the next season: 26 of Kuroko's Basketball is season 2, episode 1. The latest news about it is here too.
 
 `/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
 
+Next to those links, the page says whether they work in the visitor's country, and a button lists the others. That comes from [JustWatch](https://www.justwatch.com) through [TMDB](https://developer.themoviedb.org/reference/tv-season-watch-providers), and needs a free token in `TMDB_TOKEN`. Without it, or when TMDB doesn't know a show, the page says nothing about countries. TMDB is free for sites that don't make money. A site that does needs a license from them. Both have to be named wherever the countries are shown.
+
+`data/tmdb-ids.json` says which film or season each anime is at TMDB. `npm run tmdb-ids` refreshes it. It's made from [Fribb/anime-lists](https://github.com/Fribb/anime-lists), and it's available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), like the list it comes from.
+
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. `npm run seasons` saves which anime are seasons of the same show, going by the list from `npm run tmdb-ids`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
 
 ### The landing page
 
-With accounts on, anyone who isn't signed in gets the landing page at `/`, with whatever they've picked so far, and their rankings at `/rankings`. For people who are signed in, `/` is their rankings. The landing page is always at `/welcome` too. The katana on it is modeled and rendered by `art/katana.py`, which has the steps to render it again.
+With accounts on, anyone who isn't signed in gets the landing page at `/`, with whatever they've picked so far, and their rankings at `/rankings`. For people who are signed in, `/` is their rankings. The landing page is always at `/welcome` too.
 
 ### News
 
 The news comes from the RSS feeds listed in `lib/news/sources.ts`. To add or drop a site, change that list and restart. The server reads each feed at most once an hour, keeps only plain text, `https` links to that site and pictures from the folders in the list, and shows what it had before when a site is down. `lib/news/kind.ts` decides by the headline which stories stay: anything that isn't about something new to watch or read is left out. Announced anime comes from AniList, asked for every 6 hours. Pages about one anime show the stories about it and its franchise, from `/news/latest`. When there are none, there's no news section.
+
+"More of it" at the end of a page has every series and film of the franchise, found by following AniList's links (`lib/franchise.ts`, `app/show/use-more.ts`). Specials and OVAs are only on the pages of what they're linked to.
 
 ### Accounts
 
@@ -84,7 +93,7 @@ Without a database, there's no sign-in and everything stays in the browser, star
 
 1. Copy `.env.example` to `.env.local` and fill in the first three lines. Never commit `.env.local`.
 2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
-3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
+3. Restart `npm run dev`. On `localhost`, email links and codes are printed in the terminal, also with a finished build (`npm run build`, then `npx next start`), so nothing else is needed.
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
@@ -98,4 +107,4 @@ To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn
 
 ---
 
-*If you don't know what a Bingo Book is, this ain't for you.*
+*If you don't know what a Kage is, this ain't for you.*

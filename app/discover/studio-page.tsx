@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { CATEGORIES, type CategoryId, isHiddenWith } from "../../lib/catalog";
@@ -12,6 +11,8 @@ import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
+import { BackLink } from "../way-back";
 
 /** A genre keeps loading until there are this many, or this many pages. */
 const ENOUGH = 16;
@@ -38,17 +39,15 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
   useEffect(() => {
     if (isFilling && status === "ready") loadMore();
   }, [isFilling, status]);
-  useEffect(() => {
-    document.title = studio;
-  }, [studio]);
+  useTabTitle(studio);
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
-        <Link href="/discover" transitionTypes={["back"]} className={`${LIGHT} mb-5 inline-flex items-center`}>Back to Discover</Link>
+      <main className="px-(--gutter) pt-5" {...place}>
+        <BackLink className={`${LIGHT} mb-5 inline-flex items-center`} otherwise={{ href: "/discover", label: "Discover" }} />
         <p className="text-xl font-semibold text-paper/75">Animation studio</p>
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">{studio}</h1>
+        <h1 className="page-title">{studio}</h1>
 
         <Categories categories={GENRES} open={genre ?? "all"} onOpen={(tab) => setGenre(tab === "all" ? null : tab)} />
 

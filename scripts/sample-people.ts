@@ -1,7 +1,7 @@
 /**
  * Puts made-up people in the database, to look at the Village before real ones sign up:
  * `npm run people:sample`, and `npm run people:sample -- --remove` to take them out again.
- * Every name starts with "Sample", and their IDs are 100 000 001 and up. It only works on a database on this computer, so they can't end up online.
+ * Every name starts with "Sample", and their IDs go from SM2PB to SM2PQ. It only works on a database on this computer, so they can't end up online.
  */
 import { existsSync, readFileSync } from "node:fs";
 import pg from "pg";
@@ -15,6 +15,7 @@ const host = URL.canParse(address) ? new URL(address).hostname : "";
 if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) throw new Error("DATABASE_URL isn't a database on this computer");
 
 const PEOPLE = ["Mika", "Theo", "Priya", "Jonas", "Amara", "Kenji", "Lucía", "Sam", "Noor", "Dmitri", "Wren", "Tomás"];
+const REASONS = ["Nothing else has made me cry on a train.", "Every rewatch, I find something new.\nThe ending still isn’t topped."];
 const GRADES = ["S+", "S", "S-", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "D", "F"] as const;
 
 const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Record<string, SavedCategory>;
@@ -59,13 +60,15 @@ if (!process.argv.includes("--remove")) {
       grades: Object.fromEntries(names.slice(4).map((name, n) => [name, GRADES[(name.length + n * 5 + i) % GRADES.length]])),
       was: {},
       whole,
+      // Most of them have a favorite, and half of those say why.
+      ...(i % 4 < 3 && { favorite: { name: names[i % 5], ...(i % 2 === 0 && { why: REASONS[(i / 2) % REASONS.length] }) } }),
     };
     const next = anime.filter((one) => !picks.includes(one)).slice(i * 6, i * 6 + 5);
     const watch = next.map((one, n) => ({ ...one, ...(n > 2 && i % 3 !== 2 && { episode: n + i }) }));
     const changed = new Date(Date.now() - i * 7 * 3_600_000);
     await client.query(
       `INSERT INTO "user" (id, name, email, "emailVerified", handle, code, "isListed", "updatedAt") VALUES ($1, $2, $3, false, $4, $5, true, $6)`,
-      [id, `Sample ${first}`, `${id}@example.invalid`, id, `${100_000_001 + i}`, changed],
+      [id, `Sample ${first}`, `${id}@example.invalid`, id, `SM2P${"BCDFGHJKMNPQ"[i]}`, changed],
     );
     await client.query(
       `INSERT INTO collection ("userId", board, seen, watch, "updatedAt") VALUES ($1, $2, $3, $4, $5)`,

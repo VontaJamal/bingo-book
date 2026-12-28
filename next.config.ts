@@ -1,16 +1,23 @@
 import type { NextConfig } from "next";
+import { PLAYERS } from "./lib/music";
 import { SOURCES } from "./lib/news/sources";
 
 const isLive = process.env.NODE_ENV === "production";
 
-/** What pages may load. A new place for pictures, fonts or data has to be added here. */
+const ADDRESS = "https://kageville.com";
+/** These lead to the address above. It has to work before a version with this goes up. */
+const OTHER_HOSTS = ["www.kageville.com", "anime.nyxline.app"];
+
+/** What pages may load. A new place for pictures, fonts, players or data has to be added here. */
 const POLICY = [
   "default-src 'self'",
   // Next.js puts its own scripts inside the page, and reloads changes with eval while developing.
-  `script-src 'self' 'unsafe-inline'${isLive ? "" : " 'unsafe-eval'"}`,
+  // The other place has Cloudflare's visitor counter, which it adds to the live site's pages. That reports back to the site itself.
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isLive ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://*.anilist.co",
   `connect-src 'self' https://graphql.anilist.co https://api.tenrai.org${isLive ? "" : " ws:"}`,
+  `frame-src ${PLAYERS.join(" ")}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
@@ -45,6 +52,9 @@ const config: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   headers: async () => [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }],
+  redirects: async () =>
+    // Temporary ones, because browsers keep a permanent one even after it's taken out here.
+    OTHER_HOSTS.map((host) => ({ source: "/:path*", has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }], destination: `${ADDRESS}/:path*`, permanent: false })),
   // Both versions of the main page are ready-made, so nothing has to be put together for each visit. The cookie only
   // picks which one comes first. It doesn't prove who anyone is.
   rewrites: async () => ({

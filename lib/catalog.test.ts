@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addPage, type Anime, CatalogBusyError, fetchAbout, fetchBlurbs, fetchDetails, fetchPage, fetchRecommendations, isPartOf, kindsOf, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree, fetchComing, fetchFavoriteStudios, isHiddenWith, NOT } from "./catalog";
+import { addPage, type Anime, CatalogBusyError, fetchAbout, fetchBlurbs, fetchComing, fetchDetails, fetchFavoriteStudios, fetchPage, fetchRecommendations, isHiddenWith, isPartOf, kindsOf, NOT, sharesTitle, isLaterSeason, shorten, toPlainText, toVariables, whenFree } from "./catalog";
 
 const media = (id: number, english: string | null, romaji = "Romaji") => ({
   id,

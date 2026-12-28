@@ -16,6 +16,8 @@
     "catalog": "node --experimental-strip-types scripts/save-catalog.ts",
     "studios": "node --experimental-strip-types scripts/save-studios.ts",
     "shows": "node --experimental-strip-types scripts/save-shows.ts",
+    "tmdb-ids": "node --experimental-strip-types scripts/save-tmdb-ids.ts",
+    "seasons": "node --experimental-strip-types scripts/save-seasons.ts",
     "people:sample": "node --experimental-strip-types scripts/sample-people.ts",
     "db:migrate": "prisma migrate deploy"
   },

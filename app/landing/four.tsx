@@ -1,12 +1,12 @@
-import { createTimeline } from "animejs";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { Whole } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
-import { toShow } from "../../lib/shows";
+import { nameOf, standing, toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { RushmoreDialog } from "../board/rushmore-dialog";
 import { Cross } from "./cross";
 import { flyFrom } from "./fly";
-import { clearSword, drawSword, FIRST, HEIGHT, LAST, loadSword, WIDTH } from "./sword";
 import { Tray } from "./tray";
 
 const SPOTS = [0, 1, 2, 3];
@@ -15,19 +15,21 @@ const ROLL = 4;
 
 interface Props {
   popular: Anime[];
+  /** What they may want to pick, before the popular ones. */
+  first: Anime[];
   four: (Anime | null)[];
-  onPick: (anime: Anime) => void;
+  whole: Record<string, Whole>;
+  /** `as` is null when it's just this anime. */
+  onPick: (anime: Anime, as: Whole | null) => void;
   onDrop: (spot: number) => void;
 }
 
-/** A row of covers, and four spots under it. Tapping a cover drops it into the next spot. */
-export function PickFour({ popular, four, onPick, onDrop }: Props) {
+/** A row of covers, and four spots under it. Tapping a cover asks if they mean its franchise, when it has one, and drops it into the next spot. */
+export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props) {
   const frames = useRef<HTMLOListElement>(null);
-  const sword = useRef<HTMLCanvasElement>(null);
   /** Where the last cover was tapped, so that it can fly from there. */
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
-  /** Four that were already here when the page opened don't get the sword. */
-  const hasJustPicked = useRef(false);
+  const [asking, setAsking] = useState<{ anime: Anime; tile: Element } | null>(null);
   const picked = four.flatMap((anime) => anime ?? []);
   const isFull = picked.length === 4;
   const next = four.indexOf(null);
@@ -40,46 +42,27 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
     if (spot && !calm()) flyFrom(spot, flight.box);
   }, [four]);
 
-  useEffect(() => { if (hasStarted && !calm()) loadSword(); }, [hasStarted]);
-
-  // The fourth one gets the sword: it crosses the frames, and they jump.
-  useEffect(() => {
-    const canvas = sword.current;
-    if (!isFull || !hasJustPicked.current || !canvas || calm()) return;
-    const at = { frame: FIRST };
-    const jump = (offset: number) => ({ y: [0, offset, 0], duration: 420, ease: "outQuad" });
-    const [odd, even] = [0, 1].map((side) => [...(frames.current?.querySelectorAll("li > button") ?? [])].filter((_, i) => i % 2 === side));
-    const strike = createTimeline({ delay: 420, onComplete: () => clearSword(canvas) })
-      .add(at, { frame: LAST, duration: 420, ease: "outQuad", onUpdate: () => drawSword(canvas, at.frame) }, 0)
-      .add(canvas, { x: ["-16%", "0%"], y: ["10%", "0%"], opacity: [0, 1], duration: 300, ease: "outExpo" }, 0)
-      .add(canvas, { x: "95%", y: "-42%", duration: 280, ease: "inQuad" }, 520)
-      .add(odd ?? [], jump(-14), 660)
-      .add(even ?? [], jump(14), 660);
-    return () => {
-      strike.revert();
-      clearSword(canvas);
-    };
-  }, [isFull]);
-
-  const pick = (anime: Anime, tile: Element) => {
-    hasJustPicked.current = true;
+  const showOf = (anime: Anime) => standing(toShow(anime), whole[nameOf(anime.id)]);
+  const pick = ({ anime, tile }: { anime: Anime; tile: Element }, as: Whole | null) => {
     from.current = { id: anime.id, box: tile.getBoundingClientRect() };
-    onPick(anime);
+    onPick(anime, as);
   };
 
   return (
     <>
-      <Tray popular={popular} picked={picked} isFull={isFull} onPick={pick} />
+      <Tray popular={popular} first={first} picked={picked} isFull={isFull} asking={asking?.anime.id} onPick={(anime, tile) => { if (!asking) setAsking({ anime, tile }); }} />
       <div className="spots">
         <ol ref={frames}>
           {SPOTS.map((spot) => {
             const anime = four[spot];
+            const show = anime && showOf(anime);
             return (
               <li key={spot} data-id={anime?.id} data-cover={(anime ?? popular[spot])?.id}>
-                {anime ? (
-                  <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${anime.title} off`}>
-                    <span className="art"><Poster show={toShow(anime)} big /></span>
-                    <span className="plate">{anime.title}</span>
+                {show ? (
+                  <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${show.label} off`}>
+                    <span className="art"><Poster show={show} big /></span>
+                    <span className="plate">{show.label}</span>
+                    {show.isFranchise && <span className="franchise">Franchise</span>}
                     <span className="off" aria-hidden="true"><Cross /><span>Take it off</span></span>
                   </button>
                 ) : (
@@ -96,8 +79,8 @@ export function PickFour({ popular, four, onPick, onDrop }: Props) {
             );
           })}
         </ol>
-        <canvas ref={sword} width={WIDTH} height={HEIGHT} aria-hidden="true" />
       </div>
+      {asking && <RushmoreDialog show={toShow(asking.anime)} four={picked.map(showOf)} onSwap={(_, as) => pick(asking, as)} onClose={() => setAsking(null)} />}
       <p className="sr-only" role="status">{hasStarted && `${picked.length} of 4 picked`}</p>
     </>
   );

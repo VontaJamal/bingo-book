@@ -95,6 +95,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
     drop(name, to, at);
   });
 
+  const { profile } = useAccount();
   const drop = (name: string, to: Drop, at?: Point) => {
     const label = byName.get(name)?.label;
     const from = board.grades[name];
@@ -102,7 +103,8 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
     place(name, to);
     if ("four" in to) {
       const other = board.four[to.four];
-      if (other !== name && (other || !board.four.includes(name))) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
+      if (board.four.length === 3 && !other && !board.four.includes(name)) setLast({ text: profile ? `${profile.name}’s Mt. Rushmore set!` : "Your Mt. Rushmore is set!", undo: () => undo(board) });
+      else if (other !== name && (other || !board.four.includes(name))) setLast({ text: `${label} moved on Mt. Rushmore.`, undo: () => undo(board) });
     } else if (board.four.includes(name)) {
       setLast({ text: `${label} is off Mt. Rushmore and in ${print(to.grade)} now.`, undo: () => undo(board) });
     } else if (from !== to.grade) {
@@ -268,7 +270,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
         <div className="rows" data-clearing={isClearing || undefined}>
           {hasGrades && (
             <>
-              <p className="hint">Drag a cover to change its grade. The cross in its corner takes it out.</p>
+              <p className="hint">Drag a cover to change its grade.</p>
               <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : "Take shows out"}</button>
             </>
           )}

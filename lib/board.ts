@@ -1,3 +1,5 @@
+import { isColor } from "./accent";
+import { isMusic } from "./music";
 import { type AnimeList, type Grade, GRADES, readGrade, RUSHMORE } from "./rankings";
 
 /** A show's cover, as `scripts/find-covers.ts` found it. */
@@ -25,6 +27,16 @@ export interface Whole {
   cover: Cover | null;
 }
 
+/** The one anime someone puts above every other. It can be any show they've seen, on Mt. Rushmore or not. */
+export interface Favorite {
+  /** The show's name on the board. */
+  name: string;
+  /** What it stands for when that's a whole franchise. While the show is on Mt. Rushmore, what it stands for there counts. */
+  whole?: Whole;
+  /** Why it's the best, in their own words. */
+  why?: string;
+}
+
 export interface Board {
   /** Mt. Rushmore, which has room left until four shows are on it. */
   four: string[];
@@ -35,6 +47,11 @@ export interface Board {
   whole?: Record<string, Whole>;
   /** Shows on the list they started from that they took out of their rankings. */
   out?: Record<string, true>;
+  favorite?: Favorite;
+  /** What plays on their profile: an address `readMusic` knows, the way it's kept. */
+  music?: string;
+  /** The color they picked for the site's highlights. Without one it's Kageville's red. */
+  accent?: string;
 }
 
 /** What a show's own page says about it. `npm run shows` writes these. */
@@ -117,11 +134,37 @@ export function move(before: Board, name: string, to: Drop): Board {
   return standFor(standFor({ ...board, four, grades: { ...grades, [replaced]: "S" } }, replaced, null), name, to.as ?? null);
 }
 
+export const MOST_WHY = 200;
+export const MOST_WHY_LINES = 3;
+
+/** A reason the way it's kept: a line or a few, without the space around them. */
+export const toWhy = (typed: string): string =>
+  typed.split(/[\n\r\u2028\u2029]/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean)
+    // Lines after the last one there's room for go on in it.
+    .reduce((text, line, i) => (i === 0 ? line : `${text}${i < MOST_WHY_LINES ? "\n" : " "}${line}`), "")
+    .slice(0, MOST_WHY).trim();
+
+/** Null leaves them without a favorite. */
+export function setFavorite({ favorite: _, ...board }: Board, favorite: Favorite | null): Board {
+  return favorite ? { ...board, favorite } : board;
+}
+
+/** Null leaves their profile without music. */
+export function setMusic({ music: _, ...board }: Board, music: string | null): Board {
+  return music ? { ...board, music } : board;
+}
+
+/** Null goes back to Kageville's red. */
+export function setAccent({ accent: _, ...board }: Board, accent: string | null): Board {
+  return accent ? { ...board, accent } : board;
+}
+
 /** Takes a show out of the rankings. One from the list has to be remembered, or the list would put it back. */
 export function takeOut(board: Board, name: string, isListed: boolean): Board {
   const { [name]: _, ...grades } = board.grades;
   const { [name]: __, ...was } = board.was;
-  const next = standFor({ ...board, four: board.four.filter((one) => one !== name), grades, was }, name, null);
+  const kept = board.favorite?.name === name ? setFavorite(board, null) : board;
+  const next = standFor({ ...kept, four: board.four.filter((one) => one !== name), grades, was }, name, null);
   return isListed ? { ...next, out: { ...board.out, [name]: true } } : next;
 }
 
@@ -150,7 +193,7 @@ export const byRank = (board: Board): string[] => [...board.four, ...toRows(boar
  * in `added` aren't on the list, so they have no grade until someone gives them one.
  */
 export function restore(list: Board, saved: unknown, added: string[] = []): Board {
-  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole, out: savedOut } = (saved ?? {}) as Partial<Board>;
+  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole, out: savedOut, favorite, music, accent } = (saved ?? {}) as Partial<Board>;
   const listed = [...list.four, ...Object.keys(list.grades)];
   const names = new Set([...listed, ...added]);
   const known = [...new Set(Array.isArray(savedFour) ? savedFour : [])].filter((name) => names.has(name)).slice(0, 4);
@@ -176,10 +219,11 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
     const before = readGrade(savedWas?.[name] ?? listGrade);
     if (before && grades[name] && before !== grades[name]) was[name] = before;
   }
+  const hasFavorite = favorite && names.has(favorite.name) && !out[favorite.name];
   return four.reduce((board, name) => {
     const whole = savedWhole?.[name];
     return whole && typeof whole.label === "string" && Array.isArray(whole.ids) ? standFor(board, name, whole) : board;
-  }, { four, grades, was, ...(Object.keys(out).length > 0 && { out }) } as Board);
+  }, { four, grades, was, ...(Object.keys(out).length > 0 && { out }), ...(hasFavorite && { favorite }), ...(isMusic(music) && { music }), ...(isColor(accent) && { accent }) } as Board);
 }
 
 /**
@@ -193,6 +237,9 @@ export function joinList(list: Board, here: Board | null): Board {
     four: list.four,
     grades: { ...list.grades, ...Object.fromEntries(Object.entries(here.grades).filter(isDown)) },
     was: { ...list.was, ...Object.fromEntries(Object.entries(here.was ?? {}).filter(isDown)) },
+    ...(here.favorite && { favorite: here.favorite }),
+    ...(here.music && { music: here.music }),
+    ...(here.accent && { accent: here.accent }),
   };
 }
 

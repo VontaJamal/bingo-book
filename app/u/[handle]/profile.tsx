@@ -5,12 +5,14 @@ import type { CSSProperties } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
-import type { Show } from "../../../lib/shows";
-import { UP_NEXT } from "../../../lib/watching";
+import { favoriteOf, type Show } from "../../../lib/shows";
+import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
-import { Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
+import { Player } from "../../music/player";
+import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
+import { usePageName } from "../../way-back";
 import { useEpisodes } from "../../watch/use-episodes";
 
 const NEXT = 12;
@@ -25,7 +27,9 @@ interface Props {
 }
 
 export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
+  usePageName(isMine ? "your profile" : `${name}’s rankings`);
   const rows = toRows(board).filter(({ names }) => names.length > 0);
+  const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
   const wanted = watch.filter(({ isStarted }) => !isStarted);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
@@ -38,6 +42,19 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
         </header>
 
+        {board.music && (
+          <section aria-label="Music">
+            <Player url={board.music} />
+          </section>
+        )}
+
+        {favorite && (
+          <section aria-labelledby="favorite">
+            <h2 id="favorite">All-time favorite</h2>
+            <AllTimeFavorite favorite={favorite} />
+          </section>
+        )}
+
         {board.four.length > 0 && (
           <section aria-labelledby="four">
             <h2 id="four">Mt. Rushmore</h2>
@@ -49,21 +66,21 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
 
         {watching.length > 0 && (
           <section aria-labelledby="now">
-            <h2 id="now">Watching now</h2>
+            <h2 id="now">{THEIRS.watching}</h2>
             <Covers anime={watching.slice(0, NEXT)} />
           </section>
         )}
 
         {upNext.length > 0 && (
           <section aria-labelledby="next">
-            <h2 id="next">{UP_NEXT}</h2>
+            <h2 id="next">{THEIRS.wanted}</h2>
             <Covers anime={upNext.slice(0, NEXT)} />
           </section>
         )}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming">
-            <h2 id="upcoming">Upcoming</h2>
+            <h2 id="upcoming">{THEIRS.upcoming}</h2>
             <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} />
           </section>
         )}
@@ -75,7 +92,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           </section>
         ))}
 
-        {rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
+        {!favorite && !board.music && rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
       </main>
     </div>
   );

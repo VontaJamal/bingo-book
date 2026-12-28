@@ -3,22 +3,30 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { type Person, type TopShow, toCode } from "../../lib/village";
 import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
 import { usePeek } from "../browse/peek";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
 import { Sideways } from "../browse/sideways";
 import { FinishFour, ListedSwitch } from "../profile/switches";
+import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
-import { Alike } from "./alike";
+import { type Undoable, UndoBar } from "../undo-bar";
+import { Alike, Few } from "./alike";
 import { Cards } from "./cards";
+import { PickName } from "./pick-name";
+import { Start } from "./start";
+
+/** Up to here everyone fits on the screen, so there's nothing to sort or search through. */
+const FEW = 6;
 
 const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
 
@@ -30,18 +38,20 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   const router = useRouter();
   const [typed, setTyped] = useState(before);
   const asked = useRef(toCode(before));
+  const [isLooking, startLooking] = useTransition();
+  useBusy(isLooking);
 
   const type = (next: string) => {
     setTyped(next);
     const code = toCode(next);
-    if (code && code !== asked.current) router.push(`/village?id=${code}`, { scroll: false });
+    if (code && code !== asked.current) startLooking(() => router.push(`/village?id=${code}`, { scroll: false }));
     asked.current = code;
   };
 
   return (
     <search>
       <Form action="/village" scroll={false}>
-        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} inputMode="numeric" placeholder="482 913 067" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
+        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
       </Form>
       <p id="id-problem" role="status">{problem}</p>
     </search>
@@ -49,16 +59,16 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
 }
 
 /** Whether you're on this page yourself, and the way to change it. */
-function You({ listed, start }: { listed: Show[]; start: Board }) {
+function You({ listed, start, onPickFour }: { listed: Show[]; start: Board; onPickFour: () => void }) {
   const { status, profile } = useAccount();
-  const { shows, board } = useCollection(listed, start);
+  const { board } = useCollection(listed, start);
   if (status === "out") return <p className="you"><Link href="/sign-in">Sign in</Link> to join, and get an ID to give your friends.</p>;
   if (status !== "in") return <p className="you" />;
-  if (!profile) return <p className="you"><Link href="/me">Pick your name</Link> to get a profile.</p>;
+  if (!profile) return <div className="you"><PickName /></div>;
   if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
   return (
     <div className="you">
-      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} hasShows={shows.length > 0} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone can find you and see your rankings and watch list."}</p>
+      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} onPick={onPickFour} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone online can see your name, rankings and watch list."}</p>
       <ListedSwitch isListed={profile.isListed} />
       <YourId code={profile.code} />
     </div>
@@ -106,32 +116,62 @@ interface Props {
   hasMore: boolean;
   /** Only on the first page. */
   top: TopShow[];
+  /** Shows to fill the page with, while there's nobody else in the Village. */
+  popular: Anime[] | null;
   listed: Show[];
   start: Board;
 }
 
-/** People who like the same things first, then the ones behind a show, then everyone. */
-export function Village({ typed, problem, page, people, hasMore, top, listed, start }: Props) {
+/** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
+export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+  const [last, setLast] = useState<Undoable | null>(null);
+  const four = usePickFour(useCollection(listed, start), setLast);
+  /** Picking the four happens on this page, whichever way it looks. */
+  const picking = <>{four.dialog}<UndoBar last={last} onDone={() => setLast(null)} /></>;
+  const others = people.filter(({ isMe }) => !isMe);
+  const isSmall = page === 1 && !hasMore && others.length <= FEW;
+  const search = <IdSearch typed={typed} problem={problem} />;
+  if (popular) {
+    return (
+      <div className="manga village">
+        <SiteNav />
+        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} onPickFour={four.ask} />
+        {picking}
+      </div>
+    );
+  }
   return (
     <div className="manga village">
       <SiteNav />
       <main>
         <header>
-          <h1>Find your village</h1>
-          <IdSearch typed={typed} problem={problem} />
+          <div>
+            <h1>Find your village</h1>
+            <p className="lead">Meet people through the anime they love. Open anyone to see their rankings.</p>
+          </div>
+          {search}
         </header>
-        <You listed={listed} start={start} />
-        {page === 1 && <Alike listed={listed} start={start} />}
-        {top.length > 0 && <TopShows top={top} />}
-        <section aria-labelledby="everyone">
-          <h2 id="everyone">Everyone</h2>
-          <p role="status">
-            {people.length === 0 && (page > 1 ? "That’s everyone." : "Nobody’s here yet.")}
-          </p>
-          <Cards people={people} />
-          <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
-        </section>
+        {isSmall ? (
+          <div className="small">
+            <section aria-labelledby="here">
+              <h2 id="here">Who’s here</h2>
+              <Few people={others} listed={listed} start={start} />
+            </section>
+            <aside aria-label="You"><You listed={listed} start={start} onPickFour={four.ask} /></aside>
+          </div>
+        ) : <>
+          <You listed={listed} start={start} onPickFour={four.ask} />
+          {page === 1 && <Alike listed={listed} start={start} onPickFour={four.ask} />}
+          {top.length > 0 && <TopShows top={top} />}
+          <section aria-labelledby="everyone">
+            <h2 id="everyone">Everyone</h2>
+            <p role="status">{people.length === 0 && "That’s everyone."}</p>
+            <Cards people={people} />
+            <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
+          </section>
+        </>}
       </main>
+      {picking}
     </div>
   );
 }
@@ -142,8 +182,8 @@ export function WhoLikesShow({ ids, label, page, people, hasMore }: { ids: numbe
     <div className="manga village">
       <SiteNav />
       <main>
-        <header><h1 data-long>{label ? `Who’s into ${label}` : "Nobody here is into this one yet"}</h1></header>
-        <p className="rule">On their Mt. Rushmore, or graded B or higher.</p>
+        <header><h1 data-long>{label ? `Who’s into ${label}` : "Be the first one into it"}</h1></header>
+        {label ? <p className="rule">On their Mt. Rushmore, or graded B or higher.</p> : <p className="rule"><Link className="go" href={`/anime?id=${ids[0]}`}>Go to its page</Link></p>}
         <p><Link className="all" href="/village">See everyone</Link></p>
         <Cards people={people} />
         <Pages page={page} hasMore={hasMore} hrefOf={(to) => whoLikesHref(ids, to)} />

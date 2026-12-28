@@ -32,7 +32,7 @@
 
 .news-section { margin-top: 26px; }
 .news-section + .news-section { margin-top: 72px; }
-.news-section > h2 { font: 400 clamp(1.75rem, 4vw, 2.5rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
+.news-section > h2 { font: var(--heading); text-transform: uppercase; }
 .news-section > .lead { margin-top: 6px; color: #d5d3cc; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
 .news-section > .stories { margin-top: 30px; }
 .news-section > .story + .stories { margin-top: 44px; }
@@ -44,7 +44,7 @@
 .story[data-plain]::before, .story[data-plain]::after { position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); content: ""; }
 .story[data-plain]::before { background: var(--color-paper); transition: background-color 0.1s; }
 .story[data-plain]::after { inset: 3px; background: #17171b; }
-.story[data-plain]:hover::before { background: #e8160c; }
+.story[data-plain]:hover::before { background: var(--accent); }
 .story[data-plain] .words { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0; }
 .story[data-plain] h3 { max-width: 100%; font-size: 1.75rem; }
 .story[data-plain] .from { margin-top: auto; padding-top: 16px; }

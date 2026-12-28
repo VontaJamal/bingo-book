@@ -3,16 +3,22 @@
 .landing { --red: #e8160c; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 .landing h1, .landing h2, .landing h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
 .landing h2 { font-size: clamp(2.75rem, 7.4vw, 7rem); line-height: 0.98; text-wrap: balance; transform: skewX(-9deg); transform-origin: 0 100%; }
+/* The question about the franchise looks the way it does on the rankings. */
+.landing .swap h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.05; transform: none; }
+.landing .swap .name { text-overflow: clip; }
 .landing .plate, .landing .name { overflow: hidden; text-overflow: ellipsis; }
 .landing button { cursor: pointer; }
 
 .landing .site-nav nav { display: flex; }
-.landing .site-nav nav > p { display: flex; align-items: center; padding: 0 22px 0 12px; color: var(--ink); }
 
 /* The first screen: the question, covers to pick from, and four spots to fill */
-.hero { display: flex; flex-direction: column; min-height: calc(100svh - 4.625rem); padding: clamp(4px, 1.4vh, 18px) 0 22px; }
+.hero { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 4.625rem); padding: clamp(4px, 1.4vh, 18px) 0 22px; }
 .pitch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 44px; min-height: clamp(5.5rem, 17vh, 10rem); padding: 0 24px; }
 .pitch h1 { transform: skewX(-9deg); font-size: clamp(4rem, min(9.6vw, 17vh), 9.5rem); line-height: 1.06; white-space: nowrap; }
+/* Two lines, as tall together as the one before them. */
+.pitch h1[data-full] { min-width: 0; font-size: clamp(2rem, min(4.8vw, 8.5vh), 4.75rem); }
+.pitch h1[data-full] > span { display: block; }
+.pitch h1 .whose { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
 .pitch em { position: relative; z-index: 0; display: inline-block; padding: 0 0.16em; font-style: normal; }
 .pitch em::before, .pitch em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: var(--red); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .pitch em::before { background: var(--line); translate: 0.07em 0.07em; }
@@ -20,6 +26,7 @@
 .pitch p:has(.go) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 /* Both fit on one line, so the covers stay where they are once the four are picked. */
 .pitch .go { padding: 0 14px; }
+.pitch .keep-four { --pop: #ffd84a; background: #ffd84a; color: var(--page); }
 
 .spots { position: relative; display: grid; flex: 1; min-height: 260px; margin-top: 6px; padding: 0 24px; }
 .spots ol { --slant: 5vw; --rule: 5px; display: flex; }
@@ -31,6 +38,7 @@
 .spots li:last-child :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 /* One line, so it covers as little of the picture as it can. */
 .spots .plate { position: absolute; bottom: 16px; left: 16px; max-width: calc(100% - var(--slant) - 30px); padding: 4px 11px 6px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(1rem, 1.45vw, 1.375rem)/1.15 Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.spots .franchise { bottom: calc(16px + clamp(1rem, 1.45vw, 1.375rem) * 1.15 + 9px); left: 6px; z-index: 1; padding: 3px 14px 5px 13px; }
 /* Every cover someone put up has a cross on it. In the frames it says what it does when you point at it. */
 .off { position: absolute; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 10px; transform: skewX(-9deg); background: var(--page); color: #f4f1ea; font-size: 1.1875rem; font-weight: 700; }
 .off > span { display: none; }
@@ -39,7 +47,9 @@ button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
 .spots li:first-child .off { left: 14px; }
 .spots button:is(:hover, :focus-visible) .art { --edge: var(--red); }
 .spots button:is(:hover, :focus-visible) .off > span { display: inline; }
-.spots canvas { position: absolute; z-index: 6; top: 50%; left: 50%; width: min(116vw, 1900px); max-width: none; translate: -50% -50%; pointer-events: none; }
+/* What flies when all four are up. It reaches past the hero, so nothing is cut off in midair, but never makes the page wider. */
+.air { position: absolute; z-index: 6; inset: -80px 0; overflow: clip; pointer-events: none; }
+.air i { position: absolute; }
 
 /* Covers whose faces sit low, under the edge of the frame or the name: Attack on Titan, ONE PIECE, Fullmetal Alchemist: Brotherhood, Death Note, JUJUTSU KAISEN. */
 .spots [data-cover="16498"] { --at: 50% 90%; }
@@ -77,8 +87,11 @@ button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
 .tray li { flex: none; width: 124px; }
 .tray li button { display: block; width: 100%; text-align: left; transition: translate var(--snap), opacity 0.15s; }
 .tray .art { height: 152px; }
+.tray .waiting .poster { display: block; height: 100%; }
 .tray .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
 .tray [data-picked], .tray [data-full] button { opacity: 0.32; cursor: default; }
+.tray button[data-asking] { translate: 0 -8px; }
+.tray button[data-asking] .art { --edge: var(--red); --rule: 5px; }
 .tray button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
 @media (hover: hover) {
   .tray li button:hover:not([aria-disabled="true"]) { translate: 0 -8px; }
@@ -128,9 +141,12 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .pile .behind + .behind { translate: 116px 0; scale: 0.77; opacity: 0.25; z-index: -1; }
 .pile { isolation: isolate; }
 .pile .now { z-index: 2; }
-.ask h3 { display: grid; align-content: end; min-height: 2.1em; font-size: clamp(2.25rem, 4.4vw, 4.25rem); line-height: 1.04; text-wrap: balance; }
-.ask h3[data-long] { min-height: 3em; font-size: clamp(1.75rem, 3vw, 2.9375rem); line-height: 1.08; }
-.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 22px; }
+/* The same room for any title, so the buttons stay under the pointer. */
+.ask h3 { display: grid; align-content: end; min-height: calc(clamp(5.25rem, 9.24vw, 8.925rem) + 2.25rem); font-size: clamp(2.25rem, 4.4vw, 4.25rem); line-height: 1.04; text-wrap: balance; }
+.ask h3[data-long] { font-size: clamp(1.75rem, 3vw, 2.9375rem); line-height: 1.08; }
+.ask h3 small { font: 700 clamp(1.5rem, 2.2vw, 2rem)/1.12 "Barlow Condensed", sans-serif; text-transform: none; }
+.ends { display: flex; justify-content: space-between; margin-top: 18px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .pad > div { display: grid; gap: 4px; align-content: start; }
 .pad button { min-height: 58px; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 1.75rem/1 Anton, Impact, sans-serif; transition: translate var(--snap); }
 .pad .mark { display: inline-block; transform: skewX(9deg); }
@@ -155,8 +171,9 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .shelf .off { top: 7px; right: 7px; height: 28px; padding: 0 7px; }
 .shelf .art { --edge: var(--c, #c9c6bc); height: clamp(130px, 15vw, 218px); }
 .shelf [data-shelf] .art { --rule: 5px; }
-.shelf [aria-hidden] .poster { display: block; height: 100%; background: #e9e6dc; }
 .shelf .tag { position: absolute; bottom: -10px; left: -2px; padding: 1px 20px 5px 12px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 Anton, Impact, sans-serif; }
+/* Its margin moves, and would run together with the one inside it. */
+.below { display: flow-root; }
 .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 40px; }
 .keep[data-empty] { visibility: hidden; }
 :is(.keep, .after, .done) .go { background: var(--color-page-dark); color: var(--color-paper); --pop: #e8160c; }
@@ -173,7 +190,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .genres .names button::before { background: var(--red); translate: 6px 6px; }
 .genres .names button::after { background: var(--line); }
 .genres .names button:nth-child(even)::after { clip-path: polygon(0 0, 100% 9%, 96% 100%, 3% 91%); }
-.genres .names [aria-pressed="true"] { color: var(--page); }
+@media (hover: hover) { .genres .names button:hover { color: #ff5a4d; } }
+.genres .names [aria-pressed="true"], .genres .names [aria-pressed="true"]:hover { color: var(--page); }
 .genres .names [aria-pressed="true"]::before, .genres .names [aria-pressed="true"]::after { opacity: 1; transform: rotate(-2.5deg); }
 .landing .hand { --slant: 34px; --rule: 4px; display: flex; }
 .hand li { flex: 1 1 0; margin-left: calc(8px - var(--slant)); transition: flex-grow var(--soft); }
@@ -190,6 +208,8 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .yours { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: calc(5vw + 64px) 48px 96px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
 .yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); line-height: 1.12; }
 .yours > div > p { max-width: 22em; margin: 26px 0 28px; font-size: clamp(1.375rem, 2.1vw, 1.75rem); font-weight: 700; line-height: 1.2; }
+.yours > div > .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; max-width: none; margin: 0; font-size: 1.375rem; }
+.yours .onward .quiet { color: #fff; }
 .yours .go:hover { background: var(--page); }
 .card { position: relative; display: grid; gap: 14px; margin: 0; padding: 26px 26px 30px; rotate: 1.5deg; background: var(--page); box-shadow: 0 0 0 4px var(--line), 14px 16px 0 #0b0b0d; }
 .card figcaption { position: absolute; top: -20px; left: 22px; padding: 5px 16px 6px; transform: skewX(-9deg); background: var(--line); color: var(--page); font-size: 1.25rem; font-weight: 700; }
@@ -197,12 +217,34 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .card .top li { flex: 1 1 0; margin-left: calc(6px - var(--slant)); }
 .card .top li:first-child { margin-left: 0; }
 .card .top .art { height: clamp(150px, 15vw, 220px); }
-.card .top span.poster { display: block; height: 100%; background: #1c1c21; }
+/* Two or three picks share the row, and they're taller when there's nothing under them. */
+.card[data-picks="2"] .top li { max-width: 50%; }
+.card[data-rows="0"] .top .art { height: clamp(260px, 26vw, 380px); }
+.tiers { display: grid; gap: 14px; }
 .tier { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; }
 .tier .tag { display: grid; place-items: center; height: 100%; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 2rem/1 Anton, Impact, sans-serif; }
 .tier ul { --slant: 9px; --rule: 2px; display: flex; gap: 2px; }
 .tier li { width: 74px; }
 .tier .art { height: 82px; }
+/* With one pick or none there's no row on top. The grades get bigger, and the card is only as wide as what's on it. */
+.card:is([data-picks="0"], [data-picks="1"]) { --room: 42vw; --tall: 150px; --pick: 0px; justify-self: center; width: fit-content; }
+.card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 220px; }
+.card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 300px; }
+.card:is([data-picks="0"], [data-picks="1"])[data-long] { --tall: 100px; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 74px auto; justify-content: start; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier .tag { max-height: 110px; }
+.card:is([data-picks="0"], [data-picks="1"]) .tier li { width: min(calc(var(--tall) * 0.76), calc((var(--room) - var(--pick) - 84px) / var(--most))); }
+.card:is([data-picks="0"], [data-picks="1"]) .tier .art { height: auto; aspect-ratio: 0.76; }
+.card:is([data-picks="0"], [data-picks="1"]) .tiers { margin-top: 8px; }
+.card[data-picks="1"] { --pick: 19vw; }
+.card[data-picks="1"] .top li { flex: none; width: 21vw; }
+/* A single pick stands next to the grades. */
+.card[data-picks="1"]:not([data-rows="0"]) { grid-template-columns: auto auto; }
+.card[data-picks="1"]:not([data-rows="0"]) .top li { width: 17vw; }
+.card[data-picks="1"]:not([data-rows="0"]) .top .art { height: 100%; min-height: clamp(260px, 26vw, 380px); }
+.card[data-picks="1"]:not([data-rows="0"]) .tiers { align-content: center; }
+/* Next to a long list the cover keeps its shape. */
+.card[data-picks="1"][data-long] .top .art { height: auto; min-height: 0; aspect-ratio: 0.62; }
 
 @media (max-width: 900px) {
   .pitch { grid-template-columns: minmax(0, 1fr); align-content: center; }
@@ -214,21 +256,24 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .genres { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .genres .names { display: flex; flex-wrap: wrap; gap: 2px 4px; }
   .yours { grid-template-columns: minmax(0, 1fr); padding: calc(5vw + 56px) 24px 72px; }
+  .card:is([data-picks="0"], [data-picks="1"]) { --room: calc(100vw - 104px); justify-self: start; }
 }
 
 @media (max-width: 720px) {
   .landing .site-nav nav { height: 3.25rem; padding: 0 4px; }
   .landing .site-nav :is(nav, .mine) > a { padding: 0 9px; }
-  .landing .site-nav nav > p { padding: 0 7px 0 9px; }
+  /* The logo gets what the words leave. */
+  .landing .brand svg { width: min(131px, 100vw - 274px); }
   .landing .site-nav { font-size: 1.1875rem; }
   .hero { min-height: calc(100svh - 3.875rem); padding-bottom: 12px; }
   .pitch { gap: 4px; min-height: 0; padding: 0 14px; }
   .pitch h1 { font-size: 14.2vw; }
-  .pitch h1[data-full] { font-size: 12.4vw; }
+  .pitch h1[data-full] { font-size: 7.1vw; }
   .pitch p { min-height: 2.6em; font-size: 1.1875rem; }
-  .pitch p:has(.go) { min-height: 48px; gap: 0 10px; }
-  .pitch .go { padding: 0 11px; font-size: 1.1875rem; }
-  .pitch button.quiet { display: none; }
+  .pitch p:has(.go) { gap: 0 10px; }
+  .pitch p > :is(.go, .quiet) { padding: 0 11px; font-size: min(1.1875rem, 4.7vw); }
+  .pitch p > .quiet { padding: 0; }
+  .pitch :is(button.quiet, .who) { display: none; }
   .shelf .off { top: 4px; right: 4px; height: 22px; padding: 0 4px; }
   .shelf .off svg { width: 13px; }
   .spots { padding: 0 12px; }
@@ -238,10 +283,10 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .spots li:nth-child(odd) :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .spots li:nth-child(even) :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
   .spots .plate { bottom: 8px; left: 8px; max-width: calc(100% - var(--slant) - 12px); padding: 2px 7px 4px; box-shadow: 0 0 0 3px var(--line); font-size: 0.9375rem; }
+  .spots .franchise { bottom: 34px; left: 3px; padding: 2px 9px 3px 8px; font-size: 0.75rem; }
   .spots .off { top: 9px; height: 32px; }
   .spots li:nth-child(odd) .off { left: 9px; }
   .spots button .off > span { display: none !important; }
-  .spots canvas { width: 190vw; rotate: -12deg; }
   .tray { margin-top: 10px; }
   .tray .tools { padding: 0 12px; }
   .tray .steps { display: none; }
@@ -254,13 +299,16 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .honest { padding: 26px 14px 70px; }
   .grade-some { margin-top: 14px; }
   .honest .lead { margin-top: 6px; font-size: 1.1875rem; }
-  .landing .sliced { font-size: 11vw; }
+  .landing .sliced { font-size: 9.2vw; }
   .one { grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; }
   .pile { height: 24svh; min-height: 160px; }
   .pile > * { left: 50%; translate: -50% 0; }
   .ask h3 { min-height: 0; text-align: center; }
-  .ask h3, .ask h3[data-long] { height: 2.2em; min-height: 0; align-content: center; overflow: hidden; font-size: 1.75rem; }
-  .pad { gap: 3px; margin-top: 10px; }
+  .ask h3, .ask h3[data-long] { height: calc(2.2em + 1.375rem); min-height: 0; align-content: end; font-size: 1.75rem; }
+  .ask h3[data-long] { height: calc(2.57em + 1.375rem); font-size: 1.5rem; }
+  .ask h3 small { font-size: 1.25rem; }
+  .ends { margin-top: 8px; font-size: 1.0625rem; }
+  .pad { gap: 3px; margin-top: 3px; }
   .pad button { min-height: 52px; font-size: 1.375rem; }
   .after { min-height: 5rem; align-content: start; justify-content: center; margin-top: 8px; text-align: center; }
   .landing .shelf { margin-top: 14px; }
@@ -276,11 +324,25 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .tier { grid-template-columns: 58px minmax(0, 1fr); }
   .tier li { width: 52px; }
   .tier .art { height: 60px; }
+  .card:is([data-picks="0"], [data-picks="1"]) { --room: calc(100vw - 72px); --tall: 116px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-rows="2"] { --tall: 160px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-rows="1"] { --tall: 240px; }
+  .card:is([data-picks="0"], [data-picks="1"])[data-long] { --tall: 86px; }
+  .card:is([data-picks="0"], [data-picks="1"]) .tier { grid-template-columns: 58px auto; }
+  .card[data-picks="1"] { --pick: 32vw; }
+  .card[data-picks="1"] .top li { width: 48vw; }
+  .card[data-picks="1"]:not([data-rows="0"]) .top li { width: 30vw; }
+  .card[data-picks="1"]:not([data-rows="0"]) .top .art { height: auto; min-height: 0; aspect-ratio: 0.62; }
+  .card[data-picks="1"] .tier { grid-template-columns: 40px auto; }
+  .card[data-picks="1"] .tier .tag { font-size: 1.25rem; }
 }
 
 /* Every page after this one has the whole menu. */
-@media (max-width: 410px) { .landing .site-nav a[href="/news"] { display: none; } }
-@media (max-width: 345px) { .landing .site-nav a[href="/discover"] { display: none; } }
+@media (max-width: 475px) { .landing .site-nav a[href="/news"] { display: none; } }
+@media (max-width: 359px) {
+  .landing .site-nav a[href="/discover"] { display: none; }
+  .landing .brand svg { width: 131px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tease .roll { animation: none; }

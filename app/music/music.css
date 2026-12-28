@@ -1,0 +1,9 @@
+/* The player stays the way its service made it: their rules don't allow changing it. The page is dark, and without
+   a color scheme of its own the frame would be a white box behind the player's round corners. */
+.player { display: block; width: min(100%, 660px); border: 0; border-radius: 12px; background: #1d1d22; color-scheme: light; }
+.player[data-video] { height: auto; aspect-ratio: 16 / 9; }
+.music-actions { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 8px; }
+/* This one is only a word, not a button like Save. */
+.manga .naming .quiet { min-height: 54px; padding: 0 8px; transform: none; background: none; color: #b3b1aa; font-weight: 600; }
+#music-problem { color: #ffd84a; }
+#music-problem:empty { display: none; }

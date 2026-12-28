@@ -1,7 +1,7 @@
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
 import { fromRow } from "./saved-data";
-import { collect, mainOf, type Show } from "./shows";
+import { collect, favoriteOf, mainOf, type Show } from "./shows";
 
 /** Someone in the Village. */
 export interface Person {
@@ -12,6 +12,8 @@ export interface Person {
     /** The anime its cover opens. For a franchise, its first series. */
     anime: number | null;
   })[];
+  /** Their one favorite, and why, when they picked one. */
+  favorite: { label: string; isFranchise: boolean; why: string | null } | null;
   graded: number;
   /** The last show they started, when there is one. */
   watching: string | null;
@@ -44,23 +46,23 @@ export const toIds = (typed: unknown): number[] =>
     ? [...new Set(typed.split(",").filter((id) => /^\d{1,9}$/.test(id)).map(Number))].slice(0, MOST_IDS)
     : [];
 
-const CODE_LENGTH = 9;
+/** What an ID is made of: no letters and numbers that look alike. The database makes them, with "new_code" in prisma/migrations. */
+const CODE = /^[B-DF-HJKMNP-TV-XZ25-9]{5}$/;
 
-/** Reads an ID however it was typed or pasted: "482 913 067" or "ID: 482-913-067". Null when it can't be one. */
+/** Reads an ID however it was typed or pasted: "k7m2q" or "ID: K7M-2Q". Null when it can't be one. */
 export function toCode(typed: string): string | null {
-  const digits = typed.normalize("NFKC").replace(/\D/g, "");
-  return digits.length === CODE_LENGTH ? digits : null;
+  const code = typed.normalize("NFKC").toUpperCase().replace(/^\s*ID\b/, "").replace(/[^A-Z\d]/g, "");
+  return CODE.test(code) ? code : null;
 }
 
-/** An ID in threes, which is easier to read out loud. */
-export const sayCode = (code: string): string => code.replace(/(\d{3})(?=\d)/g, "$1 ");
-
-/** Mt. Rushmore the way its owner set it up, with franchises under their own name and cover. */
-export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): { four: Person["four"]; graded: number } {
+/** Mt. Rushmore and the favorite the way their owner set them up, with franchises under their own name and cover. */
+export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): Pick<Person, "four" | "favorite" | "graded"> {
   const { board: savedBoard, seen } = fromRow({ ...saved, watch: [] });
   const { shows, board } = collect(listed, start, { board: savedBoard, seen: (seen ?? []) as Anime[] });
   const byName = new Map(shows.map((show) => [show.name, show]));
+  const favorite = favoriteOf(shows, board);
   return {
+    favorite: favorite && { label: favorite.show.label, isFranchise: favorite.show.isFranchise, why: favorite.why },
     four: board.four.flatMap((one) => byName.get(one) ?? []).map((show) => ({ name: show.name, label: show.label, cover: show.cover, isFranchise: show.isFranchise, anime: mainOf(show) })),
     graded: Object.keys(board.grades).length + board.four.length,
   };

@@ -137,3 +137,65 @@ describe("whatChanged", () => {
     ]);
   });
 });
+
+describe("the all-time favorite", () => {
+  const whole = { label: "The Saga", ids: [1, 2], cover: null };
+  const withFavorite = (favorite?: Board["favorite"]) => saved({ board: { ...board({ "anime-1": "S", "anime-2": "S" }), ...(favorite && { favorite }) } });
+
+  it("is never half of one device's and half of the other's", () => {
+    const both = merge(withFavorite(), withFavorite({ name: "anime-2" }), withFavorite({ name: "anime-1", whole, why: "It has everything." }));
+    expect(both.board?.favorite).toEqual({ name: "anime-2" });
+  });
+
+  it("follows the device that changed it", () => {
+    const before = withFavorite({ name: "anime-1", why: "Old" });
+    const after = withFavorite({ name: "anime-1" });
+    expect(merge(before, before, after).board?.favorite).toEqual({ name: "anime-1" });
+    expect(merge(before, after, before).board?.favorite).toEqual({ name: "anime-1" });
+    expect(merge(before, withFavorite(), before).board?.favorite).toBeUndefined();
+  });
+
+  it("is saved as it is, and refused when it's too long or not one", () => {
+    const fine = withFavorite({ name: "anime-1", whole, why: "One\nTwo\nThree" });
+    expect(toSaved(fine)).toEqual(fine);
+    for (const favorite of [{ name: "anime-1", why: "x".repeat(201) }, { name: "anime-1", why: "1\n2\n3\n4" }, { name: 1 }, { name: "anime-1", whole: {} }, null, "anime-1"]) {
+      expect(toSaved({ ...fine, board: { ...fine.board, favorite } })).toBeNull();
+    }
+  });
+
+  it("is news once, not every time the reason changes", () => {
+    const one = withFavorite({ name: "anime-1" });
+    expect(whatChanged(withFavorite(), one)).toEqual([{ kind: "favorite", show: "anime-1" }]);
+    expect(whatChanged(one, withFavorite({ name: "anime-1", why: "Because" }))).toEqual([]);
+  });
+});
+
+describe("the music", () => {
+  const withMusic = (music?: unknown) => ({ ...NOTHING, board: { ...board({}), ...(music !== undefined && { music }) } }) as Saved;
+  const one = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT";
+  const other = "https://music.apple.com/us/song/1559523359";
+
+  it("is saved, and refused when a browser sends any other address", () => {
+    expect(toSaved(withMusic(one))).toEqual(withMusic(one));
+    for (const music of ["https://evil.example", `${one}?si=1`, "javascript:alert(1)", null, 1]) expect(toSaved(withMusic(music))).toBeNull();
+  });
+
+  it("follows the device that changed it", () => {
+    expect(merge(withMusic(one), withMusic(one), withMusic(other)).board?.music).toBe(other);
+    expect(merge(withMusic(one), withMusic(), withMusic(one)).board?.music).toBeUndefined();
+  });
+});
+
+describe("the color", () => {
+  const withAccent = (accent?: unknown) => ({ ...NOTHING, board: { ...board({}), ...(accent !== undefined && { accent }) } }) as Saved;
+
+  it("is saved only when it's a color", () => {
+    expect(toSaved(withAccent("#1f62f0"))).toEqual(withAccent("#1f62f0"));
+    for (const accent of ["blue", "#1F62F0", "#1f62f0;}", null, 1]) expect(toSaved(withAccent(accent))).toBeNull();
+  });
+
+  it("follows the device that changed it last", () => {
+    expect(merge(withAccent("#1f62f0"), withAccent("#1f62f0"), withAccent("#14b8b0")).board?.accent).toBe("#14b8b0");
+    expect(merge(withAccent("#1f62f0"), withAccent(), withAccent("#1f62f0")).board?.accent).toBeUndefined();
+  });
+});

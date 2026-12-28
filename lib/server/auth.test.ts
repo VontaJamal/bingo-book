@@ -7,7 +7,7 @@ const tables = vi.hoisted(() => ({ user: [], session: [], account: [], verificat
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(tables) }));
 vi.mock("./db", () => ({ db: {} }));
 vi.mock("./guard", () => ({ isWithin: async () => true }));
-vi.mock("./email", () => ({ CODE_MINUTES: 10, sendsEmail: true, sendCode: async (to: string, code: string) => {
+vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, sendCode: async (to: string, code: string) => {
   if (to.startsWith("unreachable")) throw new Error("Not a verified address");
   codes.set(to, code);
 } }));

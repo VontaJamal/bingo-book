@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, standFor, takeOut, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setAccent, setFavorite, setMusic, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -191,5 +191,62 @@ describe("taking a show off", () => {
 
   it("keeps the list's four when a save never knew about them", () => {
     expect(restore(board, { four: ["anime-1"], grades: {} }, ["anime-1"]).four).toEqual(board.four);
+  });
+});
+
+describe("the all-time favorite", () => {
+  const favorite = { name: "Baki", why: "The fights." };
+  const picked = setFavorite(board, favorite);
+
+  it("stays through grades and a restore, on Mt. Rushmore or not", () => {
+    expect(move(picked, "Baki", { grade: "S" }).favorite).toEqual(favorite);
+    expect(move(picked, "Baki", { four: 0 }).favorite).toEqual(favorite);
+    expect(restore(board, picked).favorite).toEqual(favorite);
+  });
+
+  it("goes away with its show, or when it's taken away", () => {
+    expect(takeOut(picked, "Baki", true)).not.toHaveProperty("favorite");
+    expect(takeOut(picked, "Bleach", true).favorite).toEqual(favorite);
+    expect(restore(board, { ...picked, favorite: { name: "Gone" } })).not.toHaveProperty("favorite");
+    expect(setFavorite(picked, null)).toEqual(board);
+  });
+
+  it("comes along when the owner signs in for the first time", () =>
+    expect(joinList(board, picked).favorite).toEqual(favorite));
+});
+
+describe("the music", () => {
+  const music = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT";
+  const playing = setMusic(board, music);
+
+  it("stays through grades, a restore and the owner's first sign-in", () => {
+    expect(move(playing, "Baki", { grade: "S" }).music).toBe(music);
+    expect(takeOut(playing, "Baki", true).music).toBe(music);
+    expect(restore(board, playing).music).toBe(music);
+    expect(joinList(board, playing).music).toBe(music);
+  });
+
+  it("goes away when it's taken off, or isn't music", () => {
+    expect(setMusic(playing, null)).toEqual(board);
+    expect(restore(board, { ...playing, music: "https://evil.example" })).not.toHaveProperty("music");
+  });
+});
+
+it.each([["  One   line ", "One line"], ["a\r\n\n b", "a\nb"], ["a\nb\nc\nd", "a\nb\nc d"], [" \n ", ""], ["x".repeat(300), "x".repeat(200)]])("tidies the reason %j", (typed, why) =>
+  expect(toWhy(typed)).toBe(why));
+
+describe("the color", () => {
+  const blue = setAccent(board, "#1f62f0");
+
+  it("stays through every other change", () => {
+    expect(move(blue, "Baki", { grade: "S" }).accent).toBe("#1f62f0");
+    expect(takeOut(blue, "Baki", true).accent).toBe("#1f62f0");
+    expect(restore(board, blue).accent).toBe("#1f62f0");
+    expect(joinList(board, blue).accent).toBe("#1f62f0");
+  });
+
+  it("goes back to the red, and is never anything but a color", () => {
+    expect(setAccent(blue, null)).toEqual(board);
+    expect(restore(board, { ...blue, accent: "red;}" })).not.toHaveProperty("accent");
   });
 });

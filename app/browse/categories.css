@@ -1,5 +1,5 @@
 /* The way to every category, which stays in reach while someone scrolls. Under the menu, so its account box opens over this. */
-.categories { position: sticky; z-index: 9; top: 0; margin: 10px -20px 0; padding: 10px 20px; background: var(--color-page-dark); }
+.categories { position: sticky; z-index: 9; top: 0; margin: 10px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter); background: var(--color-page-dark); }
 .categories .bar { display: flex; gap: 10px; }
 .categories .quick { display: none; gap: 10px; }
 @media (min-width: 64rem) { .categories .quick { display: flex; } }
@@ -7,7 +7,7 @@
 .categories .which svg { flex: none; transition: rotate var(--snap); }
 .categories .which[aria-expanded="true"] svg { rotate: 180deg; }
 /* All of them at once. Only a very short screen has to scroll in here. */
-.categories .every { position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 18px; max-height: calc(100dvh - 68px); padding: 14px 20px 26px; overflow-y: auto; overscroll-behavior: contain; background: #17171b; box-shadow: 0 6px 0 #e8160c, 0 30px 60px #000c; scroll-margin-top: 68px; }
+.categories .every { position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 18px; max-height: calc(100dvh - 68px); padding: 14px var(--gutter) 26px; overflow-y: auto; overscroll-behavior: contain; background: #17171b; box-shadow: 0 6px 0 var(--accent), 0 30px 60px #000c; scroll-margin-top: 68px; }
 .categories .every h2 { margin-bottom: 8px; color: #c9c7c0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
 .categories .every ul { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (min-width: 64rem) { .categories .every { grid-template-columns: auto minmax(0, 1fr) auto; gap: 40px; } }

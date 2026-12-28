@@ -1,0 +1,44 @@
+/* A black slab with a leaning edge, over a wall of covers that fills the rest of the screen */
+.village main.starting { --height: max(560px, calc(100svh - 4.625rem)); position: relative; isolation: isolate; display: grid; max-width: none; min-height: var(--height); margin-top: -0.5rem; padding: 0; overflow: clip; }
+.starting .slab { --lean: 150px; position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; width: min(58%, max(900px, 44%)); padding: 40px calc(var(--lean) + 10px) 48px clamp(24px, 4.5vw, 84px); pointer-events: none; }
+/* Only what you can see of it is in the way of the covers. */
+.starting .slab > *, .starting .slab::after { pointer-events: auto; }
+.starting .slab::before, .starting .slab::after { position: absolute; z-index: -1; inset: 0; background: var(--page); clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); content: ""; }
+.starting .slab::before { right: -14px; background: var(--accent); }
+.village .starting h1 { transform: skewX(-9deg); transform-origin: 0 60%; font-size: clamp(3.75rem, 8.2vw, 12rem); line-height: 1.04; }
+.starting h1 em { position: relative; z-index: 0; display: inline-block; margin-left: -0.08em; padding: 0 0.16em; color: var(--on-accent); font-style: normal; }
+.starting h1 em::before, .starting h1 em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: var(--accent); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
+.starting h1 em::before { background: var(--line); translate: 0.07em 0.07em; }
+.starting .lead { margin-top: 26px; font-size: clamp(1.375rem, 2vw, 1.875rem); line-height: 1.2; text-wrap: balance; }
+.starting article { width: min(100%, 420px); margin-top: 18px; }
+/* It keeps its room until it's known who's looking, and from one step to the next, so the headline stays put. */
+.starting .next { min-height: 132px; margin-top: 28px; }
+.starting .next .go { min-height: 66px; padding: 0 34px; font-size: 1.75rem; }
+.starting .next > p:not(.your-id) { margin-top: 12px; color: #c9c7c0; }
+.starting .next > p:empty { display: none; }
+.starting .next .switch { margin-top: 10px; }
+.village .starting search { flex: none; max-width: 360px; margin-top: 28px; }
+
+.starting .wall { --tall: calc(var(--height) / 3); --slant: calc(var(--tall) * 0.16); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+/* The best known go on the right, where the slab isn't. */
+.wall ul { flex: none; display: flex; flex-direction: row-reverse; }
+/* Each row leans on from the one above it. */
+.wall ul:nth-child(1) { margin-right: calc(var(--slant) * -1); }
+.wall ul:nth-child(2) { margin-right: calc(var(--tall) * -0.34); }
+.wall ul:nth-child(3) { margin-right: calc(var(--tall) * -0.12); }
+.wall li { position: relative; flex: none; width: calc(var(--tall) * 0.8); height: calc(var(--tall) - 6px); margin: 3px 0 3px calc(6px - var(--slant)); pointer-events: none; }
+.wall .art { height: 100%; pointer-events: auto; }
+@media (hover: hover) { .wall a.art:hover { --edge: var(--accent); --rule: 6px; } }
+
+/* On a phone the wall is on top and the slab cuts into it. */
+@media (max-width: 860px) {
+  .village main.starting { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-height: 0; }
+  .starting .wall { --tall: clamp(150px, 23svh, 210px); position: static; }
+  .wall ul:nth-child(3) { display: none; }
+  .starting .slab { width: 100%; margin-top: -46px; padding: 70px 16px 56px; }
+  .starting .slab::before, .starting .slab::after { clip-path: polygon(0 46px, 100% 0, 100% 100%, 0 100%); }
+  .starting .slab::before { inset: -10px 0 0; }
+  .village .starting h1 { font-size: clamp(3.5rem, 18vw, 6.5rem); }
+  .starting .next { min-height: 66px; }
+  .starting .next .go { justify-content: center; }
+}

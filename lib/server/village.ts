@@ -1,10 +1,13 @@
 import { Prisma } from "../../generated/prisma/client";
 import { type Asked, compare, LAST_LIKED, type Ranked } from "../alike";
 import { EMPTY, SPOTS } from "../board";
-import { fourOf, type Person, type TopShow, type Who } from "../village";
+import { fromRow } from "../saved-data";
 import { SHOWS, START } from "../shows";
+import { labelFrom, toCover } from "../titles";
+import { fourOf, type Person, type TopShow, type Who } from "../village";
 import { isOwner } from "./auth";
 import { db } from "./db";
+import { forOthers, learn, titleOf } from "./titles";
 
 const PER_PAGE = 24;
 const MOST_ALIKE = 6;
@@ -12,9 +15,16 @@ const MOST_ALIKE = 6;
 const MOST_COMPARED = 60;
 const MOST_TOP = 30;
 
-/** People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of people here goes through this. */
+/**
+ * People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of
+ * people here goes through this. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
+ * owner's board isn't saved until they change it, and then only taste has it.
+ */
 const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL
-  AND (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0) >= ${SPOTS}`;
+  AND EXISTS (SELECT 1 FROM taste one WHERE one."userId" = u.id AND one.place = 0)
+  AND greatest(
+    (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0),
+    (SELECT json_array_length(mine.board->'four') FROM collection mine WHERE mine."userId" = u.id)) >= ${SPOTS}`;
 
 interface Row {
   id: string;
@@ -24,9 +34,11 @@ interface Row {
   emailVerified: boolean;
   four: unknown;
   whole: unknown;
-  /** Only the shows on Mt. Rushmore. */
+  favorite: unknown;
+  /** Only the shows on Mt. Rushmore and the favorite. */
   seen: unknown;
   graded: number;
+  /** The catalog id of the last one they started. */
   watching: string | null;
 }
 
@@ -37,26 +49,29 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
     SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
       c.board->'four' AS four,
       c.board->'whole' AS whole,
+      c.board->'favorite' AS favorite,
       (SELECT json_agg(one) FROM json_array_elements(c.seen) one
-        WHERE 'anime-' || (one->>'id') IN (SELECT json_array_elements_text(c.board->'four'))) AS seen,
+        WHERE 'anime-' || (one->>'id') IN (SELECT json_array_elements_text(c.board->'four'))
+          OR 'anime-' || (one->>'id') = c.board->'favorite'->>'name') AS seen,
       (SELECT count(*)::int FROM json_object_keys(c.board->'grades'))
         + coalesce(json_array_length(c.board->'four'), 0) AS graded,
-      (SELECT one->>'title' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
+      (SELECT one->>'id' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
         WHERE one->'episode' IS NOT NULL ORDER BY place DESC LIMIT 1) AS watching
     FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
     WHERE u.id = ANY(${ids}) AND ${CAN_BE_FOUND}`;
 
-  const cards = await Promise.all(rows.map(async (row): Promise<[string, Person]> => {
-    const { id, name, handle, watching } = row;
-    const about = { name, handle, watching, isMe: id === viewerId, why: null, place: null, ...more?.get(id) };
+  await learn(rows.flatMap(({ watching }) => (watching ? Number(watching) : [])));
+  const saved = await forOthers(await Promise.all(rows.map(async (row) => {
     // The owner's board starts from the list in data/, so what they saved isn't all of it.
-    if (isOwner(row)) {
-      const saved = await db.collection.findUnique({ where: { userId: id }, select: { board: true, seen: true } });
-      return [id, { ...about, ...fourOf(SHOWS, START, saved ?? { board: null, seen: [] }) }];
-    }
-    const { four } = fourOf([], EMPTY, { board: { four: row.four, whole: row.whole }, seen: row.seen });
-    return [id, { ...about, four, graded: row.graded }];
-  }));
+    const whole = isOwner(row) && (await db.collection.findUnique({ where: { userId: row.id } }));
+    return fromRow(whole || { board: { four: row.four ?? [], whole: row.whole ?? undefined, favorite: row.favorite ?? undefined }, seen: row.seen ?? [], watch: [] });
+  })));
+  const cards = rows.map((row, i): [string, Person] => {
+    const { id, name, handle } = row;
+    const about = { name, handle, watching: (row.watching && titleOf(Number(row.watching))) || null, isMe: id === viewerId, why: null, place: null, ...more?.get(id) };
+    if (isOwner(row)) return [id, { ...about, ...fourOf(SHOWS, START, saved[i]!) }];
+    return [id, { ...about, ...fourOf([], EMPTY, saved[i]!), graded: row.graded }];
+  });
   const byId = new Map(cards);
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
@@ -98,24 +113,29 @@ export async function findPeopleWhoLike(ids: number[], page: number, viewerId: s
   const [rows, names] = await Promise.all([
     whoLikes(ids, pageOf(page)),
     // What most people call it. Someone with the whole franchise only decides that when nobody has it by itself.
-    db.$queryRaw<{ label: string }[]>`
-      SELECT t.label FROM taste t JOIN "user" u ON u.id = t."userId"
+    db.$queryRaw<{ label: string; anime: number }[]>`
+      SELECT t.label, min(t.anime) AS anime FROM taste t JOIN "user" u ON u.id = t."userId"
       WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
       GROUP BY t.label ORDER BY bool_or(t."isMain") DESC, count(*) DESC, t.label LIMIT 1`,
   ]);
-  const label = names[0]?.label ?? null;
+  await learn(ids);
+  const label = names[0] ? labelFrom(names[0].label, names[0].anime, ids, titleOf) : null;
   const shown = rows.slice(0, PER_PAGE);
   return { label, people: await cardsOf(shown.map(({ id }) => id), viewerId, new Map(shown.map(({ id, place }) => [id, { place }]))), hasMore: rows.length > PER_PAGE };
 }
 
 /** The shows the most people like, to start looking from. A franchise counts for its parts, like in the list each one leads to. */
-export const findTopShows = () => db.$queryRaw<TopShow[]>`
-  SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) FILTER (WHERE t."isMain") AS label,
-    mode() WITHIN GROUP (ORDER BY t.cover) FILTER (WHERE t."isMain") AS cover, count(*)::int AS count
-  FROM taste t JOIN "user" u ON u.id = t."userId"
-  WHERE t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
-  GROUP BY t.anime HAVING bool_or(t."isMain")
-  ORDER BY count DESC, count(*) FILTER (WHERE t.place = 0) DESC, label LIMIT ${MOST_TOP}`;
+export async function findTopShows(): Promise<TopShow[]> {
+  const rows = await db.$queryRaw<TopShow[]>`
+    SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) FILTER (WHERE t."isMain") AS label,
+      mode() WITHIN GROUP (ORDER BY t.cover) FILTER (WHERE t."isMain") AS cover, count(*)::int AS count
+    FROM taste t JOIN "user" u ON u.id = t."userId"
+    WHERE t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
+    GROUP BY t.anime HAVING bool_or(t."isMain")
+    ORDER BY count DESC, count(*) FILTER (WHERE t.place = 0) DESC, label LIMIT ${MOST_TOP}`;
+  await learn(rows.map(({ anime }) => anime));
+  return rows.map((one) => ({ ...one, label: labelFrom(one.label, one.anime, [one.anime], titleOf), cover: toCover(one.cover) || null }));
+}
 
 /** People who like the same shows as someone with this taste, the closest first. */
 export async function findAlike(mine: Asked[], viewerId: string | undefined): Promise<Person[]> {
@@ -139,10 +159,13 @@ export async function findAlike(mine: Asked[], viewerId: string | undefined): Pr
     SELECT t."userId", t.anime, t.show, t.label, t.place
     FROM taste t JOIN likely ON likely."userId" = t."userId" JOIN mine ON mine.anime = t.anime`;
 
+  await learn(rows.map(({ anime }) => anime));
   const theirs = Map.groupBy(rows, ({ userId }) => userId);
   const closest = [...theirs]
     .flatMap(([id, ranked]) => {
-      const alike = compare(mine, ranked);
+      // A franchise's name can be from the title of any of its parts.
+      const byShow = Map.groupBy(ranked, ({ show }) => show);
+      const alike = compare(mine, ranked.map((one) => ({ ...one, label: labelFrom(one.label, one.anime, byShow.get(one.show)!.map(({ anime }) => anime), titleOf) })));
       return alike ? [{ id, ...alike }] : [];
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))

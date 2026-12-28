@@ -1,16 +1,21 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { preconnect, preload } from "react-dom";
 import { firstLook } from "../lib/first-look";
-import { HAS_ACCOUNTS } from "../lib/site";
+import { HAS_ACCOUNTS, SITE_NAME, tabTitle } from "../lib/site";
+import { AccentLook } from "./accent";
 import { AccountSync } from "./account";
+import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
 import { PageChange } from "./page-change";
+import { LastPage } from "./way-back";
 
 export const metadata: Metadata = {
-  title: "Anime rankings",
+  title: { default: SITE_NAME, template: tabTitle("%s") },
   description: "Grade every anime you've seen, put four on your Mt. Rushmore, and find what to watch next.",
+  // Under the icon on an iPhone's home screen. Without it, that's the title of the page someone was on.
+  other: { "apple-mobile-web-app-title": SITE_NAME },
 };
 
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#f3f1ea" };
@@ -25,9 +30,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       {/* Browser extensions add attributes here before React starts. This hides that, and only on this tag. */}
       <body className="antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: firstLook(HAS_ACCOUNTS) }} />
+        <AccentLook />
         <AccountSync />
         {children}
         <PageChange />
+        {/* The address is only known in the browser. */}
+        <Suspense><ClickFeedback /><LastPage /></Suspense>
       </body>
     </html>
   );

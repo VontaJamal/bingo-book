@@ -7,18 +7,18 @@
 .show .banner[data-plain] { filter: invert(1); }
 /*
  * A border like a panel cut out by hand: no two sides are the same, and the bottom is the heaviest.
- * It's drawn around the button, with a hole in it that closes under the mouse. A streaming service's fills with its color instead.
+ * It's drawn around the button, with a hole in it that closes under the mouse. A streaming service's fills with its color instead. The button that leads has no hole to begin with.
  */
 .show :is(.back, .seen, .streams a)::before {
   position: absolute; inset: var(--edge, -4px -5px -6px -4px); z-index: -1; background: var(--line);
   clip-path: polygon(evenodd, 0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px), 0 5px, 5px 9px, 8px calc(100% - 9px), calc(100% - 9px) calc(100% - 7px), calc(100% - 5px) 4px, 5px 9px);
   content: "";
 }
-.show :is(.back, .seen):hover { color: var(--page); }
-.show :is(.back, .seen):hover::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
+.show :is(.back:hover, .seen:hover, .lead) { color: var(--page); }
+.show :is(.back:hover, .seen:hover, .lead)::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
 @media (hover: hover) { .show :is(.back, .seen):hover:not(:disabled) { box-shadow: 9px 11px 0 -1px var(--pop); } }
 
-.show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
+.show .back { position: absolute; top: 18px; left: calc(var(--gutter) + 4px); transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; max-width: calc(100% - 36px); }
 
 /*
  * These slide in while the slash uncovers the page. They're here because React runs a page's
@@ -35,11 +35,19 @@
 @keyframes slide-in { from { opacity: 0; translate: var(--from); } }
 @keyframes land { from { opacity: 0; scale: 1.6; } }
 
-.show header { position: relative; display: grid; grid-template-columns: minmax(220px, 350px) minmax(0, 1fr); gap: 34px; max-width: 1320px; margin: -290px auto 0; padding: 0 20px; }
+.show header { position: relative; display: grid; grid-template-columns: minmax(220px, 350px) minmax(0, 1fr); gap: 34px; margin-top: -290px; padding: 0 var(--gutter); }
 .show .cover { --slant: 44px; --rule: 5px; aspect-ratio: 2 / 3; }
 .show .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
 .show h1 { font: 400 clamp(2.875rem, 7vw, 7rem)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
 .show h1[data-long] { font-size: clamp(2.25rem, 4.4vw, 4.25rem); }
+.show .subtitle { min-height: 1.2em; margin-top: 16px; font: 700 1.5625rem/1.2 "Barlow Condensed", sans-serif; }
+.show .subtitle + .facts { margin-top: 4px; }
+.show .seasons { max-width: 100%; margin-top: 18px; }
+.show .seasons ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.show .seasons a { display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px 2px; background: #2a2a30; color: #d5d3cb; font: 700 1.25rem/1.1 "Barlow Condensed", sans-serif; white-space: pre; }
+.show .seasons a[aria-current] { background: var(--line); color: var(--page); }
+.show .seasons small { opacity: 0.75; font-size: 1.0625rem; }
+@media (hover: hover) { .show .seasons a:not([aria-current]):hover { background: var(--accent); color: var(--on-accent); } }
 .show .facts { margin-top: 16px; font: 700 1.5625rem/1.2 "Barlow Condensed", sans-serif; }
 .show .genres, .show .studio, .show .where { margin-top: 4px; color: #c9c7c0; font: 600 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
 .show .studio strong { color: var(--line); font-weight: 700; }
@@ -65,8 +73,22 @@
 .show .set-sail span { font-size: 1.125rem; font-weight: 600; }
 .show .set-sail strong { display: inline-block; white-space: nowrap; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 .show .set-sail svg { flex: none; width: clamp(88px, 8vw, 104px); height: auto; }
-.show .streams > p { color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
+.show .streams > p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
+.show .streams > p button { min-height: 44px; }
+/* Opens over the page, right under what was pressed. Browsers that can't do that show it in the middle. */
+.show .countries { width: min(460px, calc(100vw - 28px)); max-height: min(520px, 100dvh - 28px); margin: auto; padding: 18px 20px; border: 4px solid var(--line); background: var(--page); color: var(--line); font: 600 1.125rem/1.35 "Barlow Condensed", sans-serif; overscroll-behavior: contain; }
+.show .countries dl > div + div { margin-top: 14px; }
+.show .countries dt { padding-left: 10px; border-left: 6px solid var(--service); font: 400 1.25rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.show .countries dd { margin: 4px 0 0; color: #d5d3cb; }
+.show .countries > p { margin-top: 16px; color: #b3b1aa; font-size: 1rem; }
+.show .countries a { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 721px) {
+  @supports (position-area: bottom) {
+    .show .countries { inset: auto; margin: 8px 0; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+  }
+}
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
+.show .whose { flex-basis: 100%; margin-bottom: -10px; color: #c9c7c0; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-top: 22px; }
@@ -93,12 +115,12 @@
 .show .letters { position: relative; height: 20px; color: #b3b1aa; font: 700 1.125rem/1 "Barlow Condensed", sans-serif; }
 .show .letters span { position: absolute; transform: translateX(-50%); }
 
-.show .body { max-width: 1320px; margin: 48px auto 0; padding: 0 20px; }
-.show h2 { margin-bottom: 14px; font: 400 2rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.show .body { margin-top: 48px; padding: 0 var(--gutter); }
+.show h2 { margin-bottom: 14px; font: var(--heading); text-transform: uppercase; }
 .show .body p { max-width: 74ch; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
 .show .body .note { margin-bottom: 18px; font: 700 1.8125rem/1.2 "Barlow Condensed", sans-serif; }
 
-.show .related { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; }
+.show .related { margin-top: 60px; padding: 0 var(--gutter); }
 .show .related ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 26px 4px; }
 .show .related a { display: block; }
 .show .related .art { transition: translate var(--snap); }
@@ -109,7 +131,7 @@
 .show .related a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Hardly ever needed, so it stays quiet at the end of the page. */
-.show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; max-width: 1320px; margin: 64px auto 0; padding: 0 20px; }
+.show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 64px; padding: 0 var(--gutter); }
 .show .poster.blank { display: block; height: 100%; }
 .show .line { display: inline-block; width: min(260px, 60vw); height: 0.8em; }
 .show .keep:empty { min-height: 50px; }
@@ -121,8 +143,10 @@
 }
 
 @media (max-width: 720px) {
+  /* Room for the bar that says what changed, so the links at the end can be scrolled clear of it. */
+  .show { padding-bottom: 160px; }
   .show .banner { height: 300px; }
-  .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; padding: 0 14px; }
+  .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; }
   .show .cover { --slant: 26px; width: 58%; }
   .show .stamp { min-width: 84px; font-size: 3.125rem; }
   .show .scale { flex-basis: 100%; }
@@ -130,9 +154,9 @@
   .show .streams { order: 1; margin-top: 22px; }
   .show .set-sail { margin-top: 12px; }
   .show header:has(.set-sail) + .body { margin-top: 16px; }
-  .show .foot { margin-top: 48px; padding: 0 14px; }
-  .show .body { margin-top: 32px; padding: 0 14px; }
-  .show .related { margin-top: 44px; padding: 0 14px; }
+  .show .foot { margin-top: 48px; }
+  .show .body { margin-top: 32px; }
+  .show .related { margin-top: 44px; }
   .show .related ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 2px; }
   .show .related .name { padding-right: 16px; font-size: 1.0625rem; overflow-wrap: break-word; }
 }
@@ -141,7 +165,7 @@
 .show .where .quiet + .quiet { margin-left: 16px; }
 
 /* The news about this show, with the same cards as the news page */
-.show .latest { max-width: 1320px; margin: 60px auto 0; padding: 0 20px; font-family: "Barlow Condensed", sans-serif; }
+.show .latest { margin-top: 60px; padding: 0 var(--gutter); font-family: "Barlow Condensed", sans-serif; }
 .show .latest .stories { margin-top: 18px; }
 .show .latest .quiet { margin-top: 18px; }
-@media (max-width: 720px) { .show .latest { margin-top: 44px; padding: 0 14px; } }
+@media (max-width: 720px) { .show .latest { margin-top: 44px; } }

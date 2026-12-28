@@ -5,6 +5,7 @@ import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
+import type { FavoritePick } from "../favorite/use-favorite";
 import { RushmoreDialog } from "../board/rushmore-dialog";
 import { GradeSlider } from "./grade-slider";
 
@@ -54,6 +55,7 @@ export function GradeControl({ show, board, place, stand, onTakeDown, onForget }
   return (
     <>
       <div className="grade">
+        <p className="whose">Your grade</p>
         <p key={saved} className="stamp" style={{ background: ground, color: text }} aria-label={grade ? `Grade ${sayGrade(grade)}` : "No grade yet"}>
           {grade ? <GradeMark grade={grade} /> : <span aria-hidden="true">?</span>}
         </p>
@@ -89,7 +91,7 @@ function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "bo
   const isWhole = whole || show.id === null;
   return (
     <>
-      <p className="on-four">On Mt. Rushmore</p>
+      <p className="on-four">On your Mt. Rushmore</p>
       <p className="where">
         {isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
         <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>{" "}
@@ -101,16 +103,31 @@ function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "bo
 }
 
 /** What hardly ever gets used, as small links at the end of the page. */
-export function RareActions({ show, shows, board, place, onForget }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[] }) {
+export function RareActions({ show, shows, board, place, onForget, pick }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[]; pick: FavoritePick }) {
   const [asking, setAsking] = useState(false);
   const [justUp, setJustUp] = useState(false);
-  if (justUp && board.four.includes(show.name)) {
-    return <div className="foot"><p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p></div>;
+  const isUp = board.four.includes(show.name);
+  if (!isUp && !board.grades[show.name]) return null;
+  const favorite = pick.favorite?.show.name === show.name ? (
+    <>
+      <button type="button" className="quiet" onClick={() => pick.ask(show)}>{pick.favorite.why ? "Change why it’s your favorite" : "Say why it’s your favorite"}</button>
+      <button type="button" className="quiet" onClick={pick.remove}>It’s not my all-time favorite</button>
+    </>
+  ) : (
+    <button type="button" className="quiet" onClick={() => pick.ask(show)}>Make it my all-time favorite</button>
+  );
+  if (isUp) {
+    return (
+      <div className="foot">
+        {justUp && <p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p>}
+        {favorite}
+      </div>
+    );
   }
-  if (!board.grades[show.name]) return null;
   return (
     <>
       <div className="foot">
+        {favorite}
         <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
         {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
       </div>
