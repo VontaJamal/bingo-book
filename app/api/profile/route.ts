@@ -1,4 +1,5 @@
 import { HAS_ACCOUNTS } from "../../../lib/site";
+import { problemIn } from "../../../lib/words";
 import type { ProfileRequest } from "./types";
 
 const MOST_BYTES = 1_000;
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
   const name = typeof body?.name === "string" ? body.name.replace(HIDDEN, "").trim() : body?.name;
   const isPrivate = body?.isPrivate;
   const isListed = body?.isListed;
-  const isName = typeof name === "string" && name.length > 0 && name.length <= 40;
+  const isName = typeof name === "string" && name.length > 0 && name.length <= 40 && !problemIn(name);
   if (!body || (name !== undefined && !isName) || (isPrivate !== undefined && typeof isPrivate !== "boolean") || (isListed !== undefined && typeof isListed !== "boolean")) return no(400);
 
   const profile = await changeProfile(session.user.id, {
