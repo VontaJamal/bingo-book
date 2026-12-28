@@ -8,6 +8,7 @@ import { type Anime, type AnimeDetails, whenFree } from "../../lib/catalog";
 import { type Show, toLarge } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { BestEver, useFavorite } from "../favorite/use-favorite";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
@@ -77,6 +78,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const studio = from?.startsWith("studio:") ? from.slice(7) : null;
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
+  useBusy(!details && !failed);
   const collection = useCollection(listed, start);
   const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
@@ -95,7 +97,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <>
       <SiteNav />
-      <main className="manga show" data-late data-busy={!failed || undefined}>
+      <main className="manga show" data-late>
         <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/rankings"}>Back to {back?.label ?? "the rankings"}</Link>
         {failed ? (
           <div className="wait" role="status">

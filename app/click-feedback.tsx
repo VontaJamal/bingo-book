@@ -7,6 +7,26 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 const SAY_MS = 700;
 /** Nothing takes this long. The click led back to the same page. */
 const GIVE_UP_MS = 15_000;
+const SLASH = "going";
+
+/** What's being waited for: the page a link leads to, and saves on their way to the account. */
+const waits = new Set<object>();
+
+function wait(): () => void {
+  const one = {};
+  const show = () => document.getElementById(SLASH)?.toggleAttribute("data-on", waits.size > 0);
+  waits.add(one);
+  show();
+  return () => {
+    waits.delete(one);
+    show();
+  };
+}
+
+/** Runs the red slash along the top for as long as something else is on its way. */
+export function useBusy(isBusy: boolean) {
+  useEffect(() => (isBusy ? wait() : undefined), [isBusy]);
+}
 
 /** Lets the slash of the last page change finish now. React holds the next page back until it has. */
 function finishSlash() {
@@ -27,19 +47,17 @@ export function ClickFeedback() {
   useLayoutEffect(() => () => stop.current(), [address]);
 
   useEffect(() => {
-    const { documentElement: page } = document;
-
     const start = (link: HTMLAnchorElement) => {
       stop.current();
       finishSlash();
-      page.toggleAttribute("data-going", true);
+      const arrive = wait();
       link.toggleAttribute("data-going", true);
       const say = setTimeout(() => { if (words.current) words.current.textContent = "Loading…"; }, SAY_MS);
       const giveUp = setTimeout(() => stop.current(), GIVE_UP_MS);
       stop.current = () => {
         clearTimeout(say);
         clearTimeout(giveUp);
-        page.removeAttribute("data-going");
+        arrive();
         link.removeAttribute("data-going");
         if (words.current) words.current.textContent = "";
         stop.current = () => {};
@@ -54,22 +72,29 @@ export function ClickFeedback() {
       const link = event.defaultPrevented && !isCancelled && event.target instanceof Element && event.target.closest("a");
       if (!link || link.origin !== location.origin) return;
       if (link.pathname !== location.pathname || link.search !== location.search) start(link);
+      // They changed their mind and stay here, so the page they clicked before doesn't come.
+      else stop.current();
+    };
+
+    const onBack = () => {
+      stop.current();
+      finishSlash();
     };
 
     document.addEventListener("click", onCapture, true);
     document.addEventListener("click", onClick);
-    addEventListener("popstate", finishSlash);
+    addEventListener("popstate", onBack);
     return () => {
       document.removeEventListener("click", onCapture, true);
       document.removeEventListener("click", onClick);
-      removeEventListener("popstate", finishSlash);
+      removeEventListener("popstate", onBack);
       stop.current();
     };
   }, []);
 
   return (
     <>
-      <div className="going" aria-hidden="true" />
+      <div id={SLASH} className="going" aria-hidden="true" />
       <p ref={words} className="sr-only" role="status" />
     </>
   );

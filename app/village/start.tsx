@@ -10,6 +10,7 @@ import { changeProfile, useAccount } from "../account";
 import { remember } from "../anime/known";
 import { Poster } from "../board/poster";
 import { usePeek } from "../browse/peek";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { ListedSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
@@ -33,6 +34,7 @@ function Panel({ anime }: { anime: Anime }) {
 /** Being listed is always their own choice, so it says what the button does before they press it. */
 function JoinButton() {
   const [isBusy, setIsBusy] = useState(false);
+  useBusy(isBusy);
   const [hasFailed, setHasFailed] = useState(false);
   const join = async () => {
     setIsBusy(true);
@@ -41,7 +43,7 @@ function JoinButton() {
   };
   return (
     <>
-      <button type="button" className="go" disabled={isBusy} data-busy={isBusy || undefined} aria-describedby="join-means" onClick={() => void join()}>Show me in the Village</button>
+      <button type="button" className="go" disabled={isBusy} aria-describedby="join-means" onClick={() => void join()}>Show me in the Village</button>
       <p id="join-means">Anyone online can see your name, rankings and watch list. You can leave any time.</p>
       <p role="status">{hasFailed && "That didn’t save. Try again."}</p>
     </>

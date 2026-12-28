@@ -222,12 +222,13 @@ html[data-elsewhere] .unless-elsewhere main { visibility: hidden; }
 
 /*
  * What a click does before its page is there. The link stays pressed (app/click-feedback.tsx marks it), and after a
- * moment a red slash runs along the top. A save that's on its way to the account says so with `data-busy`.
+ * moment a red slash runs along the top. A mark on <html>, or a rule that asks it with :has(), would make the browser
+ * go through the whole page again on every click, so only the slash and the link get one.
  */
 @layer base { :where(a, button, summary):active:not(:disabled, [aria-disabled="true"]) { opacity: 0.7; } }
 [data-tile] a:active, .site-nav a:active { opacity: 1; }
 a[data-going]:not(.site-nav a, [data-tile] a) { opacity: 0.7; }
-html[data-going], html[data-going] :is(a, button) { cursor: progress; }
+a[data-going] { cursor: progress; }
 /* The menu marks the word right away, and lets go of the one you were on. */
 .site-nav a[data-going] { color: var(--color-paper); }
 .site-nav a[data-going][data-going]::before, .site-nav a[data-going][data-going]::after { opacity: 1; transform: rotate(-3deg); }
@@ -239,12 +240,12 @@ html[data-going], html[data-going] :is(a, button) { cursor: progress; }
 [data-tile] [data-going] .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
 .going { position: fixed; z-index: 40; inset: 0 0 auto; height: 7px; overflow: hidden; visibility: hidden; pointer-events: none; }
 .going::before { position: absolute; inset: 0 auto 0 0; width: 34vw; background: #e8160c; transform: translateX(-36vw) skewX(-45deg); content: ""; }
-html:is([data-going], :has([data-busy])) .going { visibility: visible; transition: visibility 0s 0.25s; }
-html:is([data-going], :has([data-busy])) .going::before { animation: going 0.9s 0.25s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+.going[data-on] { visibility: visible; transition: visibility 0s 0.25s; }
+.going[data-on]::before { animation: going 0.9s 0.25s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
 @keyframes going { to { transform: translateX(102vw) skewX(-45deg); } }
 @media (prefers-reduced-motion: reduce) {
   .going::before { width: 100%; transform: none; }
-  html:is([data-going], :has([data-busy])) .going::before { animation: going-calm 1.6s 0.25s ease-in-out infinite alternate; }
+  .going[data-on]::before { animation: going-calm 1.6s 0.25s ease-in-out infinite alternate; }
   @keyframes going-calm { to { opacity: 0.45; } }
 }
 @media (forced-colors: active) { .going::before { background: Highlight; } }

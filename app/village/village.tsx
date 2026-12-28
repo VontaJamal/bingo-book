@@ -10,6 +10,7 @@ import { type Person, type TopShow, toCode } from "../../lib/village";
 import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
 import { usePeek } from "../browse/peek";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
@@ -35,6 +36,7 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   const [typed, setTyped] = useState(before);
   const asked = useRef(toCode(before));
   const [isLooking, startLooking] = useTransition();
+  useBusy(isLooking);
 
   const type = (next: string) => {
     setTyped(next);
@@ -44,7 +46,7 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   };
 
   return (
-    <search data-busy={isLooking || undefined}>
+    <search>
       <Form action="/village" scroll={false}>
         <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
       </Form>
