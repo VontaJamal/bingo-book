@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { CATEGORIES, type CategoryId, isHiddenWith } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
+import { tabTitle } from "../../lib/site";
 import { Blanks, GRID } from "../browse/blanks";
 import { LIGHT, Loading } from "../browse/browser";
 import { Categories } from "../browse/categories";
@@ -39,7 +40,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
     if (isFilling && status === "ready") loadMore();
   }, [isFilling, status]);
   useEffect(() => {
-    document.title = studio;
+    document.title = tabTitle(studio);
   }, [studio]);
 
   return (
