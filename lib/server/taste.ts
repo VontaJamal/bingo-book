@@ -2,14 +2,19 @@ import { type Ranked, rankedOf } from "../alike";
 import { EMPTY } from "../board";
 import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
+import { clean } from "../titles";
 import { isOwner } from "./auth";
 import { db } from "./db";
+import { forOthers, titleOf } from "./titles";
 
 const isSameRow = (a: Ranked, b: Ranked) =>
   a.show === b.show && a.label === b.label && a.cover === b.cover && a.isMain === b.isMain && a.place === b.place;
 
 /** Brings what others are matched with up to date. Someone who isn't in the Village keeps nothing there. */
 export async function syncTaste(userId: string): Promise<void> {
+  // Asking for titles can take a while, so that goes before the transaction. In there they're known.
+  const kept = await db.collection.findUnique({ where: { userId } });
+  if (kept) await forOthers([fromRow(kept)]);
   await db.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true, emailVerified: true, isListed: true, isPrivate: true } });
     if (!user) return;
@@ -18,7 +23,7 @@ export async function syncTaste(userId: string): Promise<void> {
       return;
     }
     const row = await tx.collection.findUnique({ where: { userId } });
-    const saved = row ? fromRow(row) : NOTHING;
+    const saved = row ? clean(fromRow(row), titleOf) : NOTHING;
     const { shows, board } = isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved);
     const next = new Map(rankedOf(shows, board).map((one) => [one.anime, one]));
     const before = new Map((await tx.taste.findMany({ where: { userId } })).map((one) => [one.anime, one]));

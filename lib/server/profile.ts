@@ -3,10 +3,11 @@ import type { Lately } from "../../app/profile/parts";
 import { EMPTY } from "../board";
 import { toHandle } from "../handle";
 import { fromRow, NOTHING } from "../saved-data";
-import { collect, SHOWS, START } from "../shows";
+import { collect, nameOf, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { db } from "./db";
 import { syncTaste } from "./taste";
+import { forOthers } from "./titles";
 import { isWatching } from "../watching";
 
 const RECENT = 30;
@@ -46,9 +47,11 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   if (!user) return null;
   if (user.isPrivate && user.id !== viewerId) return "private" as const;
 
-  const saved = user.collection ? fromRow(user.collection) : NOTHING;
+  const [saved = NOTHING] = user.collection ? await forOthers([fromRow(user.collection)]) : [];
   const { shows, board } = isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved);
   const { out: _, ...inPublic } = board;
+  // Names from a browser can be any words, so only the ones that are really on here go along.
+  const names = new Set([...shows.map(({ name }) => name), ...saved.watch.map(({ id }) => nameOf(id))]);
   return {
     name: user.name,
     isMine: user.id === viewerId,
@@ -60,6 +63,6 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
       const { id, title, cover, color, year, starts, isSequel } = one;
       return { id, title, cover, color, year, ...(starts && { starts }), isSequel, isStarted: isWatching(one) };
     }).reverse(),
-    lately: await latelyOf(user.id),
+    lately: (await latelyOf(user.id)).filter(({ show }) => names.has(show)),
   };
 }
