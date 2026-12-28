@@ -36,6 +36,10 @@ describe("searched", () => {
     expect(find("hai", grimgar)).toEqual([]);
   });
 
+  it("doesn't put another name before titles that start like it", () => {
+    expect(find("one", ["One-Punch Man"], ["ONE PIECE"], ["001", "One"])).toEqual(["One-Punch Man", "ONE PIECE", "001"]);
+  });
+
   it("still finds a word further along", () => {
     expect(find("champ", ["Samurai Champloo"], ["Bleach"])).toEqual(["Samurai Champloo"]);
     expect(find("hun", ["Rage Hunters"], ["Bleach"])).toEqual(["Rage Hunters"]);

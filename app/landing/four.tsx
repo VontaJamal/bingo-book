@@ -50,7 +50,7 @@ export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props)
 
   return (
     <>
-      <Tray popular={popular} first={first} picked={picked} isFull={isFull} onPick={(anime, tile) => setAsking({ anime, tile })} />
+      <Tray popular={popular} first={first} picked={picked} isFull={isFull} asking={asking?.anime.id} onPick={(anime, tile) => { if (!asking) setAsking({ anime, tile }); }} />
       <div className="spots">
         <ol ref={frames}>
           {SPOTS.map((spot) => {
