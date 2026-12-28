@@ -15,7 +15,7 @@ import { useCollection } from "../collection";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
 import { Sideways } from "../browse/sideways";
-import { FinishFour, ListedSwitch } from "../profile/switches";
+import { FinishFour, Held, ListedSwitch } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
@@ -65,6 +65,7 @@ function You({ listed, start, onPickFour }: { listed: Show[]; start: Board; onPi
   if (status === "out") return <p className="you"><Link href="/sign-in">Sign in</Link> to join, and get an ID to give your friends.</p>;
   if (status !== "in") return <p className="you" />;
   if (!profile) return <div className="you"><PickName /></div>;
+  if (profile.isHeld) return <p className="you"><Held /></p>;
   if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
   return (
     <div className="you">
