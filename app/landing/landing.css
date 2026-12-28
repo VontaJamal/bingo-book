@@ -87,6 +87,8 @@ button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
 .tray .waiting .poster { display: block; height: 100%; }
 .tray .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
 .tray [data-picked], .tray [data-full] button { opacity: 0.32; cursor: default; }
+.tray button[data-asking] { translate: 0 -8px; }
+.tray button[data-asking] .art { --edge: var(--red); --rule: 5px; }
 .tray button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
 @media (hover: hover) {
   .tray li button:hover:not([aria-disabled="true"]) { translate: 0 -8px; }

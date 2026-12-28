@@ -19,7 +19,7 @@ const LONG = 5;
 const SHORT = 3;
 
 /**
- * How well a show fits what's typed: 0 is exactly its name, 1 starts like it, 2 has it further along, and null doesn't
+ * How well a show fits what's typed: 0 is exactly its title, 1 starts like it, 2 has it further along, and null doesn't
  * fit. The first name is the title people see. The others are what else it's called, like "Shingeki no Kyojin" or "AoT".
  */
 function closeness([title = "", ...others]: string[], typed: string): number | null {
@@ -27,7 +27,9 @@ function closeness([title = "", ...others]: string[], typed: string): number | n
   const isLong = start.length >= LONG || /[^a-z0-9]/.test(start);
   const joined = (name: string) => wordsOf(name).join("");
   if (start === "") return null;
-  if ([title, ...others].some((name) => joined(name) === start)) return 0;
+  if (joined(title) === start) return 0;
+  // Short ones count when they're whole, like "AoT". They don't go first, or "one" would be an anime called "001".
+  if (others.some((name) => joined(name) === start)) return 1;
   const known = isLong ? [title, ...others] : [title];
   if (known.some((name) => joined(name).startsWith(start))) return 1;
   return known.some((name) => matches(name, typed)) ? 2 : null;

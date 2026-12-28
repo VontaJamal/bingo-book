@@ -9,6 +9,8 @@ import { Poster } from "./poster";
 
 /** After this long, it goes on with what it knows. */
 const PATIENCE_MS = 6000;
+/** Most answers are in before this, so there's no need to say it's looking. */
+const QUIET_MS = 700;
 
 type Step = "looking" | "alone" | "scope" | "cover" | "spot";
 
@@ -83,9 +85,11 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
   const step = chosen ?? first;
   const as = isWhole && franchise ? toWhole(franchise, cover) : null;
 
-  const close = () => dialog.current?.close();
+  /** It may be done before it ever opened. */
+  const close = () => (dialog.current?.open ? dialog.current.close() : onClose());
   // Until there are four, nothing has to come down.
   const hasRoom = !onStand && four.length < 4;
+  const isDone = step === "spot" && hasRoom;
   const finish = (next: Whole | null) => {
     if (!onStand && !hasRoom) return setChosen("spot");
     if (onStand) onStand(next);
@@ -93,9 +97,12 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
     close();
   };
 
-  useEffect(() => dialog.current?.showModal(), []);
   useEffect(() => {
-    if (step === "spot" && hasRoom) finish(null);
+    if (isDone) return finish(null);
+    const open = () => { if (!dialog.current?.open) dialog.current?.showModal(); };
+    if (step !== "looking") return open();
+    const timer = setTimeout(open, QUIET_MS);
+    return () => clearTimeout(timer);
   }, [step]);
   useLayoutEffect(() => {
     dialog.current?.scrollTo(0, 0);
@@ -105,7 +112,7 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
 
   return (
     <dialog ref={dialog} closedby="any" className="swap" aria-labelledby="swap" onClose={onClose}>
-      {step === "looking" && (
+      {(step === "looking" || isDone) && (
         <>
           <h2 id="swap">{show.label}</h2>
           <p role="status">Looking for the rest of the franchise…</p>
@@ -173,7 +180,7 @@ export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClo
         </>
       )}
 
-      {step === "spot" && (
+      {step === "spot" && !hasRoom && (
         <>
           <h2 id="swap">Which one comes down?</h2>
           <p>{as?.label ?? show.label} takes its place on Mt. Rushmore, and the one you pick goes to S.</p>
