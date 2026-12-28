@@ -59,7 +59,7 @@ function You({ listed, start }: { listed: Show[]; start: Board }) {
   if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
   return (
     <div className="you">
-      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} hasShows={shows.length > 0} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone can find you and see your rankings and watch list."}</p>
+      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} hasShows={shows.length > 0} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone online can see your name, rankings and watch list."}</p>
       <ListedSwitch isListed={profile.isListed} />
       <YourId code={profile.code} />
     </div>

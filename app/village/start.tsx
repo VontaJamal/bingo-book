@@ -42,7 +42,7 @@ function JoinButton() {
   return (
     <>
       <button type="button" className="go" disabled={isBusy} aria-describedby="join-means" onClick={() => void join()}>Show me in the Village</button>
-      <p id="join-means">Anyone can find you and see your rankings and watch list.</p>
+      <p id="join-means">Anyone online can see your name, rankings and watch list. You can leave any time.</p>
       <p role="status">{hasFailed && "That didn’t save. Try again."}</p>
     </>
   );
