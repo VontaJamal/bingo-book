@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
+import { AccentPicker } from "./accent";
 import { useAccount } from "./account";
 import { PrivateSwitch } from "./profile/switches";
 import { STUCK, useSignOut } from "./use-sign-out";
@@ -41,6 +42,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
         <Link href="/me" onClick={close}>Your profile</Link>
         {profile && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
         {profile && <div><PrivateSwitch isPrivate={profile.isPrivate} /></div>}
+        <AccentPicker />
         <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
         <p role="alert">{isStuck && STUCK}</p>
       </div>

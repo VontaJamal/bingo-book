@@ -8,6 +8,12 @@
   --color-sun: #ffe45c;
 }
 
+/*
+ * The logo and the landing page are always --brand. Everything else that lights up is --accent, which people can change in
+ * their account box. lib/accent.ts works out these five for the color they pick, and app/accent.tsx puts them on <html>.
+ */
+:root, .landing main { --brand: #e8160c; --accent: var(--brand); --on-accent: #fff; --accent-text: #ff4a3d; --accent-on-paper: var(--accent); --focus-on-accent: #ffd84a; }
+
 html {
   color-scheme: dark;
   background: var(--color-page-dark);
@@ -62,30 +68,39 @@ main:focus { outline: none; }
 .studios a:hover .pair { translate: 0 -5px; }
 .studios > .blank { flex: none; width: 196px; height: 132px; }
 .studios .name { display: block; margin-top: 8px; font-size: 1.3125rem; font-weight: 700; line-height: 1.1; }
-.studios a:hover .pair, .studios a:focus-visible .pair { background: #e8160c; }
+.studios a:hover .pair, .studios a:focus-visible .pair { background: var(--accent); }
 
 /*
  * The menu: a white strip with a crooked edge, and a cut-out behind the word you're on.
  * Every cut-out has its own shape, so the marker never looks stamped.
  */
-.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; display: flex; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .site-nav::before { position: absolute; inset: 0 0 auto; height: 4.125rem; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
 .site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; }
 .site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
 .site-nav span { position: relative; transform: skewX(-9deg); letter-spacing: 0.015em; }
 .site-nav a::before, .site-nav a::after, .site-nav .who::before, .site-nav .who::after { position: absolute; inset: 9px 4px 2px; clip-path: var(--cut); opacity: 0; transform: scaleX(0.2) rotate(-3deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
-.site-nav a::before, .site-nav .who::before { background: #e8160c; translate: 5px 5px; }
+.site-nav a::before, .site-nav .who::before { background: var(--accent); translate: 5px 5px; }
 .site-nav a::after, .site-nav .who::after { background: var(--ink); }
 .site-nav a > span, .site-nav .who > span { z-index: 1; }
 .site-nav a:nth-child(2n) { --cut: polygon(0 0, 100% 10%, 95% 100%, 3% 90%); }
 .site-nav a:nth-child(3n) { --cut: polygon(2% 14%, 100% 0, 96% 92%, 0 100%); }
 .site-nav a:is(:hover, :focus-visible, [aria-current])::before, .site-nav a:is(:hover, :focus-visible, [aria-current])::after, .site-nav .who:is(:hover, :focus-visible, [aria-current])::before, .site-nav .who:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; transform: rotate(-3deg); }
 .site-nav a:is(:hover, :focus-visible, [aria-current]), .site-nav .who:is(:hover, :focus-visible, [aria-current]) { color: var(--color-paper); }
-.site-nav a:is(:hover, :focus-visible):not([aria-current])::after, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::after { background: #e8160c; }
+.site-nav a:is(:hover, :focus-visible):not([aria-current]), .site-nav .who:is(:hover, :focus-visible):not([aria-current]) { color: var(--on-accent); }
+.site-nav a:is(:hover, :focus-visible):not([aria-current])::after, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::after { background: var(--accent); }
 .site-nav a:is(:hover, :focus-visible):not([aria-current])::before, .site-nav .who:is(:hover, :focus-visible):not([aria-current])::before { background: var(--ink); }
+/* The logo. It's not a word in the menu, so it gets no cut-out. */
+.site-nav > .brand { flex: none; height: 3.75rem; margin-left: 20px; padding: 0 10px 0 0; }
+.site-nav > .brand::before, .site-nav > .brand::after { content: none; }
+.brand svg { width: 160px; overflow: visible; transition: translate var(--snap); }
+@media (hover: hover) { .brand:hover svg { translate: 0 -2px; } }
+.brand .edge { fill: var(--ink); }
+.brand .slab { fill: var(--brand); }
+.brand .letters { fill: var(--color-paper); stroke: var(--ink); stroke-width: 10; stroke-miterlimit: 3; paint-order: stroke; }
 /* The right end: signing in, or a panel about someone's account. */
 .site-nav .mine { position: absolute; top: 0; right: 12px; display: flex; height: 3.75rem; }
-.account { position: absolute; inset: 4.5rem 14px auto auto; width: min(340px, calc(100vw - 28px)); margin: 0; padding: 18px 0 10px; border: 4px solid var(--color-paper); background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
+.account { position: absolute; inset: 4.5rem 14px auto auto; width: min(340px, calc(100vw - 28px)); max-height: calc(100dvh - 4.5rem - 14px); margin: 0; padding: 18px 0 10px; border: 4px solid var(--color-paper); background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
 .account:popover-open { animation: panel var(--snap); }
 @keyframes panel { from { opacity: 0; translate: 24px -10px; } }
 .account p { padding: 0 20px; color: #b3b1aa; font-size: 1.0625rem; overflow-wrap: anywhere; }
@@ -94,24 +109,39 @@ main:focus { outline: none; }
 .site-nav .account :is(a, button) { width: 100%; min-height: 48px; padding: 0 20px; color: var(--color-paper); font: 400 1.5rem/1 Anton, Impact, sans-serif; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
 /* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
-.site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: #e8160c; color: #fff; font-size: 1rem; text-align: center; }
+.site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; text-align: center; }
 .site-nav .asks .sr-only { position: absolute; }
-.site-nav .account :is(a, button):is(:hover, :focus-visible) { background: #e8160c; }
+.site-nav .account :is(a, button):is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
+.site-nav .account :is(a, button):focus-visible { outline-color: var(--focus-on-accent); }
 .account > div { padding: 2px 20px; }
+/* The colors to pick from, leaning like the menu, with a tick on theirs. The last one opens the device's own picker. */
+.accents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 8px 20px 12px; border: 0; }
+.accents legend { margin-bottom: 8px; padding: 0; }
+.accents label { position: relative; display: grid; height: 44px; place-items: center; transform: skewX(-9deg); background: var(--shade); color: var(--on-shade); cursor: pointer; transition: translate var(--snap); }
+.accents input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.accents label:has(:checked, :focus-visible) { z-index: 1; }
+.accents label:is(:has(:checked), [data-picked]) { box-shadow: 0 0 0 3px var(--color-page-dark), 0 0 0 6px var(--color-paper); }
+.accents label:is(:has(:checked), [data-picked])::after { width: 18px; height: 9px; margin-top: -6px; border: solid; border-width: 0 0 4px 4px; rotate: -45deg; content: ""; }
+.accents label:has(:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 7px; }
+.accents .own:not([data-picked]) { background: linear-gradient(90deg, #ff4b3e, #ffb01f, #4fce5d, #20b8d8, #5a6bff, #e14bd0); color: #000; }
+.accents .own:not([data-picked])::after { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 100% 4px no-repeat, linear-gradient(currentColor, currentColor) 50% / 4px 100% no-repeat; content: ""; }
+@media (hover: hover) { .accents label:hover { translate: 0 -3px; } }
+/* The device's own colors would make these all the same. */
+@media (forced-colors: active) { .accents label { forced-color-adjust: none; } }
 .account strong { display: block; color: var(--color-paper); font: 400 1.75rem/1.15 Anton, Impact, sans-serif; text-transform: uppercase; }
 .site-nav :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
-.site-nav > button, .site-nav dialog:not([open]) { display: none; }
+.site-nav > .open, .site-nav dialog:not([open]) { display: none; }
 
 /* Search sits by the right end, next to whatever is about the person. Safari can miss that .mine arrived when this asks with :has(), so the menu says it. */
 .site-nav > .find { position: absolute; top: 5px; right: 8.75rem; display: flex; gap: 10px; min-height: 38px; padding: 0 16px; background: var(--ink); color: var(--color-paper); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background-color 0.1s; }
 .site-nav:not([data-mine]) > .find { right: 12px; }
-.site-nav > .find:is(:hover, :focus-visible) { background: #e8160c; }
-.site-nav > .find:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #ffd84a; }
+.site-nav > .find:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
+.site-nav > .find:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--focus-on-accent); }
 .site-nav .find svg { transition: scale var(--snap); }
 .site-nav .find:hover svg { scale: 1.15; }
 .site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
-.site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid #ffffff59; font: 700 1rem/1 "Barlow Condensed", sans-serif; }
+.site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid color-mix(in srgb, currentColor 35%, #0000); font: 700 1rem/1 "Barlow Condensed", sans-serif; }
 @media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
 /* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
 body:has([data-page-search]) .site-nav > .find { display: none; }
@@ -121,7 +151,7 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
 @media not (hover: hover) { :is(.site-nav .find, .page-search) kbd { display: none; } }
 
 /* On a phone, over the whole screen */
-.site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, #e8160c 23.2%); color: var(--ink); }
+.site-nav dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; overflow: hidden; background: linear-gradient(-68deg, var(--color-paper) 0 21%, var(--ink) 21.2% 23%, var(--accent) 23.2%); color: var(--ink); }
 /* It cuts in and out like a page does. */
 .site-nav dialog { clip-path: polygon(0 0, 0 0, -22vh 100%, 0 100%); transition: clip-path 0.3s cubic-bezier(0.5, 0, 0.3, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete; }
 .site-nav dialog[open] { clip-path: polygon(0 0, calc(100% + 22vh) 0, 100% 100%, 0 100%); }
@@ -136,23 +166,31 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
 .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::before, .site-nav dialog a:is(:hover, :focus-visible, [aria-current])::after { transform: none; }
 .site-nav dialog a::before { translate: 8px 7px; background: var(--color-paper); }
 .site-nav dialog a:nth-child(even) { margin-left: 7vw; }
-.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; left: 8px; }
+.site-nav dialog > button { position: absolute; z-index: 2; top: 4px; right: 0; }
 /* A phone on its side */
 @media (max-height: 30rem) and (min-width: 30rem) {
   .site-nav dialog nav { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 6px 4vw; }
   .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
 }
 
-@media (max-width: 62.5rem) {
+@media (max-width: 66.25rem) {
+  .site-nav { --open: 3.75rem; --mine: 5.75rem; }
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
   .site-nav::before { height: 3.5rem; }
   .site-nav > nav { display: none; }
-  .site-nav > button { display: flex; margin-left: -4px; }
+  .site-nav > .brand { height: 3.125rem; margin-left: 14px; }
+  /* On the narrowest phones it gets what the rest leaves. */
+  .brand svg { width: min(131px, 100vw - 222px); }
+  .site-nav :is(.open, .who), .site-nav .mine > a { padding: 0 9px; font-size: 1.3125rem; }
+  /* Between two words here, so it's small enough to cover neither. */
+  .site-nav .asks { top: -8px; right: -14px; min-width: 14px; padding: 1px 2px 2px; font-size: 0.75rem; }
+  .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
   .site-nav .mine { right: 0; height: 3.25rem; }
+  .site-nav:has(> .open) .mine { right: var(--open); }
   .account { top: 3.875rem; }
-  .site-nav > .find { top: 0; right: 8.25rem; min-height: 48px; background: none; color: var(--ink); }
-  .site-nav:not([data-mine]) > .find { right: 4px; }
-  .site-nav > .find:is(:hover, :focus-visible) { color: var(--color-paper); }
+  .site-nav > .find { top: 0; right: calc(var(--open) + var(--mine)); min-height: 48px; padding: 0 10px; background: none; color: var(--ink); }
+  .site-nav:not([data-mine]) > .find { right: var(--open); }
+  .site-nav > .find:is(:hover, :focus-visible) { color: var(--on-accent); }
 }
 
 /*
@@ -168,7 +206,7 @@ html { --slash: 32vw; --slash-time: 0.62s cubic-bezier(0.5, 0, 0.3, 1) both; }
 html[data-live] { view-transition-name: none !important; }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { mix-blend-mode: normal; animation: cut-away var(--slash-time); }
-::view-transition-group(slash) { top: 0; left: 0; width: var(--slash); height: 100vh; background: linear-gradient(90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation: slash var(--slash-time); }
+::view-transition-group(slash) { top: 0; left: 0; width: var(--slash); height: 100vh; background: linear-gradient(90deg, var(--color-paper) 0 5%, var(--accent) 5% 86%, var(--color-page-dark) 86%); animation: slash var(--slash-time); }
 ::view-transition-image-pair(slash) { display: none; }
 @keyframes cut-away {
   from { clip-path: polygon(0 0, calc(100% + 22vh) 0, calc(100% + 22vh) 100%, -22vh 100%); }
@@ -180,7 +218,7 @@ html[data-live] { view-transition-name: none !important; }
 }
 /* Going back cuts the other way. */
 html:active-view-transition-type(back)::view-transition-old(root) { animation-name: cut-away-back; }
-html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, var(--color-paper) 0 5%, #e8160c 5% 86%, var(--color-page-dark) 86%); animation-name: slash-back; }
+html:active-view-transition-type(back)::view-transition-group(slash) { background: linear-gradient(-90deg, var(--color-paper) 0 5%, var(--accent) 5% 86%, var(--color-page-dark) 86%); animation-name: slash-back; }
 @keyframes cut-away-back {
   from { clip-path: polygon(-22vh 0, calc(100% + 22vh) 0, 100% 100%, -22vh 100%); }
   to { clip-path: polygon(-22vh 0, 0 0, -22vh 100%, -22vh 100%); }
@@ -198,6 +236,7 @@ html[data-quick]::view-transition-group(slash) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .site-nav *, .site-nav dialog, .site-nav a::before, .site-nav a::after, .site-nav .who::before, .site-nav .who::after { transition: none; }
   .account { animation: none !important; }
+  .accents label { transition: none; }
   ::view-transition-group(*) { animation: none !important; }
   ::view-transition-old(root) { animation: fade-out 0.2s ease-out both !important; }
   ::view-transition-group(slash) { display: none; }
@@ -224,7 +263,7 @@ html[data-elsewhere] .unless-elsewhere main { visibility: hidden; }
 .site-button { position: relative; transform: skewX(-9deg); }
 
 /* They lift off a hard shadow when you point at them, and press down when you click. */
-:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a) { --rim: 0 0 #0000; --pop: #e8160c; box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
+:is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a) { --rim: 0 0 #0000; --pop: var(--accent); box-shadow: var(--rim), 0 0 0 var(--pop); transition: translate var(--snap), box-shadow var(--snap), background-color 0.1s, color 0.1s; }
 .go { --pop: var(--color-paper); }
 @media (hover: hover) {
   :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a):hover:not(:disabled) { translate: -2px -4px; box-shadow: var(--rim), 5px 6px 0 var(--pop); }
@@ -246,13 +285,13 @@ a[data-going] { cursor: progress; }
 .site-nav a[data-going] { color: var(--color-paper); }
 .site-nav a[data-going][data-going]::before, .site-nav a[data-going][data-going]::after { opacity: 1; transform: rotate(-3deg); }
 .site-nav a[data-going][data-going]::after { background: var(--ink); }
-.site-nav a[data-going][data-going]::before { background: #e8160c; }
+.site-nav a[data-going][data-going]::before { background: var(--accent); }
 .site-nav nav:has([data-going]) [aria-current]:not([data-going]) { color: var(--ink); }
 .site-nav nav:has([data-going]) [aria-current]:not([data-going])::before, .site-nav nav:has([data-going]) [aria-current]:not([data-going])::after { opacity: 0; }
 [data-tile] [data-going] .cover-box { translate: 0 3px; }
 [data-tile] [data-going] .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
 .going { position: fixed; z-index: 40; inset: 0 0 auto; height: 7px; overflow: hidden; visibility: hidden; pointer-events: none; }
-.going::before { position: absolute; inset: 0 auto 0 0; width: 34vw; background: #e8160c; transform: translateX(-36vw) skewX(-45deg); content: ""; }
+.going::before { position: absolute; inset: 0 auto 0 0; width: 34vw; background: var(--accent); transform: translateX(-36vw) skewX(-45deg); content: ""; }
 .going[data-on] { visibility: visible; transition: visibility 0s 0.25s; }
 .going[data-on]::before { animation: going 0.9s 0.25s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
 @keyframes going { to { transform: translateX(102vw) skewX(-45deg); } }
@@ -275,7 +314,7 @@ a[data-going] { cursor: progress; }
 /* A cover to tap: the menu's red cut-out swings in behind it. */
 [data-tile] { isolation: isolate; }
 [data-tile] .cover-box { position: relative; display: block; transition: translate var(--snap); }
-[data-tile] .cover-box::before { position: absolute; z-index: -1; inset: 2px -7px -5px -5px; background: #e8160c; clip-path: polygon(0 3%, 97% 0, 100% 98%, 3% 100%); opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+[data-tile] .cover-box::before { position: absolute; z-index: -1; inset: 2px -7px -5px -5px; background: var(--accent); clip-path: polygon(0 3%, 97% 0, 100% 98%, 3% 100%); opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
 @media (hover: hover) {
   [data-tile]:hover .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
 }
@@ -328,15 +367,15 @@ a[data-going] { cursor: progress; }
 .switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .switch input { position: relative; flex: none; width: 58px; height: 32px; margin: 0; appearance: none; background: #3a3a41; cursor: pointer; }
 .switch input::after { position: absolute; inset: 4px auto 4px 4px; width: 24px; background: var(--color-paper); content: ""; transition: transform 0.15s; }
-.switch input:checked { background: #e8160c; }
-.switch input:checked::after { transform: translateX(26px); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { background: var(--on-accent); transform: translateX(26px); }
 
 /* The way back from a slip */
 .undo { position: fixed; z-index: 30; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; padding: 0 12px; pointer-events: none; }
 .undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
 @keyframes arrive { from { opacity: 0; translate: -40px 0; } }
 .undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
-.undo a { --pop: var(--color-page-dark); background: #e8160c; color: #fff; }
+.undo a { --pop: var(--color-page-dark); background: var(--accent); color: var(--on-accent); }
 .undo a + button { margin-left: -8px; }
 /* With two buttons, a phone has no width left for the words, so they get a line of their own. */
 @media (max-width: 720px) {

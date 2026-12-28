@@ -4,7 +4,7 @@
 .sign-in .provider, .sign-in .go { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; transform: skewX(-9deg); font-weight: 700; cursor: pointer; }
 .sign-in .provider { margin-top: 12px; background: #fff; color: #0b0b0d; }
 .sign-in .go { margin-top: 12px; background: none; color: var(--line); --rim: inset 0 0 0 3px var(--line); }
-.sign-in .provider:hover, .sign-in .go:hover { background: #e8160c; color: #fff; --pop: var(--line); }
+.sign-in .provider:hover, .sign-in .go:hover { background: var(--accent); color: var(--on-accent); --pop: var(--line); }
 .sign-in button:disabled { opacity: 0.5; cursor: default; }
 .sign-in form { margin-top: 26px; }
 .sign-in form[data-after] { padding-top: 24px; border-top: 3px solid #2b2b31; }
