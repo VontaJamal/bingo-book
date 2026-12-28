@@ -55,6 +55,7 @@ export function GradeControl({ show, board, place, stand, onTakeDown, onForget }
   return (
     <>
       <div className="grade">
+        <p className="whose">Your grade</p>
         <p key={saved} className="stamp" style={{ background: ground, color: text }} aria-label={grade ? `Grade ${sayGrade(grade)}` : "No grade yet"}>
           {grade ? <GradeMark grade={grade} /> : <span aria-hidden="true">?</span>}
         </p>
@@ -90,7 +91,7 @@ function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "bo
   const isWhole = whole || show.id === null;
   return (
     <>
-      <p className="on-four">On Mt. Rushmore</p>
+      <p className="on-four">On your Mt. Rushmore</p>
       <p className="where">
         {isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
         <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>{" "}

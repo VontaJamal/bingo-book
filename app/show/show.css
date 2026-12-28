@@ -18,7 +18,7 @@
 .show :is(.back, .seen):hover::before { clip-path: polygon(0 5px, 100% 0, calc(100% - 3px) 100%, 4px calc(100% - 3px)); }
 @media (hover: hover) { .show :is(.back, .seen):hover:not(:disabled) { box-shadow: 9px 11px 0 -1px var(--pop); } }
 
-.show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; }
+.show .back { position: absolute; top: 18px; left: 24px; transform: skewX(-9deg); padding: 11px 18px; background: var(--page); font: 700 1.1875rem/1.2 "Barlow Condensed", sans-serif; max-width: calc(100% - 36px); }
 
 /*
  * These slide in while the slash uncovers the page. They're here because React runs a page's
@@ -88,6 +88,7 @@
   }
 }
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
+.show .whose { flex-basis: 100%; margin-bottom: -10px; color: #c9c7c0; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-top: 22px; }

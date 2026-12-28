@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { isComing, sayListed, sayNext } from "../../lib/watching";
@@ -7,6 +6,7 @@ import type { useCollection } from "../collection";
 import { HIDDEN } from "../discover/hidden-href";
 import { countThrough, findEpisode, firstAfter, type SeasonedShow, type Spot } from "../../lib/seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { BackLink } from "../way-back";
 import { EpisodeCounter } from "./episode-counter";
 import { useEpisodeName } from "./use-episode-name";
 import { useEpisodes } from "./use-episodes";
@@ -18,26 +18,20 @@ interface Props {
   seasoned?: SeasonedShow | undefined;
   onSeason?: (id: number) => void;
   lists: Pick<ReturnType<typeof useCollection>, "statusOf" | "isOnWatchList" | "episodeOf" | "setStatus" | "setWatch" | "startWatching" | "setEpisode" | "spotIn" | "setSpot">;
-  /** The page they came from. */
-  back?: { href: string; label: string } | undefined;
   /** They've graded it before, so it's only here while it's on the watch list. */
   isAgain?: boolean;
   /** They've seen all of it. Without a grade, the page asks for one. What it returns undoes that. */
   onSeen: () => () => void;
 }
 
-/** Whether going back stays on this site. A browser that can't tell doesn't get the button. */
-const canGoBack = () => (window as { navigation?: { canGoBack: boolean } }).navigation?.canGoBack ?? false;
-
 /** What to do with an anime they haven't seen: keep it for later, or keep track of the episode. */
-export function WatchControl({ anime, total, seasoned, onSeason, lists, back, isAgain = false, onSeen }: Props) {
+export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain = false, onSeen }: Props) {
   const { statusOf, isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
   const [last, setLast] = useState<Undoable | null>(null);
   /** Takes back "I'm watching it", until they save or leave. */
   const [cancel, setCancel] = useState<(() => void) | null>(null);
   /** Every change is kept as it's made. Save says so, and that they're done choosing. */
   const [isSaved, setIsSaved] = useState(true);
-  const router = useRouter();
   const episode = episodeOf(anime.id);
   const isCounting = episode !== undefined && total !== 1;
   const episodes = useEpisodes(isCounting ? [anime.id] : [])(anime.id);
@@ -100,9 +94,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, back, is
     );
   }
 
-  const goBack = back
-    ? <Link className="seen" href={back.href} transitionTypes={["back"]}>Back to {back.label}</Link>
-    : canGoBack() && <button type="button" className="seen" onClick={() => router.back()}>Go back</button>;
+  const goBack = <BackLink className="seen" otherwise={{ href: "/watch", label: "your watch list" }} />;
 
   return (
     <>

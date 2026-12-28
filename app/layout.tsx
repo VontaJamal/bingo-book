@@ -8,6 +8,7 @@ import { AccountSync } from "./account";
 import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
 import { PageChange } from "./page-change";
+import { LastPage } from "./way-back";
 
 export const metadata: Metadata = {
   title: "Anime rankings",
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <PageChange />
         {/* The address is only known in the browser. */}
-        <Suspense><ClickFeedback /></Suspense>
+        <Suspense><ClickFeedback /><LastPage /></Suspense>
       </body>
     </html>
   );
