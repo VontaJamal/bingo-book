@@ -185,3 +185,17 @@ describe("the music", () => {
     expect(merge(withMusic(one), withMusic(), withMusic(one)).board?.music).toBeUndefined();
   });
 });
+
+describe("the color", () => {
+  const withAccent = (accent?: unknown) => ({ ...NOTHING, board: { ...board({}), ...(accent !== undefined && { accent }) } }) as Saved;
+
+  it("is saved only when it's a color", () => {
+    expect(toSaved(withAccent("#1f62f0"))).toEqual(withAccent("#1f62f0"));
+    for (const accent of ["blue", "#1F62F0", "#1f62f0;}", null, 1]) expect(toSaved(withAccent(accent))).toBeNull();
+  });
+
+  it("follows the device that changed it last", () => {
+    expect(merge(withAccent("#1f62f0"), withAccent("#1f62f0"), withAccent("#14b8b0")).board?.accent).toBe("#14b8b0");
+    expect(merge(withAccent("#1f62f0"), withAccent(), withAccent("#1f62f0")).board?.accent).toBeUndefined();
+  });
+});

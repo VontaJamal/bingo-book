@@ -14,6 +14,7 @@ import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { isSameShow } from "../use-seasons";
 import { UndoBar } from "../undo-bar";
+import { useTabTitle } from "../use-tab-title";
 import { because } from "./because";
 import { ComingSoon } from "./coming-soon";
 import { Hidden } from "./hidden";
@@ -64,6 +65,8 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
   const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden, watching } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
   const [isMarking, setIsMarking] = useState(startsMarking);
+  // A studio and the hidden shows are at this address too, so coming from there has to change it back.
+  useTabTitle(isBlank ? null : "Discover");
 
   // One that was hidden just now stays in its place, and so do its other seasons.
   const hiddenBefore = hidden.filter(({ id }) => !changed.has(id));

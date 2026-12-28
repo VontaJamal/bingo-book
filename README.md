@@ -1,8 +1,8 @@
-# Bingo Book 📓
+# Kageville
 
 **Rank every anime you've ever watched. No exceptions.**
 
-The Bingo Book is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
+Kageville is where you put your anime on record. Grade every series you've seen from F to S, lock in your Mt. Rushmore (top 4, carved in stone, not debatable), and let the world see where you stand.
 
 ## What It Does
 
@@ -62,6 +62,7 @@ The pages:
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
   The profile has one all-time favorite on top, separate from Mt. Rushmore. It's any anime, or its whole franchise, with an optional line or a few on why. It's picked from a search on that page, like Mt. Rushmore and the watch list there, or at the bottom of a show's own page, and kept inside the board, so it needs no table of its own (`Favorite` in `lib/board.ts`).
   Under Mt. Rushmore, they can paste a link to a song, album or playlist on Spotify or Apple Music. It's at the top of the profile other people see, in Spotify's or Apple's own player, and starts when someone presses play. Someone who isn't signed in to that service there may only hear a short preview. `lib/music.ts` decides which links count, and only the tidied address is kept, inside the board too.
+  In the menu's account box, on every page, they can pick the color of the site's highlights, or any color of their own. They see it everywhere, also on other people's pages, and nobody else does. The logo and the landing page stay Kageville's red, and the grades keep their own colors. `lib/accent.ts` keeps the words on it readable. It's kept inside the board, and its shades in the browser, so a page has them before it's drawn.
 - `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID like K7M2Q to give out, and it opens this too. Anyone can open it, unless they've made it private.
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. A show's seasons share the page, with a tab for each, and an episode past the last one goes on in the next season: 26 of Kuroko's Basketball is season 2, episode 1. The latest news about it is here too.
@@ -106,4 +107,4 @@ To change a ranking, edit `data/anime_list.json`. The build fails if a grade isn
 
 ---
 
-*If you don't know what a Bingo Book is, this ain't for you.*
+*If you don't know what a Kage is, this ain't for you.*

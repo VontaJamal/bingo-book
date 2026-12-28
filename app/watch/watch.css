@@ -6,7 +6,7 @@
 .counter button:last-child { margin-left: auto; }
 .counter button:active:not(:disabled) { background: var(--color-paper); color: var(--color-page-dark); }
 .counter button:disabled { opacity: 0.35; cursor: default; }
-@media (hover: hover) { .counter button:hover:not(:disabled) { background: #e8160c; } }
+@media (hover: hover) { .counter button:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); } }
 .counter input { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 5px; background: none; color: inherit; font-size: 1.625rem; font-weight: 700; text-align: center; }
 .counter input:has(+ .of) { text-align: right; }
 .counter input:focus-visible { outline-offset: -4px; }
@@ -14,8 +14,8 @@
 .counter progress { display: block; width: 100%; height: 5px; appearance: none; border: 0 solid; background: #3a3a41; }
 .counter progress[data-unknown] { visibility: hidden; }
 .counter progress::-webkit-progress-bar { background: none; }
-.counter progress::-webkit-progress-value { background: #e8160c; transition: inline-size 0.25s; }
-.counter progress::-moz-progress-bar { background: #e8160c; }
+.counter progress::-webkit-progress-value { background: var(--accent); transition: inline-size 0.25s; }
+.counter progress::-moz-progress-bar { background: var(--accent); }
 
 /* A long name goes on under the buttons. */
 .counter .about-it { gap: 0 14px; width: max-content; max-width: min(640px, 100vw - 28px); height: auto; margin-top: 5px; background: none; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
