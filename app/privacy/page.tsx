@@ -3,7 +3,7 @@ import "../board/board.css";
 import "./privacy.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { YOUNGEST } from "../../lib/age";
+import { VILLAGE_AGE, YOUNGEST } from "../../lib/age";
 import { CONTACT_EMAIL, SITE_NAME } from "../../lib/site";
 import { SiteNav } from "../site-nav";
 
@@ -30,8 +30,9 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
-            <li><strong>When you were born,</strong> only the month and year, from when you sign up. It tells us you’re old enough, and lets us give younger people their own part of the Village later.</li>
+            <li><strong>When you were born,</strong> only the month and year, from when you sign up. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
+            <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
           </ul>
@@ -42,6 +43,8 @@ export default function Page() {
           <ul>
             <li><strong>People with your ID or link</strong> can see your name, favorite, Mt. Rushmore, grades, watch list, music and what you did lately.</li>
             <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. You can leave any time.</li>
+            <li><strong>If you’re {YOUNGEST} to {VILLAGE_AGE - 1},</strong> only you can see your page. You aren’t in the Village, and nobody can ask to connect with you.</li>
+            <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
             <li><strong>Only you</strong> can see your page if you turn on Private in your account menu.</li>
           </ul>
           <p>Your profile never shows your email address, when you were born, the episode you’re on or the shows you’ve hidden.</p>

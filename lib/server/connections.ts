@@ -1,4 +1,5 @@
 import type { Villagers } from "../../app/connect/villagers";
+import { bornBefore, isTeen } from "../age";
 import { type Offer, pairOf, type Tie, tieOf } from "../connection";
 import { db } from "./db";
 import { fourFor } from "./village";
@@ -10,11 +11,12 @@ const HELD = { blocked: { select: { id: true } } } as const;
 export async function offerFor(otherId: string, viewerId: string | undefined): Promise<Offer> {
   if (!viewerId) return "out";
   const [viewer, other, row] = await Promise.all([
-    db.user.findUnique({ where: { id: viewerId }, select: { handle: true, isPrivate: true, ...HELD } }),
+    db.user.findUnique({ where: { id: viewerId }, select: { handle: true, isPrivate: true, born: true, ...HELD } }),
     db.blocked.findUnique({ where: { userId: otherId }, select: { id: true } }),
     db.connection.findUnique({ where: { a_b: pairOf(viewerId, otherId) } }),
   ]);
   if (viewer?.blocked) return "held";
+  if (viewer && isTeen(viewer.born)) return "teen";
   // Only the owner of the site still sees them.
   if (other) return "closed";
   const tie = tieOf(row, viewerId);
@@ -26,11 +28,11 @@ export async function offerFor(otherId: string, viewerId: string | undefined): P
 /** Asks someone, or says yes when they asked first. Null when there's nobody to ask, or when they said no before, "not yet" when the one asking can't be seen. */
 export async function connect(me: string, handle: string): Promise<Tie | "not yet" | null> {
   const [mine, other] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: me }, select: { handle: true, isPrivate: true, ...HELD } }),
-    db.user.findUnique({ where: { handle }, select: { id: true, isPrivate: true, ...HELD } }),
+    db.user.findUniqueOrThrow({ where: { id: me }, select: { handle: true, isPrivate: true, born: true, ...HELD } }),
+    db.user.findUnique({ where: { handle }, select: { id: true, isPrivate: true, born: true, ...HELD } }),
   ]);
-  if (!other || other.isPrivate || other.blocked || other.id === me) return null;
-  if (!mine.handle || mine.isPrivate || mine.blocked) return "not yet";
+  if (!other || other.isPrivate || other.blocked || isTeen(other.born) || other.id === me) return null;
+  if (!mine.handle || mine.isPrivate || mine.blocked || isTeen(mine.born)) return "not yet";
   const { a, b } = pairOf(me, other.id);
   // The database decides, so two people who ask each other at once are connected.
   await db.$executeRaw`
@@ -56,17 +58,17 @@ export async function disconnect(me: string, handle: string): Promise<"none" | n
   return "none";
 }
 
-/** Someone who's private, blocked or not approved yet isn't in anyone's list until that's over. */
-const SEEN = { isPrivate: false, handle: { not: null }, blocked: null } as const;
+/** Someone who's private, blocked, not approved yet or too young isn't in anyone's list until that's over. */
+const seen = () => ({ isPrivate: false, handle: { not: null }, blocked: null, OR: [{ born: null }, { born: { lt: bornBefore() } }] });
 
 /** How many people wait for an answer. */
 export const countAsks = (me: string): Promise<number> =>
-  db.connection.count({ where: { acceptedAt: null, refusedBy: null, askedBy: { not: me }, OR: [{ a: me, second: SEEN }, { b: me, first: SEEN }] } });
+  db.connection.count({ where: { acceptedAt: null, refusedBy: null, askedBy: { not: me }, OR: [{ a: me, second: seen() }, { b: me, first: seen() }] } });
 
 /** Everyone someone is connected with, the newest first, and who's waiting for an answer. Only for themselves. */
 export async function villagersOf(me: string): Promise<Villagers> {
   const rows = await db.connection.findMany({
-    where: { refusedBy: null, OR: [{ a: me, second: SEEN }, { b: me, first: SEEN }] },
+    where: { refusedBy: null, OR: [{ a: me, second: seen() }, { b: me, first: seen() }] },
     include: { first: { select: { id: true, handle: true } }, second: { select: { id: true, handle: true } } },
     orderBy: [{ acceptedAt: "desc" }, { askedAt: "desc" }],
   });

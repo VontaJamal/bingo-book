@@ -4,6 +4,7 @@ import "../profile/profile.css";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { isTeen } from "../../lib/age";
 import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../lib/site";
@@ -24,5 +25,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));
   const copy = { email: user.email, isOwner: isOwner(user), saved: user.collection ? fromRow(user.collection) : NOTHING };
   const [lately, villagers] = await Promise.all([latelyOf(user.id), villagersOf(user.id)]);
-  return <Me copy={copy} ways={ways} error={(await searchParams).error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} listed={SHOWS} start={START} />;
+  return <Me copy={copy} ways={ways} error={(await searchParams).error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} isTeen={isTeen(user.born)} listed={SHOWS} start={START} />;
 }
