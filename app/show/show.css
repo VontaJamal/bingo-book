@@ -73,25 +73,6 @@
 .show .set-sail span { font-size: 1.125rem; font-weight: 600; }
 .show .set-sail strong { display: inline-block; white-space: nowrap; transform: skewX(-9deg); color: var(--line); font: 400 clamp(1rem, 1.5vw, 1.125rem)/1.2 Anton, Impact, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 .show .set-sail svg { flex: none; width: clamp(88px, 8vw, 104px); height: auto; }
-.show .streams > p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; color: #b3b1aa; font-weight: 600; font-size: 1.125rem; }
-.show .streams > p button { min-height: 44px; }
-/* Opens over the page, right under what was pressed. Browsers that can't do that show it in the middle. */
-.show .countries { width: min(360px, calc(100vw - 28px)); max-height: min(520px, 100dvh - 28px); margin: auto; padding: 18px 20px; border: 4px solid var(--line); background: var(--page); color: var(--line); font: 600 1.125rem/1.35 "Barlow Condensed", sans-serif; overscroll-behavior: contain; }
-.show .countries label { display: block; font: 400 1.25rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show .countries select { width: 100%; min-height: 48px; margin-top: 8px; padding: 0 10px; border: 3px solid var(--line); background: var(--page); color: var(--line); font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; cursor: pointer; }
-.show .countries li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; margin-top: 14px; padding-left: 12px; border-left: 6px solid var(--service); }
-.show .countries strong { grid-column: 1; font-size: 1.25rem; line-height: 1.2; }
-.show .countries li span { grid-column: 1; color: #b3b1aa; font-size: 1.0625rem; }
-.show .countries b { grid-area: 1 / 2 / span 2; font: 400 1.5rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.show .countries [data-answer="Yes"] { color: #ffd84a; }
-.show .countries [data-answer="Not sure"] { color: #b3b1aa; font-size: 1.125rem; }
-.show .countries > p { margin-top: 16px; color: #97958e; font-size: 0.9375rem; }
-.show .countries p a { text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 721px) {
-  @supports (position-area: bottom) {
-    .show .countries { inset: auto; margin: 8px 0; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
-  }
-}
 .show .grade { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; width: 100%; margin-top: 20px; }
 .show .whose { flex-basis: 100%; margin-bottom: -10px; color: #c9c7c0; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 .show .stamp { min-width: 96px; padding: 3px 30px 6px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 3.625rem/1.05 Anton, Impact, sans-serif; }
@@ -136,7 +117,6 @@
 .show .related a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Hardly ever needed, so it stays quiet at the end of the page. */
-.show > footer { margin-top: 48px; padding: 0 var(--gutter); }
 .show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 64px; padding: 0 var(--gutter); }
 .show .poster.blank { display: block; height: 100%; }
 .show .line { display: inline-block; width: min(260px, 60vw); height: 0.8em; }
