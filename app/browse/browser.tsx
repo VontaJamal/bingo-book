@@ -91,9 +91,9 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
+      <main className="px-(--gutter) pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <h1 className="flex-[1_1_300px] font-poster text-5xl leading-none uppercase sm:text-7xl">{title}</h1>
+          <h1 className="page-title flex-[1_1_300px]">{title}</h1>
           <PageSearch value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
 

@@ -45,10 +45,10 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
+      <main className="px-(--gutter) pt-5" {...place}>
         <BackLink className={`${LIGHT} mb-5 inline-flex items-center`} otherwise={{ href: "/discover", label: "Discover" }} />
         <p className="text-xl font-semibold text-paper/75">Animation studio</p>
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">{studio}</h1>
+        <h1 className="page-title">{studio}</h1>
 
         <Categories categories={GENRES} open={genre ?? "all"} onOpen={(tab) => setGenre(tab === "all" ? null : tab)} />
 

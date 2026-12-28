@@ -43,17 +43,17 @@ export function Discover(props: Props) {
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
-const ROW = "suggested -mx-5 mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-5 pt-2 pb-3 sm:auto-cols-[200px]";
+const ROW = "suggested -mx-(--gutter) mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-2 pb-3 sm:auto-cols-[200px]";
 
 const ALL = [...NEW_CATEGORIES, ...CATEGORIES];
 /** These aren't about what a show is, so what's coming isn't split up by them. */
 const NOT_A_KIND: readonly CategoryId[] = ["airing", "popular", "classics"];
-const HEADING = "mt-7 text-2xl leading-tight font-bold";
+const HEADING = "heading mt-7";
 
 /** A place for a row of suggestions. */
 const BlankRow = () => (
   <section className="mt-7" aria-hidden="true">
-    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank block h-[1lh] w-80 max-w-full text-2xl leading-tight" /></span>
+    <span className="flex min-h-[3.75rem] items-end sm:min-h-12"><span className="blank heading block h-[1lh] w-80 max-w-full" /></span>
     <div className={ROW}><Blanks count={16} /></div>
   </section>
 );
