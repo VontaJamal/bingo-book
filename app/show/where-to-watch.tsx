@@ -1,63 +1,48 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { type Countries, sayHere } from "../../lib/countries";
-import type { Stream } from "../../lib/streaming";
-import { CountryPanel } from "./country-panel";
+import { useEffect, useState } from "react";
+import { type Stream, streamsAt } from "../../lib/streaming";
 import { SetSail } from "./set-sail";
 
 const WAIT_MS = 3_000;
 
-/** Undefined while it's on its way, and null when nobody knows. */
-function useCountries(id: number | null): Countries | null | undefined {
-  const [found, setFound] = useState<{ id: number; countries: Countries | null } | null>(null);
+/** The services that have it in the visitor's country. Undefined while that's on its way, and null when nobody knows. */
+function useHomeServices(id: number | null): string[] | null | undefined {
+  const [found, setFound] = useState<{ id: number; services: string[] | null } | null>(null);
   useEffect(() => {
     if (id === null) return;
     const controller = new AbortController();
-    const settle = (countries: Countries | null) => { if (!controller.signal.aborted) setFound({ id, countries }); };
-    fetch(`/api/countries?anime=${id}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(WAIT_MS)]) })
-      .then(async (response) => settle(response.ok ? ((await response.json()) as Countries | null) : null))
+    const settle = (services: string[] | null) => { if (!controller.signal.aborted) setFound({ id, services }); };
+    fetch(`/api/streams?anime=${id}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(WAIT_MS)]) })
+      .then(async (response) => settle(response.ok ? ((await response.json()) as string[] | null) : null))
       .catch(() => settle(null));
     return () => controller.abort();
   }, [id]);
   if (id === null) return null;
-  return found?.id === id ? found.countries : undefined;
+  return found?.id === id ? found.services : undefined;
 }
 
 /**
- * The services that have it, and in which countries. Nothing until that's known (undefined), so the line keeps its
- * place, and nothing at all for what isn't out yet or when nobody could say (null).
+ * The services that have it where the visitor is, or AniList's when nobody knows that. Nothing until that's known,
+ * so the line keeps its place, and nothing at all for what isn't out yet or when nobody could say (null).
  */
-export function WhereToWatch({ id, streams }: { id: number | null; streams: Stream[] | null | undefined }) {
-  const panel = useId();
-  const countries = useCountries(id);
+export function WhereToWatch({ id, label, streams }: { id: number | null; label: string; streams: Stream[] | null | undefined }) {
+  const services = useHomeServices(id);
   if (streams === null) return null;
-  if (streams?.length === 0) return <SetSail />;
-  // Both come at once, so the page moves only one time.
-  if (streams === undefined || countries === undefined) return <div className="streams" />;
-
-  const shown = streams.map(({ service }) => service);
-  const here = countries && sayHere(shown, countries);
-  const isKnown = countries !== null && shown.some((service) => countries.services[service]);
+  // Both are waited for, so no button goes away again.
+  if (streams === undefined || services === undefined) return <div className="streams" />;
+  const shown = services ? streamsAt(services, streams, label) : streams;
+  if (shown.length === 0) return <SetSail />;
   return (
-    <>
-      <div className="streams">
-        <h2>Watch it on</h2>
-        <ul>
-          {streams.map(({ service, href }) => (
-            <li key={service}>
-              <a data-service={service} href={href} target="_blank" rel="noopener noreferrer">{service}<span className="sr-only"> (opens in a new tab)</span></a>
-            </li>
-          ))}
-        </ul>
-        {isKnown && (
-          <p>
-            {here && <span>{here}</span>}
-            <button type="button" className="quiet" popoverTarget={panel}>{here ? "Other countries" : "Which countries?"}</button>
-          </p>
-        )}
-      </div>
-      {isKnown && <CountryPanel id={panel} shown={shown} countries={countries} />}
-    </>
+    <div className="streams">
+      <h2>Watch it on</h2>
+      <ul>
+        {shown.map(({ service, href }) => (
+          <li key={service}>
+            <a data-service={service} href={href} target="_blank" rel="noopener noreferrer">{service}<span className="sr-only"> (opens in a new tab)</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

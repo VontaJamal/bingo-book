@@ -69,11 +69,9 @@ The pages:
 - `/privacy`: what the site keeps, who sees it, and how to have it deleted. It has to match what the code does, so change it, and its date, together with anything new that's saved, shown or sent somewhere. The address on it is `CONTACT_EMAIL` in `lib/site.ts`.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. A show's seasons share the page, with a tab for each, and an episode past the last one goes on in the next season: 26 of Kuroko's Basketball is season 2, episode 1. The latest news about it is here too.
 
-`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
+`/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). With a `TMDB_TOKEN`, only the services that have it in the visitor's country are there (`lib/home-services.ts`), also ones AniList misses, which open a search for the title. TMDB gets that from JustWatch, and both are credited at the bottom of `/privacy`. When there are none, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
 
-Next to those links, the page says whether they work in the visitor's country, and a button lists the others. That comes from [JustWatch](https://www.justwatch.com) through [TMDB](https://developer.themoviedb.org/reference/tv-season-watch-providers), and needs a free token in `TMDB_TOKEN`. Without it, or when TMDB doesn't know a show, the page says nothing about countries. TMDB is free for sites that don't make money. A site that does needs a license from them. JustWatch has to be named next to the countries, and TMDB's logo and its sentence have to stay on `/credits`.
-
-`data/tmdb-ids.json` says which film or season each anime is at TMDB. `npm run tmdb-ids` refreshes it. It's made from [Fribb/anime-lists](https://github.com/Fribb/anime-lists), and it's available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), like the list it comes from.
+`data/tmdb-ids.json` says which film or season each anime is at TMDB, for these buttons and for `npm run seasons`. `npm run tmdb-ids` refreshes it. It's made from [Fribb/anime-lists](https://github.com/Fribb/anime-lists), and it's available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), like the list it comes from.
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 

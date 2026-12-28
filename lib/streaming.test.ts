@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { type StreamLink, toStreams } from "./streaming";
+import { type StreamLink, streamsAt, toStreams } from "./streaming";
 
 const link = (site: string, url: string | null, more: Partial<StreamLink> = {}): StreamLink => ({ site, url, notes: null, isDisabled: false, ...more });
 
@@ -44,4 +44,12 @@ it("leaves out links that are off, for one country, or not to the service", () =
     link("Crunchyroll", "not an address"),
     link("Crunchyroll", null),
   ])).toEqual([]);
+});
+
+it("keeps only the services at home, and searches the ones without a link", () => {
+  const streams = [{ service: "Netflix", href: "https://www.netflix.com/title/1" }, { service: "Hulu", href: "https://www.hulu.com/movie/1" }];
+  expect(streamsAt(["Hulu", "Crunchyroll"], streams, "A Silent Voice")).toEqual([
+    { service: "Crunchyroll", href: "https://www.crunchyroll.com/search?q=A%20Silent%20Voice" },
+    { service: "Hulu", href: "https://www.hulu.com/movie/1" },
+  ]);
 });
