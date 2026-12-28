@@ -18,6 +18,7 @@
     "shows": "node --experimental-strip-types scripts/save-shows.ts",
     "tmdb-ids": "node --experimental-strip-types scripts/save-tmdb-ids.ts",
     "seasons": "node --experimental-strip-types scripts/save-seasons.ts",
+    "emails": "node --experimental-strip-types scripts/save-throwaway-emails.ts",
     "people:sample": "node --experimental-strip-types scripts/sample-people.ts",
     "db:migrate": "prisma migrate deploy"
   },

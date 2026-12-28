@@ -15,6 +15,8 @@ const REASONS: Record<string, string> = {
   account_not_linked: "You already have an account with that email. Sign in the way you did the first time.",
   email_not_found: "That account didn’t share an email address, and an account here needs one. Pick another way to sign in.",
   not_invited: "This site is only open to invited people for now.",
+  blocked: "This account is blocked, so it can’t sign in.",
+  throwaway_email: "That’s a throwaway address. Use one you’ll keep, or another way to sign in.",
   code_not_sent: "We can’t email that address yet. Pick another way to sign in.",
   age_unknown: "You’re new here, so there’s one question first.",
   access_denied: "You stopped before signing in. Try again when you’re ready.",
