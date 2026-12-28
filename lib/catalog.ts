@@ -133,8 +133,8 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in:
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
     media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status, status_not_in: $status_not_in) {
-      id format status
-      title { english romaji }
+      id format status synonyms
+      title { english romaji native }
       coverImage { large color }
       startDate { year month day }
       relations { edges { relationType(version: 2) node { type } } }
@@ -164,7 +164,8 @@ interface AniListMedia {
   /** Null for something announced so early that nobody knows if it's a series or a film. */
   format?: string | null;
   status?: string | null;
-  title: { english: string | null; romaji: string | null };
+  title: { english: string | null; romaji: string | null; native?: string | null };
+  synonyms?: string[] | null;
   coverImage: { large: string; color: string | null };
   startDate: { year: number | null; month?: number | null; day?: number | null };
   relations?: { edges: { relationType: string; node: { type: string } }[] };
@@ -285,6 +286,10 @@ export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
 
 /** The day a show comes out, as a number like 20270403. Without a day or a month it's the last one it could be, because the rest isn't settled. */
 const toStart = ({ year, month, day }: AniListMedia["startDate"]): number => (year ?? 9999) * 10_000 + (month ?? 12) * 100 + (day ?? 31);
+
+const otherNames = new Map<number, string[]>();
+/** What else an anime is called, like its Japanese title, for the ones AniList has said that about. */
+export const namesOf = (id: number): string[] => otherNames.get(id) ?? [];
 
 const toAnime = (media: AniListMedia): Anime => ({
   id: media.id,
@@ -497,6 +502,7 @@ export async function fetchPage(query: Query, page: number, signal?: AbortSignal
     signal,
   );
   const media = Page.media.filter(({ format }) => !format || SHOWN.includes(format));
+  for (const { id, title, synonyms } of media) otherNames.set(id, [title.english, title.romaji, title.native, ...(synonyms ?? [])].filter((name) => !!name) as string[]);
   return { anime: media.map(toAnime), hasMore: Page.pageInfo.hasNextPage };
 }
 
