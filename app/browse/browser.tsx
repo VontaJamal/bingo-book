@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import type { Anime, CategoryId } from "../../lib/catalog";
 import { calm } from "../board/calm";
 import { findByName, useSavedShows } from "../search/saved-shows";
+import { oneEach } from "../../lib/seasons";
+import { showOf } from "../use-seasons";
 import { SiteNav } from "../site-nav";
 import { Blanks, GRID } from "./blanks";
 import { Categories, LIGHT, type Tab } from "./categories";
@@ -84,7 +86,7 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
     }
   }, [anime]);
 
-  const showing = search ? findByName(search, anime) : anime.filter((one) => !isLeftOut(one, category));
+  const showing = search ? findByName(search, anime) : oneEach(anime.filter((one) => !isLeftOut(one, category)), showOf, "earliest");
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">

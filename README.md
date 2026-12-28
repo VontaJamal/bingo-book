@@ -57,13 +57,13 @@ The pages:
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/discover?show=hidden`: the shows you've hidden, to bring them back. A hidden show and its other seasons are never suggested, but a search still finds them.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
-- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page.
+- `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page. A show is there once, at the season you're on.
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, who else is into it, seasons and films.
 - `/sign-in` and `/me`: signing in, and the profile people land on. Only there when accounts are set up.
   The profile has one all-time favorite on top, separate from Mt. Rushmore. It's any anime, or its whole franchise, with an optional line or a few on why. It's picked from a search on that page, like Mt. Rushmore and the watch list there, or at the bottom of a show's own page, and kept inside the board, so it needs no table of its own (`Favorite` in `lib/board.ts`).
 - `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID like K7M2Q to give out, and it opens this too. Anyone can open it, unless they've made it private.
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
-- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. The latest news about it is here too.
+- `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. A show's seasons share the page, with a tab for each, and an episode past the last one goes on in the next season: 26 of Kuroko's Basketball is season 2, episode 1. The latest news about it is here too.
 
 `/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
 
@@ -73,7 +73,7 @@ Next to those links, the page says whether they work in the visitor's country, a
 
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
-Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
+Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. `npm run seasons` saves which anime are seasons of the same show, going by the list from `npm run tmdb-ids`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
 
 ### The landing page
 

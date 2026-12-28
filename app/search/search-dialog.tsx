@@ -13,6 +13,8 @@ import { GradeMark, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { useDebounced } from "../browse/browser";
 import { useCatalog } from "../browse/use-catalog";
+import { oneEach } from "../../lib/seasons";
+import { isSameShow, showOf } from "../use-seasons";
 import { useCollection } from "../collection";
 import { Glass } from "./glass";
 import { famous, useSavedShows } from "./saved-shows";
@@ -74,6 +76,9 @@ export function SearchDialog({ isOpen, onClose, to, onPick, onShow, title }: Pro
     dialog.current?.showModal();
   }, [isOpen]);
 
+  /** On the watch list and started, at any season. */
+  const isWatched = (id: number) => episodeOf(id) !== undefined || (showOf(id)?.seasons.some((season) => episodeOf(season.id) !== undefined) ?? false);
+
   const results = useMemo(() => {
     for (const one of answer) answered.set(one.id, one);
     const toFound = (anime: Anime): Found => {
@@ -81,8 +86,8 @@ export function SearchDialog({ isOpen, onClose, to, onPick, onShow, title }: Pro
       return show ? { show } : { anime };
     };
     // To add one, the shows they already have only come up by name.
-    if (!text && to) return [...answer, ...famous.values()].filter((one, i, all) => !isHidden(one) && !find(one.id) && !ranked(one.id) && episodeOf(one.id) === undefined && all.findIndex(({ id }) => id === one.id) === i).map(toFound).slice(0, MOST);
-    if (!text) return answer.filter((one) => find(one.id) || !isHidden(one)).map(toFound).slice(0, MOST);
+    if (!text && to) return [...answer, ...famous.values()].filter((one, i, all) => !isHidden(one) && !find(one.id) && !ranked(one.id) && !isWatched(one.id) && all.findIndex((other) => isSameShow(other.id, one.id)) === i).map(toFound).slice(0, MOST);
+    if (!text) return oneEach(answer.filter((one) => find(one.id) || !isHidden(one)), showOf, "earliest").map(toFound).slice(0, MOST);
     // The famous ones show at once. What the catalog adds goes under the ones that fit as well, most popular first.
     const found = [
       ...searched(shows.filter((show) => !to || toAnime(show)).map((show) => ({ show })), text, allNames).slice(0, MINE),
@@ -90,7 +95,11 @@ export function SearchDialog({ isOpen, onClose, to, onPick, onShow, title }: Pro
       ...(asked === text ? answer.map(toFound) : []),
       ...[...answered.values()].map(toFound),
     ];
-    return searched([...new Map(found.map((one) => [keyOf(one), one])).values()], text, allNames).slice(0, MOST);
+    const fits = searched([...new Map(found.map((one) => [keyOf(one), one])).values()], text, allNames);
+    // A show is there once, at the first season that fits, or at their own when they have one. A franchise is by itself.
+    const isOwn = (id: number) => fits.some((one) => "show" in one && one.show.id !== null && isSameShow(one.show.id, id));
+    const withIds = fits.map((one, i) => ({ one, id: ("show" in one ? one.show.id : one.anime.id) ?? -1 - i }));
+    return oneEach(withIds.filter(({ one, id }) => "show" in one || !isOwn(id)), showOf, "earliest").map(({ one }) => one).slice(0, MOST);
   }, [text, asked, answer, shows, board, hidden.length, to, isOpen, hasSaved]);
 
   const close = () => dialog.current?.close();
@@ -148,7 +157,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick, onShow, title }: Pro
             if ("anime" in one) {
               const { anime } = one;
               const href = `/anime?id=${anime.id}`;
-              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" ? <span className="mark-none">Hidden</span> : to && episodeOf(anime.id) !== undefined && <span className="mark-none">On your list</span> };
+              const about = { label: anime.title, cover: { large: anime.cover, extraLarge: anime.cover, color: anime.color }, line: anime.year, mark: statusOf(anime.id) === "hidden" ? <span className="mark-none">Hidden</span> : to && isWatched(anime.id) && <span className="mark-none">On your list</span> };
               return (
                 <li key={anime.id}>
                   {onPick

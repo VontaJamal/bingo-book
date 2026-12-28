@@ -6,7 +6,7 @@ import { lazy, Suspense, useState } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Show } from "../../lib/shows";
-import { isComing, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
+import { isComing, type Listed, sayListed, sayProgress, sayRelease, UP_NEXT } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { Blanks } from "../browse/blanks";
 import { DARK, LIGHT } from "../browse/browser";
@@ -14,6 +14,8 @@ import { FindTile } from "../browse/tiles";
 import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
+import { oneEach } from "../../lib/seasons";
+import { showOf, useSeasons } from "../use-seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
 import { splitWanted } from "./split-wanted";
@@ -29,10 +31,20 @@ const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
 /** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching, wanted, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
+  const { watching: started, wanted: waiting, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
+  const hasSeasons = useSeasons();
+  // A show is there once, at the season they're on. The others are on its page.
+  const watching = hasSeasons ? oneEach(started, showOf, "latest") : [];
+  const isStarted = (anime: Anime) => started.some((one) => showOf(one.id)?.seasons.some(({ id }) => id === anime.id));
+  const wanted = !hasSeasons ? [] : waiting.filter((anime) => isComing(anime) || !isStarted(anime));
+  const nameOf = (anime: Anime): Anime => ({ ...anime, title: showOf(anime.id)?.name ?? anime.title });
+  const progressOf = (anime: Listed) => [showOf(anime.id)?.seasons.find(({ id }) => id === anime.id)?.label, sayProgress(anime.episode ?? 0, episodesOf(anime.id))].filter(Boolean).join(" · ") || undefined;
   const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
-  const { upNext, upcoming } = splitWanted(wanted, episodesOf);
-  const isHere = useIsHere();
+  const { upNext: later, upcoming } = splitWanted(wanted, episodesOf);
+  const upNext = oneEach(later, showOf, "earliest");
+  /** The season on the list, and the ones it stands for. */
+  const withSeasons = (anime: Anime) => later.filter(({ id }) => id === anime.id || showOf(anime.id)?.seasons.some((season) => season.id === id));
+  const isHere = useIsHere() && hasSeasons;
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const router = useRouter();
@@ -45,7 +57,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   };
   const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
   /** One that isn't out yet can only wait. */
-  const add = (anime: Anime) => (isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
+  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: "Already on your watch list" }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
   const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
 
   return (
@@ -64,7 +76,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
             <p className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-watching"}`}>Shows you’ve started go here, with the episode you’re on.</p>
           ) : (
             <div className={`${GRID} mt-5`}>
-              {watching.map((anime) => <FindTile key={anime.id} anime={anime} from="watch" when={sayProgress(anime.episode ?? 0, episodesOf(anime.id))} />)}
+              {watching.map((anime) => <FindTile key={anime.id} anime={nameOf(anime)} from="watch" when={progressOf(anime)} />)}
             </div>
           )}
         </section>
@@ -80,7 +92,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           ) : (
             <div className={`${GRID} mt-5`}>
               {upNext.map((anime) => (
-                <FindTile key={anime.id} anime={anime} from="watch">
+                <FindTile key={anime.id} anime={nameOf(anime)} from="watch">
                   <span className="flex flex-wrap gap-x-4">
                     <button
                       type="button"
@@ -90,7 +102,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
                       Start watching
                     </button>
                     <button type="button" className={SMALL} onClick={() => grade(anime)}>I’ve seen it</button>
-                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => takeOff(anime)}>Take it off</button>
+                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => setLast({ text: `${nameOf(anime).title} is off your watch list.`, undo: setStatus(withSeasons(anime), null) })}>Take it off</button>
                   </span>
                 </FindTile>
               ))}

@@ -12,6 +12,7 @@ import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
 import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
+import { isSameShow } from "../use-seasons";
 import { UndoBar } from "../undo-bar";
 import { because } from "./because";
 import { ComingSoon } from "./coming-soon";
@@ -60,19 +61,21 @@ const BlankRow = () => (
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 export function Find({ listed, start, startsMarking = false, isBlank = false }: FindProps) {
   const collection = useCollection(listed, start);
-  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden } = collection;
+  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden, watching } = collection;
   const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
   const [isMarking, setIsMarking] = useState(startsMarking);
 
   // One that was hidden just now stays in its place, and so do its other seasons.
   const hiddenBefore = hidden.filter(({ id }) => !changed.has(id));
+  /** They're watching another season of it, and its page has them all. */
+  const isOnAnother = (anime: Anime) => !statusOf(anime.id) && watching.some(({ id }) => id !== anime.id && isSameShow(id, anime.id));
   /** One they don't need to see here: they have it, or they never want to. */
-  const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)));
+  const isKnown = (anime: Anime) => !changed.has(anime.id) && (!!(ranked(anime.id) ?? find(anime.id)) || hiddenBefore.some((one) => isHiddenWith(anime, one)) || isOnAnother(anime));
   const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   // A new season of something they know is news. An old one isn't.
   const isLeftOut = (anime: Anime, category: CategoryId) =>
-    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show)));
+    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show) || (show.id !== null && isSameShow(show.id, anime.id))));
 
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };

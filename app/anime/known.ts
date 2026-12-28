@@ -1,4 +1,5 @@
 import { type Anime, type AnimeDetails, fetchDetails } from "../../lib/catalog";
+import { loadSeasons } from "../use-seasons";
 
 const known = new Map<number, Anime>();
 const answers = new Map<number, AnimeDetails>();
@@ -13,8 +14,9 @@ export function loadDetails(id: number): Promise<AnimeDetails> {
   if (answer) return Promise.resolve(answer);
   const before = asked.get(id);
   if (before) return before;
-  const request = fetchDetails(id)
-    .then((details) => {
+  // The seasons come with the site, and the page has a row of them, so they come in together.
+  const request = Promise.all([fetchDetails(id), loadSeasons()])
+    .then(([details]) => {
       answers.set(id, details);
       return details;
     })

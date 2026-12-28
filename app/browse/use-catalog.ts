@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { loadSeasons } from "../use-seasons";
 import { addPage, type Anime, fetchPage, type Query, type SavedCategory, type SavedRows, whenFree } from "../../lib/catalog";
 
 interface State {
@@ -40,6 +41,7 @@ export function useCatalog(query: Query) {
     const { signal } = controller;
     setState({ ...from, status: "loading" });
     try {
+      await loadSeasons(); // so a show is there once from the start
       const asked = JSON.parse(key) as Query;
       let loaded = from.page === 0 ? await saved(asked) : null;
       if (!loaded && !signal.aborted) {
