@@ -1,9 +1,23 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
-import type { Anime } from "../../lib/catalog";
+import { addPage, type Anime, type CategoryId, fetchPage } from "../../lib/catalog";
 import { toShow } from "../../lib/shows";
+import { useRoom } from "../browse/sideways";
 import { useCatalog } from "../browse/use-catalog";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { pagesOf } from "../discover/pages-of";
+
+const POPULAR = { category: "popular" as CategoryId };
+/** Every anime there is, most popular first. The page comes with most of the first two pages, so those go together. */
+const useEverything = pagesOf<Anime>(
+  async (page, signal) => {
+    const pages = await Promise.all((page === 1 ? [1, 2] : [page + 1]).map((one) => fetchPage(POPULAR, one, signal)));
+    return { items: pages.flatMap(({ anime }) => anime), hasMore: pages.at(-1)!.hasMore };
+  },
+  ({ id }) => id,
+);
+/** Covers that hold a place while the next ones load. */
+const WAITING = 4;
 
 interface Props {
   popular: Anime[];
@@ -14,7 +28,7 @@ interface Props {
   onPick: (anime: Anime, tile: Element) => void;
 }
 
-/** A row of covers to pick from, or whatever someone searches for. */
+/** A row of covers to pick from that goes on for as long as someone does, or whatever someone searches for. */
 export function Tray({ popular, first, ...rest }: Props) {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
@@ -41,7 +55,7 @@ export function Tray({ popular, first, ...rest }: Props) {
           <Step row={row} way={1} label="More covers" />
         </div>
       </div>
-      {search ? <Found key={search} search={search} {...list} /> : <Covers anime={[...first, ...popular.filter(({ id }) => !first.some((one) => one.id === id))]} {...list} />}
+      {search ? <Found key={search} search={search} {...list} /> : <Everything first={first} popular={popular} {...list} />}
     </div>
   );
 }
@@ -55,6 +69,13 @@ function Step({ row, way, label }: { row: RefObject<HTMLUListElement | null>; wa
       </svg>
     </button>
   );
+}
+
+function Everything({ first, popular, ...list }: ListProps & Pick<Props, "first" | "popular">) {
+  const { items, hasMore, hasFailed, loadMore } = useEverything("");
+  useRoom(list.row, loadMore);
+  const all = addPage(popular, items, POPULAR);
+  return <Covers anime={[...first, ...all.filter(({ id }) => !first.some((one) => one.id === id))]} isWaiting={hasMore && !hasFailed} {...list} />;
 }
 
 type ListProps = Omit<Props, "popular" | "first"> & { row: RefObject<HTMLUListElement | null> };
@@ -71,7 +92,7 @@ function Found({ search, ...list }: ListProps & { search: string }) {
   );
 }
 
-function Covers({ anime, picked, isFull, onPick, row }: ListProps & { anime: Anime[] }) {
+function Covers({ anime, isWaiting = false, picked, isFull, onPick, row }: ListProps & { anime: Anime[]; isWaiting?: boolean }) {
   return (
     <ul ref={row} className="sideways" data-full={isFull || undefined}>
       {anime.map((one) => {
@@ -90,6 +111,7 @@ function Covers({ anime, picked, isFull, onPick, row }: ListProps & { anime: Ani
           </li>
         );
       })}
+      {isWaiting && Array.from({ length: WAITING }, (_, i) => <li key={`waiting-${i}`} className="waiting" aria-hidden="true"><span className="art"><span className="poster blank" /></span></li>)}
     </ul>
   );
 }

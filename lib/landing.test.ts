@@ -10,7 +10,7 @@ const anime = (id: number): Anime => ({ id, title: `Show ${id}`, cover: "", colo
 const four = [1, 2, 3, 4].map(anime);
 
 test("picks land on Mt. Rushmore and grades in the rankings", () => {
-  const saved = savePicks(NOTHING, { four, graded: [{ anime: anime(5), grade: "A-" }] });
+  const saved = savePicks(NOTHING, { four, graded: [{ anime: anime(5), grade: "A-" }], whole: {} });
   const { board, shows } = collect([], EMPTY, saved);
   expect(board.four).toEqual(["anime-1", "anime-2", "anime-3", "anime-4"]);
   expect(board.grades).toEqual({ "anime-5": "A-" });
@@ -18,16 +18,22 @@ test("picks land on Mt. Rushmore and grades in the rankings", () => {
 });
 
 test("what was saved comes back the same", () => {
-  const picks = { four, graded: [{ anime: anime(5), grade: "B+" as const }] };
+  const picks = { four, graded: [{ anime: anime(5), grade: "B+" as const }], whole: { "anime-2": { label: "Shows", ids: [2, 22], cover: null } } };
   const saved = savePicks(NOTHING, picks);
   expect(picksOf(saved)).toEqual(picks);
   expect(savePicks(saved, picks)).toEqual(saved);
-  expect(picksOf(NOTHING)).toEqual({ four: [], graded: [] });
+  expect(picksOf(NOTHING)).toEqual({ four: [], graded: [], whole: {} });
+});
+
+test("one that stands for its franchise carries that name into the rankings", () => {
+  const whole = { "anime-2": { label: "Shows", ids: [2, 22], cover: null } };
+  const { shows } = collect([], EMPTY, savePicks(NOTHING, { four, graded: [], whole }));
+  expect(shows.map(({ label, isFranchise }) => [label, isFranchise])).toEqual([["Show 1", false], ["Shows", true], ["Show 3", false], ["Show 4", false]]);
 });
 
 test("taking something off removes it, and leaves the rest of the list alone", () => {
-  const before = savePicks({ ...NOTHING, seen: [anime(9)], watch: [anime(8), anime(2)] }, { four, graded: [{ anime: anime(5), grade: "S" }] });
-  const after = savePicks(before, { four: four.slice(1), graded: [] });
+  const before = savePicks({ ...NOTHING, seen: [anime(9)], watch: [anime(8), anime(2)] }, { four, graded: [{ anime: anime(5), grade: "S" }], whole: { "anime-1": { label: "Shows", ids: [1, 11], cover: null } } });
+  const after = savePicks(before, { four: four.slice(1), graded: [], whole: {} });
   expect(after.board).toEqual({ four: ["anime-2", "anime-3", "anime-4"], grades: {}, was: {} });
   expect(after.seen.map(({ id }) => id)).toEqual([9, 2, 3, 4]);
   expect(after.watch.map(({ id }) => id)).toEqual([8]);

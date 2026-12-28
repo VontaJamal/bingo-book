@@ -3,6 +3,9 @@
 .landing { --red: #e8160c; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 .landing h1, .landing h2, .landing h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
 .landing h2 { font-size: clamp(2.75rem, 7.4vw, 7rem); line-height: 0.98; text-wrap: balance; transform: skewX(-9deg); transform-origin: 0 100%; }
+/* The question about the franchise looks the way it does on the rankings. */
+.landing .swap h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.05; transform: none; }
+.landing .swap .name { text-overflow: clip; }
 .landing .plate, .landing .name { overflow: hidden; text-overflow: ellipsis; }
 .landing button { cursor: pointer; }
 
@@ -32,6 +35,7 @@
 .spots li:last-child :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 /* One line, so it covers as little of the picture as it can. */
 .spots .plate { position: absolute; bottom: 16px; left: 16px; max-width: calc(100% - var(--slant) - 30px); padding: 4px 11px 6px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(1rem, 1.45vw, 1.375rem)/1.15 Anton, Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+.spots .franchise { bottom: calc(16px + clamp(1rem, 1.45vw, 1.375rem) * 1.15 + 9px); left: 6px; z-index: 1; padding: 3px 14px 5px 13px; }
 /* Every cover someone put up has a cross on it. In the frames it says what it does when you point at it. */
 .off { position: absolute; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 10px; transform: skewX(-9deg); background: var(--page); color: #f4f1ea; font-size: 1.1875rem; font-weight: 700; }
 .off > span { display: none; }
@@ -80,6 +84,7 @@ button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
 .tray li { flex: none; width: 124px; }
 .tray li button { display: block; width: 100%; text-align: left; transition: translate var(--snap), opacity 0.15s; }
 .tray .art { height: 152px; }
+.tray .waiting .poster { display: block; height: 100%; }
 .tray .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
 .tray [data-picked], .tray [data-full] button { opacity: 0.32; cursor: default; }
 .tray button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
@@ -273,6 +278,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .spots li:nth-child(odd) :is(.art, .poster, .window) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
   .spots li:nth-child(even) :is(.art, .poster, .window) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
   .spots .plate { bottom: 8px; left: 8px; max-width: calc(100% - var(--slant) - 12px); padding: 2px 7px 4px; box-shadow: 0 0 0 3px var(--line); font-size: 0.9375rem; }
+  .spots .franchise { bottom: 34px; left: 3px; padding: 2px 9px 3px 8px; font-size: 0.75rem; }
   .spots .off { top: 9px; height: 32px; }
   .spots li:nth-child(odd) .off { left: 9px; }
   .spots button .off > span { display: none !important; }

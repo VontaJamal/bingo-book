@@ -3,8 +3,10 @@
 import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Whole } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
+import { nameOf } from "../../lib/shows";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
@@ -26,10 +28,10 @@ interface Props {
 }
 
 const NONE: Anime[] = [];
-const NOTHING_YET: { four: (Anime | null)[]; graded: Picks["graded"] } = { four: [null, null, null, null], graded: [] };
+const NOTHING_YET: Omit<Picks, "four"> & { four: (Anime | null)[] } = { four: [null, null, null, null], graded: [], whole: {} };
 /** Tells two sets of picks apart, whatever gaps they have. */
-const toKey = ({ four, graded }: typeof NOTHING_YET) =>
-  JSON.stringify([four.flatMap((anime) => anime?.id ?? []), graded.map(({ anime, grade }) => `${anime.id} ${grade}`).sort()]);
+const toKey = ({ four, graded, whole }: typeof NOTHING_YET) =>
+  JSON.stringify([four.flatMap((anime) => (anime ? [[anime.id, whole[nameOf(anime.id)]]] : [])), graded.map(({ anime, grade }) => `${anime.id} ${grade}`).sort()]);
 /** What to do, by how many are picked. */
 const TO_GO = [
   "Choose your four favorite anime of all time. Search or tap a cover, and it goes up on your Mt. Rushmore.",
@@ -45,7 +47,7 @@ export function Landing({ popular, genres, kinds }: Props) {
   /** Someone with a list of their own is only looking, so theirs stays as it is. */
   const isVisitor = HAS_ACCOUNTS && !isMember;
   /** The four have gaps where one was taken off, so the others stay where they are. */
-  const [{ four, graded }, setPicks] = useState(NOTHING_YET);
+  const [{ four, graded, whole }, setPicks] = useState(NOTHING_YET);
   const [skipped, setSkipped] = useState<number[]>([]);
   /** Shows they searched for to grade, newest first. They go before ours. */
   const [wanted, setWanted] = useState<Anime[]>([]);
@@ -68,10 +70,10 @@ export function Landing({ popular, genres, kinds }: Props) {
   // A visitor's picks are in this browser, so they're here again after a reload or a look around the site.
   useLayoutEffect(() => {
     setPicks((now) => {
-      const { four, graded } = isVisitor ? picksOf(saved) : { four: [], graded: [] };
+      const { four, graded, whole } = isVisitor ? picksOf(saved) : { four: [], graded: [], whole: {} };
       if (!isVisitor && now !== NOTHING_YET && !wasVisitor.current) return now;
-      if (toKey(now) === toKey({ four, graded })) return now;
-      return { four: [0, 1, 2, 3].map((spot) => four[spot] ?? null), graded };
+      if (toKey(now) === toKey({ four, graded, whole })) return now;
+      return { four: [0, 1, 2, 3].map((spot) => four[spot] ?? null), graded, whole };
     });
     wasVisitor.current = isVisitor;
   }, [saved, isVisitor]);
@@ -84,21 +86,23 @@ export function Landing({ popular, genres, kinds }: Props) {
     if (isFull && hasJustPicked.current && hero.current && air.current && !calm()) return celebrate(hero.current, air.current);
   }, [isFull]);
 
-  const change = (next: typeof NOTHING_YET) => {
+  const change = (changed: Partial<typeof NOTHING_YET>) => {
+    const next = { four, graded, whole, ...changed };
     setPicks(next);
-    if (isVisitor) save(savePicks(readSaved(), { four: next.four.flatMap((anime) => anime ?? []), graded: next.graded }));
+    if (isVisitor) save(savePicks(readSaved(), { ...next, four: next.four.flatMap((anime) => anime ?? []) }));
   };
 
-  const pick = (anime: Anime) => {
+  const pick = (anime: Anime, as: Whole | null) => {
     const free = four.indexOf(null);
     if (free < 0) return;
     hasJustPicked.current = true;
-    change({ four: four.with(free, anime), graded: graded.filter((one) => one.anime.id !== anime.id) });
+    const { [nameOf(anime.id)]: _, ...others } = whole;
+    change({ four: four.with(free, anime), graded: graded.filter((one) => one.anime.id !== anime.id), whole: as ? { ...others, [nameOf(anime.id)]: as } : others });
   };
 
   const clear = () => {
     const before = readSaved();
-    const picks = { four, graded };
+    const picks = { four, graded, whole };
     setPicks(NOTHING_YET);
     setSkipped([]);
     setWanted([]);
@@ -139,7 +143,7 @@ export function Landing({ popular, genres, kinds }: Props) {
               )
               : <p>{TO_GO[picked.length]} {startAgain}</p>}
           </div>
-          <PickFour popular={popular} first={offered} four={four} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null), graded })} />
+          <PickFour popular={popular} first={offered} four={four} whole={whole} onPick={pick} onDrop={(spot) => change({ four: four.with(spot, null) })} />
           <div className="air" ref={air} aria-hidden="true" />
         </section>
 
@@ -151,8 +155,8 @@ export function Landing({ popular, genres, kinds }: Props) {
           <GradeSome
             queue={queue}
             graded={graded}
-            onGrade={(anime, grade) => change({ four, graded: [...graded, { anime, grade }] })}
-            onTakeOff={({ id }) => change({ four, graded: graded.filter(({ anime }) => anime.id !== id) })}
+            onGrade={(anime, grade) => change({ graded: [...graded, { anime, grade }] })}
+            onTakeOff={({ id }) => change({ graded: graded.filter(({ anime }) => anime.id !== id) })}
             onWant={(anime) => {
               setWanted((all) => [anime, ...all.filter(({ id }) => id !== anime.id)]);
               setSkipped((all) => all.filter((id) => id !== anime.id));
@@ -179,7 +183,7 @@ export function Landing({ popular, genres, kinds }: Props) {
               {hasPicks && (isVisitor ? <Link href="/sign-in" className={isFull ? "go" : "quiet"}>Make a profile to save it</Link> : isFull && seeRankings)}
             </p>
           </div>
-          <YourPage popular={popular} four={picked} graded={graded} />
+          <YourPage popular={popular} four={picked} graded={graded} whole={whole} />
         </section>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

@@ -3,7 +3,7 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import type { Picks } from "../../lib/landing";
 import { type Grade, GRADES } from "../../lib/rankings";
-import { toShow } from "../../lib/shows";
+import { nameOf, standing, toShow } from "../../lib/shows";
 import { GradeMark, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 
@@ -19,9 +19,9 @@ interface Props extends Picks {
  * A small copy of someone's own page, filled with what they just did and nothing they haven't.
  * What's there gets bigger the less there is. Before that it's a sample.
  */
-export function YourPage({ popular, four, graded }: Props) {
+export function YourPage({ popular, four, graded, whole }: Props) {
   const isExample = four.length === 0 && graded.length === 0;
-  const top = isExample ? popular.slice(0, 4) : four;
+  const top = (isExample ? popular.slice(0, 4) : four).map((anime) => standing(toShow(anime), whole[nameOf(anime.id)]));
   const rest = isExample ? EXAMPLE.flatMap((grade, i) => popular[i + 4] ? [{ anime: popular[i + 4]!, grade }] : []) : graded;
   const rows = GRADES.map((grade) => ({ grade, anime: rest.filter((one) => one.grade === grade).map(({ anime }) => anime).slice(0, PER_ROW) }))
     .filter(({ anime }) => anime.length > 0);
@@ -31,7 +31,7 @@ export function YourPage({ popular, four, graded }: Props) {
       <figcaption>{isExample ? "Could be yours" : "On the record"}</figcaption>
       {top.length > 0 && (
         <ol className="top" aria-label="Mt. Rushmore">
-          {top.map((anime) => <li key={anime.id} aria-label={anime.title}><span className="art"><Poster show={toShow(anime)} big isLazy /></span></li>)}
+          {top.map((show) => <li key={show.name} aria-label={show.label}><span className="art"><Poster show={show} big isLazy /></span></li>)}
         </ol>
       )}
       {rows.length > 0 && (

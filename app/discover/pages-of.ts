@@ -4,6 +4,8 @@ import { whenFree } from "../../lib/catalog";
 /** When AniList is full, the browser sometimes can't tell that from a lost connection. So a list that has nothing yet asks again. */
 const TRIES = 4;
 const TRY_AGAIN_MS = 20_000;
+/** Scrolling asks many times a second. After a failure it has to wait this long. */
+const REST_MS = 3000;
 
 interface Pages<T> {
   items: T[];
@@ -25,6 +27,7 @@ export function pagesOf<T, Of extends string = "">(load: (page: number, signal: 
     const [hasFailed, setHasFailed] = useState(false);
     const request = useRef<AbortController | null>(null);
     const tries = useRef(0);
+    const failedAt = useRef(-REST_MS);
     const again = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => () => {
       clearTimeout(again.current);
@@ -34,7 +37,7 @@ export function pagesOf<T, Of extends string = "">(load: (page: number, signal: 
 
     const loadMore = async () => {
       let all = listOf(of);
-      if (!all.hasMore || request.current) return;
+      if (!all.hasMore || request.current || performance.now() - failedAt.current < REST_MS) return;
       const controller = new AbortController();
       const { signal } = controller;
       request.current = controller;
@@ -50,9 +53,11 @@ export function pagesOf<T, Of extends string = "">(load: (page: number, signal: 
           isLonger = fresh.length > 0;
         }
         setState(all);
+        setHasFailed(false);
       } catch {
         if (signal.aborted) return;
         tries.current += 1;
+        failedAt.current = performance.now();
         if (all.page === 0 && tries.current < TRIES) again.current = setTimeout(() => void loadMore(), TRY_AGAIN_MS);
         // After that, or further along, the next bit of scrolling asks again.
         else setHasFailed(true);
