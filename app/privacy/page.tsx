@@ -51,7 +51,7 @@ export default function Page() {
           <h2 id="others">Other companies involved</h2>
           <p>These run parts of the site for us:</p>
           <ul>
-            <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days. It also tells us which country you’re in, so we can say where a show streams. We don’t save that.</li>
+            <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days.</li>
             <li><strong>Neon</strong> stores the profiles, in the United States.</li>
             <li><strong>Resend</strong> sends the sign-in emails, and keeps a copy for up to 30 days.</li>
             <li><strong>Google and Apple</strong> tell us it’s you, if you sign in with them. We use what they send for your profile here and nothing else.</li>
