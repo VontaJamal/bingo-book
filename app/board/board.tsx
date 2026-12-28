@@ -270,7 +270,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
         <div className="rows" data-clearing={isClearing || undefined}>
           {hasGrades && (
             <>
-              <p className="hint">Drag a cover to change its grade. The cross in its corner takes it out.</p>
+              <p className="hint">Drag a cover to change its grade.</p>
               <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : "Take shows out"}</button>
             </>
           )}
