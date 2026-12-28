@@ -12,9 +12,10 @@ import { Poster } from "../board/poster";
 import { usePeek } from "../browse/peek";
 import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
-import { ListedSwitch } from "../profile/switches";
+import { ListedSwitch, pickSays } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { Covers } from "./cards";
+import { PickName } from "./pick-name";
 
 const ROWS = 3;
 
@@ -57,10 +58,11 @@ interface Props {
   start: Board;
   /** The box for an ID, only for someone who came here with one. */
   search: ReactNode;
+  onPickFour: () => void;
 }
 
 /** The Village before anyone else is in it: a wall of shows, what it's for, and the one thing left to do. */
-export function Start({ people, popular, listed, start, search }: Props) {
+export function Start({ people, popular, listed, start, search, onPickFour }: Props) {
   const router = useRouter();
   const { status, profile } = useAccount();
   const { shows, board } = useCollection(listed, start);
@@ -76,8 +78,8 @@ export function Start({ people, popular, listed, start, search }: Props) {
   const next = () => {
     if (status === "loading") return null;
     if (status === "out") return <Link className="go" href="/sign-in">Sign in to join</Link>;
-    if (!profile) return <Link className="go" href="/me">Pick your name</Link>;
-    if (!isWhole) return <Link className="go" href={shows.length > 0 ? "/rankings" : "/discover?mark=seen"}>{four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`}</Link>;
+    if (!profile) return <PickName />;
+    if (!isWhole) return <button type="button" className="go" onClick={onPickFour}>{pickSays(board.four)}</button>;
     if (profile.isPrivate) return <Link className="go" href="/me">Make your profile public</Link>;
     if (!profile.isListed) return <JoinButton />;
     return <><YourId code={profile.code} /><ListedSwitch isListed /></>;

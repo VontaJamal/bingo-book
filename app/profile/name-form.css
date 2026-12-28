@@ -1,0 +1,11 @@
+/* Naming yourself, on the profile and in the Village */
+.manga .naming { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.manga .naming > label { flex: 0 1 420px; min-width: 0; }
+.manga .naming input { display: block; width: 100%; height: 54px; margin-top: 8px; padding: 0 16px; background: #fff; color: #0b0b0d; font-size: 1.5rem; }
+.manga .naming button { min-height: 54px; transform: skewX(-9deg); padding: 0 26px; background: var(--line); color: var(--page); font-weight: 700; cursor: pointer; }
+.manga .naming p { flex-basis: 100%; }
+/* Being found is a question of its own, the first time someone picks their name. */
+.manga .naming fieldset { flex-basis: 100%; margin: 6px 0; }
+.manga .naming fieldset p { max-width: 34em; margin: 4px 0 6px; color: #c9c7c0; text-wrap: pretty; }
+.manga .naming fieldset label { display: flex; align-items: center; gap: 14px; width: fit-content; min-height: 48px; cursor: pointer; }
+.manga .naming input[type="radio"] { width: 24px; height: 24px; margin: 0; padding: 0; accent-color: #e8160c; }

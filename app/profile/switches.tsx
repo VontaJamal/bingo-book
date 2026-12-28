@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { useState } from "react";
 import { SPOTS } from "../../lib/board";
 import { changeProfile } from "../account";
@@ -35,10 +34,10 @@ export const PrivateSwitch = ({ isPrivate }: { isPrivate: boolean }) => <Switch 
 /** Puts someone in the Village, or takes them off. */
 export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me in the Village" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
 
-/** Someone without a whole Mt. Rushmore isn't in the Village, whatever the switch says. This is what's left to do. With `onPick`, it's done right there instead of on another page. */
-export const FinishFour = ({ four, hasShows, onPick }: { four: string[]; hasShows: boolean; onPick?: () => void }) => {
-  const says = four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`;
-  return (
-    <>People can find you in the Village once you’ve picked your four favorite anime. {onPick ? <button type="button" className="as-link" onClick={onPick}>{says}</button> : <Link href={hasShows ? "/rankings" : "/discover?mark=seen"}>{says}</Link>}</>
-  );
-};
+/** What's left to pick for a whole Mt. Rushmore. */
+export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);
+
+/** Someone without a whole Mt. Rushmore isn't in the Village, whatever the switch says. This is what's left to do. */
+export const FinishFour = ({ four, onPick }: { four: string[]; onPick: () => void }) => (
+  <>People can find you in the Village once you’ve picked your four favorite anime. <button type="button" className="as-link" onClick={onPick}>{pickSays(four)}</button></>
+);

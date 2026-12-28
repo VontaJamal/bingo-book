@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
-import { changeProfile, useAccount } from "../account";
-import { useBusy } from "../click-feedback";
+import { useAccount } from "../account";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { useFavorite } from "../favorite/use-favorite";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
+import { NameForm } from "../profile/name-form";
 import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { FindHere, Finder } from "../search/find-here";
 import { SiteNav } from "../site-nav";
@@ -21,50 +22,11 @@ import { STUCK, useSignOut } from "../use-sign-out";
 import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
 import { type Connection, Connections } from "./connect";
-import { usePickFour } from "./use-pick-four";
 
 const NEXT = 6;
 
-/** Naming yourself. The first time, `asksListing` also asks whether people can find you, with neither answer picked for them. */
-function NameForm({ name, onDone, asksListing = false, children }: { name: string; onDone: () => void; asksListing?: boolean; children?: ReactNode }) {
-  const [typed, setTyped] = useState(name);
-  const [hasFailed, setHasFailed] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  useBusy(isSaving);
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isSaving) return;
-    const listed = new FormData(event.currentTarget).get("listed");
-    setIsSaving(true);
-    setHasFailed(false);
-    const isSaved = await changeProfile({ name: typed.trim(), ...(listed !== null && { isListed: listed === "yes" }) });
-    setIsSaving(false);
-    if (isSaved) onDone();
-    else setHasFailed(true);
-  };
-  return (
-    <form className="naming" onSubmit={save}>
-      <label>
-        What should we call you?
-        <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={40} pattern=".*\S.*" autoComplete="nickname" autoFocus required />
-      </label>
-      {asksListing && (
-        <fieldset>
-          <legend>Want other fans to find you?</legend>
-          <p id="what-village">The Village is a page where people find others who like the same anime. If you join, anyone online can see your name, rankings and watch list. You can leave any time.</p>
-          <label><input type="radio" name="listed" value="yes" required aria-describedby="what-village" />Yes, add me to the Village</label>
-          <label><input type="radio" name="listed" value="no" required />No, only people I give my ID or link to</label>
-        </fieldset>
-      )}
-      <button type="submit" aria-disabled={isSaving}>{isSaving ? "Saving…" : "Save"}</button>
-      {children}
-      {hasFailed && <p role="alert">That didn’t save. Try again.</p>}
-    </form>
-  );
-}
-
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile, four, hasShows, onPickFour }: { profile: ProfileReply; four: string[]; hasShows: boolean; onPickFour: () => void }) {
+function Sharing({ profile, four, onPickFour }: { profile: ProfileReply; four: string[]; onPickFour: () => void }) {
   const [said, setSaid] = useState("");
   const href = profileHref(profile.handle);
   const isWaiting = profile.isListed && four.length < SPOTS;
@@ -82,7 +44,7 @@ function Sharing({ profile, four, hasShows, onPickFour }: { profile: ProfileRepl
         <Link href={href}>See it</Link>
       </p>
       {!profile.isPrivate && <YourId code={profile.code} />}
-      {isWaiting && <p><FinishFour four={four} hasShows={hasShows} onPick={onPickFour} /></p>}
+      {isWaiting && <p><FinishFour four={four} onPick={onPickFour} /></p>}
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
         {!profile.isPrivate && <ListedSwitch isListed={profile.isListed} />}
@@ -131,14 +93,14 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
       <main>
         <header>
           {!profile || isNaming ? (
-            <NameForm asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
+            <NameForm autoFocus asksListing={!profile} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
               {!profile && <p>Use any name you want, even one somebody else has. You also get an ID that’s only yours, to give your friends.</p>}
             </NameForm>
           ) : (
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} four={board.four} hasShows={shows.length > 0} onPickFour={four.ask} />
+              <Sharing profile={profile} four={board.four} onPickFour={four.ask} />
             </>
           )}
         </header>

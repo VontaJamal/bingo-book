@@ -11,8 +11,8 @@
 .starting h1 em::before { background: var(--line); translate: 0.07em 0.07em; }
 .starting .lead { margin-top: 26px; font-size: clamp(1.375rem, 2vw, 1.875rem); line-height: 1.2; text-wrap: balance; }
 .starting article { width: min(100%, 420px); margin-top: 18px; }
-/* It keeps its room until it's known who's looking. */
-.starting .next { min-height: 66px; margin-top: 28px; }
+/* It keeps its room until it's known who's looking, and from one step to the next, so the headline stays put. */
+.starting .next { min-height: 132px; margin-top: 28px; }
 .starting .next .go { min-height: 66px; padding: 0 34px; font-size: 1.75rem; }
 .starting .next > p:not(.your-id) { margin-top: 12px; color: #c9c7c0; }
 .starting .next > p:empty { display: none; }
@@ -39,5 +39,6 @@
   .starting .slab::before, .starting .slab::after { clip-path: polygon(0 46px, 100% 0, 100% 100%, 0 100%); }
   .starting .slab::before { inset: -10px 0 0; }
   .village .starting h1 { font-size: clamp(3.5rem, 18vw, 6.5rem); }
+  .starting .next { min-height: 66px; }
   .starting .next .go { justify-content: center; }
 }

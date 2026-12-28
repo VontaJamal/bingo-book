@@ -44,9 +44,6 @@
 .me .news .franchise { position: relative; align-self: center; margin-left: 2px; padding: 1px 6px 2px; font-size: 0.75rem; }
 .me .news time { margin-left: auto; color: #b3b1aa; }
 
-.me .naming { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.me .naming input { display: block; width: min(420px, calc(100vw - 40px)); height: 54px; margin-top: 8px; padding: 0 16px; background: #fff; color: #0b0b0d; font-size: 1.5rem; }
-.me .naming button { min-height: 54px; transform: skewX(-9deg); padding: 0 26px; background: var(--line); color: var(--page); font-weight: 700; cursor: pointer; }
 .me main > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 30px; margin-top: 60px; color: #b3b1aa; }
 
 @media (max-width: 720px) {
@@ -60,7 +57,6 @@
 .me .sharing p :is(a, .as-link) { text-decoration: underline; text-underline-offset: 5px; }
 .me .sharing div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 10px; }
 .me .sharing :is(.go, .as-link) { cursor: pointer; }
-.me .naming p { flex-basis: 100%; }
 
 /* Every grade, on the page other people see */
 .me .row { margin-inline: -20px; }
@@ -77,9 +73,4 @@
 .me .ways button:disabled { opacity: 0.5; cursor: default; }
 .me .ways .problem { min-height: 30px; margin-top: 10px; color: #ffd84a; }
 
-/* Being found is a question of its own, the first time someone picks their name. */
-.me .naming fieldset { flex-basis: 100%; margin: 6px 0; }
-.me .naming fieldset p { max-width: 34em; margin: 4px 0 6px; color: #c9c7c0; text-wrap: pretty; }
 .me .sharing .hint { max-width: 44em; margin-top: 6px; color: #c9c7c0; }
-.me .naming fieldset label { display: flex; align-items: center; gap: 14px; width: fit-content; min-height: 48px; cursor: pointer; }
-.me .naming input[type="radio"] { width: 24px; height: 24px; margin: 0; padding: 0; accent-color: #e8160c; }

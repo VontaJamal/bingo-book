@@ -16,10 +16,13 @@ import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
 import { Sideways } from "../browse/sideways";
 import { FinishFour, ListedSwitch } from "../profile/switches";
+import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
+import { type Undoable, UndoBar } from "../undo-bar";
 import { Alike, Few } from "./alike";
 import { Cards } from "./cards";
+import { PickName } from "./pick-name";
 import { Start } from "./start";
 
 /** Up to here everyone fits on the screen, so there's nothing to sort or search through. */
@@ -56,16 +59,16 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
 }
 
 /** Whether you're on this page yourself, and the way to change it. */
-function You({ listed, start }: { listed: Show[]; start: Board }) {
+function You({ listed, start, onPickFour }: { listed: Show[]; start: Board; onPickFour: () => void }) {
   const { status, profile } = useAccount();
-  const { shows, board } = useCollection(listed, start);
+  const { board } = useCollection(listed, start);
   if (status === "out") return <p className="you"><Link href="/sign-in">Sign in</Link> to join, and get an ID to give your friends.</p>;
   if (status !== "in") return <p className="you" />;
-  if (!profile) return <p className="you"><Link href="/me">Pick your name</Link> to get a profile.</p>;
+  if (!profile) return <div className="you"><PickName /></div>;
   if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
   return (
     <div className="you">
-      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} hasShows={shows.length > 0} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone online can see your name, rankings and watch list."}</p>
+      <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} onPick={onPickFour} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone online can see your name, rankings and watch list."}</p>
       <ListedSwitch isListed={profile.isListed} />
       <YourId code={profile.code} />
     </div>
@@ -121,6 +124,10 @@ interface Props {
 
 /** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
 export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+  const [last, setLast] = useState<Undoable | null>(null);
+  const four = usePickFour(useCollection(listed, start), setLast);
+  /** Picking the four happens on this page, whichever way it looks. */
+  const picking = <>{four.dialog}<UndoBar last={last} onDone={() => setLast(null)} /></>;
   const others = people.filter(({ isMe }) => !isMe);
   const isSmall = page === 1 && !hasMore && others.length <= FEW;
   const search = <IdSearch typed={typed} problem={problem} />;
@@ -128,7 +135,8 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
     return (
       <div className="manga village">
         <SiteNav />
-        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} />
+        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} onPickFour={four.ask} />
+        {picking}
       </div>
     );
   }
@@ -149,11 +157,11 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
               <h2 id="here">Who’s here</h2>
               <Few people={others} listed={listed} start={start} />
             </section>
-            <aside aria-label="You"><You listed={listed} start={start} /></aside>
+            <aside aria-label="You"><You listed={listed} start={start} onPickFour={four.ask} /></aside>
           </div>
         ) : <>
-          <You listed={listed} start={start} />
-          {page === 1 && <Alike listed={listed} start={start} />}
+          <You listed={listed} start={start} onPickFour={four.ask} />
+          {page === 1 && <Alike listed={listed} start={start} onPickFour={four.ask} />}
           {top.length > 0 && <TopShows top={top} />}
           <section aria-labelledby="everyone">
             <h2 id="everyone">Everyone</h2>
@@ -163,6 +171,7 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
           </section>
         </>}
       </main>
+      {picking}
     </div>
   );
 }
