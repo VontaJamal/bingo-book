@@ -108,6 +108,9 @@ main:focus { outline: none; }
 .account p:empty { display: none; }
 .site-nav .account :is(a, button) { width: 100%; min-height: 48px; padding: 0 20px; color: var(--color-paper); font: 400 1.5rem/1 Anton, Impact, sans-serif; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
+/* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
+.site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; text-align: center; }
+.site-nav .asks .sr-only { position: absolute; }
 .site-nav .account :is(a, button):is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
 .site-nav .account :is(a, button):focus-visible { outline-color: var(--focus-on-accent); }
@@ -179,6 +182,8 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   /* On the narrowest phones it gets what the rest leaves. */
   .brand svg { width: min(131px, 100vw - 222px); }
   .site-nav :is(.open, .who), .site-nav .mine > a { padding: 0 9px; font-size: 1.3125rem; }
+  /* Between two words here, so it's small enough to cover neither. */
+  .site-nav .asks { top: -8px; right: -14px; min-width: 14px; padding: 1px 2px 2px; font-size: 0.75rem; }
   .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
   .site-nav .mine { right: 0; height: 3.25rem; }
   .site-nav:has(> .open) .mine { right: var(--open); }
