@@ -6,6 +6,8 @@ export interface AccountReply {
   user: { id: string; name: string; email: string };
   isOwner: boolean;
   profile: ProfileReply | null;
+  /** How many people want to connect and wait for an answer. */
+  asks: number;
   saved: Saved;
   /** 0 until the first save. */
   version: number;

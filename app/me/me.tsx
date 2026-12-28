@@ -10,6 +10,7 @@ import { useAccount } from "../account";
 import { type AccountCopy, AccountCopyContext } from "../account-copy";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
+import { type Villagers, YourVillagers } from "../connect/villagers";
 import { useFavorite } from "../favorite/use-favorite";
 import { MyMusic } from "../music/my-music";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
@@ -65,6 +66,7 @@ interface Props {
   /** What to suggest for it. */
   suggested: string;
   lately: Lately[];
+  villagers: Villagers;
   listed: Show[];
   start: Board;
   ways: Connection[];
@@ -75,7 +77,7 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
 
-function Mine({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Omit<Props, "copy">) {
+function Mine({ profile: savedProfile, suggested, lately, villagers, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const [last, setLast] = useState<Undoable | null>(null);
@@ -109,6 +111,8 @@ function Mine({ profile: savedProfile, suggested, lately, listed, start, ways, e
             </>
           )}
         </header>
+
+        {(!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
 
         <section aria-labelledby="favorite">
           <h2 id="favorite">All-time favorite</h2>

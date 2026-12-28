@@ -39,7 +39,7 @@ interface Row {
 }
 
 /** Cards for these people, in this order. The database picks what a card needs out of each collection, because a whole one can be megabytes. */
-async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<string, Partial<Pick<Person, "why" | "place">>>): Promise<Person[]> {
+async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<string, Partial<Pick<Person, "why" | "place">>>, who = CAN_BE_FOUND): Promise<Person[]> {
   if (ids.length === 0) return [];
   const rows = await db.$queryRaw<Row[]>`
     SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
@@ -54,7 +54,7 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
       (SELECT one->>'title' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
         WHERE one->'episode' IS NOT NULL ORDER BY place DESC LIMIT 1) AS watching
     FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
-    WHERE u.id = ANY(${ids}) AND ${CAN_BE_FOUND}`;
+    WHERE u.id = ANY(${ids}) AND ${who}`;
 
   const cards = await Promise.all(rows.map(async (row): Promise<[string, Person]> => {
     const { id, name, handle, watching } = row;
@@ -69,6 +69,12 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
   }));
   const byId = new Map(cards);
   return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+/** The name and Mt. Rushmore of these people, by handle. They don't have to be in the Village, but nobody private is here. */
+export async function fourFor(ids: string[]): Promise<Map<string, Pick<Person, "name" | "handle" | "four">>> {
+  const cards = await cardsOf(ids, undefined, undefined, Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL`);
+  return new Map(cards.map(({ name, handle, four }) => [handle, { name, handle, four }]));
 }
 
 const pageOf = (page: number) => Prisma.sql`LIMIT ${PER_PAGE + 1} OFFSET ${(page - 1) * PER_PAGE}`;

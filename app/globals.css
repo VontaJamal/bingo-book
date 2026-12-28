@@ -93,6 +93,9 @@ main:focus { outline: none; }
 .account p:empty { display: none; }
 .site-nav .account :is(a, button) { width: 100%; min-height: 48px; padding: 0 20px; color: var(--color-paper); font: 400 1.5rem/1 Anton, Impact, sans-serif; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
+/* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
+.site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: #e8160c; color: #fff; font-size: 1rem; text-align: center; }
+.site-nav .asks .sr-only { position: absolute; }
 .site-nav .account :is(a, button):is(:hover, :focus-visible) { background: #e8160c; }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
 .account > div { padding: 2px 20px; }

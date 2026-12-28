@@ -34,6 +34,9 @@ model User {
   collection Collection?
   activity   Activity[]
   taste      Taste[]
+  /// Two halves of one list, see `Connection`.
+  connectionsA Connection[] @relation("first")
+  connectionsB Connection[] @relation("second")
 
   @@map("user")
 }
@@ -88,6 +91,25 @@ model Taste {
   @@id([userId, anime])
   @@index([anime, place])
   @@map("taste")
+}
+
+/// Two villagers who are connected, or where one asked the other. They share one row: `a` is the lower of the two ids.
+model Connection {
+  a          String
+  b          String
+  first      User      @relation("first", fields: [a], references: [id], onDelete: Cascade)
+  second     User      @relation("second", fields: [b], references: [id], onDelete: Cascade)
+  /// One of the two.
+  askedBy    String
+  askedAt    DateTime  @default(now())
+  /// Null until the other one says yes.
+  acceptedAt DateTime?
+  /// Who said no, or ended it. From then on only they can ask.
+  refusedBy  String?
+
+  @@id([a, b])
+  @@index([b])
+  @@map("connection")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.

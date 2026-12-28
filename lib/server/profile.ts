@@ -5,6 +5,7 @@ import { toHandle } from "../handle";
 import { fromRow, NOTHING } from "../saved-data";
 import { collect, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
+import { offerFor } from "./connections";
 import { db } from "./db";
 import { syncTaste } from "./taste";
 import { isWatching } from "../watching";
@@ -51,6 +52,8 @@ export async function profileFor(handle: string, viewerId: string | undefined) {
   const { out: _, ...inPublic } = board;
   return {
     name: user.name,
+    handle,
+    offer: user.id === viewerId ? null : await offerFor(user.id, viewerId),
     isMine: user.id === viewerId,
     isListed: user.isListed,
     shows,

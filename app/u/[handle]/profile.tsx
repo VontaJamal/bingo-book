@@ -5,9 +5,11 @@ import type { CSSProperties } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
+import type { Offer } from "../../../lib/connection";
 import { favoriteOf, type Show } from "../../../lib/shows";
 import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
+import { Connect } from "../../connect/connect";
 import { Player } from "../../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
@@ -19,6 +21,9 @@ const NEXT = 12;
 
 interface Props {
   name: string;
+  handle: string;
+  /** Connecting with them. Null on someone's own. */
+  offer: Offer | null;
   isMine: boolean;
   shows: Show[];
   board: Board;
@@ -26,7 +31,7 @@ interface Props {
   lately: Lately[];
 }
 
-export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
+export function Profile({ name, handle, offer, isMine, shows, board, watch, lately }: Props) {
   usePageName(isMine ? "your profile" : `${name}’s rankings`);
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
@@ -40,6 +45,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
         <header>
           <h1>{name}</h1>
           {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
+          {offer && <Connect name={name} handle={handle} offer={offer} />}
         </header>
 
         {board.music && (
