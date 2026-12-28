@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
-  const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id }, include: { accounts: { select: { providerId: true } }, collection: true } });
+  const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id }, include: { accounts: { select: { providerId: true } }, collection: true, blocked: { select: { id: true } } } });
   // People see this name, so a last name from Google or Apple isn't suggested.
   const [suggested = ""] = user.name.trim().split(/\s+/);
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));

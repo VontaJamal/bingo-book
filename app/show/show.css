@@ -81,6 +81,8 @@
 .show .countries dt { padding-left: 10px; border-left: 6px solid var(--service); font: 400 1.25rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .countries dd { margin: 4px 0 0; color: #d5d3cb; }
 .show .countries > p { margin-top: 16px; color: #b3b1aa; font-size: 1rem; }
+.show .countries .credit { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.show .countries .credit a { flex: none; }
 .show .countries a { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 721px) {
   @supports (position-area: bottom) {

@@ -14,6 +14,7 @@ interface Kept {
   name: string;
   email: string;
   isOwner: boolean;
+  waiting: number;
   profile: ProfileReply | null;
   asks: number;
   base: Saved;
@@ -26,6 +27,8 @@ export interface Account {
   name: string;
   email: string;
   isOwner: boolean;
+  /** For the owner of the site: how many new accounts wait for a yes. */
+  waiting: number;
   /** How other people see them. Null until they pick a name. */
   profile: ProfileReply | null;
   /** How many people want to connect and wait for an answer. */
@@ -37,7 +40,7 @@ export interface Account {
 }
 
 const KEY = "account";
-const NOBODY: Account = { status: "loading", name: "", email: "", isOwner: false, profile: null, asks: 0, isMember: false, isBehind: false };
+const NOBODY: Account = { status: "loading", name: "", email: "", isOwner: false, waiting: 0, profile: null, asks: 0, isMember: false, isBehind: false };
 
 const listeners = new Set<() => void>();
 let status: Account["status"] = "loading";
@@ -66,6 +69,7 @@ function tell() {
     name: kept?.name ?? "",
     email: kept?.email ?? "",
     isOwner: kept?.isOwner ?? false,
+    waiting: kept?.waiting ?? 0,
     profile: kept?.profile ?? null,
     asks: kept?.asks ?? 0,
     isMember: !!kept && status !== "out",
@@ -87,7 +91,7 @@ const ask = (body?: SaveRequest) =>
   fetch("/api/saved", body ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
 
 /** Brings what the server has together with what's here. Returns who it belongs to now. */
-function takeIn({ user, isOwner, profile, asks, saved, version, start }: AccountReply): Kept {
+function takeIn({ user, isOwner, waiting, profile, asks, saved, version, start }: AccountReply): Kept {
   const before = readKept();
   // Someone else's copy stays theirs: the next person on this computer doesn't get it.
   const here = before && before.id !== user.id ? NOTHING : readSaved();
@@ -96,7 +100,7 @@ function takeIn({ user, isOwner, profile, asks, saved, version, start }: Account
     : merge<Saved>(null, saved, here); // The first time here: the account wins, and what they did before joins it.
   // `start` only comes until the owner of the list has saved a board.
   write(start && before?.id !== user.id ? { ...next, board: joinList(start, here.board) } : next);
-  const kept: Kept = { ...user, isOwner, profile, asks, base: saved, version };
+  const kept: Kept = { ...user, isOwner, waiting, profile, asks, base: saved, version };
   keep(kept);
   return kept;
 }

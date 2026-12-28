@@ -3,13 +3,20 @@ import { type Offer, pairOf, type Tie, tieOf } from "../connection";
 import { db } from "./db";
 import { fourFor } from "./village";
 
+/** There's a row when they're blocked, or when their account waits for the owner of the site to approve it. */
+const HELD = { blocked: { select: { id: true } } } as const;
+
 /** What someone's profile offers to whoever is looking at it. */
 export async function offerFor(otherId: string, viewerId: string | undefined): Promise<Offer> {
   if (!viewerId) return "out";
-  const [viewer, row] = await Promise.all([
-    db.user.findUnique({ where: { id: viewerId }, select: { handle: true, isPrivate: true } }),
+  const [viewer, other, row] = await Promise.all([
+    db.user.findUnique({ where: { id: viewerId }, select: { handle: true, isPrivate: true, ...HELD } }),
+    db.blocked.findUnique({ where: { userId: otherId }, select: { id: true } }),
     db.connection.findUnique({ where: { a_b: pairOf(viewerId, otherId) } }),
   ]);
+  if (viewer?.blocked) return "held";
+  // Only the owner of the site still sees them.
+  if (other) return "closed";
   const tie = tieOf(row, viewerId);
   if (tie !== "none") return tie;
   if (!viewer?.handle) return "nameless";
@@ -19,11 +26,11 @@ export async function offerFor(otherId: string, viewerId: string | undefined): P
 /** Asks someone, or says yes when they asked first. Null when there's nobody to ask, or when they said no before, "not yet" when the one asking can't be seen. */
 export async function connect(me: string, handle: string): Promise<Tie | "not yet" | null> {
   const [mine, other] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: me }, select: { handle: true, isPrivate: true } }),
-    db.user.findUnique({ where: { handle }, select: { id: true, isPrivate: true } }),
+    db.user.findUniqueOrThrow({ where: { id: me }, select: { handle: true, isPrivate: true, ...HELD } }),
+    db.user.findUnique({ where: { handle }, select: { id: true, isPrivate: true, ...HELD } }),
   ]);
-  if (!other || other.isPrivate || other.id === me) return null;
-  if (!mine.handle || mine.isPrivate) return "not yet";
+  if (!other || other.isPrivate || other.blocked || other.id === me) return null;
+  if (!mine.handle || mine.isPrivate || mine.blocked) return "not yet";
   const { a, b } = pairOf(me, other.id);
   // The database decides, so two people who ask each other at once are connected.
   await db.$executeRaw`
@@ -49,8 +56,8 @@ export async function disconnect(me: string, handle: string): Promise<"none" | n
   return "none";
 }
 
-/** Someone who made their profile private isn't in anyone's list until it's public again. */
-const SEEN = { isPrivate: false, handle: { not: null } } as const;
+/** Someone who's private, blocked or not approved yet isn't in anyone's list until that's over. */
+const SEEN = { isPrivate: false, handle: { not: null }, blocked: null } as const;
 
 /** How many people wait for an answer. */
 export const countAsks = (me: string): Promise<number> =>

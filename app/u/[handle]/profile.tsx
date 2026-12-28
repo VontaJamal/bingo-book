@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
@@ -12,9 +12,10 @@ import { GradeMark, sayGrade } from "../../board/grade-mark";
 import { Connect } from "../../connect/connect";
 import { Player } from "../../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
+import { Held } from "../../profile/switches";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
-import { usePageName } from "../../way-back";
+import { PageName } from "../../way-back";
 import { useEpisodes } from "../../watch/use-episodes";
 
 const NEXT = 12;
@@ -25,14 +26,16 @@ interface Props {
   /** Connecting with them. Null on someone's own. */
   offer: Offer | null;
   isMine: boolean;
+  isHeld: boolean;
   shows: Show[];
   board: Board;
   watch: (Anime & { isStarted: boolean })[];
   lately: Lately[];
+  /** Blocking and deleting them, for the owner of the site. */
+  controls: ReactNode;
 }
 
-export function Profile({ name, handle, offer, isMine, shows, board, watch, lately }: Props) {
-  usePageName(isMine ? "your profile" : `${name}’s rankings`);
+export function Profile({ name, handle, offer, isMine, isHeld, shows, board, watch, lately, controls }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
@@ -40,13 +43,15 @@ export function Profile({ name, handle, offer, isMine, shows, board, watch, late
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   return (
     <div className="manga me">
+      <PageName name={isMine ? "your profile" : `${name}’s rankings`} />
       <SiteNav />
       <main>
         <header>
           <h1>{name}</h1>
-          {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
+          {isMine && <p>{isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
           {offer && <Connect name={name} handle={handle} offer={offer} />}
         </header>
+        {controls}
 
         {board.music && (
           <section aria-label="Music">

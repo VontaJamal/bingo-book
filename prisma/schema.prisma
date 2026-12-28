@@ -34,6 +34,7 @@ model User {
   collection Collection?
   activity   Activity[]
   taste      Taste[]
+  blocked    Blocked?
   /// Two halves of one list, see `Connection`.
   connectionsA Connection[] @relation("first")
   connectionsB Connection[] @relation("second")
@@ -110,6 +111,28 @@ model Connection {
   @@id([a, b])
   @@index([b])
   @@map("connection")
+}
+
+/// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.
+/// Without one the account was deleted, and this only keeps them from making another. With `isHeld` it's a new account
+/// that looks like one of those: it works, but nobody else sees it until the owner says yes, which deletes this.
+model Blocked {
+  id     String   @id @default(uuid())
+  userId String?  @unique
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// What they were called, to recognize them by once the account is gone.
+  name   String
+  /// Every way they signed in and the browsers they were signed in on, hashed. See lib/server/blocked.ts.
+  keys   String[]
+  /// Their network together with the kind of browser, hashed. Only looked at for a day, and then emptied.
+  nearby String[] @default([])
+  at     DateTime @default(now())
+  isHeld Boolean  @default(false)
+  /// For a held account: who it looks like, and whether that's by "browser", "email" or "network".
+  like   String?
+  why    String?
+
+  @@map("blocked")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.

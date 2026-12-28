@@ -15,7 +15,7 @@ import { useFavorite } from "../favorite/use-favorite";
 import { MyMusic } from "../music/my-music";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { NameForm } from "../profile/name-form";
-import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
+import { FinishFour, Held, ListedSwitch, PrivateSwitch } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { FindHere, Finder } from "../search/find-here";
@@ -40,6 +40,7 @@ function Sharing({ profile, four, onPickFour }: { profile: ProfileReply; four: s
       () => setSaid(`Copy it from here: ${location.origin}${href}`),
     );
 
+  if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
       <p>

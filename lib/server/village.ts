@@ -17,10 +17,11 @@ const MOST_TOP = 30;
 
 /**
  * People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of
- * people here goes through this. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
+ * people here goes through this, and nobody who's blocked is in it. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
  * owner's board isn't saved until they change it, and then only taste has it.
  */
 const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM blocked WHERE blocked."userId" = u.id)
   AND EXISTS (SELECT 1 FROM taste one WHERE one."userId" = u.id AND one.place = 0)
   AND greatest(
     (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0),
@@ -76,9 +77,10 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
-/** The name and Mt. Rushmore of these people, by handle. They don't have to be in the Village, but nobody private is here. */
+/** The name and Mt. Rushmore of these people, by handle. They don't have to be in the Village, but nobody private or blocked is here. */
 export async function fourFor(ids: string[]): Promise<Map<string, Pick<Person, "name" | "handle" | "four">>> {
-  const cards = await cardsOf(ids, undefined, undefined, Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL`);
+  const cards = await cardsOf(ids, undefined, undefined, Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM blocked WHERE blocked."userId" = u.id)`);
   return new Map(cards.map(({ name, handle, four }) => [handle, { name, handle, four }]));
 }
 
@@ -93,10 +95,10 @@ export async function findPeople(page: number, viewerId: string | undefined): Pr
   return { people: await cardsOf(rows.slice(0, PER_PAGE).map(({ id }) => id), viewerId), hasMore: rows.length > PER_PAGE };
 }
 
-/** The handle behind an ID someone gave out. Like their link, it works without being in the Village, but not for a private profile. */
+/** The handle behind an ID someone gave out. Like their link, it works without being in the Village, but not for a private or blocked profile. */
 export async function handleFor(code: string, viewerId: string | undefined): Promise<string | null> {
-  const user = await db.user.findUnique({ where: { code }, select: { id: true, handle: true, isPrivate: true } });
-  return user && (!user.isPrivate || user.id === viewerId) ? user.handle : null;
+  const user = await db.user.findUnique({ where: { code }, select: { id: true, handle: true, isPrivate: true, blocked: { select: { id: true } } } });
+  return user && !user.blocked && (!user.isPrivate || user.id === viewerId) ? user.handle : null;
 }
 
 /** Who likes one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */

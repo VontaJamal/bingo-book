@@ -1,8 +1,8 @@
 /** How two villagers stand, seen by one of them. "asked" waits for the other one, and "asks" waits for them. */
 export type Tie = "none" | "asked" | "asks" | "connected";
 
-/** What the profile of someone else offers. "out", "nameless" and "hidden" are what the one looking has to do first. "closed" is after a no. */
-export type Offer = Tie | "closed" | "out" | "nameless" | "hidden";
+/** What the profile of someone else offers. "out", "nameless" and "hidden" are what the one looking has to do first. "held" waits for the owner of the site. "closed" is after a no. */
+export type Offer = Tie | "closed" | "out" | "nameless" | "hidden" | "held";
 
 /** Two people share one row, whoever asked, so they can't end up with two. */
 export const pairOf = (one: string, other: string): { a: string; b: string } => (one < other ? { a: one, b: other } : { a: other, b: one });

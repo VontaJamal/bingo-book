@@ -12,7 +12,7 @@ import { Poster } from "../board/poster";
 import { usePeek } from "../browse/peek";
 import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
-import { ListedSwitch, pickSays } from "../profile/switches";
+import { Held, ListedSwitch, pickSays } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { Covers } from "./cards";
 import { PickName } from "./pick-name";
@@ -69,7 +69,7 @@ export function Start({ people, popular, listed, start, search, onPickFour }: Pr
   const byName = new Map(shows.map((show) => [show.name, show]));
   const four = board.four.flatMap((name) => byName.get(name) ?? []).map((show) => ({ ...show, anime: mainOf(show) }));
   const isWhole = board.four.length === SPOTS;
-  const isIn = profile ? profile.isListed && !profile.isPrivate && isWhole : people.length > 0;
+  const isIn = profile ? profile.isListed && !profile.isPrivate && !profile.isHeld && isWhole : people.length > 0;
 
   // They just joined. Someone else may have too.
   const isNew = status === "in" && isIn && people.length === 0;
@@ -80,6 +80,7 @@ export function Start({ people, popular, listed, start, search, onPickFour }: Pr
     if (status === "out") return <Link className="go" href="/sign-in">Sign in to join</Link>;
     if (!profile) return <PickName />;
     if (!isWhole) return <button type="button" className="go" onClick={onPickFour}>{pickSays(board.four)}</button>;
+    if (profile.isHeld) return <p><Held /></p>;
     if (profile.isPrivate) return <Link className="go" href="/me">Make your profile public</Link>;
     if (!profile.isListed) return <JoinButton />;
     return <><YourId code={profile.code} /><ListedSwitch isListed /></>;
