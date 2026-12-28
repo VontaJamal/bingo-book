@@ -1,5 +1,6 @@
 .show { position: relative; padding-bottom: 80px; }
-.show .banner { height: min(52vh, 470px); background: #1b1b20 url("/no-cover.svg") 50% 38% / cover; clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); }
+/* The cover starts 290px above its end, and never over the back button. */
+.show .banner { height: clamp(370px, 52vh, 470px); background: #1b1b20 url("/no-cover.svg") 50% 38% / cover; clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); }
 .show .banner[data-waiting] { background: #1b1b20; }
 /* Black and white like a manga page, so any artwork sits behind the cover instead of fighting it. */
 .show .banner:not([data-plain]) { filter: grayscale(1) contrast(1.15); }
