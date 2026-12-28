@@ -4,7 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
-import { CODE_MINUTES, sendCode, sendsEmail } from "./email";
+import { CODE_MINUTES, hasCodes, sendCode } from "./email";
 import { db } from "./db";
 import { isWithin } from "./guard";
 import { IS_WORKER } from "./worker";
@@ -62,7 +62,7 @@ function refuseStrangers(email: string) {
 }
 
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
-export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: sendsEmail };
+export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: hasCodes };
 
 /**
  * The ones someone can connect to the account they're in. Facebook doesn't say whether an address
@@ -105,7 +105,7 @@ export const auth = betterAuth({
     accountLinking: { allowDifferentEmails: true },
   },
   onAPIError: { errorURL: "/sign-in" },
-  plugins: sendsEmail
+  plugins: hasCodes
     ? [emailOTP({
         expiresIn: CODE_MINUTES * 60,
         storeOTP: "hashed",

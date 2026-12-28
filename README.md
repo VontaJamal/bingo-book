@@ -91,7 +91,7 @@ Without a database, there's no sign-in and everything stays in the browser, star
 
 1. Copy `.env.example` to `.env.local` and fill in the first three lines. Never commit `.env.local`.
 2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
-3. Restart `npm run dev`. While developing, email codes are printed in the terminal, so nothing else is needed.
+3. Restart `npm run dev`. On `localhost`, email links and codes are printed in the terminal, also with a finished build (`npm run build`, then `npx next start`), so nothing else is needed.
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
