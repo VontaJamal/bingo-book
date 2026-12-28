@@ -24,7 +24,7 @@ export function Ghost({ show, from, pointer }: { show: Show; from: Point; pointe
     const at = { ...from };
     // Its width, because it is still sliding in.
     const scale = document.querySelector<HTMLElement>(".scale")?.offsetWidth ?? 0;
-    const target = () => ({ x: pointer.current.x < scale ? scale + GAP + GHOST.width / 2 : pointer.current.x, y: pointer.current.y });
+    const target = () => ({ x: Math.max(pointer.current.x, scale + GAP + GHOST.width / 2), y: pointer.current.y });
     const speed = { x: 0, y: 0 };
     let tilt = REST_DEGREES;
     let frame = 0;
