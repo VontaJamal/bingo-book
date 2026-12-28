@@ -11,8 +11,8 @@ import { Cards } from "./cards";
 /** The last answer, so coming back from a profile shows it right away. */
 let last: { asked: string; people: Person[] } | null = null;
 
-/** The people whose rankings are closest to what's ranked here, signed in or not. */
-export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
+/** Asks who is closest to what's ranked here, signed in or not. */
+function useAlike(listed: Show[], start: Board) {
   const { status } = useAccount();
   const { shows, board } = useCollection(listed, start);
   const asked = useMemo(() => JSON.stringify(toAsked(rankedOf(shows, board))), [shows, board]);
@@ -38,6 +38,18 @@ export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
     return () => controller.abort();
   }, [asked, isReady, isEmpty, tries]);
 
+  return { people, status, isReady, isEmpty, hasFailed, retry: () => setTries(tries + 1) };
+}
+
+/** Everyone, while that's only a few. Whoever likes the same things says so. */
+export function Few({ people, listed, start }: { people: Person[]; listed: Show[]; start: Board }) {
+  const { people: alike } = useAlike(listed, start);
+  return <Cards isBig people={people.map((person) => ({ ...person, why: alike?.find(({ handle }) => handle === person.handle)?.why ?? null }))} />;
+}
+
+/** The people whose rankings are closest to what's ranked here. */
+export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
+  const { people, status, isReady, isEmpty, hasFailed, retry } = useAlike(listed, start);
   return (
     <section aria-labelledby="alike">
       <h2 id="alike">Into what you’re into</h2>
@@ -48,7 +60,7 @@ export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
         </div>
       ) : (
         <div aria-live="polite" className={people ? undefined : "waiting"}>
-          {hasFailed && <p>This didn’t load. <button type="button" className="quiet" onClick={() => setTries(tries + 1)}>Try again</button></p>}
+          {hasFailed && <p>This didn’t load. <button type="button" className="quiet" onClick={retry}>Try again</button></p>}
           {people?.length === 0 && <p>The more you grade, the easier it is to find people like you.</p>}
           {people && people.length > 0 && <Cards people={people} />}
         </div>

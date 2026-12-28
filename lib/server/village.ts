@@ -12,9 +12,16 @@ const MOST_ALIKE = 6;
 const MOST_COMPARED = 60;
 const MOST_TOP = 30;
 
-/** People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of people here goes through this. */
+/**
+ * People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of
+ * people here goes through this. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
+ * owner's board isn't saved until they change it, and then only taste has it.
+ */
 const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL
-  AND (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0) >= ${SPOTS}`;
+  AND EXISTS (SELECT 1 FROM taste one WHERE one."userId" = u.id AND one.place = 0)
+  AND greatest(
+    (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0),
+    (SELECT json_array_length(mine.board->'four') FROM collection mine WHERE mine."userId" = u.id)) >= ${SPOTS}`;
 
 interface Row {
   id: string;

@@ -85,7 +85,7 @@ export function Start({ people, popular, listed, start, search }: Props) {
     <main className="starting">
       <div className="slab">
         <h1>{isIn ? <>You’re in the <em>village</em></> : <>Find your <em>village</em></>}</h1>
-        <p className="lead">{isIn ? "Give your friends your ID so they can find you." : "Find people who love the same anime you do."}</p>
+        <p className="lead">{isIn ? "You’re the first one here. When other people join, you’ll see their favorites and rankings on this page." : "Find people who love the same anime you do."}</p>
         {four.length > 0 && <article><Covers four={four} /></article>}
         <div className="next">{next()}</div>
         {search}

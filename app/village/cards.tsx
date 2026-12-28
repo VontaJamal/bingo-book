@@ -46,12 +46,12 @@ function Card({ person: { name, handle, isMe, four, favorite, graded, watching, 
           </div>
         )}
         {why && <p className="why">{why}</p>}
-        <p>{graded} graded{watching && <span>Watching {watching}</span>}</p>
+        <p><Link className="all" href={profileHref(handle)}>See all {graded} rankings</Link>{watching && <span>Watching {watching}</span>}</p>
       </article>
     </li>
   );
 }
 
-export const Cards = ({ people }: { people: Person[] }) => (
-  <ul className="cards">{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
+export const Cards = ({ people, isBig = false }: { people: Person[]; isBig?: boolean }) => (
+  <ul className="cards" data-big={isBig || undefined}>{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
 );
