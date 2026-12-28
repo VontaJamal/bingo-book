@@ -27,6 +27,12 @@ it("collects every country a service is in", () => {
   expect(areas["Prime Video"]).toEqual(["US", "GB", "DE"]);
 });
 
+it("doesn't count Hulu in Japan, which is another company", () => {
+  const areas = toAreas([{ ...offer("Hulu"), display_priorities: { US: 1, JP: 1 } }]);
+  expect(areas.Hulu).toEqual(["US"]);
+  expect(toReach({ US: { flatrate: [offer("Hulu")] }, JP: { flatrate: [offer("Hulu")] } }, areas)).toEqual({ Hulu: { on: ["US"], off: [] } });
+});
+
 describe("toHere", () => {
   it.each([
     [{ "cf-ipcountry": "GB", "accept-language": "en-US" }, "GB"],
