@@ -1,5 +1,5 @@
 import type { Cover, ShowFacts, Whole } from "./board";
-import { ask, RELATED, startsWith, toFormat, toTitle, whenFree, withoutSeason } from "./catalog";
+import { ask, hasWords, isRelated, startsWith, toFormat, toTitle, whenFree, withoutSeason } from "./catalog";
 import type { SeasonedShow } from "./seasons";
 
 /** One anime that counts toward a franchise. */
@@ -40,10 +40,16 @@ const FIELDS = "id type format isAdult title { english romaji } startDate { year
 const shorten = (title: string): string =>
   withoutSeason(title.split(/:\s|\s[-–—]\s?|\s\(|\//)[0] ?? title).trim() || title;
 
-/** The name of a franchise: the shortest title that its shows build on, or the start of this show's own. */
-export function nameFranchise(title: string, others: string[]): string {
-  const base = others.filter((other) => startsWith(title, other)).sort((a, b) => a.length - b.length)[0] ?? title;
-  return shorten(base);
+/**
+ * The name of a franchise: the shortest title that its shows build on, or the name of a series it's linked to that's
+ * further on in its title, like in "Road to Ninja: Naruto the Movie", or the start of this show's own.
+ */
+export function nameFranchise(title: string, others: string[], linked: string[] = []): string {
+  const byLength = (a: string, b: string) => a.length - b.length;
+  const base = others.filter((other) => startsWith(title, other)).sort(byLength)[0];
+  if (base) return shorten(base);
+  const inside = linked.map(shorten).filter((name) => hasWords(title, name)).sort(byLength)[0];
+  return inside && !startsWith(title, inside) ? inside : shorten(title);
 }
 
 /**
@@ -52,13 +58,15 @@ export function nameFranchise(title: string, others: string[]): string {
  * crossover links to the other franchise as well. AniList also has a link that says no more
  * than "other", like the one from Yu-Gi-Oh! 5D's to ZEXAL. That needs the name too, and it has
  * to be a series or a film, because trailers and promos are linked the same way.
- * Films that tell the story again, like Evangelion's, come with the films after them.
+ * Films that tell the story again, like Evangelion's, come with the films after them, and with the series.
+ * A film with the name further on in its title counts, but nothing is followed from there: it can be a crossover.
  */
 export function gather(id: number, asked: Map<number, LinkedEntry>): { label: string; found: FranchiseEntry[]; unasked: number[] } {
   const start = asked.get(id);
   if (!start) return { label: "", found: [], unasked: [id] };
 
-  const label = nameFranchise(toTitle(start), [...asked.values()].map(toTitle));
+  const series = start.relations.edges.filter(({ relationType, node }) => node.type === "ANIME" && node.format === "TV" && isRelated(relationType, node)).map(({ node }) => toTitle(node));
+  const label = nameFranchise(toTitle(start), [...asked.values()].filter((one) => one !== start).map(toTitle), series);
   const found = new Map<number, FranchiseEntry>([[id, start]]);
   const unasked: number[] = [];
   const queue = [id];
@@ -72,10 +80,11 @@ export function gather(id: number, asked: Map<number, LinkedEntry>): { label: st
       if (found.has(node.id) || node.type !== "ANIME" || node.isAdult || !toFormat(node.format)) continue;
       const hasName = startsWith(toTitle(node), label);
       const isMain = node.format === "TV" || node.format === "MOVIE";
-      if (!RELATED.has(relationType) && !(relationType === "OTHER" && hasName && isMain)) continue;
-      const isRetold = at === id && relationType === "ALTERNATIVE" && node.format === "MOVIE";
+      if (!isRelated(relationType, node) && !(relationType === "OTHER" && hasName && isMain)) continue;
+      const isRetold = at === id && relationType === "ALTERNATIVE" && (node.format === "MOVIE" || start.format === "MOVIE");
       const goesOn = relationType === "PREQUEL" || relationType === "SEQUEL" || hasName || isRetold;
-      if (!goesOn && at !== id) continue;
+      const isFilm = node.format === "MOVIE" && hasWords(toTitle(node), label);
+      if (!goesOn && !isFilm && at !== id) continue;
       found.set(node.id, node);
       if (goesOn) queue.push(node.id);
     }

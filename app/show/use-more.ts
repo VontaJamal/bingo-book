@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { ShowFacts } from "../../lib/board";
 import { startsWith } from "../../lib/catalog";
 import { fetchFranchise, moreOf, type Part } from "../../lib/franchise";
@@ -7,6 +7,9 @@ import { loadSeasons, showOf, useSeasons } from "../use-seasons";
 
 /** After this long, the page goes on with what's linked to the anime itself. */
 const PATIENCE_MS = 6000;
+
+/** It's asked for when someone gets this close to it, because AniList only takes so many requests a minute. */
+const NEAR = "600px";
 
 /** The franchises found since the site was opened, by each anime in them, so going from film to film asks once. */
 const known = new Map<number, Part[]>();
@@ -26,8 +29,10 @@ async function find(id: number, related: number[], signal: AbortSignal): Promise
 }
 
 /** What goes with an anime. `isLooking` until its whole franchise is in, or isn't going to be. */
-export function useMore(id: number | null, related: ShowFacts["related"], seasoned: SeasonedShow | undefined): { more: ShowFacts["related"]; isLooking: boolean } {
+export function useMore(id: number | null, related: ShowFacts["related"], seasoned: SeasonedShow | undefined): { place: RefObject<HTMLDivElement | null>; more: ShowFacts["related"]; isLooking: boolean } {
   useSeasons();
+  const place = useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = useState(false);
   const [settled, setSettled] = useState<number | null>(null);
   const start = id === null ? null : startOf(id);
   // An anime that nothing is linked to has no franchise to look for.
@@ -35,15 +40,21 @@ export function useMore(id: number | null, related: ShowFacts["related"], season
   const parts = start === null ? undefined : known.get(start);
 
   useEffect(() => {
-    if (isAlone || parts) return;
+    const observer = new IntersectionObserver((entries) => { if (entries.some(({ isIntersecting }) => isIntersecting)) setIsNear(true); }, { rootMargin: NEAR });
+    if (place.current) observer.observe(place.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isNear || isAlone || parts) return;
     const controller = new AbortController();
     const timer = setTimeout(() => { controller.abort(); setSettled(start); }, PATIENCE_MS);
     find(start, related.map((one) => one.id), controller.signal)
       .catch(() => {}) // The page is complete without it.
       .finally(() => { clearTimeout(timer); if (!controller.signal.aborted) setSettled(start); });
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [start, isAlone, parts]);
+  }, [start, isAlone, parts, isNear]);
 
-  if (id === null) return { more: related, isLooking: false };
-  return { more: moreOf(id, related, parts ?? [], seasoned, showOf), isLooking: !isAlone && !parts && settled !== start };
+  if (id === null) return { place, more: related, isLooking: false };
+  return { place, more: moreOf(id, related, parts ?? [], seasoned, showOf), isLooking: !isAlone && !parts && settled !== start };
 }

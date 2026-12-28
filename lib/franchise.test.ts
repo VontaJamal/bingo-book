@@ -53,6 +53,38 @@ describe("gather", () => {
   });
 });
 
+describe("films with the name further on in their title", () => {
+  const called = (id: number, title: string, format = "MOVIE") => ({ ...node(id, format), title: { english: title, romaji: null } });
+  const linked = (one: ReturnType<typeof called>, ...links: [string, ReturnType<typeof called>][]): LinkedEntry => ({ ...one, relations: { edges: links.map(([relationType, to]) => ({ relationType, node: to })) } });
+  const naruto = called(20, "Naruto", "TV"), shippuden = called(21, "Naruto: Shippuden", "TV"), road = called(22, "Road to Ninja: Naruto the Movie"), last = called(23, "The Last: Naruto the Movie"), other = called(24, "Bleach: Hell Verse");
+  const recap = called(25, "Naruto: The Recap"), clips = called(26, "Naruto: Clips", "SPECIAL");
+  const all = [
+    linked(naruto, ["SEQUEL", shippuden]),
+    linked(shippuden, ["PREQUEL", naruto], ["SIDE_STORY", road], ["SIDE_STORY", last], ["SIDE_STORY", other], ["SUMMARY", recap], ["SUMMARY", clips]),
+    linked(road, ["PARENT", shippuden]),
+  ];
+  const from = (id: number, some = all) => gather(id, new Map(some.map((one) => [one.id, one]))).found.map((one) => one.id).sort();
+
+  it("has them, and the recap films, but no film without the name", () => {
+    expect(from(20)).toEqual([20, 21, 22, 23, 25]);
+  });
+
+  it("has the rest of the franchise on their own page", () => {
+    expect(gather(22, new Map(all.map((one) => [one.id, one]))).label).toBe("Naruto");
+    expect(from(22)).toEqual([20, 21, 22, 23, 25]);
+  });
+
+  it("has a crossover, and nothing of the other franchise", () => {
+    const conan = called(30, "Case Closed", "TV"), film = called(31, "Case Closed: The First Film"), lupin = called(32, "Lupin the 3rd", "TV");
+    const versus = called(33, "Lupin the 3rd vs. Case Closed: The Movie"), lupinFilm = called(34, "Lupin the 3rd: The First");
+    const both = [
+      linked(conan, ["SIDE_STORY", film]), linked(film, ["PARENT", conan], ["SIDE_STORY", versus]),
+      linked(versus, ["PARENT", conan], ["PARENT", lupin], ["PREQUEL", lupinFilm]), linked(lupin, ["SIDE_STORY", versus], ["SIDE_STORY", lupinFilm]),
+    ];
+    expect(from(30, both)).toEqual([30, 31, 33]);
+  });
+});
+
 describe("nameFranchise", () => {
   it.each([
     ["Naruto: Shippuden", ["Naruto"], "Naruto"],
