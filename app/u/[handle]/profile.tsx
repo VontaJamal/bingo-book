@@ -6,7 +6,7 @@ import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
 import type { Show } from "../../../lib/shows";
-import { UP_NEXT } from "../../../lib/watching";
+import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
 import { Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
@@ -49,21 +49,21 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
 
         {watching.length > 0 && (
           <section aria-labelledby="now">
-            <h2 id="now">Watching now</h2>
+            <h2 id="now">{THEIRS.watching}</h2>
             <Covers anime={watching.slice(0, NEXT)} />
           </section>
         )}
 
         {upNext.length > 0 && (
           <section aria-labelledby="next">
-            <h2 id="next">{UP_NEXT}</h2>
+            <h2 id="next">{THEIRS.wanted}</h2>
             <Covers anime={upNext.slice(0, NEXT)} />
           </section>
         )}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming">
-            <h2 id="upcoming">Upcoming</h2>
+            <h2 id="upcoming">{THEIRS.upcoming}</h2>
             <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} />
           </section>
         )}
