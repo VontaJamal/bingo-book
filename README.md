@@ -66,6 +66,10 @@ The pages:
 
 `/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
 
+Next to those links, the page says whether they work in the visitor's country, and a button lists the others. That comes from [JustWatch](https://www.justwatch.com) through [TMDB](https://developer.themoviedb.org/reference/tv-season-watch-providers), and needs a free token in `TMDB_TOKEN`. Without it, or when TMDB doesn't know a show, the page says nothing about countries. TMDB is free for sites that don't make money. A site that does needs a license from them. Both have to be named wherever the countries are shown.
+
+`data/tmdb-ids.json` says which film or season each anime is at TMDB. `npm run tmdb-ids` refreshes it. It's made from [Fribb/anime-lists](https://github.com/Fribb/anime-lists), and it's available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), like the list it comes from.
+
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
 Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
