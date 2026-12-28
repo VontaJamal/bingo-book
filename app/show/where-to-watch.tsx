@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { type Countries, sayAll, sayHere } from "../../lib/countries";
+import { type Countries, sayHere } from "../../lib/countries";
 import type { Stream } from "../../lib/streaming";
+import { CountryPanel } from "./country-panel";
 import { SetSail } from "./set-sail";
 
 const WAIT_MS = 3_000;
@@ -56,27 +57,7 @@ export function WhereToWatch({ id, streams }: { id: number | null; streams: Stre
           </p>
         )}
       </div>
-      {isKnown && (
-        <div id={panel} className="countries" popover="auto" role="group" aria-label="Countries">
-          <dl>
-            {shown.map((service) => {
-              const reach = countries.services[service];
-              return (
-                <div key={service} data-service={service}>
-                  <dt>{service}</dt>
-                  <dd>{reach ? sayAll(reach) : "We don’t know which countries"}</dd>
-                </div>
-              );
-            })}
-          </dl>
-          <p>Countries from <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>, by way of TMDB.</p>
-          <p className="credit">
-            <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer"><img src="/tmdb.svg" alt="TMDB" width="70" height="30" loading="lazy" /></a>
-            {/* TMDB's terms ask for the logo and these words. */}
-            This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
-          </p>
-        </div>
-      )}
+      {isKnown && <CountryPanel id={panel} shown={shown} countries={countries} />}
     </>
   );
 }

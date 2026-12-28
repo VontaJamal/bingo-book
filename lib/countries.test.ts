@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Countries, sayAll, sayHere, toAreas, toHere, toReach } from "./countries";
+import { type Countries, countriesOf, sayHere, sayIn, sayReach, toAreas, toHere, toReach } from "./countries";
 
 const offer = (provider_name: string) => ({ provider_name });
 
@@ -66,18 +66,21 @@ describe("sayHere", () => {
   });
 });
 
-describe("sayAll", () => {
-  const many = ["US", "GB", "CA", "FR", "DE", "ES", "IT", "BR", "MX", "AU"];
+describe("the panel", () => {
+  const netflix = { on: ["JP", "FR"], off: ["US"] };
 
-  it("names the countries that have it when there are few", () => {
-    expect(sayAll({ on: ["JP", "FR"], off: many })).toBe("Only France, Japan");
+  it("lists every country there's an answer for, by name", () => {
+    expect(countriesOf(["Netflix", "Hulu", "Prime Video"], { here: null, services: { Netflix: netflix, Hulu: { on: ["US"], off: ["DE"] } } })).toEqual(["FR", "DE", "JP", "US"]);
   });
 
-  it("names the ones that don't when there are fewer of those", () => {
-    expect(sayAll({ on: many, off: ["JP", "IN"] })).toBe("10 countries, but not India, Japan");
+  it("isn't sure about a service nobody has facts about", () => {
+    expect(["JP", "US", "DE"].map((country) => sayIn(country, netflix))).toEqual(["Yes", "No", "No"]);
+    expect(sayIn("US", undefined)).toBe("Not sure");
   });
 
-  it("doesn't list them all when it's everywhere", () => {
-    expect(sayAll({ on: many, off: [] })).toBe("All 10 countries we can check");
+  it("names a few countries, and counts more", () => {
+    expect(sayReach(netflix)).toBe("Only in France, Japan");
+    expect(sayReach({ on: ["US"], off: [] })).toBe("Only in the US");
+    expect(sayReach({ on: ["US", "GB", "CA", "FR"], off: [] })).toBe("In 4 countries");
   });
 });
