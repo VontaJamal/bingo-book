@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { Anime, CategoryId } from "../../lib/catalog";
 import type { Row } from "../../lib/rows";
+import { oneEach } from "../../lib/seasons";
+import { showOf } from "../use-seasons";
 import { Blanks } from "../browse/blanks";
 import { Sideways } from "../browse/sideways";
 import { useCatalog } from "../browse/use-catalog";
@@ -19,7 +21,7 @@ interface Props {
 /** One type of show inside a category, like cyberpunk in sci-fi, most popular first. */
 export function TypeRow({ category, row, className, isLeftOut, tile }: Props) {
   const { anime, status, hasMore, loadMore } = useCatalog({ category, row: row.id });
-  const shown = anime.filter((one) => !isLeftOut(one));
+  const shown = oneEach(anime.filter((one) => !isLeftOut(one)), showOf, "earliest");
   if (status !== "loading" && shown.length < FEW) return null;
   return (
     <Sideways title={row.name} className={className} onNearEnd={() => { if (hasMore && status !== "loading") loadMore(); }}>

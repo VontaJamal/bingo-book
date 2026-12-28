@@ -17,6 +17,9 @@ export const loadSeasons = (): Promise<void> => (loading ??= import("../data/sea
 /** The show an anime is a season of, or undefined for one that's all there is, and before they're in. */
 export const showOf = (id: number): SeasonedShow | undefined => shows.get(id);
 
+/** Whether two anime are seasons of the same show. */
+export const isSameShow = (one: number, other: number): boolean => one === other || (shows.has(one) && shows.get(one) === shows.get(other));
+
 /** Whether they're in. Without them every season is by itself, so when they don't load that counts too. */
 export function useSeasons(): boolean {
   const [isIn, setIsIn] = useState(shows.size > 0);

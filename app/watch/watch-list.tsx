@@ -57,7 +57,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   };
   const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
   /** One that isn't out yet can only wait. */
-  const add = (anime: Anime) => (isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
+  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: "Already on your watch list" }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
   const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
 
   return (

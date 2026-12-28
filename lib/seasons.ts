@@ -123,15 +123,14 @@ export function spotIn(show: SeasonedShow, watch: Watched[]): Spot | null {
   return null;
 }
 
-/** One for each show, where its first one was: the latest season for what they're watching, or the earliest for later. */
-export function oneEach<One extends Anime>(list: One[], showOf: (id: number) => SeasonedShow | undefined, which: "latest" | "earliest"): One[] {
+/** One for each show, where its first one was: the latest season for what they're watching, or the earliest for the rest. */
+export function oneEach<One extends { id: number }>(list: One[], showOf: (id: number) => SeasonedShow | undefined, which: "latest" | "earliest"): One[] {
   const best = new Map<number, One>();
+  const placeOf = ({ id }: One) => showOf(id)?.seasons.findIndex((season) => season.id === id) ?? 0;
   for (const one of list) {
-    const show = showOf(one.id);
-    const key = show?.seasons[0]!.id ?? one.id;
-    const at = ({ id }: Anime) => show?.seasons.findIndex((season) => season.id === id) ?? 0;
+    const key = showOf(one.id)?.seasons[0]!.id ?? one.id;
     const now = best.get(key);
-    if (!now || (which === "latest" ? at(one) > at(now) : at(one) < at(now))) best.set(key, one);
+    if (!now || (which === "latest" ? placeOf(one) > placeOf(now) : placeOf(one) < placeOf(now))) best.set(key, one);
   }
   return [...best.values()];
 }
