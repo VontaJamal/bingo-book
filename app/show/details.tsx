@@ -9,6 +9,8 @@ import { LatestNews } from "../news/latest-news";
 import { WhoLikes } from "../village/who-likes";
 import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
+import type { SeasonedShow } from "../../lib/seasons";
+import { Seasons } from "./seasons";
 import { WhereToWatch } from "./where-to-watch";
 
 interface Props {
@@ -22,6 +24,10 @@ interface Props {
   streams: Stream[] | null | undefined;
   note?: string | null;
   isFranchise?: boolean;
+  /** The show it's a season of. */
+  seasoned?: SeasonedShow | undefined;
+  /** Another season was picked and is on its way. */
+  isBusy?: boolean;
   shows: Show[];
   board: Board;
   /** The show this page is about, or the one that led here, so the way back is one click. */
@@ -35,7 +41,7 @@ interface Props {
 }
 
 /** One anime's page, whether it's on the board or not. */
-export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, shows, board, from, back, children, foot, isLate }: Props) {
+export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, seasoned, isBusy = false, shows, board, from, back, children, foot, isLate }: Props) {
 
   const line = isFranchise
     ? ["Franchise"]
@@ -50,10 +56,14 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
   // A franchise's cover belongs to one of its films, which has a page of its own.
   const pages = new Map(shows.filter((show) => show.id !== null && show.href.startsWith("/show/")).map((show) => [show.id, show.href]));
 
+  const pageOf = (id: number) => pages.get(id) ?? `/anime?id=${id}${from ? `&from=${encodeURIComponent(from)}` : ""}`;
+  // The seasons have a place of their own, at the top.
+  const others = (facts?.related ?? []).filter((one) => !seasoned?.seasons.some((season) => season.id === one.id));
+
   return (
     <>
     <SiteNav />
-    <main className="manga show" data-late={isLate || undefined}>
+    <main className="manga show" data-late={isLate || undefined} aria-busy={isBusy || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
       <Link className="back" transitionTypes={["back"]} href={back?.href ?? (ranked ? `/rankings#${encodeURIComponent(ranked.name)}` : "/rankings")}>Back to {back?.label ?? "the rankings"}</Link>
 
@@ -61,6 +71,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
         <div className="cover art"><Poster show={{ label, cover }} big /></div>
         <div className="words">
           <h1 data-long={label.length > 26 || undefined}>{label}</h1>
+          {seasoned && id !== null && <Seasons show={seasoned} id={id} hrefOf={pageOf} />}
           {line.length > 0 && <p className="facts">{line.join("  ·  ")}</p>}
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
           {facts?.studio && (
@@ -86,13 +97,13 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
       <WhoLikes ids={id === null ? facts?.related.map((one) => one.id) ?? [] : [id]} />
       <LatestNews id={id} label={label} />
 
-      {facts && facts.related.length > 0 && (
+      {others.length > 0 && (
         <section className="related" aria-labelledby="related">
           <h2 id="related">{isFranchise ? "All of it counts" : "More of it"}</h2>
           <ul>
-            {facts.related.map(({ id, title, year, format, cover: art }) => (
+            {others.map(({ id, title, year, format, cover: art }) => (
               <li key={id}>
-                <Link href={pages.get(id) ?? `/anime?id=${id}${from ? `&from=${from}` : ""}`}>
+                <Link href={pageOf(id)}>
                   <span className="art"><Poster show={{ label: title, cover: { large: art, extraLarge: art } }} /></span>
                   <span className="name">{title}</span>
                   <span className="when">{[year, format].filter(Boolean).join(", ")}</span>

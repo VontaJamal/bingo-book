@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
+import { toAnime } from "../../lib/seasons";
 import { type Show, toLarge } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { BestEver, useFavorite } from "../favorite/use-favorite";
@@ -18,6 +19,7 @@ import { askNews } from "../news/latest-news";
 import { SiteNav } from "../site-nav";
 import { UndoBar } from "../undo-bar";
 import { WatchControl } from "../watch/watch-control";
+import { loadSeasons, showOf } from "../use-seasons";
 import { recall } from "./known";
 
 function useDetails(id: number) {
@@ -29,9 +31,12 @@ function useDetails(id: number) {
   useLayoutEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setDetails(null);
+    // Another season of the same show changes the page in place.
+    setDetails((now) => (now && showOf(now.anime.id)?.seasons.some((season) => season.id === id) ? now : null));
     setFailed(false);
-    whenFree(() => fetchDetails(id, signal), signal).then(setDetails, () => signal.aborted || setFailed(true));
+    // The seasons are asked for first, because they're quick and the page has a row of them.
+    const seasons = loadSeasons();
+    whenFree(() => fetchDetails(id, signal), signal).then(async (found) => { await seasons; if (!signal.aborted) setDetails(found); }, () => { if (!signal.aborted) { setDetails(null); setFailed(true); } });
     return () => controller.abort();
   }, [id, tries]);
 
@@ -76,6 +81,8 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const studio = from?.startsWith("studio:") ? from.slice(7) : null;
   const back = studio ? { href: studioHref(studio), label: studio } : PLACES[from ?? ""] ?? listed.find(({ href }) => href === `/show/${from}`);
   const { details, failed, retry } = useDetails(id);
+  const router = useRouter();
+  const known = recall(id);
   const collection = useCollection(listed, start);
   const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
@@ -87,7 +94,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   }, []);
 
   useEffect(() => {
-    if (details) document.title = details.anime.title;
+    if (details) document.title = showOf(details.anime.id)?.name ?? details.anime.title;
   }, [details]);
 
   if (!details) {
@@ -102,23 +109,30 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
             <button type="button" className="seen" onClick={retry}>Try again</button>
           </div>
         ) : (
-          <Waiting anime={recall(id)} />
+          <Waiting anime={known && { ...known, title: showOf(id)?.name ?? known.title }} />
         )}
       </main>
       </>
     );
   }
 
-  const { anime, coverLarge, facts, synopsis, streams } = details;
+  const { coverLarge, facts, synopsis, streams } = details;
+  const seasoned = showOf(id);
+  // The season someone picked is known before the rest about it is in.
+  const season = details.anime.id === id ? undefined : seasoned?.seasons.find((one) => one.id === id);
+  const anime = season ? toAnime(season) : details.anime;
+  const switchTo = (to: number) => router.replace(`/anime?id=${to}${from ? `&from=${encodeURIComponent(from)}` : ""}`, { scroll: false });
   const show = find(anime.id);
   const grading = show && { show, shows, board, place, stand, onTakeDown: () => takeDown(show), onForget: () => takeOut(show) };
   return (
     <>
     <Details
-      key={anime.id}
+      key={seasoned?.seasons[0]!.id ?? anime.id}
       id={anime.id}
-      label={anime.title}
-      cover={{ large: anime.cover, extraLarge: coverLarge }}
+      label={seasoned?.name ?? anime.title}
+      seasoned={seasoned}
+      isBusy={season !== undefined}
+      cover={{ large: anime.cover, extraLarge: season ? toLarge(anime.cover) : coverLarge }}
       facts={facts}
       synopsis={synopsis}
       streams={streams}
@@ -129,10 +143,10 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       back={back}
       foot={grading && <><RareActions {...grading} pick={pick} />{pick.dialog}</>}
     >
-      {show && <BestEver show={show} pick={pick} />}
-      {grading && <GradeControl {...grading} />}
+      {show && <BestEver key={`best ${anime.id}`} show={show} pick={pick} />}
+      {grading && <GradeControl key={anime.id} {...grading} />}
       {(!grading || hasGrade(anime.id)) && (
-        <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
+        <WatchControl anime={anime} total={season ? season.episodes : facts.episodes} seasoned={seasoned} onSeason={switchTo} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>
     <UndoBar {...bar} />

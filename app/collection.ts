@@ -4,8 +4,9 @@ import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { collect, favoriteOf, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
+import { spotIn, type SeasonedShow, type Spot, toAnime } from "../lib/seasons";
 import { moveTo, putBack, type Status, statusOf, without } from "../lib/status";
-import { isWatching } from "../lib/watching";
+import { isWatching, type Listed } from "../lib/watching";
 import { useAccount } from "./account";
 import { readSaved, save, useSaved } from "./saved";
 
@@ -43,6 +44,24 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     const next = moveTo({ seen, watch, hidden }, free, to);
     save({ ...next, watch: moveTo(next, graded, to).watch });
     return () => save(putBack(readSaved(), { seen, watch, hidden }, anime.map(({ id }) => id)));
+  };
+
+  /**
+   * Says which episode of a show they're on. The other seasons they've started make way, because a show has one place.
+   * What it returns puts all of them back.
+   */
+  const setSpot = (show: SeasonedShow, { season, episode }: Spot): (() => void) => {
+    const ids = show.seasons.map(({ id }) => id);
+    const old = watch.find((one) => ids.includes(one.id) && isWatching(one));
+    const at = old ? watch.indexOf(old) : watch.length;
+    const isOther = (one: Listed) => !(ids.includes(one.id) && isWatching(one)) && one.id !== season.id;
+    const place = watch.slice(0, at).filter(isOther).length;
+    save({
+      watch: watch.filter(isOther).toSpliced(place, 0, { ...toAnime(season), episode }),
+      ...(!hasGrade(season.id) && { seen: without(seen, [season.id]) }),
+      hidden: without(hidden, [season.id]),
+    });
+    return () => save(putBack(readSaved(), { seen, watch, hidden }, ids));
   };
 
   return {
@@ -112,6 +131,9 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     setWatch: (anime: Anime, isOn: boolean) => setStatus([anime], !isOn ? null : watch.some((one) => one.id === anime.id && isWatching(one)) ? "watching" : "wanted"),
     /** Marks an anime as started, whether it was on the watch list or not. What it returns undoes that. */
     startWatching: (anime: Anime) => setStatus([anime], "watching"),
+    /** Where they are in a show with seasons, or null when they haven't started any. */
+    spotIn: (show: SeasonedShow) => spotIn(show, watch),
+    setSpot,
     setEpisode: (id: number, episode: number) => save({ watch: watch.map((one) => (one.id === id ? { ...one, episode } : one)) }),
   };
 }
