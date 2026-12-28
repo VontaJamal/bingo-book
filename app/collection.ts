@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, standFor, takeOut, type Whole } from "../lib/board";
 import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
@@ -9,6 +9,7 @@ import { spotIn, type SeasonedShow, type Spot, toAnime } from "../lib/seasons";
 import { moveTo, putBack, type Status, statusOf, without } from "../lib/status";
 import { isWatching, type Listed } from "../lib/watching";
 import { useAccount } from "./account";
+import { AccountCopyContext } from "./account-copy";
 import { readSaved, save, useSaved } from "./saved";
 
 const NO_SHOWS: Show[] = [];
@@ -20,11 +21,16 @@ const NO_SHOWS: Show[] = [];
  * With accounts, the list in data/ is only its owner's. Everyone else starts empty.
  */
 export function useCollection(ownersList: Show[], ownersBoard: Board) {
-  const { isOwner } = useAccount();
+  const account = useAccount();
+  const inBrowser = useSaved();
+  const copy = useContext(AccountCopyContext);
+  // Someone else may have used this browser before.
+  const isCopy = copy !== null && account.status === "loading" && !(account.isMember && account.email === copy.email);
+  const { isOwner } = isCopy ? copy : account;
   const hasList = !HAS_ACCOUNTS || isOwner;
   const listed = hasList ? ownersList : NO_SHOWS;
   const start = hasList ? ownersBoard : EMPTY;
-  const { board: savedBoard, seen, watch, hidden } = useSaved();
+  const { board: savedBoard, seen, watch, hidden } = isCopy ? copy.saved : inBrowser;
 
   const { shows, board } = useMemo(() => collect(listed, start, { board: savedBoard, seen }), [listed, start, seen, savedBoard]);
 

@@ -7,6 +7,7 @@ import type { Show } from "../../lib/shows";
 import { favoriteOf, nameOf } from "../../lib/shows";
 import { print } from "../board/grade-mark";
 import { Poster } from "../board/poster";
+import { useIsHere } from "../use-is-here";
 
 export interface Lately extends Pick<Did, "kind" | "show"> {
   id: string;
@@ -22,6 +23,9 @@ function when(at: string): string {
   if (days <= 0) return "today";
   return days === 1 ? "yesterday" : new Date(at).toLocaleDateString("en", { month: "short", day: "numeric" });
 }
+
+/** The server has another clock, so the browser writes the day again. */
+const Day = ({ at }: { at: string }) => <time key={String(useIsHere())} dateTime={at} suppressHydrationWarning>{when(at)}</time>;
 
 const Mark = () => <span className="franchise">Franchise</span>;
 
@@ -99,7 +103,7 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
       <h2 id="lately">Lately</h2>
       <ul className="news">
         {news.map(({ id, href, label, isFranchise, text, at }) => (
-          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <Mark />}<span>{text}</span><time dateTime={at} suppressHydrationWarning>{when(at)}</time></li>
+          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <Mark />}<span>{text}</span><Day at={at} /></li>
         ))}
       </ul>
     </section>

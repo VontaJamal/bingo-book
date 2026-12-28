@@ -7,6 +7,7 @@ import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
+import { type AccountCopy, AccountCopyContext } from "../account-copy";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { useFavorite } from "../favorite/use-favorite";
@@ -57,6 +58,7 @@ function Sharing({ profile, four, onPickFour }: { profile: ProfileReply; four: s
 }
 
 interface Props {
+  copy: AccountCopy;
   /** Null until they've picked the name other people see. */
   profile: ProfileReply | null;
   /** What to suggest for it. */
@@ -70,7 +72,9 @@ interface Props {
 }
 
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
-export function Me({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Props) {
+export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
+
+function Mine({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const [last, setLast] = useState<Undoable | null>(null);
