@@ -3,6 +3,7 @@ import { addPage, type Anime, type CategoryId, fetchPage } from "../../lib/catal
 import { toShow } from "../../lib/shows";
 import { useRoom } from "../browse/sideways";
 import { useCatalog } from "../browse/use-catalog";
+import { findByName, useSavedShows } from "../search/saved-shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
 import { pagesOf } from "../discover/pages-of";
@@ -82,12 +83,14 @@ type ListProps = Omit<Props, "popular" | "first"> & { row: RefObject<HTMLUListEl
 
 function Found({ search, ...list }: ListProps & { search: string }) {
   const { anime, status, loadMore } = useCatalog({ search });
-  if (anime.length > 0) return <Covers anime={anime.slice(0, 30)} {...list} />;
+  const hasSaved = useSavedShows() > 0;
+  const found = findByName(search, anime);
+  if (found.length > 0) return <Covers anime={found.slice(0, 30)} {...list} />;
   return (
     <div className="nothing" role="status">
-      {status === "loading" && "Looking…"}
+      {(status === "loading" || (status === "ready" && !hasSaved)) && "Looking…"}
       {status === "error" && <>The search didn’t work. <button type="button" className="quiet" onClick={loadMore}>Try again</button></>}
-      {status === "ready" && "Nothing by that name. Try the Japanese or English title."}
+      {status === "ready" && hasSaved && "Nothing yet. Try the whole name, in Japanese or English."}
     </div>
   );
 }

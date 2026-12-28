@@ -2,10 +2,10 @@ import "./search.css";
 import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Anime, SavedCategory } from "../../lib/catalog";
+import { type Anime, namesOf } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
-import { exactFirst, matches } from "../../lib/search";
+import { searched } from "../../lib/search";
 import { type Show, SHOWS, START } from "../../lib/shows";
 import { remember } from "../anime/known";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -14,6 +14,7 @@ import { useDebounced } from "../browse/browser";
 import { useCatalog } from "../browse/use-catalog";
 import { useCollection } from "../collection";
 import { Glass } from "./glass";
+import { famous, useSavedShows } from "./saved-shows";
 
 /** The most results to show, and how many of someone's own go before everything else. */
 const MOST = 16;
@@ -25,26 +26,11 @@ const keyOf = (one: Found) => ("show" in one ? one.show.name : one.anime.id);
 /** A show of their own as an anime from the catalog. A franchise on the list is many, so it isn't any of them. */
 const toAnime = ({ id, cover }: Show): Anime | null =>
   id === null || !cover ? null : famous.get(id) ?? answered.get(id) ?? { id, title: cover.title, cover: cover.large, color: cover.color, year: null, isSequel: false };
-const titleOf = (one: Found) => ("show" in one ? one.show.label : one.anime.title);
+/** The title it goes by here, and then what else it's called. */
+const allNames = (one: Found) => ("show" in one ? [one.show.label, ...(one.show.id === null ? [] : namesOf(one.show.id))] : [one.anime.title, ...namesOf(one.anime.id)]);
 
-/** The best known shows, which come with the site. */
-const famous = new Map<number, Anime>();
 /** Every anime there's been an answer about, so typing one more letter doesn't empty the list. */
 const answered = new Map<number, Anime>();
-
-/** Loads the shows that come with the site, and says when they're in. */
-function useSavedShows(): boolean {
-  const [isIn, setIsIn] = useState(false);
-  useEffect(() => {
-    void import("../../data/catalog.json").then(({ default: categories }) => {
-      for (const { anime } of Object.values(categories) as SavedCategory[]) {
-        for (const one of anime) famous.set(one.id, one);
-      }
-      setIsIn(true);
-    });
-  }, []);
-  return isIn;
-}
 
 interface Props {
   isOpen: boolean;
@@ -83,15 +69,14 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
     // To add one, the shows they already have only come up by name.
     if (!text && to) return [...answer, ...famous.values()].filter((one, i, all) => !isHidden(one) && !find(one.id) && !ranked(one.id) && episodeOf(one.id) === undefined && all.findIndex(({ id }) => id === one.id) === i).map(toFound).slice(0, MOST);
     if (!text) return answer.filter((one) => find(one.id) || !isHidden(one)).map(toFound).slice(0, MOST);
-    const named = (known: Map<number, Anime>) => [...known.values()].filter(({ title }) => matches(title, text)).map(toFound);
-    // The famous ones show at once and stay in place. What the catalog adds goes under them, most popular first.
+    // The famous ones show at once. What the catalog adds goes under the ones that fit as well, most popular first.
     const found = [
-      ...shows.filter((show) => matches(show.label, text) && (!to || toAnime(show))).slice(0, MINE).map((show) => ({ show })),
-      ...named(famous),
+      ...searched(shows.filter((show) => !to || toAnime(show)).map((show) => ({ show })), text, allNames).slice(0, MINE),
+      ...[...famous.values()].map(toFound),
       ...(asked === text ? answer.map(toFound) : []),
-      ...named(answered),
+      ...[...answered.values()].map(toFound),
     ];
-    return exactFirst([...new Map(found.map((one) => [keyOf(one), one])).values()], text, titleOf).slice(0, MOST);
+    return searched([...new Map(found.map((one) => [keyOf(one), one])).values()], text, allNames).slice(0, MOST);
   }, [text, asked, answer, shows, board, hidden.length, to, isOpen, hasSaved]);
 
   const close = () => dialog.current?.close();
@@ -170,9 +155,9 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
           })}
         </ul>
         <p role="status">
-          {text && !isAnswered && results.length < 4 && "Looking…"}
+          {text && (!isAnswered || !hasSaved) && results.length < 4 && "Looking…"}
           {text && isAnswered && status === "error" && "The catalog didn’t answer. Check your connection."}
-          {text && isAnswered && status === "ready" && results.length === 0 && "Nothing by that name. Try the Japanese or English title."}
+          {text && isAnswered && hasSaved > 0 && status === "ready" && results.length === 0 && "Nothing yet. Try the whole name, in Japanese or English."}
         </p>
       </div>
     </dialog>,
