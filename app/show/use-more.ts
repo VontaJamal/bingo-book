@@ -40,9 +40,18 @@ export function useMore(id: number | null, related: ShowFacts["related"], season
   const parts = start === null ? undefined : known.get(start);
 
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => { if (entries.some(({ isIntersecting }) => isIntersecting)) setIsNear(true); }, { rootMargin: NEAR });
-    if (place.current) observer.observe(place.current);
-    return () => observer.disconnect();
+    const node = place.current;
+    if (!node) return;
+    let observer: IntersectionObserver;
+    const watch = (rootMargin: string) => {
+      observer = new IntersectionObserver((entries) => { if (entries.some(({ isIntersecting }) => isIntersecting)) setIsNear(true); }, { rootMargin });
+      observer.observe(node);
+    };
+    // Until someone scrolls, it has to be on the screen. Being close says nothing yet: what's above it can still push it down.
+    watch("0px");
+    const onScroll = () => { observer.disconnect(); watch(NEAR); };
+    addEventListener("scroll", onScroll, { once: true, passive: true });
+    return () => { removeEventListener("scroll", onScroll); observer.disconnect(); };
   }, []);
 
   useEffect(() => {
