@@ -22,6 +22,7 @@ const NAMES: Record<string, string | undefined> = {
   "/village": "the Village",
   "/news": "the news",
   "/me": "your profile",
+  "/credits": "the credits",
 };
 
 /**

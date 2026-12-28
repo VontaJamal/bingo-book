@@ -130,6 +130,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
         )}
       </div>
       {foot}
+      <footer><Link className="quiet" href="/credits">Credits</Link></footer>
     </main>
     </>
   );

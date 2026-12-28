@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useId, useState } from "react";
 import { type Countries, countriesOf, sayIn, sayReach, toName } from "../../lib/countries";
 
@@ -26,11 +27,8 @@ export function CountryPanel({ id, shown, countries }: { id: string; shown: stri
           );
         })}
       </ul>
-      {/* TMDB's terms ask for the logo and these words, and to name JustWatch. */}
-      <p>
-        <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer"><img src="/tmdb.svg" alt="TMDB" width="42" height="18" loading="lazy" /></a>
-        <span>Countries from <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>. This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</span>
-      </p>
+      {/* JustWatch has to be named with its data. TMDB's logo and sentence are on the credits page. */}
+      <p>Data: <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a> · <Link href="/credits">Credits</Link></p>
     </div>
   );
 }
