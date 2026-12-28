@@ -121,6 +121,8 @@
 }
 
 @media (max-width: 720px) {
+  /* Room for the bar that says what changed, so the links at the end can be scrolled clear of it. */
+  .show { padding-bottom: 160px; }
   .show .banner { height: 300px; }
   .show header { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: -190px; padding: 0 14px; }
   .show .cover { --slant: 26px; width: 58%; }
