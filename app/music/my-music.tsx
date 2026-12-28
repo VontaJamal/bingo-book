@@ -1,26 +1,45 @@
 import { type FormEvent, useRef, useState } from "react";
-import { readMusic, whyNot } from "../../lib/music";
+import { type Music, readMusic, toLookUp, whyNot } from "../../lib/music";
+import { useBusy } from "../click-feedback";
 import type { useCollection } from "../collection";
 import type { Undoable } from "../undo-bar";
 import { Player } from "./player";
 
 type Collection = Pick<ReturnType<typeof useCollection>, "board" | "setMusic">;
 
+/** Asks the server where a short link leads. Bandcamp also needs that for its player, and without an answer it's a link to the page. */
+async function find(pasted: string): Promise<Music | null> {
+  const here = readMusic(pasted);
+  if (!toLookUp(pasted) || here?.player) return here;
+  try {
+    const response = await fetch("/api/music", { method: "POST", body: pasted });
+    const { url } = (response.ok ? await response.json() : {}) as { url?: string | null };
+    return (url && readMusic(url)) || here;
+  } catch {
+    return here;
+  }
+}
+
 /** The song or playlist on someone's own profile, and the box to paste one into. */
 export function MyMusic({ collection: { board, setMusic }, say }: { collection: Collection; say: (what: Undoable) => void }) {
   const { music } = board;
   const [isChanging, setIsChanging] = useState(false);
   const [problem, setProblem] = useState("");
+  const [isLooking, setIsLooking] = useState(false);
+  useBusy(isLooking);
   const input = useRef<HTMLInputElement>(null);
 
   const close = () => {
     setIsChanging(false);
     setProblem("");
   };
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isLooking) return;
     const pasted = input.current?.value ?? "";
-    const found = readMusic(pasted);
+    setIsLooking(true);
+    const found = await find(pasted);
+    setIsLooking(false);
     if (!found) {
       setProblem(whyNot(pasted));
       input.current?.focus();
@@ -45,9 +64,9 @@ export function MyMusic({ collection: { board, setMusic }, say }: { collection: 
     <form className="naming" onSubmit={save} noValidate>
       <label>
         Paste a link to a song, album or playlist
-        <input ref={input} type="url" inputMode="url" placeholder="Spotify or Apple Music" autoComplete="off" autoFocus={isChanging} aria-invalid={!!problem} aria-describedby="music-problem" onChange={() => setProblem("")} />
+        <input ref={input} type="url" inputMode="url" placeholder="Spotify, YouTube, SoundCloud…" autoComplete="off" autoFocus={isChanging} aria-invalid={!!problem} aria-describedby="music-problem" onChange={() => setProblem("")} />
       </label>
-      <button type="submit">Save</button>
+      <button type="submit" aria-disabled={isLooking}>{isLooking ? "Saving…" : "Save"}</button>
       {isChanging && <button type="button" className="quiet" onClick={close}>Cancel</button>}
       <p id="music-problem" role="alert">{problem}</p>
     </form>
