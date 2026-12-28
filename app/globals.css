@@ -295,3 +295,8 @@ html[data-elsewhere] .unless-elsewhere main { visibility: hidden; }
 .undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
 .undo a { --pop: var(--color-page-dark); background: #e8160c; color: #fff; }
 .undo a + button { margin-left: -8px; }
+/* With two buttons, a phone has no width left for the words, so they get a line of their own. */
+@media (max-width: 720px) {
+  .undo p:has(a) { flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; padding-block: 10px 8px; }
+  .undo p:has(a) span { flex: 1 0 100%; }
+}
