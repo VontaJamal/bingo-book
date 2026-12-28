@@ -14,12 +14,14 @@ import { useFavorite } from "../favorite/use-favorite";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { FinishFour, ListedSwitch, PrivateSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
+import { FindHere, Finder } from "../search/find-here";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
 import { type Connection, Connections } from "./connect";
+import { usePickFour } from "./use-pick-four";
 
 const NEXT = 6;
 
@@ -62,7 +64,7 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
 }
 
 /** The link to someone's profile, and who can open it. */
-function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: string[]; hasShows: boolean }) {
+function Sharing({ profile, four, hasShows, onPickFour }: { profile: ProfileReply; four: string[]; hasShows: boolean; onPickFour: () => void }) {
   const [said, setSaid] = useState("");
   const href = profileHref(profile.handle);
   const isWaiting = profile.isListed && four.length < SPOTS;
@@ -80,7 +82,7 @@ function Sharing({ profile, four, hasShows }: { profile: ProfileReply; four: str
         <Link href={href}>See it</Link>
       </p>
       {!profile.isPrivate && <YourId code={profile.code} />}
-      {isWaiting && <p><FinishFour four={four} hasShows={hasShows} /></p>}
+      {isWaiting && <p><FinishFour four={four} hasShows={hasShows} onPick={onPickFour} /></p>}
       <div>
         {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
         {!profile.isPrivate && <ListedSwitch isListed={profile.isListed} />}
@@ -108,14 +110,19 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export function Me({ profile: savedProfile, suggested, lately, listed, start, ways, error }: Props) {
   const collection = useCollection(listed, start);
-  const { shows, board, watchList, watching, wanted } = collection;
+  const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const [last, setLast] = useState<Undoable | null>(null);
   const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
+  const four = usePickFour(collection, setLast);
+  const left = SPOTS - board.four.length;
+  const [isAdding, setIsAdding] = useState(false);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   const { status, email, isBehind, profile: profileNow } = useAccount();
   // The page comes with it, so the name is there before the account is.
   const profile = profileNow ?? savedProfile;
   const [isNaming, setIsNaming] = useState(false);
+  /** Still setting up: no name yet, or nothing picked. How they sign in can wait until after that, and the menu can always sign them out. */
+  const isNew = !profile || (shows.length === 0 && watchList.length === 0);
   const { leave, isLeaving, isStuck } = useSignOut();
 
   return (
@@ -131,7 +138,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} four={board.four} hasShows={shows.length > 0} />
+              <Sharing profile={profile} four={board.four} hasShows={shows.length > 0} onPickFour={four.ask} />
             </>
           )}
         </header>
@@ -146,14 +153,19 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
                 <button type="button" className="quiet" onClick={remove}>Take it off</button>
               </div>
             </AllTimeFavorite>
-          ) : shows.length === 0 ? (
-            <p>The one anime you’d put above every other. <Link href="/discover?mark=seen">Add shows you’ve seen</Link></p>
           ) : (
             <>
-              <p>The one anime you’d put above every other. People see it on your profile.</p>
-              <button type="button" className="go pick" onClick={() => ask()}>Pick your favorite</button>
+              <p>The one anime you’d put above every other.</p>
+              <FindHere label="Search any anime" onClick={() => ask()} />
             </>
           )}
+        </section>
+
+        <section aria-labelledby="four">
+          <h2 id="four">Mt. Rushmore</h2>
+          {board.four.length === 0 ? <p>Your best four go here.</p> : <Rushmore shows={shows} board={board} />}
+          {left > 0 && <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={four.ask} />}
+          {!isNew && shows.length > 0 && <Link href="/rankings" className="all">All your rankings</Link>}
         </section>
 
         {watching.length > 0 && (
@@ -166,14 +178,9 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
 
         <section aria-labelledby="next">
           <h2 id="next">{UP_NEXT}</h2>
-          {upNext.length === 0 ? (
-            <p>Nothing lined up yet. <Link href="/discover">Find something on Discover</Link></p>
-          ) : (
-            <>
-              <Covers anime={upNext.slice(0, NEXT)} isMine />
-              {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
-            </>
-          )}
+          {upNext.length === 0 ? <p>What do you want to watch?</p> : <Covers anime={upNext.slice(0, NEXT)} isMine />}
+          <FindHere label="Add a show" onClick={() => setIsAdding(true)} />
+          {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
         </section>
 
         {upcoming.length > 0 && (
@@ -184,34 +191,30 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
           </section>
         )}
 
-        <section aria-labelledby="four">
-          <h2 id="four">Mt. Rushmore</h2>
-          {board.four.length === 0 ? (
-            <p>Your best four go here. <Link href={shows.length > 0 ? "/rankings" : "/discover?mark=seen"}>{shows.length > 0 ? "Pick them from your rankings" : "Add shows you’ve seen"}</Link></p>
-          ) : (
-            <>
-              <Rushmore shows={shows} board={board} />
-              <Link href="/rankings" className="all">All your rankings</Link>
-            </>
-          )}
-        </section>
-
         <News lately={lately} shows={shows} board={board} watch={watchList} isMine />
 
-        {ways.length > 0 && <Connections ways={ways} error={error} />}
+        {ways.length > 0 && (!isNew || error) && <Connections ways={ways} error={error} />}
 
         <footer>
           <p role="status">
             {isStuck
               ? STUCK
               : isBehind ? "Your account can’t be reached right now. Your changes are safe here and will be sent later."
-              : status === "in" && email && `Signed in as ${email}`}
+              : !isNew && status === "in" && email && `Signed in as ${email}`}
           </p>
-          <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
+          {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />
       {dialog}
+      {four.dialog}
+      {isAdding && (
+        <Finder
+          to="your watch list"
+          onPick={(anime) => setLast({ text: `${anime.title} is on your watch list.`, undo: setWatch(anime, true) })}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
     </div>
   );
 }

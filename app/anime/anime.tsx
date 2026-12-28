@@ -134,7 +134,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     >
       {show && <BestEver show={show} pick={pick} />}
       {grading && <GradeControl {...grading} />}
-      {(!grading || hasGrade(anime.id)) && (
+      {(!grading || hasGrade(anime.id) || collection.episodeOf(anime.id) !== undefined) && (
         <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
       )}
     </Details>

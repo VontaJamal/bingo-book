@@ -1,11 +1,11 @@
 import "./favorite.css";
-import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { type Board, byRank, type Favorite, MOST_WHY, toWhy, type Whole } from "../../lib/board";
-import { matches } from "../../lib/search";
-import { favoriteOf, type Show } from "../../lib/shows";
+import { type Board, type Favorite, MOST_WHY, toWhy, type Whole } from "../../lib/board";
+import type { Anime } from "../../lib/catalog";
+import { favoriteOf, type Show, toShow } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { RushmoreDialog } from "../board/rushmore-dialog";
+import { Finder } from "../search/find-here";
 
 /** How close to the limit it starts to count down. */
 const NEARLY = 40;
@@ -13,9 +13,10 @@ const NEARLY = 40;
 interface Props {
   shows: Show[];
   board: Board;
-  /** The show it's about, when that's known. Without one, it asks. */
+  /** The show it's about, when that's known. Without one, it starts with a search for any anime. */
   show?: Show | undefined;
-  onSave: (favorite: Favorite, show: Show) => void;
+  /** `anime` is for a show that isn't on their list yet. */
+  onSave: (favorite: Favorite, show: Show, anime: Anime | null) => void;
   onClose: () => void;
 }
 
@@ -32,14 +33,24 @@ function useOpen() {
  */
 export function FavoriteDialog({ shows, board, show, onSave, onClose }: Props) {
   const [picked, setPicked] = useState(show);
+  const [anime, setAnime] = useState<Anime | null>(null);
   const now = board.favorite;
   const isNow = picked?.name === now?.name;
   /** What it stands for. Undefined until that's been answered. */
   const [as, setAs] = useState<Whole | null | undefined>(show && isNow ? (now?.whole ?? null) : undefined);
   // The question closes itself once it's answered, and that isn't someone leaving.
   const isAnswered = useRef(false);
+  const isFound = useRef(false);
 
-  if (!picked) return <WhichShow shows={shows} board={board} onPick={setPicked} onClose={onClose} />;
+  if (!picked) {
+    const pick = (show: Show, anime: Anime | null) => {
+      isFound.current = true;
+      setPicked(show);
+      setAnime(anime);
+      if (show.name === now?.name) setAs(now.whole ?? null);
+    };
+    return <Finder title="Your all-time favorite" onPick={(anime) => pick(toShow(anime), anime)} onShow={(show) => pick(show, null)} onClose={() => isFound.current || onClose()} />;
+  }
 
   // A show on Mt. Rushmore has answered this already, and a franchise from the list is always whole.
   const known = board.four.includes(picked.name) ? (board.whole?.[picked.name] ?? null) : picked.id === null ? null : as;
@@ -58,39 +69,8 @@ export function FavoriteDialog({ shows, board, show, onSave, onClose }: Props) {
   }
 
   const next: Favorite = { name: picked.name, ...(known && { whole: known }) };
-  const about = favoriteOf(shows, { ...board, favorite: next })?.show ?? picked;
-  return <Why show={about} why={isNow ? (now?.why ?? "") : ""} isNow={isNow} onSave={(why) => onSave({ ...next, ...(why && { why }) }, about)} onClose={onClose} />;
-}
-
-function WhichShow({ shows, board, onPick, onClose }: { shows: Show[]; board: Board; onPick: (show: Show) => void; onClose: () => void }) {
-  const { dialog, close } = useOpen();
-  const [typed, setTyped] = useState("");
-  // Best first, then what has no grade yet.
-  const rank = new Map(byRank(board).map((name, i) => [name, i]));
-  const placeOf = ({ name }: Show) => rank.get(name) ?? rank.size;
-  const found = shows.filter(({ label }) => !typed.trim() || matches(label, typed)).sort((a, b) => placeOf(a) - placeOf(b));
-  return (
-    <dialog ref={dialog} closedby="any" className="swap favorite-pick" aria-labelledby="which" onClose={onClose}>
-      <h2 id="which">What’s your all-time favorite?</h2>
-      <label>
-        Find it in your shows
-        <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" spellCheck={false} />
-      </label>
-      <ul className="covers">
-        {found.map((show) => (
-          <li key={show.name}>
-            <button type="button" onClick={() => onPick(show)}>
-              <span className="art"><Poster show={show} /></span>
-              <span className="name">{show.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p role="status">{found.length === 0 && "None of your shows go by that name."}</p>
-      <p>Not here? <Link href="/discover?mark=seen">Add it to the shows you’ve seen</Link></p>
-      <button type="button" className="quiet" onClick={close}>Leave it as it is</button>
-    </dialog>
-  );
+  const about = favoriteOf([...shows, picked], { ...board, favorite: next })?.show ?? picked;
+  return <Why show={about} why={isNow ? (now?.why ?? "") : ""} isNow={isNow} onSave={(why) => onSave({ ...next, ...(why && { why }) }, about, anime)} onClose={onClose} />;
 }
 
 function Why({ show, why, isNow, onSave, onClose }: { show: Show; why: string; isNow: boolean; onSave: (why: string) => void; onClose: () => void }) {

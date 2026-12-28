@@ -83,7 +83,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           </section>
         ))}
 
-        {rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
+        {!favorite && rows.length === 0 && board.four.length === 0 && watch.length === 0 && <section><p>Nothing here yet.</p></section>}
       </main>
     </div>
   );

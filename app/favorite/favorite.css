@@ -1,11 +1,8 @@
 /* Picking the all-time favorite. The dialog itself is the one Mt. Rushmore uses, in board.css. */
-.favorite-pick label, .favorite-why label { display: block; margin-top: 16px; font: 600 1.3125rem/1.3 "Barlow Condensed", sans-serif; }
-.favorite-pick input, .favorite-why textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 14px; background: #fff; color: #0b0b0d; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
-.favorite-pick input { height: 50px; }
+.favorite-why label { display: block; margin-top: 16px; font: 600 1.3125rem/1.3 "Barlow Condensed", sans-serif; }
+.favorite-why textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 14px; background: #fff; color: #0b0b0d; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
 /* It grows with what's typed. */
 .favorite-why textarea { min-height: 78px; max-height: 160px; field-sizing: content; resize: none; }
-.favorite-pick p:empty { display: none; }
-.favorite-pick p a { text-decoration: underline; text-underline-offset: 4px; }
 .favorite-why form { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 26px; align-items: start; }
 .swap.favorite-why .art { --slant: 26px; aspect-ratio: 2 / 3; }
 .favorite-why h2 { overflow-wrap: anywhere; }

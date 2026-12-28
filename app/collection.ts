@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, standFor, takeOut, type Whole } from "../lib/board";
 import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
+import { withoutEpisode } from "../lib/watching";
 import { collect, favoriteOf, nameOf, type Show } from "../lib/shows";
 import { HAS_ACCOUNTS } from "../lib/site";
 import { moveTo, putBack, type Status, statusOf, without } from "../lib/status";
@@ -29,6 +30,25 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
   const byId = useMemo(() => new Map(shows.flatMap((show) => (show.id === null ? [] : [[show.id, show] as const]))), [shows]);
   const franchises = useMemo(() => new Map(shows.flatMap((show) => show.includes.map((id) => [id, show] as const))), [shows]);
   const isRanked = (name: string) => name in board.grades || board.four.includes(name);
+
+  /**
+   * Saves a board with an anime on it that may not be on their list yet. From then on it's one they've seen, and one they're
+   * in the middle of stays on the watch list with its episode. What it returns puts everything back.
+   */
+  const saveWith = (next: Board, anime: Anime | null): (() => void) => {
+    if (!anime || byId.has(anime.id)) {
+      save({ board: next });
+      return () => save({ board });
+    }
+    const { id } = anime;
+    save({
+      board: next,
+      seen: [...without(seen, [id]), withoutEpisode(anime)],
+      watch: watch.filter((one) => one.id !== id || isWatching(one)),
+      hidden: without(hidden, [id]),
+    });
+    return () => save({ board, ...putBack(readSaved(), { seen, watch, hidden }, [id]) });
+  };
 
   /** Whether an anime has a grade by itself. As a part of a franchise it can still be on a list. */
   const hasGrade = (id: number) => isRanked(byId.get(id)?.name ?? nameOf(id));
@@ -69,11 +89,10 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     stand: (name: string, as: Whole | null) => save({ board: standFor(board, name, as) }),
     /** Their all-time favorite, or null. */
     favorite: favoriteOf(shows, board),
-    /** Picks the all-time favorite, or with null takes it away. What it returns puts back the one before. */
-    setFavorite(favorite: Favorite | null): () => void {
-      save({ board: setFavorite(board, favorite) });
-      return () => save({ board });
-    },
+    /** Picks the all-time favorite, or with null takes it away. `anime` is for a show that isn't on their list yet. What it returns puts back the one before. */
+    setFavorite: (favorite: Favorite | null, anime: Anime | null = null) => saveWith(setFavorite(board, favorite), anime),
+    /** Puts a show on the next free spot of Mt. Rushmore. `anime` is for one that isn't on their list yet. What it returns takes it off again. */
+    putUp: (name: string, as: Whole | null, anime: Anime | null = null) => saveWith(move(board, name, { four: board.four.length, as }), anime),
     /** A first grade, or a correction to it, so there's no older grade to go back to. */
     firstGrade(name: string, grade: Grade) {
       const { [name]: _, ...grades } = board.grades;

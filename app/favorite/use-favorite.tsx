@@ -12,7 +12,7 @@ export function useFavorite({ shows, board, favorite, setFavorite }: Collection,
   const [asking, setAsking] = useState<{ show?: Show } | null>(null);
   return {
     favorite,
-    /** Without a show, it asks which one. */
+    /** Without a show, it searches for one. */
     ask: (show?: Show) => setAsking(show ? { show } : {}),
     remove() {
       if (favorite) say({ text: `${favorite.show.label} isn’t your all-time favorite anymore.`, undo: setFavorite(null) });
@@ -22,9 +22,9 @@ export function useFavorite({ shows, board, favorite, setFavorite }: Collection,
         shows={shows}
         board={board}
         show={asking.show}
-        onSave={(next, { label }) => {
+        onSave={(next, { label }, anime) => {
           const isNew = next.name !== board.favorite?.name;
-          const undo = setFavorite(next);
+          const undo = setFavorite(next, anime);
           say({
             text: isNew ? `${label} is your all-time favorite.` : "Saved.",
             undo,

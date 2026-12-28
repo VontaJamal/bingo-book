@@ -6,6 +6,7 @@ import { type Anime, namesOf } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import { searched } from "../../lib/search";
+import { byRank } from "../../lib/board";
 import { type Show, SHOWS, START } from "../../lib/shows";
 import { remember } from "../anime/known";
 import { GradeMark, sayGrade } from "../board/grade-mark";
@@ -39,10 +40,14 @@ interface Props {
   to?: string;
   /** Called with the anime they pick, instead of opening its page. Without `to`, their own shows still open. */
   onPick?: (anime: Anime) => void;
+  /** Called with one of their own shows, instead of opening its page. With this, their best shows are there before anything is typed. */
+  onShow?: (show: Show) => void;
+  /** What they're looking for, when that isn't just any anime. */
+  title?: string;
 }
 
 /** Finds any anime by name. Their own shows come with the grade they gave them. */
-export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
+export function SearchDialog({ isOpen, onClose, to, onPick, onShow, title }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [typed, setTyped] = useState("");
@@ -53,6 +58,15 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
   // Nothing typed asks for the most popular ones, which come with the site.
   const { anime: answer, status } = useCatalog(asked ? { search: asked } : { category: "popular" });
   const isAnswered = asked === text && status !== "loading";
+
+  /** Best first, then what has no grade yet. */
+  const best = useMemo(() => {
+    if (!onShow) return [];
+    const rank = new Map(byRank(board).map((name, i) => [name, i]));
+    const placeOf = ({ name }: Show) => rank.get(name) ?? rank.size;
+    return [...shows].sort((a, b) => placeOf(a) - placeOf(b));
+  }, [!onShow, shows, board]);
+  const startsWithTheirs = !text && best.length > 0;
 
   useEffect(() => {
     if (!isOpen) return dialog.current?.close();
@@ -101,6 +115,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
     }
   };
 
+  const found = startsWithTheirs ? best.map((show): Found => ({ show })) : results;
   const markOf = ({ name }: Show): Grade | "four" | undefined => (board.four.includes(name) ? "four" : board.grades[name]);
 
   return createPortal(
@@ -108,10 +123,11 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       ref={dialog}
       closedby="any"
       className="search"
-      aria-label={to ? `Add a show to ${to}` : "Search anime"}
+      aria-label={title ?? (to ? `Add a show to ${to}` : "Search anime")}
       onKeyDown={onKeyDown}
       onClose={onClose}
     >
+      {title && <p className="to">{title}</p>}
       {to && <p className="to">Add to {to}</p>}
       <form
         role="search"
@@ -126,9 +142,9 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
       </form>
 
       <div className="found">
-        {!text && <h2>Popular</h2>}
+        {!text && <h2>{startsWithTheirs ? "Your shows" : "Popular"}</h2>}
         <ul ref={list} data-typed={text !== "" || undefined}>
-          {results.map((one) => {
+          {found.map((one) => {
             if ("anime" in one) {
               const { anime } = one;
               const href = `/anime?id=${anime.id}`;
@@ -147,7 +163,9 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
             const about = { label: show.label, cover: show.cover, line: show.isFranchise ? "Franchise" : null, mark: <Mark mark={mark} /> };
             return (
               <li key={show.name}>
-                {own && onPick
+                {onShow
+                  ? <button type="button" onClick={() => { onShow(show); close(); }}><Result {...about} /></button>
+                  : own && onPick
                   ? <button type="button" onClick={() => { onPick(own); close(); }}><Result {...about} label={own.title} line={own.year} /></button>
                   : <Link href={show.href} onClick={() => leave(show.href)}><Result {...about} /></Link>}
               </li>
