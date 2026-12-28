@@ -18,6 +18,7 @@ import { oneEach } from "../../lib/seasons";
 import { showOf, useSeasons } from "../use-seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
+import { ClubPicks, useClubPicks } from "./club-picks";
 import { splitWanted } from "./split-wanted";
 import { useEpisodes } from "./use-episodes";
 
@@ -28,9 +29,15 @@ const SMALL = "min-h-11 cursor-pointer text-left text-lg font-semibold underline
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]";
 const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
-/** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
+/** What someone's clubs picked and what they're watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching: started, wanted: waiting, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
+  const lists = useCollection(listed, start);
+  const { setWatch, setStatus, startWatching, isOnWatchList } = lists;
+  const picks = useClubPicks(lists);
+  /** What a club is watching has a place of its own. */
+  const isPick = ({ id }: Anime) => picks.some(({ show }) => show.id === id);
+  const started = lists.watching.filter((one) => !isPick(one));
+  const waiting = lists.wanted.filter((one) => !isPick(one));
   const hasSeasons = useSeasons();
   // A show is there once, at the season they're on. The others are on its page.
   const watching = hasSeasons ? oneEach(started, showOf, "latest") : [];
@@ -38,7 +45,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const wanted = !hasSeasons ? [] : waiting.filter((anime) => isComing(anime) || !isStarted(anime));
   const nameOf = (anime: Anime): Anime => ({ ...anime, title: showOf(anime.id)?.name ?? anime.title });
   const progressOf = (anime: Listed) => [showOf(anime.id)?.seasons.find(({ id }) => id === anime.id)?.label, sayProgress(anime.episode ?? 0, episodesOf(anime.id))].filter(Boolean).join(" · ") || undefined;
-  const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
+  const episodesOf = useEpisodes([...picks.map(({ show }) => show.id), ...[...watching, ...wanted].map(({ id }) => id)]);
   const { upNext: later, upcoming } = splitWanted(wanted, episodesOf);
   const upNext = oneEach(later, showOf, "earliest");
   /** The season on the list, and the ones it stands for. */
@@ -64,6 +71,8 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
       <SiteNav />
       <main {...place} className="px-(--gutter) pt-5">
         <h1 className="page-title">Watch list</h1>
+
+        {isHere && picks.length > 0 && <ClubPicks picks={picks} heading="heading" lists={lists} episodesOf={episodesOf} small={SMALL} onChange={setLast} />}
 
         <section aria-labelledby="watching" className="mt-8">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

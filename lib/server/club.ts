@@ -1,0 +1,339 @@
+import type { Prisma } from "../../generated/prisma/client";
+import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubShow, INVITE_DAYS, type Member, newKey, type PastRound, type Round } from "../club";
+import { GRADES } from "../rankings";
+import { nameOf, SHOWS } from "../shows";
+import { type Problem, problemIn } from "../words";
+import { findShow } from "./club-shows";
+import { db } from "./db";
+
+const MOST_CLUBS = 10;
+/** How many shows one person can put up at a time. */
+const MOST_WISHES = 10;
+const MOST_ROUNDS = 1000;
+/** How many people can wait for a yes from one club. */
+const MOST_ASKS = 50;
+const DAY_MS = 86_400_000;
+
+/** Someone who's blocked, or whose account waits for the owner of the site, is in no club until that's over: they don't see it, and it doesn't see them. */
+const SEEN = { user: { blocked: null } } as const;
+const seenAs = (userId: string) => ({ userId, ...SEEN });
+
+/** Whoever has been in it the longest runs the club. Two who joined at the same moment go by their id, so everyone agrees on who it is. */
+const FIRST_IN = [{ joinedAt: "asc" as const }, { userId: "asc" as const }];
+const LATEST = [{ endsAt: "desc" as const }, { id: "asc" as const }];
+
+interface RoundRow { id: string; anime: number; title: string; cover: string; color: string | null; episodes: number | null; endsAt: Date }
+
+const toShow = ({ anime, title, cover, color, episodes }: Omit<RoundRow, "id" | "endsAt">): ClubShow => ({ id: anime, title, cover, color, episodes });
+const toRound = (round: RoundRow): Round => ({ id: round.id, show: toShow(round), endsAt: round.endsAt.toISOString() });
+const toColumns = ({ id, ...show }: ClubShow) => ({ anime: id, title: show.title, cover: show.cover, color: show.color, episodes: show.episodes });
+
+/** The clubs someone is in, the next one to finish first and the ones that need a new show last. */
+export async function clubsOf(userId: string): Promise<ClubCard[]> {
+  const clubs = await db.club.findMany({
+    where: { members: { some: seenAs(userId) } },
+    select: {
+      id: true, name: true,
+      rounds: { orderBy: LATEST, take: 1 },
+      members: { where: SEEN, orderBy: FIRST_IN, take: 1, select: { userId: true } },
+      _count: { select: { asks: { where: { isRefused: false, ...SEEN } } } },
+    },
+  });
+  const now = new Date().toISOString();
+  return clubs
+    .flatMap(({ id, name, rounds: [round], members: [host], _count: { asks } }) =>
+      round ? [{ id, name, show: toShow(round), endsAt: round.endsAt.toISOString(), asks: host?.userId === userId ? asks : 0 }] : [])
+    .sort((a, b) => Number(a.endsAt < now) - Number(b.endsAt < now) || a.endsAt.localeCompare(b.endsAt));
+}
+
+interface MemberRow { id: string; name: string; handle: string | null; isFour: boolean; grade: string | null; take: string | null; isTakenDown: boolean }
+
+/** What a show can be called on a board. The owner of the list in data/ has some under a name instead of a number. */
+const namesOf = (anime: number) => [nameOf(anime), ...SHOWS.filter(({ id }) => id === anime).map(({ name }) => name)];
+
+function placeOf(isFour: boolean, grade: string | null): number | null {
+  const at = (GRADES as readonly string[]).indexOf(grade ?? "");
+  return isFour ? 0 : at < 0 ? null : at + 1;
+}
+
+/** Everyone in a club with what they made of a show. The database picks that out of each collection, because a whole one can be megabytes. Which episode someone is on is nobody else's business, so that stays there. */
+function membersOf(clubId: string, round: RoundRow) {
+  const names = namesOf(round.anime);
+  return db.$queryRaw<MemberRow[]>`
+    SELECT u.id, u.name, u.handle, t.text AS take, coalesce(t."isTakenDown", false) AS "isTakenDown",
+      EXISTS (SELECT 1 FROM json_array_elements_text(c.board->'four') one WHERE one = ANY(${names})) AS "isFour",
+      (SELECT value FROM json_each_text(c.board->'grades') WHERE key = ANY(${names}) LIMIT 1) AS grade
+    FROM club_member m JOIN "user" u ON u.id = m."userId"
+      LEFT JOIN collection c ON c."userId" = u.id
+      LEFT JOIN club_take t ON t."userId" = u.id AND t."roundId" = ${round.id}
+    WHERE m."clubId" = ${clubId} AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = u.id)
+    ORDER BY m."joinedAt", m."userId"`;
+}
+
+/** A club the way one of its members sees it. Null for anyone else, the same as when there's no such club. */
+export async function clubFor(id: string, viewerId: string, roundId: string | null): Promise<ClubPage | null> {
+  const club = await db.club.findFirst({
+    where: { id, members: { some: seenAs(viewerId) } },
+    include: {
+      rounds: { orderBy: LATEST, take: MOST_ROUNDS },
+      wishes: { where: { member: SEEN }, orderBy: { at: "asc" } },
+      asks: { where: { isRefused: false, ...SEEN }, orderBy: { at: "asc" }, select: { user: { select: { name: true, handle: true } } } },
+    },
+  });
+  const latest = club?.rounds[0];
+  const round = roundId ? club?.rounds.find((one) => one.id === roundId) : latest;
+  if (!club || !latest || !round) return null;
+
+  const isOpen = round.endsAt.getTime() <= Date.now();
+  const rows = await membersOf(id, round);
+  const hasGraded = rows.some((row) => row.id === viewerId && placeOf(row.isFour, row.grade) !== null);
+  const members = rows.map((row, i): Member => {
+    const isMe = row.id === viewerId;
+    const place = placeOf(row.isFour, row.grade);
+    const take = row.isTakenDown ? null : row.take;
+    return {
+      name: row.name,
+      handle: row.handle ?? "",
+      isMe,
+      isHost: i === 0,
+      hasTake: take !== null,
+      // Before the time is up, not even the page's data has what the others wrote.
+      take: isOpen || isMe ? take : null,
+      isTakenDown: isMe && row.isTakenDown,
+      hasGrade: place !== null,
+      // The same goes for grades, until they've given their own.
+      place: hasGraded ? place : null,
+    };
+  });
+  const isHost = members[0]?.isMe ?? false;
+
+  const wanted = Map.groupBy(club.wishes, ({ anime }) => anime);
+  const wishes = [...wanted.values()]
+    .flatMap((all) => (all[0] ? [{ ...toShow(all[0]), count: all.length, isMine: all.some(({ userId }) => userId === viewerId) }] : []))
+    .sort((a, b) => b.count - a.count); // The same number of votes keeps the one that was put up first in front.
+  return {
+    id,
+    name: club.name,
+    invite: isHost && club.invite && club.inviteEndsAt && club.inviteEndsAt.getTime() > Date.now() ? { key: club.invite, endsAt: club.inviteEndsAt.toISOString() } : null,
+    asks: isHost ? club.asks.map(({ user: { name, handle } }) => ({ name, handle: handle ?? "" })) : [],
+    days: club.days,
+    most: club.most,
+    isHost,
+    round: toRound(round),
+    isLatest: round === latest,
+    isOpen,
+    hasGraded,
+    members,
+    wishes,
+    others: club.rounds.filter((one) => one !== round).map(toRound),
+  };
+}
+
+/** Every show a club is done with, newest first, with the club's grade for the ones its member has graded too. Null for anyone else. */
+export async function historyFor(id: string, viewerId: string): Promise<{ name: string; rounds: PastRound[] } | null> {
+  const club = await db.club.findFirst({ where: { id, members: { some: seenAs(viewerId) } }, select: { name: true, rounds: { orderBy: LATEST, take: MOST_ROUNDS } } });
+  if (!club) return null;
+  const past = club.rounds.slice(1);
+  const names = [...new Set(past.flatMap(({ anime }) => namesOf(anime)))];
+  const rows = await db.$queryRaw<{ userId: string; name: string; grade: string | null }[]>`
+    SELECT c."userId", g.key AS name, g.value AS grade
+    FROM club_member m JOIN collection c ON c."userId" = m."userId" CROSS JOIN LATERAL json_each_text(c.board->'grades') g
+    WHERE m."clubId" = ${id} AND g.key = ANY(${names}) AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")
+    UNION ALL
+    SELECT c."userId", f.value, NULL
+    FROM club_member m JOIN collection c ON c."userId" = m."userId" CROSS JOIN LATERAL json_array_elements_text(c.board->'four') f
+    WHERE m."clubId" = ${id} AND f.value = ANY(${names}) AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")`;
+  const byName = Map.groupBy(rows, ({ name }) => name);
+  const rounds = past.map((round): PastRound => {
+    const places = new Map<string, number>();
+    for (const { userId, grade } of namesOf(round.anime).flatMap((name) => byName.get(name) ?? [])) {
+      const place = placeOf(grade === null, grade);
+      // A show on Mt. Rushmore can have a grade as well. The mountain is the higher one.
+      if (place !== null) places.set(userId, Math.min(place, places.get(userId) ?? place));
+    }
+    const mine = places.get(viewerId) ?? null;
+    return { ...toRound(round), graded: places.size, mine, all: mine === null ? null : clubPlace([...places.values()]) };
+  });
+  return { name: club.name, rounds };
+}
+
+/** Whether someone can be in a club. The others need something to call them, and nobody gets in while they're blocked or not approved yet. */
+export async function standingOf(userId: string): Promise<"ok" | "nameless" | "held"> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { handle: true, blocked: { select: { id: true } } } });
+  return user?.blocked ? "held" : user?.handle ? "ok" : "nameless";
+}
+
+/** Null when the link ran out. The rest is only for someone who's signed in, and says who runs it but not who else is in it. */
+export interface Invite {
+  id: string;
+  isMember: boolean;
+  about: { name: string; host: string; count: number; most: number; show: ClubShow; endsAt: string; days: number; hasAsked: boolean } | null;
+}
+
+/** What an invite says before someone asks to join. */
+export async function inviteFor(invite: string, viewerId: string | undefined): Promise<Invite | null> {
+  const club = await db.club.findUnique({
+    where: { invite, inviteEndsAt: { gt: new Date() } },
+    include: { rounds: { orderBy: LATEST, take: 1 }, members: { where: SEEN, orderBy: FIRST_IN, select: { userId: true, user: { select: { name: true } } } } },
+  });
+  const [round] = club?.rounds ?? [];
+  const [host] = club?.members ?? [];
+  if (!club || !round || !host) return null;
+  if (!viewerId) return { id: club.id, isMember: false, about: null };
+  const asked = await db.clubAsk.findUnique({ where: { clubId_userId: { clubId: club.id, userId: viewerId } } });
+  return {
+    id: club.id,
+    isMember: club.members.some(({ userId }) => userId === viewerId),
+    // After a no it still says they asked, so nobody has to explain themselves.
+    about: { name: club.name, host: host.user.name, count: club.members.length, most: club.most, show: toShow(round), endsAt: round.endsAt.toISOString(), days: club.days, hasAsked: !!asked && (!asked.isRefused || asked.invite === invite) },
+  };
+}
+
+/** Why something didn't happen, for the page to say. */
+export type Refusal = "gone" | "full" | "busy" | "too-many" | "they-have-too-many" | "no-name" | "held" | "not-host" | "has-takes" | "already-over" | "no-show" | "taken-down" | Problem;
+type Answer = { club: string | null } | { refused: Refusal };
+const no = (refused: Refusal): Answer => ({ refused });
+
+type Tx = Prisma.TransactionClient;
+type Of<Do extends ClubRequest["do"]> = Extract<ClubRequest, { do: Do }>;
+
+const newInvite = () => ({ invite: newKey(), inviteEndsAt: new Date(Date.now() + INVITE_DAYS * DAY_MS) });
+
+/** One change to a club at a time, so two at once can't get past a limit or both become the first. False when it's gone. */
+async function hold(tx: Tx, clubId: string): Promise<boolean> {
+  return (await tx.$queryRaw<unknown[]>`SELECT id FROM club WHERE id = ${clubId} FOR UPDATE`).length > 0;
+}
+
+async function start(tx: Tx, userId: string, { name, endsAt, days, most }: Of<"start">, show: ClubShow): Promise<Answer> {
+  if ((await tx.clubMember.count({ where: { userId } })) >= MOST_CLUBS) return no("too-many");
+  const { id } = await tx.club.create({
+    data: { id: newKey(), name, ...newInvite(), days, most, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toColumns(show), endsAt } } },
+  });
+  return { club: id };
+}
+
+/** Puts someone in line. It never lets them in: that takes a yes. */
+async function askIn(tx: Tx, userId: string, invite: string): Promise<Answer> {
+  const where = { invite, inviteEndsAt: { gt: new Date() } };
+  const found = await tx.club.findUnique({ where, select: { id: true } });
+  if (!found || !(await hold(tx, found.id))) return no("gone");
+  // It may have changed while this was waiting for its turn.
+  const club = await tx.club.findUnique({ where, select: { id: true, most: true, members: { where: SEEN, select: { userId: true } } } });
+  if (!club || club.members.length === 0) return no("gone");
+  const clubId = club.id;
+  if (club.members.some((one) => one.userId === userId)) return { club: clubId };
+  if (club.members.length >= club.most) return no("full");
+  if ((await tx.clubMember.count({ where: { userId } })) >= MOST_CLUBS) return no("too-many");
+  const before = await tx.clubAsk.findUnique({ where: { clubId_userId: { clubId, userId } } });
+  if (before && (!before.isRefused || before.invite === invite)) return { club: clubId };
+  if ((await tx.clubAsk.count({ where: { clubId, isRefused: false } })) >= MOST_ASKS) return no("busy");
+  await tx.clubAsk.upsert({ where: { clubId_userId: { clubId, userId } }, create: { clubId, userId, invite }, update: { invite, isRefused: false, at: new Date() } });
+  return { club: clubId };
+}
+
+/** Does what someone asked, if it's theirs to do. */
+export async function changeClub(userId: string, ask: ClubRequest): Promise<Answer> {
+  const standing = await standingOf(userId);
+  if (standing === "held") return no("held");
+  if (standing === "nameless") return no("no-name");
+  const problem = ask.do === "take" ? problemIn(ask.text) : null;
+  if (problem) return no(problem);
+  // The catalog can take a while, so it's asked before anything is locked. What it says is all that's kept of a show.
+  const show = ask.do === "start" || ask.do === "wish" || ask.do === "pick" ? await findShow(ask.show) : null;
+
+  return db.$transaction(async (tx): Promise<Answer> => {
+    if (ask.do === "start") return show ? start(tx, userId, ask, show) : no("no-show");
+    if (ask.do === "ask") return askIn(tx, userId, ask.invite);
+
+    const { club: clubId } = ask;
+    if (!(await hold(tx, clubId))) return no("gone");
+    const [club, members, latest] = await Promise.all([
+      tx.club.findUniqueOrThrow({ where: { id: clubId }, select: { most: true } }),
+      tx.clubMember.findMany({ where: { clubId, ...SEEN }, orderBy: FIRST_IN, select: { userId: true, user: { select: { handle: true } } } }),
+      tx.clubRound.findFirst({ where: { clubId }, orderBy: LATEST }),
+    ]);
+    if (!latest || !members.some((one) => one.userId === userId)) return no("gone");
+    const isHost = members[0]?.userId === userId;
+    const isOver = latest.endsAt.getTime() <= Date.now();
+    const done = { club: clubId };
+
+    switch (ask.do) {
+      case "leave":
+        await tx.clubMember.delete({ where: { clubId_userId: { clubId, userId } } });
+        // Nobody could ever open it again.
+        if ((await tx.clubMember.count({ where: { clubId } })) === 0) await tx.club.delete({ where: { id: clubId } });
+        return { club: null };
+      case "invite":
+        if (!isHost) return no("not-host");
+        await tx.club.update({ where: { id: clubId }, data: newInvite() });
+        return done;
+      case "answer": {
+        if (!isHost) return no("not-host");
+        const asker = await tx.clubAsk.findFirst({ where: { clubId, isRefused: false, user: { handle: ask.handle, blocked: null } } });
+        if (!asker) return done;
+        const key = { clubId, userId: asker.userId };
+        if (!ask.isYes) {
+          await tx.clubAsk.update({ where: { clubId_userId: key }, data: { isRefused: true } });
+          return done;
+        }
+        if (members.length >= club.most) return no("full");
+        if ((await tx.clubMember.count({ where: { userId: asker.userId } })) >= MOST_CLUBS) return no("they-have-too-many");
+        await tx.clubAsk.delete({ where: { clubId_userId: key } });
+        await tx.clubMember.createMany({ data: key, skipDuplicates: true });
+        return done;
+      }
+      case "remove": {
+        if (!isHost) return no("not-host");
+        const gone = members.find((one) => one.user.handle === ask.handle);
+        if (!gone || gone.userId === userId) return done;
+        await tx.clubMember.delete({ where: { clubId_userId: { clubId, userId: gone.userId } } });
+        // They may still have the link.
+        await tx.club.update({ where: { id: clubId }, data: { invite: null, inviteEndsAt: null } });
+        return done;
+      }
+      case "plan":
+        if (!isHost) return no("not-host");
+        // More time after it's over would close everyone's takes again.
+        if (ask.endsAt && isOver) return no("already-over");
+        await tx.club.update({ where: { id: clubId }, data: { most: ask.most } });
+        if (ask.endsAt) await tx.clubRound.update({ where: { id: latest.id }, data: { endsAt: ask.endsAt } });
+        return done;
+      case "wish":
+        if (!show) return no("no-show");
+        if ((await tx.clubWish.count({ where: { clubId, userId, anime: { not: show.id } } })) >= MOST_WISHES) return no("too-many");
+        await tx.clubWish.createMany({ data: { clubId, userId, ...toColumns(show) }, skipDuplicates: true });
+        return done;
+      case "unwish":
+        await tx.clubWish.deleteMany({ where: { clubId, userId, anime: ask.show } });
+        return done;
+      case "pick":
+        if (!isHost) return no("not-host");
+        if (!show) return no("no-show");
+        if (isOver) {
+          await tx.clubRound.create({ data: { id: newKey(), clubId, ...toColumns(show), endsAt: ask.endsAt } });
+        } else {
+          // Before the time is up it's a change of plans, which can't throw away what someone wrote.
+          if ((await tx.clubTake.count({ where: { roundId: latest.id } })) > 0) return no("has-takes");
+          await tx.clubRound.update({ where: { id: latest.id }, data: { ...toColumns(show), endsAt: ask.endsAt } });
+        }
+        await tx.club.update({ where: { id: clubId }, data: { days: ask.days } });
+        await tx.clubWish.deleteMany({ where: { clubId, anime: show.id } });
+        return done;
+      case "take": {
+        const round = await tx.clubRound.findFirst({ where: { id: ask.round, clubId }, select: { id: true } });
+        if (!round) return no("gone");
+        const key = { roundId: round.id, userId };
+        if (await tx.clubTake.count({ where: { ...key, isTakenDown: true } })) return no("taken-down");
+        if (ask.text === "") await tx.clubTake.deleteMany({ where: key });
+        else await tx.clubTake.upsert({ where: { roundId_userId: key }, create: { ...key, text: ask.text }, update: { text: ask.text } });
+        return done;
+      }
+      case "take down": {
+        if (!isHost) return no("not-host");
+        const writer = members.find((one) => one.user.handle === ask.handle);
+        if (writer && writer.userId !== userId) await tx.clubTake.updateMany({ where: { userId: writer.userId, round: { id: ask.round, clubId } }, data: { text: "", isTakenDown: true } });
+        return done;
+      }
+    }
+  });
+}

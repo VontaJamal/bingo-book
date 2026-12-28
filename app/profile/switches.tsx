@@ -39,7 +39,7 @@ export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch lab
 export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
 
 /** For someone who's too young for the Village. */
-export const Teen = () => <>The Village and Connect are for people {VILLAGE_AGE} and older, so nobody else can see your profile. Your rankings and watch list work the same. This changes by itself the month after you turn {VILLAGE_AGE}.</>;
+export const Teen = () => <>The Village and Connect are for people {VILLAGE_AGE} and older, so nobody else can see your profile. You can still be in an anime club with people you know. Your rankings and watch list work the same. This changes by itself the month after you turn {VILLAGE_AGE}.</>;
 
 /** What's left to pick for a whole Mt. Rushmore. */
 export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);
