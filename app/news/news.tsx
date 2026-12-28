@@ -81,8 +81,8 @@ export function News({ stories, listed, start }: Props) {
   return (
     <div className="news min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5">
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Anime news</h1>
+      <main className="px-(--gutter) pt-5">
+        <h1 className="page-title">Anime news</h1>
         {stories.length === 0 ? (
           <p className="mt-8 text-xl font-semibold">The news didn’t load. It’s tried again every few minutes, so come back soon.</p>
         ) : !isHere ? (

@@ -22,9 +22,9 @@ export function Hidden({ listed, start }: { listed: Show[]; start: Board }) {
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
       <SiteNav />
-      <main className="px-5 pt-5" {...place}>
+      <main className="px-(--gutter) pt-5" {...place}>
         <Link href="/discover" transitionTypes={["back"]} className={`${LIGHT} mb-5 inline-flex items-center`}>Back to Discover</Link>
-        <h1 className="font-poster text-5xl leading-none uppercase sm:text-7xl">Hidden shows</h1>
+        <h1 className="page-title">Hidden shows</h1>
         <p className="mt-5 text-xl font-semibold">
           {hidden.length === 0 ? "Nothing is hidden. To hide a show, tap + on its cover, then Hide." : "These and their other seasons aren’t suggested to you. Only you can see this list."}
         </p>

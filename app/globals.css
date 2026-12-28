@@ -24,6 +24,16 @@ html {
   }
 }
 
+/* Every page starts this far from the edge of the screen, and so do the menu's words. */
+:root { --gutter: 20px; }
+@media (max-width: 720px) { :root { --gutter: 16px; } }
+
+/* One size for the name of a page, and one for the name of a part of it. */
+:root { --title: 400 3rem/1 Anton, Impact, sans-serif; --heading: 400 1.625rem/1.1 Anton, Impact, sans-serif; }
+@media (min-width: 40rem) { :root { --title: 400 4.5rem/1 Anton, Impact, sans-serif; --heading: 400 2rem/1.1 Anton, Impact, sans-serif; } }
+.page-title { font: var(--title); text-transform: uppercase; }
+.heading { font: var(--heading); text-transform: uppercase; }
+
 :focus-visible { outline: 4px solid #ffd84a; outline-offset: 3px; }
 /* Focus lands here after a page change, so the next Tab starts in the page. It isn't a control. */
 main:focus { outline: none; }
@@ -42,7 +52,7 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .peek-cover { animation: none; } }
 
 /* Studios, each with what they're known for */
-.studios { display: flex; gap: 18px; margin: 12px -20px 0; padding: 0 20px 10px; overflow-x: auto; }
+.studios { display: flex; gap: 18px; margin: 12px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 10px; overflow-x: auto; }
 .studios a { flex: none; width: 196px; }
 .studios .pair { display: flex; height: 132px; padding: 3px; background: var(--color-paper); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
 .studios .pair > span { flex: 1 1 0; min-width: 0; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
@@ -60,7 +70,7 @@ main:focus { outline: none; }
  */
 .site-nav { --ink: var(--color-page-dark); --cut: polygon(4% 12%, 97% 0, 100% 86%, 0 100%); position: relative; z-index: 10; height: 4.625rem; font: 400 1.5625rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .site-nav::before { position: absolute; inset: 0 0 auto; height: 4.125rem; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%); content: ""; }
-.site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; padding: 0 12px; }
+.site-nav nav { position: relative; display: flex; gap: 6px; height: 3.75rem; }
 .site-nav a, .site-nav button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 22px; color: var(--ink); cursor: pointer; text-transform: uppercase; }
 .site-nav span { position: relative; transform: skewX(-9deg); letter-spacing: 0.015em; }
 .site-nav a::before, .site-nav a::after, .site-nav .who::before, .site-nav .who::after { position: absolute; inset: 9px 4px 2px; clip-path: var(--cut); opacity: 0; transform: scaleX(0.2) rotate(-3deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
