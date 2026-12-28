@@ -221,7 +221,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .row > h2, .row > .tag h2 { width: 128px; padding: 6px 22px 8px 14px; font-size: 3.25rem; }
   .rows .hint { margin-left: var(--gutter); }
   .row:is(.new, .next) > .tag h2 { width: 210px; font-size: 1.375rem; }
-  .next .tag + div { margin-top: -20px; }
+  .next .tag + div { margin-top: -6px; }
   .scale { width: 6rem; }
   .scale span.on { width: 4.75rem; padding: 0 12px; }
   .scale [data-over] span.on { width: 6rem; }
