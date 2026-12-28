@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SPOTS } from "../../../lib/board";
-import { HAS_ACCOUNTS } from "../../../lib/site";
+import { HAS_ACCOUNTS, SITE_NAME } from "../../../lib/site";
 import { SiteNav } from "../../site-nav";
 import { Profile } from "./profile";
 
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = four.length > 0 ? `Mt. Rushmore: ${four.join(", ")}` : "Every anime they've seen, graded.";
   // A profile that isn't in the Village is only for whoever has the link.
   const isOnPeople = profile.isListed && four.length === SPOTS;
-  return { title, description, openGraph: { title, description }, ...(!isOnPeople && { robots: { index: false } }) };
+  return { title, description, openGraph: { title, description, siteName: SITE_NAME }, ...(!isOnPeople && { robots: { index: false } }) };
 }
 
 /** Someone's profile, as other people see it. */
