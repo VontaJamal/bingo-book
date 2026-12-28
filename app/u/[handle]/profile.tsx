@@ -13,7 +13,7 @@ import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../
 import { Held } from "../../profile/switches";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
-import { usePageName } from "../../way-back";
+import { PageName } from "../../way-back";
 import { useEpisodes } from "../../watch/use-episodes";
 
 const NEXT = 12;
@@ -31,7 +31,6 @@ interface Props {
 }
 
 export function Profile({ name, isMine, isHeld, shows, board, watch, lately, controls }: Props) {
-  usePageName(isMine ? "your profile" : `${name}’s rankings`);
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
@@ -39,6 +38,7 @@ export function Profile({ name, isMine, isHeld, shows, board, watch, lately, con
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   return (
     <div className="manga me">
+      <PageName name={isMine ? "your profile" : `${name}’s rankings`} />
       <SiteNav />
       <main>
         <header>
