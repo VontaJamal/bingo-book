@@ -61,7 +61,8 @@ const youTube: Reader = (parts, { hostname, searchParams }) => {
 };
 
 const soundCloud: Reader = (parts, { hostname, searchParams }) => {
-  const make = (url: string, isList: boolean): Music => ({ url, from: "SoundCloud", player: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}`, height: isList ? 450 : 166 });
+  // Their small player is white, and on a phone it has no room for the song's name. The one with the big picture does.
+  const make = (url: string, isList: boolean): Music => ({ url, from: "SoundCloud", player: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&visual=true`, height: isList ? 450 : 300 });
   if (hostname === "w.soundcloud.com" || hostname === "api.soundcloud.com") {
     // The code for a player has a number instead of a name: ".../tracks/293" or ".../tracks/soundcloud:tracks:293".
     const [, kind, id] = /^https:\/\/api\.soundcloud\.com\/(tracks|playlists)\/(?:soundcloud(?::|%3A)\w+(?::|%3A))?(\d{1,15})\/?$/i.exec(hostname === "w.soundcloud.com" ? (searchParams.get("url") ?? "") : `https://${hostname}/${parts.join("/")}`) ?? [];
