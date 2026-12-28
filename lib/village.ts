@@ -44,16 +44,14 @@ export const toIds = (typed: unknown): number[] =>
     ? [...new Set(typed.split(",").filter((id) => /^\d{1,9}$/.test(id)).map(Number))].slice(0, MOST_IDS)
     : [];
 
-const CODE_LENGTH = 9;
+/** What an ID is made of: no letters and numbers that look alike. The database makes them, with "new_code" in prisma/migrations. */
+const CODE = /^[B-DF-HJKMNP-TV-XZ25-9]{5}$/;
 
-/** Reads an ID however it was typed or pasted: "482 913 067" or "ID: 482-913-067". Null when it can't be one. */
+/** Reads an ID however it was typed or pasted: "k7m2q" or "ID: K7M-2Q". Null when it can't be one. */
 export function toCode(typed: string): string | null {
-  const digits = typed.normalize("NFKC").replace(/\D/g, "");
-  return digits.length === CODE_LENGTH ? digits : null;
+  const code = typed.normalize("NFKC").toUpperCase().replace(/^\s*ID\b/, "").replace(/[^A-Z\d]/g, "");
+  return CODE.test(code) ? code : null;
 }
-
-/** An ID in threes, which is easier to read out loud. */
-export const sayCode = (code: string): string => code.replace(/(\d{3})(?=\d)/g, "$1 ");
 
 /** Mt. Rushmore the way its owner set it up, with franchises under their own name and cover. */
 export function fourOf(listed: Show[], start: Board, saved: { board: unknown; seen: unknown }): { four: Person["four"]; graded: number } {

@@ -25,16 +25,20 @@ function Cover({ show: { label, cover, isFranchise }, anime }: { show: Favorite;
   );
 }
 
+export const Covers = ({ four }: { four: Favorite[] }) => (
+  <ul aria-label="Mt. Rushmore">
+    {four.map((show) => (show.anime === null
+      ? <li key={show.name}><span className="art"><Poster show={show} /></span><span className="sr-only">{show.label}</span></li>
+      : <Cover key={show.name} show={show} anime={show.anime} />))}
+  </ul>
+);
+
 function Card({ person: { name, handle, isMe, four, graded, watching, why, place } }: { person: Person }) {
   return (
     <li>
       <article>
         <h3><Link href={profileHref(handle)}>{name}</Link>{isMe && <span className="me-mark">You</span>}{place !== null && <Place place={place} />}</h3>
-        <ul aria-label="Mt. Rushmore">
-          {four.map((show) => (show.anime === null
-            ? <li key={show.name}><span className="art"><Poster show={show} /></span><span className="sr-only">{show.label}</span></li>
-            : <Cover key={show.name} show={show} anime={show.anime} />))}
-        </ul>
+        <Covers four={four} />
         {why && <p className="why">{why}</p>}
         <p>{graded} graded{watching && <span>Watching {watching}</span>}</p>
       </article>

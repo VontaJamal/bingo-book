@@ -49,7 +49,7 @@ export function Alike({ listed, start }: { listed: Show[]; start: Board }) {
       ) : (
         <div aria-live="polite" className={people ? undefined : "waiting"}>
           {hasFailed && <p>This didn’t load. <button type="button" className="quiet" onClick={() => setTries(tries + 1)}>Try again</button></p>}
-          {people?.length === 0 && <p>Nobody here has your taste yet. The more you grade, the easier it is to find someone.</p>}
+          {people?.length === 0 && <p>The more you grade, the easier it is to find people like you.</p>}
           {people && people.length > 0 && <Cards people={people} />}
         </div>
       )}

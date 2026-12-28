@@ -19,6 +19,7 @@ import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { Alike } from "./alike";
 import { Cards } from "./cards";
+import { Start } from "./start";
 
 const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
 
@@ -41,7 +42,7 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   return (
     <search>
       <Form action="/village" scroll={false}>
-        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} inputMode="numeric" placeholder="482 913 067" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
+        <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
       </Form>
       <p id="id-problem" role="status">{problem}</p>
     </search>
@@ -106,28 +107,37 @@ interface Props {
   hasMore: boolean;
   /** Only on the first page. */
   top: TopShow[];
+  /** Shows to fill the page with, while there's nobody else in the Village. */
+  popular: Anime[] | null;
   listed: Show[];
   start: Board;
 }
 
-/** People who like the same things first, then the ones behind a show, then everyone. */
-export function Village({ typed, problem, page, people, hasMore, top, listed, start }: Props) {
+/** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
+export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+  const search = <IdSearch typed={typed} problem={problem} />;
+  if (popular) {
+    return (
+      <div className="manga village">
+        <SiteNav />
+        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} />
+      </div>
+    );
+  }
   return (
     <div className="manga village">
       <SiteNav />
       <main>
         <header>
           <h1>Find your village</h1>
-          <IdSearch typed={typed} problem={problem} />
+          {search}
         </header>
         <You listed={listed} start={start} />
         {page === 1 && <Alike listed={listed} start={start} />}
         {top.length > 0 && <TopShows top={top} />}
         <section aria-labelledby="everyone">
           <h2 id="everyone">Everyone</h2>
-          <p role="status">
-            {people.length === 0 && (page > 1 ? "That’s everyone." : "Nobody’s here yet.")}
-          </p>
+          <p role="status">{people.length === 0 && "That’s everyone."}</p>
           <Cards people={people} />
           <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
         </section>
@@ -142,8 +152,8 @@ export function WhoLikesShow({ ids, label, page, people, hasMore }: { ids: numbe
     <div className="manga village">
       <SiteNav />
       <main>
-        <header><h1 data-long>{label ? `Who’s into ${label}` : "Nobody here is into this one yet"}</h1></header>
-        <p className="rule">On their Mt. Rushmore, or graded B or higher.</p>
+        <header><h1 data-long>{label ? `Who’s into ${label}` : "Be the first one into it"}</h1></header>
+        {label ? <p className="rule">On their Mt. Rushmore, or graded B or higher.</p> : <p className="rule"><Link className="go" href={`/anime?id=${ids[0]}`}>Go to its page</Link></p>}
         <p><Link className="all" href="/village">See everyone</Link></p>
         <Cards people={people} />
         <Pages page={page} hasMore={hasMore} hrefOf={(to) => whoLikesHref(ids, to)} />
