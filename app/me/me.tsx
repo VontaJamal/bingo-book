@@ -26,14 +26,20 @@ const NEXT = 6;
 function NameForm({ name, onDone, asksListing = false, children }: { name: string; onDone: () => void; asksListing?: boolean; children?: ReactNode }) {
   const [typed, setTyped] = useState(name);
   const [hasFailed, setHasFailed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSaving) return;
     const listed = new FormData(event.currentTarget).get("listed");
-    if (await changeProfile({ name: typed.trim(), ...(listed !== null && { isListed: listed === "yes" }) })) onDone();
+    setIsSaving(true);
+    setHasFailed(false);
+    const isSaved = await changeProfile({ name: typed.trim(), ...(listed !== null && { isListed: listed === "yes" }) });
+    setIsSaving(false);
+    if (isSaved) onDone();
     else setHasFailed(true);
   };
   return (
-    <form className="naming" onSubmit={save}>
+    <form className="naming" onSubmit={save} data-busy={isSaving || undefined}>
       <label>
         What should we call you?
         <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={40} pattern=".*\S.*" autoComplete="nickname" autoFocus required />
@@ -46,7 +52,7 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
           <label><input type="radio" name="listed" value="no" required />No, only people I give my ID or link to</label>
         </fieldset>
       )}
-      <button type="submit">Save</button>
+      <button type="submit" aria-disabled={isSaving}>{isSaving ? "Saving…" : "Save"}</button>
       {children}
       {hasFailed && <p role="alert">That didn’t save. Try again.</p>}
     </form>
@@ -199,7 +205,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
               : isBehind ? "Your account can’t be reached right now. Your changes are safe here and will be sent later."
               : status === "in" && email && `Signed in as ${email}`}
           </p>
-          <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>Sign out</button>
+          <button type="button" className="quiet" disabled={isLeaving} data-busy={isLeaving || undefined} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

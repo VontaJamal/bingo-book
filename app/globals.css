@@ -220,6 +220,35 @@ html[data-elsewhere] .unless-elsewhere main { visibility: hidden; }
 }
 :is(.site-button, .go, .save, .seen, .back, .actions button, .undo :is(button, a), .streams a):active:not(:disabled) { translate: 1px 2px; box-shadow: var(--rim), 0 0 0 var(--pop); transition-duration: 0.05s; }
 
+/*
+ * What a click does before its page is there. The link stays pressed (app/click-feedback.tsx marks it), and after a
+ * moment a red slash runs along the top. A save that's on its way to the account says so with `data-busy`.
+ */
+@layer base { :where(a, button, summary):active:not(:disabled, [aria-disabled="true"]) { opacity: 0.7; } }
+[data-tile] a:active, .site-nav a:active { opacity: 1; }
+a[data-going]:not(.site-nav a, [data-tile] a) { opacity: 0.7; }
+html[data-going], html[data-going] :is(a, button) { cursor: progress; }
+/* The menu marks the word right away, and lets go of the one you were on. */
+.site-nav a[data-going] { color: var(--color-paper); }
+.site-nav a[data-going][data-going]::before, .site-nav a[data-going][data-going]::after { opacity: 1; transform: rotate(-3deg); }
+.site-nav a[data-going][data-going]::after { background: var(--ink); }
+.site-nav a[data-going][data-going]::before { background: #e8160c; }
+.site-nav nav:has([data-going]) [aria-current]:not([data-going]) { color: var(--ink); }
+.site-nav nav:has([data-going]) [aria-current]:not([data-going])::before, .site-nav nav:has([data-going]) [aria-current]:not([data-going])::after { opacity: 0; }
+[data-tile] [data-going] .cover-box { translate: 0 3px; }
+[data-tile] [data-going] .cover-box::before { opacity: 1; transform: rotate(-2.5deg); }
+.going { position: fixed; z-index: 40; inset: 0 0 auto; height: 7px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.going::before { position: absolute; inset: 0 auto 0 0; width: 34vw; background: #e8160c; transform: translateX(-36vw) skewX(-45deg); content: ""; }
+html:is([data-going], :has([data-busy])) .going { visibility: visible; transition: visibility 0s 0.25s; }
+html:is([data-going], :has([data-busy])) .going::before { animation: going 0.9s 0.25s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+@keyframes going { to { transform: translateX(102vw) skewX(-45deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .going::before { width: 100%; transform: none; }
+  html:is([data-going], :has([data-busy])) .going::before { animation: going-calm 1.6s 0.25s ease-in-out infinite alternate; }
+  @keyframes going-calm { to { opacity: 0.45; } }
+}
+@media (forced-colors: active) { .going::before { background: Highlight; } }
+
 /* Arrows that scroll a row stay put. They turn red, and the arrow leans the way it goes. */
 .steps button svg { transition: translate var(--snap); }
 @media (hover: hover) {

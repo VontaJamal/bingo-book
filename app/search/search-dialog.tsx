@@ -146,7 +146,7 @@ export function SearchDialog({ isOpen, onClose, to, onPick }: Props) {
                 <li key={anime.id}>
                   {onPick
                     ? <button type="button" onClick={() => { onPick(anime); close(); }}><Result {...about} /></button>
-                    : <Link href={href} onClick={() => { remember(anime); leave(href); }}><Result {...about} /></Link>}
+                    : <Link href={href} onClick={() => { remember(anime, href); leave(href); }}><Result {...about} /></Link>}
                 </li>
               );
             }

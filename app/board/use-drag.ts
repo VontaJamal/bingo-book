@@ -19,8 +19,15 @@ export interface Drag {
 const EDGE = 110;
 const PIXELS_PER_MS = 1.4;
 
-const dropAt = ({ x, y }: Point): string =>
-  document.elementFromPoint(x, y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
+/** The scale shows up right where some covers are picked up. Letting go this close to there isn't choosing a grade. */
+const NEAR_START = 48;
+
+const isOnScale = ({ x, y }: Point): boolean => !!document.elementFromPoint(x, y)?.closest(".scale");
+
+const dropAt = (at: Point, from: Point): string => {
+  if (Math.hypot(at.x - from.x, at.y - from.y) < NEAR_START && isOnScale(at)) return "";
+  return document.elementFromPoint(at.x, at.y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
+};
 
 const parse = (value: string): Drop =>
   value.startsWith("four:") ? { four: Number(value.slice(5)) } : { grade: value as Grade };
@@ -47,8 +54,10 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
     setDrag(null);
   };
   const look = () => {
-    const over = dropAt(pointer.current);
-    setDrag((now) => (now && now.over !== over ? { ...now, over } : now));
+    setDrag((now) => {
+      const over = now && dropAt(pointer.current, now.from);
+      return now && over !== null && now.over !== over ? { ...now, over } : now;
+    });
   };
 
   const isDragging = drag !== null;
@@ -59,7 +68,8 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
     let before = performance.now();
     const scroll = (now: number) => {
       const speed = pull(pointer.current.y) * PIXELS_PER_MS;
-      if (speed !== 0) {
+      // The scale is all in view, so nothing has to move under someone who's choosing from it.
+      if (speed !== 0 && !isOnScale(pointer.current)) {
         scrollBy(0, speed * Math.min(50, now - before));
         look();
       }
@@ -91,11 +101,11 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
       justDragged.current = true;
       // So that letting go outside the window still counts.
       event.currentTarget.setPointerCapture(event.pointerId);
-      setDrag({ name: start.name, from: pointer.current, over: dropAt(pointer.current) });
+      setDrag({ name: start.name, from: pointer.current, over: dropAt(pointer.current, pointer.current) });
     },
     onPointerUp(event: PointerEvent) {
       const at = { x: event.clientX, y: event.clientY };
-      const over = drag ? dropAt(at) : "";
+      const over = drag ? dropAt(at, drag.from) : "";
       if (drag && over) onDrop(drag.name, parse(over), at);
       stop();
     },

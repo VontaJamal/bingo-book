@@ -3,7 +3,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { type Person, type TopShow, toCode } from "../../lib/village";
@@ -34,16 +34,17 @@ function IdSearch({ typed: before, problem }: { typed: string; problem: string |
   const router = useRouter();
   const [typed, setTyped] = useState(before);
   const asked = useRef(toCode(before));
+  const [isLooking, startLooking] = useTransition();
 
   const type = (next: string) => {
     setTyped(next);
     const code = toCode(next);
-    if (code && code !== asked.current) router.push(`/village?id=${code}`, { scroll: false });
+    if (code && code !== asked.current) startLooking(() => router.push(`/village?id=${code}`, { scroll: false }));
     asked.current = code;
   };
 
   return (
-    <search>
+    <search data-busy={isLooking || undefined}>
       <Form action="/village" scroll={false}>
         <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
       </Form>
