@@ -7,3 +7,5 @@
 .me .blocked li > :first-child { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .me .blocked li > a { text-decoration: underline; text-underline-offset: 5px; }
 .me .blocked .moderate > p { color: #b3b1aa; }
+/* What gave them away is a sentence, so it gets a line of its own. */
+.me .blocked li:has(.why) .moderate, .me .moderate > .why { flex-basis: 100%; }

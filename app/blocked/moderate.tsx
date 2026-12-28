@@ -11,7 +11,15 @@ export interface Standing {
   handle: string;
   /** Null when they aren't blocked. */
   blockedId: string | null;
+  /** Set when it's a new account that waits for a yes: who it looks like, and what gave it away. */
+  held: { like: string; why: "browser" | "email" | "network" } | null;
 }
+
+const WHY = {
+  browser: "Made in a browser they used.",
+  email: "Uses another version of their email address.",
+  network: "Made on their network, on the same kind of browser, within a day of the block.",
+};
 
 /** Sends it, then shows the page as it is now. */
 function useModerate() {
@@ -35,15 +43,15 @@ function useModerate() {
 }
 
 /** Blocking someone, which can be taken back, and deleting them, which can't. */
-export function Moderate({ name, handle, blockedId, isInList = false }: Standing & { isInList?: boolean }) {
+export function Moderate({ name, handle, blockedId, held, isInList = false }: Standing & { isInList?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { send, isBusy, problem } = useModerate();
   return (
     <div className="moderate" role="group" aria-label={`Block or delete ${name}`}>
-      {!isInList && blockedId && <p>{name} is blocked. They can’t sign in, and only you can see this profile.</p>}
-      {blockedId
-        ? <button type="button" className="quiet" aria-disabled={isBusy} onClick={() => void send({ action: "unblock", id: blockedId })}>Unblock</button>
-        : <button type="button" className="quiet" aria-disabled={isBusy} onClick={() => void send({ action: "block", handle })}>Block</button>}
+      {held && <p className="why">May be {held.like} again. {WHY[held.why]} Only you and they can see it.</p>}
+      {!isInList && blockedId && !held && <p>{name} is blocked. They can’t sign in, and only you can see this profile.</p>}
+      {blockedId && <button type="button" className="quiet" aria-disabled={isBusy} onClick={() => void send({ action: "unblock", id: blockedId })}>{held ? "Approve" : "Unblock"}</button>}
+      {(!blockedId || held) && <button type="button" className="quiet" aria-disabled={isBusy} onClick={() => void send({ action: "block", handle })}>Block</button>}
       <button type="button" className="quiet" aria-disabled={isBusy} onClick={() => dialog.current?.showModal()}>Delete account</button>
       {problem}
       <dialog ref={dialog} closedby="any" className="swap" aria-labelledby={`delete-${handle}`}>

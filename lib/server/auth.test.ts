@@ -5,9 +5,13 @@ const codes = vi.hoisted(() => new Map<string, string>());
 const tables = vi.hoisted(() => ({ user: [], session: [], account: [], verification: [], rateLimit: [] }) as Record<string, { email: string }[]>);
 
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(tables) }));
-vi.mock("./db", () => ({ db: {} }));
-const blocked = vi.hoisted(() => ({ emails: new Set<string>(), users: new Set<string>() }));
-vi.mock("./blocked", () => ({ hasBlockedEmail: async (email: string) => blocked.emails.has(email), isBlocked: async (id: string) => blocked.users.has(id) }));
+vi.mock("./db", () => ({ db: { user: { findUnique: async ({ where }: { where: { email: string } }) => tables.user?.find(({ email }) => email === where.email) ?? null } } }));
+const blocked = vi.hoisted(() => ({ emails: new Set<string>(), users: new Set<string>(), visits: [] as { email: string; token: string | null; seen: string | null }[] }));
+vi.mock("./blocked", () => ({ hasBlockedEmail: async (email: string) => blocked.emails.has(email), isBlocked: async (id: string) => blocked.users.has(id),
+  BROWSER_COOKIE: "seen", holdIfFamiliar: async ({ email }: { email: string }, visit: { token: string | null; seen: string | null }) => {
+    blocked.visits.push({ ...visit, email });
+    return visit.token ?? visit.seen;
+  } }));
 vi.mock("./guard", () => ({ isWithin: async () => true }));
 vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, sendCode: async (to: string, code: string) => {
   if (to.startsWith("unreachable")) throw new Error("Not a verified address");
@@ -52,6 +56,37 @@ it("keeps out who's blocked, and whoever was deleted", async () => {
   blocked.emails.add("gone@example.com");
   await expect(signIn("gone@example.com")).rejects.toMatchObject({ body: { code: "blocked" } });
   expect(tables.user?.some(({ email }) => email === "gone@example.com")).toBe(false);
+});
+
+it("doesn't take throwaway addresses, except from who's here already", async () => {
+  await expect(signIn("kim@mailinator.com")).rejects.toMatchObject({ body: { code: "throwaway_email" } });
+  tables.user?.push({ id: "old", email: "old@mailinator.com", emailVerified: true, name: "" } as { email: string });
+  expect((await signIn("old@mailinator.com")).id).toBe("old");
+});
+
+it("knows a browser by its last sign-in, and by the cookie it gets for that", async () => {
+  const cookiesOf = (response: Response) => response.headers.getSetCookie().map((line) => line.split(";")[0]!);
+  async function signUp(email: string, cookies: string[]) {
+    await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+    return auth.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/email-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", cookie: cookies.join("; ") },
+      body: JSON.stringify({ email, otp: codes.get(email) }),
+    }));
+  }
+  const first = cookiesOf(await signUp("first@example.com", []));
+  expect(blocked.visits.at(-1)).toMatchObject({ email: "first@example.com", token: null, seen: null });
+  expect(first.some((cookie) => cookie.includes("seen"))).toBe(false);
+
+  const second = cookiesOf(await signUp("second@example.com", first));
+  const { token } = blocked.visits.at(-1)!;
+  expect(token).toBeTruthy();
+  await signUp("third@example.com", second.filter((cookie) => cookie.includes("seen")));
+  expect(blocked.visits.at(-1)).toMatchObject({ email: "third@example.com", token: null, seen: token });
+  // Signing in again isn't a new account.
+  const visits = blocked.visits.length;
+  await signUp("third@example.com", second);
+  expect(blocked.visits.length).toBe(visits);
 });
 
 describe("on a site for invited people", () => {
