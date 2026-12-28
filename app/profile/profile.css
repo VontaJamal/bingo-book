@@ -32,7 +32,7 @@
 /* Looks like the box it opens. */
 .me .find-here { --rim: 0 0 #0000; position: relative; display: flex; align-items: center; gap: 14px; width: min(460px, 100% - 12px); min-height: 56px; margin: 14px 0 0 5px; padding: 0 20px; transform: skewX(-9deg); background: #fff; color: #56544e; font: 600 1.375rem/1.1 "Barlow Condensed", sans-serif; text-align: left; cursor: pointer; }
 .me .find-here svg { flex: none; color: #0b0b0d; }
-.me .find-here:is(:hover, :focus-visible) { color: #0b0b0d; box-shadow: 6px 6px 0 #e8160c; }
+.me .find-here:is(:hover, :focus-visible) { color: #0b0b0d; box-shadow: 6px 6px 0 var(--accent); }
 .me .find-here + .all { margin-left: 5px; }
 @media (max-width: 720px) {
   .me .favorite { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 18px; }
@@ -69,7 +69,7 @@
 .me .ways ul { display: flex; flex-wrap: wrap; gap: 14px 28px; }
 .me .ways li > * { display: flex; align-items: center; gap: 12px; min-height: 54px; }
 .me .ways button { padding: 0 26px; background: #fff; color: #0b0b0d; font-weight: 700; cursor: pointer; }
-.me .ways button:hover { background: #e8160c; color: #fff; --pop: var(--line); }
+.me .ways button:hover { background: var(--accent); color: var(--on-accent); --pop: var(--line); }
 .me .ways button:disabled { opacity: 0.5; cursor: default; }
 .me .ways .problem { min-height: 30px; margin-top: 10px; color: #ffd84a; }
 

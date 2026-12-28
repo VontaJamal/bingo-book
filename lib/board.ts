@@ -1,3 +1,4 @@
+import { isColor } from "./accent";
 import { isMusic } from "./music";
 import { type AnimeList, type Grade, GRADES, readGrade, RUSHMORE } from "./rankings";
 
@@ -49,6 +50,8 @@ export interface Board {
   favorite?: Favorite;
   /** What plays on their profile: an address `readMusic` knows, the way it's kept. */
   music?: string;
+  /** The color they picked for the site's highlights. Without one it's Kageville's red. */
+  accent?: string;
 }
 
 /** What a show's own page says about it. `npm run shows` writes these. */
@@ -151,6 +154,11 @@ export function setMusic({ music: _, ...board }: Board, music: string | null): B
   return music ? { ...board, music } : board;
 }
 
+/** Null goes back to Kageville's red. */
+export function setAccent({ accent: _, ...board }: Board, accent: string | null): Board {
+  return accent ? { ...board, accent } : board;
+}
+
 /** Takes a show out of the rankings. One from the list has to be remembered, or the list would put it back. */
 export function takeOut(board: Board, name: string, isListed: boolean): Board {
   const { [name]: _, ...grades } = board.grades;
@@ -185,7 +193,7 @@ export const byRank = (board: Board): string[] => [...board.four, ...toRows(boar
  * in `added` aren't on the list, so they have no grade until someone gives them one.
  */
 export function restore(list: Board, saved: unknown, added: string[] = []): Board {
-  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole, out: savedOut, favorite, music } = (saved ?? {}) as Partial<Board>;
+  const { four: savedFour, grades: savedGrades, was: savedWas, whole: savedWhole, out: savedOut, favorite, music, accent } = (saved ?? {}) as Partial<Board>;
   const listed = [...list.four, ...Object.keys(list.grades)];
   const names = new Set([...listed, ...added]);
   const known = [...new Set(Array.isArray(savedFour) ? savedFour : [])].filter((name) => names.has(name)).slice(0, 4);
@@ -215,7 +223,7 @@ export function restore(list: Board, saved: unknown, added: string[] = []): Boar
   return four.reduce((board, name) => {
     const whole = savedWhole?.[name];
     return whole && typeof whole.label === "string" && Array.isArray(whole.ids) ? standFor(board, name, whole) : board;
-  }, { four, grades, was, ...(Object.keys(out).length > 0 && { out }), ...(hasFavorite && { favorite }), ...(isMusic(music) && { music }) } as Board);
+  }, { four, grades, was, ...(Object.keys(out).length > 0 && { out }), ...(hasFavorite && { favorite }), ...(isMusic(music) && { music }), ...(isColor(accent) && { accent }) } as Board);
 }
 
 /**
@@ -231,6 +239,7 @@ export function joinList(list: Board, here: Board | null): Board {
     was: { ...list.was, ...Object.fromEntries(Object.entries(here.was ?? {}).filter(isDown)) },
     ...(here.favorite && { favorite: here.favorite }),
     ...(here.music && { music: here.music }),
+    ...(here.accent && { accent: here.accent }),
   };
 }
 

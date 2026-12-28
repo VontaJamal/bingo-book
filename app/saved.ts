@@ -28,7 +28,8 @@ function read(): string {
   return JSON.stringify(parts);
 }
 
-function subscribe(listener: () => void) {
+/** Calls back after every change, also from another tab. What it returns stops that. */
+export function subscribe(listener: () => void) {
   listeners.add(listener);
   addEventListener("storage", listener);
   return () => {

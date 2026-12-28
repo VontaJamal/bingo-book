@@ -44,7 +44,7 @@
 .story[data-plain]::before, .story[data-plain]::after { position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); content: ""; }
 .story[data-plain]::before { background: var(--color-paper); transition: background-color 0.1s; }
 .story[data-plain]::after { inset: 3px; background: #17171b; }
-.story[data-plain]:hover::before { background: #e8160c; }
+.story[data-plain]:hover::before { background: var(--accent); }
 .story[data-plain] .words { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0; }
 .story[data-plain] h3 { max-width: 100%; font-size: 1.75rem; }
 .story[data-plain] .from { margin-top: auto; padding-top: 16px; }

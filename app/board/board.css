@@ -18,7 +18,7 @@
 .manga .quiet:hover { color: var(--line); }
 
 .manga .go { position: relative; display: inline-flex; transform: skewX(-9deg); align-items: center; min-height: 48px; padding: 0 22px; background: var(--line); color: var(--page); font: 700 1.3125rem/1.1 "Barlow Condensed", sans-serif; }
-.manga .go:hover { background: #e8160c; color: #fff; }
+.manga .go:hover { background: var(--accent); color: var(--on-accent); }
 
 /* A slanted panel: the line colour behind, the picture cut slightly smaller on top. */
 .manga .art { display: block; padding: var(--rule, 3px); background: var(--edge, var(--line)); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
@@ -40,8 +40,8 @@
 .four li:last-child .art, .four li:last-child .poster { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .four .plate { position: absolute; bottom: 26px; left: 22px; max-width: calc(100% - var(--slant) - 40px); padding: 7px 13px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); }
 /* All of it is up there, not one series: a cut-out slapped onto the corner */
-.manga .franchise { position: absolute; isolation: isolate; rotate: -4deg; color: #fff; font: 400 0.9375rem/1.1 Anton, Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
-.manga .franchise::before, .manga .franchise::after { position: absolute; z-index: -1; background: #e8160c; clip-path: polygon(6px 0, 100% 8%, calc(100% - 5px) 100%, 0 92%); content: ""; }
+.manga .franchise { position: absolute; isolation: isolate; rotate: -4deg; color: var(--on-accent); font: 400 0.9375rem/1.1 Anton, Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.manga .franchise::before, .manga .franchise::after { position: absolute; z-index: -1; background: var(--accent); clip-path: polygon(6px 0, 100% 8%, calc(100% - 5px) 100%, 0 92%); content: ""; }
 .manga .franchise::before { inset: -3px -4px; background: var(--line); }
 .manga .franchise::after { inset: 0; }
 .four .plate .franchise { bottom: calc(100% - 1px); left: -10px; padding: 3px 14px 5px 13px; }
@@ -81,7 +81,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .board .off { position: absolute; z-index: 1; display: flex; transform: skewX(-9deg); align-items: center; gap: 9px; height: 34px; padding: 0 10px; background: var(--page); color: var(--line); font: 700 1.1875rem/1 "Barlow Condensed", sans-serif; cursor: pointer; transition: top var(--soft), opacity 0.1s, background-color 0.1s; }
 /* Easier to hit than it looks. */
 .board .off::before { position: absolute; inset: -6px; content: ""; }
-.board .off:is(:hover, :focus-visible) { background: #e8160c; color: #fff; }
+.board .off:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .four .off { top: 14px; left: calc(var(--slant) + 12px); }
 .four li:first-child .off { left: 14px; }
 .strips .off { top: 7px; right: 7px; height: 28px; padding: 0 7px; }
@@ -96,7 +96,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .four .off > span { display: none; }
   .four .off { height: 38px; padding: 0 12px; }
   .strips .off { display: none; }
-  [data-clearing] .strips .off { display: flex; height: 36px; padding: 0 11px; background: #e8160c; color: #fff; }
+  [data-clearing] .strips .off { display: flex; height: 36px; padding: 0 11px; background: var(--accent); color: var(--on-accent); }
   .rows .clear { display: flex; margin: 0 var(--gutter) 10px; }
 }
 
@@ -175,7 +175,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .swap [aria-pressed="true"] .art { --edge: #ffd84a; --rule: 5px; }
 .swap .scope { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .swap .scope button { display: flex; flex-direction: column; height: 100%; padding: 14px 14px 18px; box-shadow: inset 0 0 0 2px #55555c; transition: background-color 0.1s; }
-.swap .scope button:hover, .swap .scope button:focus-visible { background: #e8160c; box-shadow: inset 0 0 0 2px var(--line); }
+.swap .scope button:hover, .swap .scope button:focus-visible { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 2px var(--line); }
 .swap .scope button[aria-pressed="false"]:not(:hover) { opacity: 1; }
 .swap .scope strong { display: block; margin-top: 16px; font: 400 clamp(1.375rem, 3vw, 1.875rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .swap .scope .name { margin-top: 6px; padding: 0; font-weight: 600; }

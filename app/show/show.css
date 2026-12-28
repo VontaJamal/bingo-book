@@ -47,7 +47,7 @@
 .show .seasons a { display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px 2px; background: #2a2a30; color: #d5d3cb; font: 700 1.25rem/1.1 "Barlow Condensed", sans-serif; white-space: pre; }
 .show .seasons a[aria-current] { background: var(--line); color: var(--page); }
 .show .seasons small { opacity: 0.75; font-size: 1.0625rem; }
-@media (hover: hover) { .show .seasons a:not([aria-current]):hover { background: #e8160c; color: #fff; } }
+@media (hover: hover) { .show .seasons a:not([aria-current]):hover { background: var(--accent); color: var(--on-accent); } }
 .show .facts { margin-top: 16px; font: 700 1.5625rem/1.2 "Barlow Condensed", sans-serif; }
 .show .genres, .show .studio, .show .where { margin-top: 4px; color: #c9c7c0; font: 600 1.3125rem/1.25 "Barlow Condensed", sans-serif; }
 .show .studio strong { color: var(--line); font-weight: 700; }

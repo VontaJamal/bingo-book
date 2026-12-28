@@ -23,11 +23,11 @@
 @keyframes choices { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
 @keyframes choice { from { translate: 60px 0; } }
 @media (hover: hover) {
-  .stands .corner:hover .plus, .choices :is(button, a):hover { background: #e8160c; color: #fff; }
+  .stands .corner:hover .plus, .choices :is(button, a):hover { background: var(--accent); color: var(--on-accent); }
   .stands .corner:hover .status { background: var(--color-paper); }
 }
 .stands .corner:focus-visible, .choices :focus-visible { outline-offset: -4px; }
-.choices :focus-visible { outline-color: #e8160c; }
+.choices :focus-visible { outline-color: var(--accent-on-paper); }
 
 /* Just hidden, or found by name. It keeps its place, or the next one would slide under the finger. */
 [data-hidden-show] .cover-box { opacity: 0.3; filter: grayscale(1); }

@@ -60,9 +60,9 @@
 .village article > p:last-child .all { position: relative; z-index: 2; min-height: 0; }
 .village article > p:last-child span { overflow: hidden; color: var(--line); text-overflow: ellipsis; }
 @media (hover: hover) {
-  .village article a.art:hover { --edge: #e8160c; translate: 0 -5px; }
+  .village article a.art:hover { --edge: var(--accent); translate: 0 -5px; }
   .village article a.art:hover ~ .franchise { translate: 0 -5px; }
-  .village article :is(h2, h3) a:hover { color: #ff4a3d; }
+  .village article :is(h2, h3) a:hover { color: var(--accent-text); }
 }
 @media (prefers-reduced-motion: reduce) { .village article :is(.art, .franchise) { transition: none; } }
 
@@ -85,7 +85,7 @@
 .village .tops a .name { display: block; margin-top: 8px; padding-right: 20px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .village .tops .count { display: block; color: #c9c7c0; font-size: 1.125rem; }
 @media (hover: hover) {
-  .village .tops a:hover .art { --edge: #e8160c; translate: 0 -5px; }
+  .village .tops a:hover .art { --edge: var(--accent); translate: 0 -5px; }
 }
 @media (prefers-reduced-motion: reduce) { .village .tops .art { transition: none; } }
 

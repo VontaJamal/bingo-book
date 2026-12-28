@@ -4,10 +4,10 @@
 /* Only what you can see of it is in the way of the covers. */
 .starting .slab > *, .starting .slab::after { pointer-events: auto; }
 .starting .slab::before, .starting .slab::after { position: absolute; z-index: -1; inset: 0; background: var(--page); clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); content: ""; }
-.starting .slab::before { right: -14px; background: #e8160c; }
+.starting .slab::before { right: -14px; background: var(--accent); }
 .village .starting h1 { transform: skewX(-9deg); transform-origin: 0 60%; font-size: clamp(3.75rem, 8.2vw, 12rem); line-height: 1.04; }
-.starting h1 em { position: relative; z-index: 0; display: inline-block; margin-left: -0.08em; padding: 0 0.16em; font-style: normal; }
-.starting h1 em::before, .starting h1 em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: #e8160c; clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
+.starting h1 em { position: relative; z-index: 0; display: inline-block; margin-left: -0.08em; padding: 0 0.16em; color: var(--on-accent); font-style: normal; }
+.starting h1 em::before, .starting h1 em::after { position: absolute; z-index: -1; inset: 0.05em 0 0.02em; background: var(--accent); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .starting h1 em::before { background: var(--line); translate: 0.07em 0.07em; }
 .starting .lead { margin-top: 26px; font-size: clamp(1.375rem, 2vw, 1.875rem); line-height: 1.2; text-wrap: balance; }
 .starting article { width: min(100%, 420px); margin-top: 18px; }
@@ -28,7 +28,7 @@
 .wall ul:nth-child(3) { margin-right: calc(var(--tall) * -0.12); }
 .wall li { position: relative; flex: none; width: calc(var(--tall) * 0.8); height: calc(var(--tall) - 6px); margin: 3px 0 3px calc(6px - var(--slant)); pointer-events: none; }
 .wall .art { height: 100%; pointer-events: auto; }
-@media (hover: hover) { .wall a.art:hover { --edge: #e8160c; --rule: 6px; } }
+@media (hover: hover) { .wall a.art:hover { --edge: var(--accent); --rule: 6px; } }
 
 /* On a phone the wall is on top and the slab cuts into it. */
 @media (max-width: 860px) {

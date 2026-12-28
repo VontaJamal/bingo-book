@@ -1,3 +1,4 @@
+import { isColor } from "./accent";
 import { type Board, EMPTY, MOST_WHY, MOST_WHY_LINES } from "./board";
 import type { Anime } from "./catalog";
 import { isMusic } from "./music";
@@ -113,7 +114,8 @@ const isBoard = (value: unknown): value is Board =>
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
   isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {}) && isOuts(value.out ?? {}) &&
   (value.favorite === undefined || isFavorite(value.favorite)) &&
-  (value.music === undefined || isMusic(value.music));
+  (value.music === undefined || isMusic(value.music)) &&
+  (value.accent === undefined || isColor(value.accent));
 
 /** Other fields are kept as they are, so an entry can grow without changing this. */
 const isAnimeList = (value: unknown): value is Anime[] =>
