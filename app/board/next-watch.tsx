@@ -6,7 +6,7 @@ import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import type { useCollection } from "../collection";
 import { because } from "../discover/because";
-import { useSuggestions } from "../discover/use-suggestions";
+import { rowsToCome, useSuggestions } from "../discover/use-suggestions";
 import type { Undoable } from "../undo-bar";
 
 const MOST_ROWS = 3;
@@ -32,7 +32,7 @@ export function NextWatch(props: Props) {
   return (
     <section ref={ref} className="row next" aria-labelledby="next-watch" hidden={isEmpty}>
       <div className="tag"><h2 id="next-watch">Your next watch</h2></div>
-      <div>{isNear ? <Rows {...props} section={ref} onEmpty={setIsEmpty} /> : <BlankRow />}</div>
+      <div>{isNear ? <Rows {...props} section={ref} onEmpty={setIsEmpty} /> : <BlankRows count={rowsToCome(props.collection.shows, props.collection.board)} />}</div>
     </section>
   );
 }
@@ -43,6 +43,9 @@ const BlankRow = () => (
     <div className={ROW}><Blanks count={8} /></div>
   </section>
 );
+
+/** As many as there will be. With fewer, the page gets longer after someone came back to a spot near its end, and they'd land above it. */
+const BlankRows = ({ count }: { count: number }) => Array.from({ length: Math.min(MOST_ROWS, count) }, (_, i) => <BlankRow key={i} />);
 
 function Rows({ collection, onLast, section, onEmpty }: Props & { section: RefObject<HTMLElement | null>; onEmpty: (isEmpty: boolean) => void }) {
   const { shows, board, find, ranked, rankedShows, hidden } = collection;
@@ -69,7 +72,7 @@ function Rows({ collection, onLast, section, onEmpty }: Props & { section: RefOb
 
   return (
     <>
-      {Array.from({ length: Math.min(MOST_ROWS, coming) }, (_, i) => <BlankRow key={i} />)}
+      <BlankRows count={coming} />
       {rows.slice(0, MOST_ROWS).map(({ id, because: show, anime, hasMore }) => (
         <Sideways key={id} title={show ? because(show, board.grades[show.name]) : "Your best matches"} className={ROW} onNearEnd={() => grow(id)}>
           {anime.map((one) => tile(one))}
