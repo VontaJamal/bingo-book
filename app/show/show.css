@@ -40,6 +40,8 @@
 .show .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
 .show h1 { font: 400 clamp(2.875rem, 7vw, 7rem)/0.98 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; max-width: 100%; }
 .show h1[data-long] { font-size: clamp(2.25rem, 4.4vw, 4.25rem); }
+.show .subtitle { min-height: 1.2em; margin-top: 16px; font: 700 1.5625rem/1.2 "Barlow Condensed", sans-serif; }
+.show .subtitle + .facts { margin-top: 4px; }
 .show .seasons { max-width: 100%; margin-top: 18px; }
 .show .seasons ul { display: flex; flex-wrap: wrap; gap: 6px; }
 .show .seasons a { display: flex; align-items: center; min-height: 44px; transform: skewX(-9deg); padding: 0 16px 2px; background: #2a2a30; color: #d5d3cb; font: 700 1.25rem/1.1 "Barlow Condensed", sans-serif; white-space: pre; }

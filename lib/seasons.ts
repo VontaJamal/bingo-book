@@ -5,8 +5,11 @@ import type { Listed as Watched } from "./watching";
 export interface Season extends Anime {
   /** Null while nobody knows. */
   episodes: number | null;
+  number: number;
   /** "Season 2", or "Season 4, part 2" when the catalog splits it. */
   label: string;
+  /** A name of its own, like "Thousand-Year Blood War" for a season of Bleach. */
+  subtitle: string | null;
 }
 
 /** A show with every season, oldest first. */
@@ -42,8 +45,9 @@ interface Numbered {
 /** Which season each of these is, oldest first, and which part of it, or 0 for a whole one. */
 export function numberSeasons(all: Numbered[]): { season: number; part: number }[] {
   let last = 0;
-  const seasons = all.map(({ tmdb, titles }) => {
-    const said = titles.map(seasonIn).find((one) => one !== null) ?? null;
+  const seasons = all.map(({ tmdb, titles }, i) => {
+    // A number at the end of the first one's title is part of the show's name, like Lupin III.
+    const said = titles.filter((title) => i > 0 || /season/i.test(title)).map(seasonIn).find((one) => one !== null) ?? null;
     last = Math.max(last, said ?? tmdb, 1);
     return last;
   });
@@ -53,7 +57,21 @@ export function numberSeasons(all: Numbered[]): { season: number; part: number }
   }));
 }
 
+const plain = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** What a season's title says besides the show's name and which season it is, or null for nothing. */
+function subtitleOf(title: string, name: string): string | null {
+  const own = plain(title);
+  const start = plain(name);
+  if (!own.startsWith(start)) return title;
+  const rest = own.slice(start.length).replace(/\b(?:the|final|first|second|third|fourth|fifth|season|seasons|part|cour|tv|and|[ivx]+|\d+(?:st|nd|rd|th)?)\b/g, "").trim();
+  if (!rest) return null;
+  // Its punctuation goes along, except for what joins it to the name.
+  return title.toLowerCase().startsWith(name.toLowerCase()) ? title.slice(name.length).replace(/^(?:[\s.:–-]+|season \d+(?::|\b))+|[\s–-]+$/gi, "") : title;
+}
+
 export function readShow(saved: SavedSeason[], today: number): SeasonedShow {
+  const name = withoutSeason(saved[0]![1]).replace(/ \(TV\)$|:? seasons? \d+(?: &.*)?$/i, "");
   const seasons = saved.map(([id, title, cover, color, episodes, starts, season, part], i): Season => ({
     id,
     title,
@@ -63,17 +81,23 @@ export function readShow(saved: SavedSeason[], today: number): SeasonedShow {
     ...((starts === null || starts > today) && { starts: starts ?? 9999_12_31 }),
     isSequel: i > 0,
     episodes,
+    number: season,
     label: `Season ${season}${part ? `, part ${part}` : ""}`,
+    subtitle: subtitleOf(title, name),
   }));
-  return { name: withoutSeason(seasons[0]!.title), seasons };
+  return { name, seasons };
 }
 
 /** The anime by itself, as the watch list keeps it. */
-export const toAnime = ({ episodes: _, label: __, ...anime }: Season): Anime => anime;
+export const toAnime = ({ episodes: _, number: __, label: ___, subtitle: ____, ...anime }: Season): Anime => anime;
 
-/** The seasons someone can count through: the ones that are out, up to the first one nobody knows the length of. */
+/**
+ * The seasons someone can count through: the ones that are out, from the first, up to one nobody knows the length of.
+ * When a season is missing from the list, everything after it would be counted wrong, so that isn't in here.
+ */
 function counted({ seasons }: SeasonedShow): Season[] {
-  const out = seasons.filter(({ starts }) => starts === undefined);
+  const gap = seasons.findIndex(({ number }, i) => number > (seasons[i - 1]?.number ?? 0) + 1);
+  const out = (gap < 0 ? seasons : seasons.slice(0, gap)).filter(({ starts }) => starts === undefined);
   const open = out.findIndex(({ episodes }) => !episodes);
   return open < 0 ? out : out.slice(0, open + 1);
 }

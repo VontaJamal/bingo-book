@@ -7,6 +7,8 @@ import { type SavedSeason, numberSeasons, shortenCover } from "../lib/seasons.ts
 
 const PER_PAGE = 50;
 const PAUSE_MS = 2500; // AniList allows 30 requests a minute
+/** The list has these under a show they don't belong to: Wingman under Adventures of the Monkey King, and Sekiei Ayakashi Mangatan under Persia. */
+const NOT_THEIRS = new Set([3021, 12907]);
 const SERIES = ["TV", "ONA", "TV_SHORT"];
 
 interface Media {
@@ -68,7 +70,7 @@ const shows = groups
     const all = group
       .flatMap(({ id, tmdb: season }) => {
         const one = media.get(id);
-        const isSeason = one && !one.isAdult && one.status !== "CANCELLED" && SERIES.includes(one.format ?? "") && one.episodes !== 1;
+        const isSeason = one && !NOT_THEIRS.has(id) && !one.isAdult && one.status !== "CANCELLED" && SERIES.includes(one.format ?? "") && one.episodes !== 1;
         return isSeason ? [{ one, tmdb: season, starts: startOf(one) }] : [];
       })
       .filter(({ one }, _, some) => one.format !== "TV_SHORT" || some.every((other) => other.one.format === "TV_SHORT"))

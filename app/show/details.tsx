@@ -72,6 +72,8 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
         <div className="words">
           <h1 data-long={label.length > 26 || undefined}>{label}</h1>
           {seasoned && id !== null && <Seasons show={seasoned} id={id} hrefOf={pageOf} />}
+          {/* Its line is there for every season when one of them has a name, so nothing moves on the way from one to the next. */}
+          {seasoned?.seasons.some(({ subtitle }) => subtitle) && <p className="subtitle">{seasoned.seasons.find((season) => season.id === id)?.subtitle}</p>}
           {line.length > 0 && <p className="facts">{line.join("  ·  ")}</p>}
           {facts && facts.genres.length > 0 && <p className="genres">{facts.genres.join(", ")}</p>}
           {facts?.studio && (

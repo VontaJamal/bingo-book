@@ -17,6 +17,24 @@ it("numbers seasons by their titles, and splits the ones with parts", () => {
   expect(numberSeasons(all.map(([tmdb, title]) => ({ tmdb, titles: [title] }))).map(({ season, part }) => `${season}.${part}`)).toEqual(["1.1", "1.2", "2.0", "3.0", "4.1", "4.2"]);
 });
 
+it("leaves a number in the show's own name alone", () => {
+  expect(numberSeasons([{ tmdb: 1, titles: ["Lupin the 3rd", "Lupin III"] }, { tmdb: 2, titles: ["Lupin the 3rd Part 2"] }]).map(({ season }) => season)).toEqual([1, 2]);
+});
+
+it("says what a season is called besides its number", () => {
+  const name = (...titles: string[]) => readShow(titles.map((title, i) => season(i, title, 12, 20200101 + i, i + 1)), 20261228).seasons.map(({ subtitle }) => subtitle);
+  expect(name("Bleach", "BLEACH: Thousand-Year Blood War", "BLEACH: Thousand-Year Blood War - The Separation")).toEqual([null, "Thousand-Year Blood War", "Thousand-Year Blood War - The Separation"]);
+  expect(name("Attack on Titan", "Attack on Titan Season 3 Part 2", "Attack on Titan Final Season")).toEqual([null, null, null]);
+  expect(name("Bakemonogatari", "Nisemonogatari")).toEqual([null, "Nisemonogatari"]);
+});
+
+it("doesn't count past a season that isn't on the list", () => {
+  const show = readShow([season(1, "A", 12, 20200101, 1), season(3, "A Season 3", 12, 20220101, 3)], 20261228);
+  expect(firstAfter(show, 1)).toBeNull();
+  expect(countThrough(show, 3, 1)).toBeNull();
+  expect(findEpisode(readShow([season(6, "B", 192, 20021121, 6), season(7, "B 7", 100, 20060101, 7)], 20261228), 5)).toBeNull();
+});
+
 describe("findEpisode", () => {
   it.each([[1, [1, 1]], [25, [1, 25]], [26, [2, 1]], [51, [3, 1]], [75, [3, 25]], [99, [3, 25]]])("%s of Kuroko's Basketball", (episode, spot) => expect(at(findEpisode(kuroko, episode))).toEqual(spot));
   it("goes on in a season nobody knows the length of, and not into one that isn't out", () => {
