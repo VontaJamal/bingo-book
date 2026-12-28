@@ -84,10 +84,20 @@ export function sayHere(shown: string[], { here, services }: Countries): string 
   return yes.length === shown.length ? inside(here) : `On ${yes.join(" and ")} ${inside(here)}`;
 }
 
-/** Every country of one service: the ones with the anime, or the ones without it when those are fewer. */
-export function sayAll({ on, off }: Reach): string {
-  const list = (countries: string[]) => countries.map(toName).sort((a, b) => a.localeCompare(b, "en")).join(", ");
-  if (off.length === 0 && on.length > 8) return `All ${on.length} countries we can check`;
-  if (off.length < on.length && on.length > 8) return `${on.length} countries, but not ${list(off)}`;
-  return `Only ${list(on)}`;
+const byName = (a: string, b: string) => toName(a).localeCompare(toName(b), "en");
+
+/** Every country there's an answer for, by name. */
+export const countriesOf = (shown: string[], { services }: Countries): string[] =>
+  [...new Set(shown.flatMap((service) => [...(services[service]?.on ?? []), ...(services[service]?.off ?? [])]))].sort(byName);
+
+/** Whether a service has it in one of those countries. One it isn't in at all is a no too, like Hulu in Poland. */
+export function sayIn(country: string, reach: Reach | undefined): "Yes" | "No" | "Not sure" {
+  if (!reach) return "Not sure";
+  return reach.on.includes(country) ? "Yes" : "No";
 }
+
+const FEW = 3;
+
+/** How far one service reaches. Only a few countries are named, because nobody reads through 60. */
+export const sayReach = ({ on }: Reach): string =>
+  on.length <= FEW ? `Only ${[...on].sort(byName).map(inside).join(", ").replaceAll(", in ", ", ")}` : `In ${on.length} countries`;
