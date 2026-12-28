@@ -137,3 +137,35 @@ describe("whatChanged", () => {
     ]);
   });
 });
+
+describe("the all-time favorite", () => {
+  const whole = { label: "The Saga", ids: [1, 2], cover: null };
+  const withFavorite = (favorite?: Board["favorite"]) => saved({ board: { ...board({ "anime-1": "S", "anime-2": "S" }), ...(favorite && { favorite }) } });
+
+  it("is never half of one device's and half of the other's", () => {
+    const both = merge(withFavorite(), withFavorite({ name: "anime-2" }), withFavorite({ name: "anime-1", whole, why: "It has everything." }));
+    expect(both.board?.favorite).toEqual({ name: "anime-2" });
+  });
+
+  it("follows the device that changed it", () => {
+    const before = withFavorite({ name: "anime-1", why: "Old" });
+    const after = withFavorite({ name: "anime-1" });
+    expect(merge(before, before, after).board?.favorite).toEqual({ name: "anime-1" });
+    expect(merge(before, after, before).board?.favorite).toEqual({ name: "anime-1" });
+    expect(merge(before, withFavorite(), before).board?.favorite).toBeUndefined();
+  });
+
+  it("is saved as it is, and refused when it's too long or not one", () => {
+    const fine = withFavorite({ name: "anime-1", whole, why: "One\nTwo\nThree" });
+    expect(toSaved(fine)).toEqual(fine);
+    for (const favorite of [{ name: "anime-1", why: "x".repeat(201) }, { name: "anime-1", why: "1\n2\n3\n4" }, { name: 1 }, { name: "anime-1", whole: {} }, null, "anime-1"]) {
+      expect(toSaved({ ...fine, board: { ...fine.board, favorite } })).toBeNull();
+    }
+  });
+
+  it("is news once, not every time the reason changes", () => {
+    const one = withFavorite({ name: "anime-1" });
+    expect(whatChanged(withFavorite(), one)).toEqual([{ kind: "favorite", show: "anime-1" }]);
+    expect(whatChanged(one, withFavorite({ name: "anime-1", why: "Because" }))).toEqual([]);
+  });
+});

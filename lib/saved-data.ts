@@ -1,4 +1,4 @@
-import { type Board, EMPTY } from "./board";
+import { type Board, EMPTY, MOST_WHY, MOST_WHY_LINES } from "./board";
 import type { Anime } from "./catalog";
 import { GRADES, readGrade } from "./rankings";
 import { isWatching, type Listed, MOST_EPISODES } from "./watching";
@@ -32,6 +32,9 @@ const isListOfIds = (value: unknown): value is WithId[] =>
   Array.isArray(value) && value.every((one) => isObject(one) && typeof one.id === "number");
 const byId = (list: unknown) => Object.fromEntries((isListOfIds(list) ? list : []).map((one) => [`${one.id}`, one]));
 
+/** What's one answer, so two devices never end up with half of each: the reason for one show under the name of another. */
+const ONE_ANSWER = new Set(["favorite"]);
+
 /**
  * Brings together two copies that both changed since `base`, the last one they
  * shared. Where they disagree, `mine` wins, except that a change beats a removal,
@@ -50,8 +53,10 @@ export function merge(base: unknown, mine: unknown, theirs: unknown): unknown {
   if (isObject(mine) && isObject(theirs)) {
     const before = isObject(base) ? base : {};
     const keys = new Set([...Object.keys(theirs), ...Object.keys(mine)]);
+    const mergeOne = (key: string) =>
+      ONE_ANSWER.has(key) && mine[key] && !isSame(before[key], mine[key]) ? mine[key] : merge(before[key], mine[key], theirs[key]);
     return Object.fromEntries(
-      [...keys].map((key) => [key, merge(before[key], mine[key], theirs[key])]).filter(([, value]) => value !== undefined),
+      [...keys].map((key) => [key, mergeOne(key)]).filter(([, value]) => value !== undefined),
     );
   }
   const isEmpty = mine == null || (Array.isArray(mine) && mine.length === 0);
@@ -71,16 +76,22 @@ const isCover = (value: unknown) =>
   isObject(value) && Number.isSafeInteger(value.id) && isShort(value.title) &&
   isAddress(value.large) && isAddress(value.extraLarge) && (value.color == null || isShort(value.color));
 
+const isWhole = (value: unknown) =>
+  isObject(value) && isShort(value.label) &&
+  Array.isArray(value.ids) && value.ids.length <= MOST_ANIME && value.ids.every(Number.isSafeInteger) &&
+  (value.cover === null || isCover(value.cover));
+
 /** What the shows on Mt. Rushmore stand for. */
 const isWholes = (value: unknown) =>
   isObject(value) &&
   Object.keys(value).length <= MOST_ANIME &&
-  Object.entries(value).every(
-    ([name, whole]) =>
-      isShort(name) && isObject(whole) && isShort(whole.label) &&
-      Array.isArray(whole.ids) && whole.ids.length <= MOST_ANIME && whole.ids.every(Number.isSafeInteger) &&
-      (whole.cover === null || isCover(whole.cover)),
-  );
+  Object.entries(value).every(([name, whole]) => isShort(name) && isWhole(whole));
+
+/** The reason is on their profile for anyone to read, so it's kept to its size here too. */
+const isFavorite = (value: unknown) =>
+  isObject(value) && isShort(value.name) &&
+  (value.whole === undefined || isWhole(value.whole)) &&
+  (value.why === undefined || (typeof value.why === "string" && value.why.length <= MOST_WHY && value.why.split("\n").length <= MOST_WHY_LINES));
 
 /** The shows from the list that someone took out. */
 const isOuts = (value: unknown) =>
@@ -99,7 +110,8 @@ function withGradesOfToday(board: unknown): unknown {
 const isBoard = (value: unknown): value is Board =>
   isObject(value) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
-  isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {}) && isOuts(value.out ?? {});
+  isGrades(value.grades) && isGrades(value.was ?? {}) && isWholes(value.whole ?? {}) && isOuts(value.out ?? {}) &&
+  (value.favorite === undefined || isFavorite(value.favorite));
 
 /** Other fields are kept as they are, so an entry can grow without changing this. */
 const isAnimeList = (value: unknown): value is Anime[] =>
@@ -136,7 +148,7 @@ export function fromRow({ board: kept, seen, watch }: Row): Saved {
 }
 
 export interface Did {
-  kind: "graded" | "rushmore" | "seen" | "watch" | "started";
+  kind: "graded" | "rushmore" | "seen" | "watch" | "started" | "favorite";
   /** The show's name on the board. */
   show: string;
   grade?: string;
@@ -148,7 +160,8 @@ export function whatChanged(before: Saved, after: Saved): Did[] {
     const ids = new Set(had.map(({ id }) => id));
     return has.filter(({ id }) => !ids.has(id)).map(({ id }) => ({ kind, show: `anime-${id}` }));
   };
-  const { four = [], grades = {} } = before.board ?? {};
+  const { four = [], grades = {}, favorite } = before.board ?? {};
+  const now = after.board?.favorite;
   return [
     ...added("seen", before.seen, after.seen),
     ...added("watch", before.watch, after.watch.filter((one) => !isWatching(one))),
@@ -160,5 +173,6 @@ export function whatChanged(before: Saved, after: Saved): Did[] {
     ...(after.board?.four ?? [])
       .filter((show) => show && !four.includes(show))
       .map((show): Did => ({ kind: "rushmore", show })),
+    ...(now && now.name !== favorite?.name ? [{ kind: "favorite" as const, show: now.name }] : []),
   ];
 }

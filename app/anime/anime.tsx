@@ -7,6 +7,7 @@ import type { Board } from "../../lib/board";
 import { type Anime, type AnimeDetails, fetchDetails, whenFree } from "../../lib/catalog";
 import { type Show, toLarge } from "../../lib/shows";
 import { Poster } from "../board/poster";
+import { BestEver, useFavorite } from "../favorite/use-favorite";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
@@ -77,7 +78,8 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const { details, failed, retry } = useDetails(id);
   const collection = useCollection(listed, start);
   const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
-  const { bar, takeOut, takeDown } = useTakeOff(collection);
+  const { bar, say, takeOut, takeDown } = useTakeOff(collection);
+  const pick = useFavorite(collection, say);
 
   // Asked along with the details, so the news is there when they are and doesn't push the page down.
   useLayoutEffect(() => {
@@ -125,8 +127,9 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
       from={from}
       isLate
       back={back}
-      foot={grading && <RareActions {...grading} />}
+      foot={grading && <><RareActions {...grading} pick={pick} />{pick.dialog}</>}
     >
+      {show && <BestEver show={show} pick={pick} />}
       {grading && <GradeControl {...grading} />}
       {(!grading || hasGrade(anime.id)) && (
         <WatchControl anime={anime} total={facts.episodes} lists={collection} back={back} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />

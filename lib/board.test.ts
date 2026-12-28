@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, standFor, takeOut, toBoard, toRows, toSlug } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setFavorite, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -193,3 +193,27 @@ describe("taking a show off", () => {
     expect(restore(board, { four: ["anime-1"], grades: {} }, ["anime-1"]).four).toEqual(board.four);
   });
 });
+
+describe("the all-time favorite", () => {
+  const favorite = { name: "Baki", why: "The fights." };
+  const picked = setFavorite(board, favorite);
+
+  it("stays through grades and a restore, on Mt. Rushmore or not", () => {
+    expect(move(picked, "Baki", { grade: "S" }).favorite).toEqual(favorite);
+    expect(move(picked, "Baki", { four: 0 }).favorite).toEqual(favorite);
+    expect(restore(board, picked).favorite).toEqual(favorite);
+  });
+
+  it("goes away with its show, or when it's taken away", () => {
+    expect(takeOut(picked, "Baki", true)).not.toHaveProperty("favorite");
+    expect(takeOut(picked, "Bleach", true).favorite).toEqual(favorite);
+    expect(restore(board, { ...picked, favorite: { name: "Gone" } })).not.toHaveProperty("favorite");
+    expect(setFavorite(picked, null)).toEqual(board);
+  });
+
+  it("comes along when the owner signs in for the first time", () =>
+    expect(joinList(board, picked).favorite).toEqual(favorite));
+});
+
+it.each([["  One   line ", "One line"], ["a\r\n\n b", "a\nb"], ["a\nb\nc\nd", "a\nb\nc d"], [" \n ", ""], ["x".repeat(300), "x".repeat(200)]])("tidies the reason %j", (typed, why) =>
+  expect(toWhy(typed)).toBe(why));

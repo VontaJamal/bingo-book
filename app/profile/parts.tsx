@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
+import type { ReactNode } from "react";
 import type { Did } from "../../lib/saved-data";
 import type { Show } from "../../lib/shows";
-import { nameOf } from "../../lib/shows";
+import { favoriteOf, nameOf } from "../../lib/shows";
 import { print } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 
@@ -55,6 +56,21 @@ export function Shows({ names, shows, big = false }: { names: string[]; shows: S
 
 export const Rushmore = ({ shows, board }: { shows: Show[]; board: Board }) => <Shows names={board.four} shows={shows} big />;
 
+/** The one anime they put above every other, and why. Whoever's page it is gets buttons under it. */
+export function AllTimeFavorite({ favorite: { show, why }, children }: { favorite: NonNullable<ReturnType<typeof favoriteOf>>; children?: ReactNode }) {
+  return (
+    <div className="favorite">
+      <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
+      <div>
+        <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
+        {show.isFranchise && <p className="all-of-it">The whole franchise</p>}
+        {why && <p className="why">{why}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** What someone did lately: the last thing about each show, and only while it's still true. */
 export function News({ lately, shows, board, watch, isMine = false }: { lately: Lately[]; shows: Show[]; board: Board; watch: Anime[]; isMine?: boolean }) {
   const byName = new Map(shows.map((show) => [show.name, show]));
@@ -69,7 +85,8 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
       const on = byName.get(show);
       if (!on) return [];
       const grade = board.grades[show];
-      const text = board.four.includes(show) ? "Put on Mt. Rushmore" : grade ? `Graded ${print(grade)}` : "Marked as seen";
+      const isFavorite = kind === "favorite" && board.favorite?.name === show;
+      const text = isFavorite ? "Picked as all-time favorite" : board.four.includes(show) ? "Put on Mt. Rushmore" : grade ? `Graded ${print(grade)}` : "Marked as seen";
       return [{ id, at, label: on.label, href: on.href, text }];
     })
     .slice(0, MOST_NEWS);

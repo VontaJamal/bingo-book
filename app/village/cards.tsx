@@ -33,12 +33,18 @@ export const Covers = ({ four }: { four: Favorite[] }) => (
   </ul>
 );
 
-function Card({ person: { name, handle, isMe, four, graded, watching, why, place } }: { person: Person }) {
+function Card({ person: { name, handle, isMe, four, favorite, graded, watching, why, place } }: { person: Person }) {
   return (
     <li>
       <article>
         <h3><Link href={profileHref(handle)}>{name}</Link>{isMe && <span className="me-mark">You</span>}{place !== null && <Place place={place} />}</h3>
         <Covers four={four} />
+        {favorite && (
+          <div className="favorite">
+            <p>All-time favorite: <strong>{favorite.label}</strong></p>
+            {favorite.why && <p>{favorite.why}</p>}
+          </div>
+        )}
         {why && <p className="why">{why}</p>}
         <p>{graded} graded{watching && <span>Watching {watching}</span>}</p>
       </article>

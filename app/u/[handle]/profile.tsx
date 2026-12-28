@@ -5,10 +5,10 @@ import type { CSSProperties } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
-import type { Show } from "../../../lib/shows";
+import { favoriteOf, type Show } from "../../../lib/shows";
 import { UP_NEXT } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
-import { Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
+import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
 import { useEpisodes } from "../../watch/use-episodes";
@@ -26,6 +26,7 @@ interface Props {
 
 export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
+  const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
   const wanted = watch.filter(({ isStarted }) => !isStarted);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
@@ -37,6 +38,13 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           <h1>{name}</h1>
           {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
         </header>
+
+        {favorite && (
+          <section aria-labelledby="favorite">
+            <h2 id="favorite">All-time favorite</h2>
+            <AllTimeFavorite favorite={favorite} />
+          </section>
+        )}
 
         {board.four.length > 0 && (
           <section aria-labelledby="four">

@@ -1,7 +1,7 @@
 import list from "../data/anime_list.json";
 import covers from "../data/covers.json";
 import facts from "../data/shows.json";
-import { type Board, type BoardShow, type Cover, restore, type ShowFacts, toBoard, toSlug } from "./board";
+import { type Board, type BoardShow, type Cover, restore, type ShowFacts, toBoard, toSlug, type Whole } from "./board";
 import type { Anime } from "./catalog";
 import { checked } from "./rankings";
 
@@ -52,6 +52,13 @@ export const hasLarge = (cover: string): boolean => /\/cover\/medium\/[a-z]x\d/.
 /** The catalog keeps the bigger picture at the same address, one folder over. */
 export const toLarge = (cover: string): string => (hasLarge(cover) ? cover.replace("/cover/medium/", "/cover/large/") : cover);
 
+/** Someone's all-time favorite, under the franchise's name and cover when it's for all of it. Null when they haven't picked one. */
+export function favoriteOf(shows: Show[], { favorite, four }: Board): { show: Show; why: string | null } | null {
+  const show = favorite && shows.find(({ name }) => name === favorite.name);
+  if (!show) return null;
+  return { show: four.includes(show.name) ? show : standing(show, favorite.whole), why: favorite.why ?? null };
+}
+
 /** An anime picked from the catalog, as a show for the board. */
 export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   name: nameOf(id),
@@ -66,6 +73,10 @@ export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   studio: null,
 });
 
+/** A show the way it is on Mt. Rushmore. When it stands for its franchise, it carries that name and cover. */
+export const standing = (show: Show, whole: Whole | undefined): Show =>
+  whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
+
 export const factsFor = (name: string): ShowFacts | null => FACTS[name] ?? null;
 export const START: Board = toBoard(checked(list));
 
@@ -76,9 +87,5 @@ export function collect(listed: Show[], start: Board, saved: { board: unknown; s
   const onList = new Set(kept.map(({ id }) => id));
   const added = saved.seen.filter(({ id }) => !onList.has(id));
   const board = restore(start, saved.board, added.map(({ id }) => nameOf(id)));
-  const shows = [...kept, ...added.map(toShow)].map((show) => {
-    const whole = board.whole?.[show.name];
-    return whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
-  });
-  return { shows, board };
+  return { shows: [...kept, ...added.map(toShow)].map((show) => standing(show, board.whole?.[show.name])), board };
 }
