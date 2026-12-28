@@ -6,6 +6,7 @@ import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Show } from "../../lib/shows";
+import { HAS_ACCOUNTS } from "../../lib/site";
 import { useAccount } from "../account";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
@@ -57,7 +58,9 @@ const SETTLE_MS = 700;
 
 export function BoardPage(props: { listed: Show[]; start: Board }) {
   const { shows, board, start, ungraded, place, takeOut, undo } = useCollection(props.listed, props.start);
-  const isOut = useAccount().status === "out";
+  const { status, isMember } = useAccount();
+  /** Until the server answers, that's anyone this browser doesn't know as a member, so nothing moves when it does. */
+  const isVisitor = HAS_ACCOUNTS && status !== "in" && !isMember;
   const isHere = useIsHere();
   /** With the ones they took out, which can come back. */
   const byName = new Map([...props.listed, ...shows].map((show) => [show.name, show]));
@@ -222,7 +225,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
       <main>
         <section className="four" aria-labelledby="four">
           <h1 id="four">Mt. Rushmore</h1>
-          <ol>
+          <ol data-none={(isHere && board.four.length === 0) || undefined} data-waiting={!isHere || undefined}>
             {find(board.four).map((show, i) => (
               <li key={show.name} data-show={show.name} data-cover={show.cover?.id} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
                 <Link href={show.href} draggable={false}>
@@ -235,26 +238,25 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
                 <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />
               </li>
             ))}
-            {Array.from({ length: 4 - board.four.length }, (_, i) => board.four.length + i).map((spot) => (
-              <li key={spot} className="empty" data-drop={`four:${spot}`} data-over={drag?.over === `four:${spot}` || undefined}>
-                <span className="art"><span className="poster" /></span>
+            {!isHere && Array.from({ length: 4 }, (_, i) => <li key={i} className="if-four" aria-hidden="true"><span className="art"><span className="poster blank" /></span></li>)}
+            {board.four.length < 4 && (
+              <li className={`room ${isHere ? "" : "unless-four"}`} data-drop={`four:${board.four.length}`} data-over={drag?.over === `four:${board.four.length}` || undefined}>
+                <p className={isHere ? undefined : "unless-lists"}>
+                  {shows.length === board.four.length // Nothing left to put up here
+                    ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> <span>Then grade them, and put your best four up here.</span></>
+                    : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
+                </p>
               </li>
-            ))}
+            )}
           </ol>
-          {isOut && (
-            <div className="signed-out" data-over-frames={board.four.length === 0 || undefined}>
+          {isVisitor && (
+            <div className="signed-out visitor" data-in-room={(isHere && board.four.length === 0) || undefined}>
               <h2>You’re not signed in</h2>
-              <p>{shows.length > 0 ? "These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have." : "Sign in to see your own rankings. Anything you grade before that joins them."}</p>
+              {(!isHere || shows.length > 0) && <p className={isHere ? undefined : "if-lists"}>These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have.</p>}
+              {shows.length === 0 && <p className={isHere ? undefined : "unless-lists"}>Sign in to see your own rankings. Anything you grade before that joins them.</p>}
               <Link href="/sign-in" className="go">Sign in</Link>
-              {board.four.length > 0 && <Link href="/" className="quiet">Change your four</Link>}
+              {(!isHere || board.four.length > 0) && <Link href="/" className="quiet">Change your four</Link>}
             </div>
-          )}
-          {board.four.length < 4 && (
-            <p className={`start ${isHere ? "" : "unless-lists"}`}>
-              {shows.length === 0
-                ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> Then grade them, and put your best four up here.</>
-                : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
-            </p>
           )}
         </section>
 

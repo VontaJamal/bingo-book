@@ -27,15 +27,15 @@ describe("firstLook", () => {
   it("stops counting after what fits", () => {
     const watch = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, year: 2000, episode: 1 }));
     const board = { four: ["a", "b"], grades: { c: "S", d: "A", e: "B" } };
-    expect(look({ board, "watch-list": watch })).toMatchObject({ watching: "6", rows: "4" });
+    expect(look({ board, "watch-list": watch })).toMatchObject({ watching: "6", four: "2", rows: "4" });
   });
 
   it("knows a member, and the owner of the list", () => {
     expect(look({ account: { isOwner: false } })).toEqual({ member: "" });
-    expect(look({ account: { isOwner: true } })).toEqual({ member: "", lists: "", rows: "4" });
+    expect(look({ account: { isOwner: true } })).toEqual({ member: "", lists: "", four: "4", rows: "4" });
   });
 
-  it("gives everyone the list without accounts", () => expect(look({}, { hasAccounts: false })).toEqual({ lists: "", rows: "4" }));
+  it("gives everyone the list without accounts", () => expect(look({}, { hasAccounts: false })).toEqual({ lists: "", four: "4", rows: "4" }));
 
   it("knows when Discover opens somewhere else", () => {
     expect(look({}, { search: "?studio=MAPPA" })).toEqual({ elsewhere: "" });

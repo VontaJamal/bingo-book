@@ -13,6 +13,7 @@ export interface Suggestion {
   /** The favorite it's for. Null for the row that comes from everything they graded. */
   because: Show | null;
   anime: Anime[];
+  /** There's more to come, as far as anyone knows. Not while asking for it doesn't work. */
   hasMore: boolean;
 }
 
@@ -73,6 +74,8 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
   const [answer, setAnswer] = useState(() => answers.get(key));
   const [hasFailed, setHasFailed] = useState(false);
   const [, showAdded] = useReducer((times: number) => times + 1, 0);
+  /** The rows that got no answer the last time they asked for more. */
+  const stuck = useRef(new Set<number | null>());
   /** What stops the questions for more, for each row that's waiting for an answer. */
   const growing = useRef(new Map<number | null, AbortController>());
 
@@ -119,7 +122,7 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
     if (because === undefined) return [];
     const added = answer?.added.get(id);
     const all = [...anime, ...(added?.anime ?? []).filter((one) => !shown.has(one.id) && !isKnown(one))];
-    return [{ id, because, anime: all, hasMore: all.some((one) => !added?.from.has(one.id)) }];
+    return [{ id, because, anime: all, hasMore: !stuck.current.has(id) && all.some((one) => !added?.from.has(one.id)) }];
   });
 
   const now = { answer, rows, isKnown };
@@ -144,13 +147,15 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
         // Other rows and what they know can have changed since.
         const more = toMore(found, latest.current.rows.flatMap(({ anime }) => anime), latest.current.isKnown, answer.taste);
         answer.added.set(id, { anime: [...added.anime, ...more], from: new Set([...added.from, ...next]) });
+        stuck.current.delete(id);
         isLonger = more.length > 0;
       }
-      showAdded();
     } catch {
       // The next bit of scrolling asks again.
+      if (!signal.aborted) stuck.current.add(id);
     } finally {
       if (growing.current.get(id) === controller) growing.current.delete(id);
+      if (!signal.aborted) showAdded();
     }
   };
 
