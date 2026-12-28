@@ -12,7 +12,7 @@ export type Problem = "slur" | "sexual" | "threat" | "contact";
 /** What to change, without repeating it. */
 export const ADVICE: Record<Problem, string> = {
   slur: "Take out the slur, then save it again.",
-  sexual: "Take out the sexual part, then save it again. Kids use this site too.",
+  sexual: "Take out the sexual part, then save it again.",
   threat: "Take out the part about hurting someone, then save it again.",
   contact: "Take out the link or contact details, then save it again.",
 };
