@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { PLAYERS } from "./lib/music";
 import { SOURCES } from "./lib/news/sources";
 
 const isLive = process.env.NODE_ENV === "production";
 
-/** What pages may load. A new place for pictures, fonts or data has to be added here. */
+/** What pages may load. A new place for pictures, fonts, players or data has to be added here. */
 const POLICY = [
   "default-src 'self'",
   // Next.js puts its own scripts inside the page, and reloads changes with eval while developing.
@@ -11,6 +12,7 @@ const POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://*.anilist.co",
   `connect-src 'self' https://graphql.anilist.co https://api.tenrai.org${isLive ? "" : " ws:"}`,
+  `frame-src ${PLAYERS.join(" ")}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

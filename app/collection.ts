@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, standFor, takeOut, type Whole } from "../lib/board";
+import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, setMusic, standFor, takeOut, type Whole } from "../lib/board";
 import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { withoutEpisode } from "../lib/watching";
@@ -116,6 +116,11 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
     favorite: favoriteOf(shows, board),
     /** Picks the all-time favorite, or with null takes it away. `anime` is for a show that isn't on their list yet. What it returns puts back the one before. */
     setFavorite: (favorite: Favorite | null, anime: Anime | null = null) => saveWith(setFavorite(board, favorite), anime),
+    /** Puts music on their profile, or with null takes it off. What it returns puts back what was there. */
+    setMusic(music: string | null): () => void {
+      save({ board: setMusic(board, music) });
+      return () => save({ board });
+    },
     /** Puts a show on the next free spot of Mt. Rushmore. `anime` is for one that isn't on their list yet. What it returns takes it off again. */
     putUp: (name: string, as: Whole | null, anime: Anime | null = null) => saveWith(move(board, name, { four: board.four.length, as }), anime),
     /** A first grade, or a correction to it, so there's no older grade to go back to. */
