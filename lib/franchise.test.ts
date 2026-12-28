@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { gather, isFranchise, type LinkedEntry, nameFranchise } from "./franchise";
+import { gather, isFranchise, type LinkedEntry, moreOf, nameFranchise } from "./franchise";
+import { readShow, type SavedSeason } from "./seasons";
 
 type Link = [relationType: string, id: number];
 const TITLES: Record<number, string> = {
@@ -69,4 +70,34 @@ it("needs more than a special to be a franchise", () => {
   const part = (id: number, format: string) => ({ id, title: "", year: null, format, cover: { id, title: "", large: "", extraLarge: "", color: null } });
   expect(isFranchise({ label: "", parts: [part(1, "TV series"), part(2, "Special")] }, 1)).toBe(false);
   expect(isFranchise({ label: "", parts: [part(1, "TV series"), part(2, "Movie")] }, 1)).toBe(true);
+});
+
+describe("moreOf", () => {
+  const one = (id: number, title: string, format: string, year = 2000 + id) => ({ id, title, year, format, cover: "" });
+  const part = (id: number, title: string, format: string) => ({ id, title, year: 2000 + id, format, cover: { id, title, large: "", extraLarge: "", color: null } });
+  const show = (name: string, ...ids: number[]) => readShow(ids.map((id, i): SavedSeason => [id, i ? `${name} Season ${i + 1}` : name, "", null, 12, 20000101 + id * 10_000, i + 1, 0]), 20261228);
+  const hero = show("Hero", 1, 2, 3);
+  const spinoff = show("Hero: Vigilantes", 8, 9);
+  const showOf = (id: number) => [hero, spinoff].find(({ seasons }) => seasons.some((season) => season.id === id));
+  const parts = [part(1, "Hero", "TV series"), part(2, "Hero Season 2", "TV series"), part(3, "Hero Season 3", "TV series"), part(4, "Hero: Film 1", "Movie"), part(5, "Hero: Film 2", "Movie"), part(6, "Hero: Training", "OVA"), part(8, "Hero: Vigilantes", "TV series"), part(9, "Hero: Vigilantes Season 2", "TV series")];
+
+  it("has the show and every other film on a film's page", () => {
+    const more = moreOf(4, [one(7, "Hero: Film 1 Specials", "OVA"), one(2, "Hero Season 2", "TV series")], parts, undefined, showOf);
+    expect(more.map(({ id, title }) => [id, title])).toEqual([[1, "Hero"], [8, "Hero: Vigilantes"], [5, "Hero: Film 2"], [7, "Hero: Film 1 Specials"]]);
+  });
+
+  it("leaves out the seasons that are at the top of the page", () => {
+    expect(moreOf(2, [one(1, "Hero", "TV series"), one(6, "Hero: Training", "OVA")], parts, hero, showOf).map(({ id }) => id)).toEqual([8, 4, 5, 6]);
+  });
+
+  it("keeps the linked seasons on a page without a place for them", () => {
+    expect(moreOf(1, [one(2, "Hero Season 2", "TV series")], parts, undefined, showOf).map(({ title }) => title)).toEqual(["Hero Season 2", "Hero: Vigilantes", "Hero: Film 1", "Hero: Film 2"]);
+  });
+});
+
+it("has all the films that tell a story again", () => {
+  const film = (id: number) => ({ relationType: id === 11 ? "ALTERNATIVE" : "SEQUEL", node: { ...node(id, "MOVIE"), title: { english: `Rebuild ${id}`, romaji: null } } });
+  const show = { ...entry(10), relations: { edges: [film(11)] } };
+  const first = { ...entry(11), relations: { edges: [film(12)] } };
+  expect(gather(10, new Map([[10, show], [11, first]])).found.map(({ id }) => id)).toEqual([10, 11, 12]);
 });
