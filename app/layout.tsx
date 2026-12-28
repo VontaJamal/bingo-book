@@ -14,6 +14,8 @@ import { LastPage } from "./way-back";
 export const metadata: Metadata = {
   title: { default: SITE_NAME, template: tabTitle("%s") },
   description: "Grade every anime you've seen, put four on your Mt. Rushmore, and find what to watch next.",
+  // Under the icon on an iPhone's home screen. Without it, that's the title of the page someone was on.
+  other: { "apple-mobile-web-app-title": SITE_NAME },
 };
 
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#f3f1ea" };
