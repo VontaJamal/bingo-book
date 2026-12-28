@@ -107,20 +107,28 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 /* The grade stays in view while its row scrolls by, and the bar shows how far the row goes. */
 .row::before { position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--c); content: ""; }
 .row > .tag { position: sticky; top: 14px; align-self: start; margin-left: -20px; }
-.row h2 { --cut: 26px; padding: 10px 26px 12px 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font: 400 5.25rem/1.05 Anton, Impact, sans-serif; white-space: nowrap; }
+.row > h2, .row > .tag h2 { --cut: 26px; padding: 10px 26px 12px 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); font: 400 5.25rem/1.05 Anton, Impact, sans-serif; white-space: nowrap; }
 .manga .sign { margin-left: 0.03em; font-size: 1.42em; line-height: 0; vertical-align: -0.1em; }
-.row.new { --c: var(--line); --on: var(--page); }
-.row.new h2 { padding-block: 14px; font-size: 1.6875rem; line-height: 1.1; white-space: normal; text-transform: uppercase; }
+.row:is(.new, .next) { --c: var(--line); --on: var(--page); }
+.row:is(.new, .next) > .tag h2 { padding-block: 14px; font-size: 1.6875rem; line-height: 1.1; white-space: normal; text-transform: uppercase; }
 .row.new .go { margin-bottom: 18px; }
-/* A grade with nothing in it stays small, and is there to drag to. */
-.row[data-empty] > .tag { width: max-content; }
-@media not (hover: hover) { .row[data-empty] { display: none; } }
-.row[data-empty] h2 { --cut: 14px; min-width: 6.25rem; padding: 4px 22px 6px 24px; font-size: 2.375rem; }
-.row[data-empty] + .row[data-empty] { margin-top: 16px; }
+/* Only grades with something in them have a row. While a cover is dragged, all of them stand where the rows have theirs. */
+.scale { position: fixed; z-index: 15; inset: 0 auto 0 0; display: grid; grid-auto-rows: minmax(0, 1fr); width: 11.125rem; margin: 0; padding: 6px 0; background: linear-gradient(90deg, var(--page) 78%, #0b0b0d00); }
+.dragging .row > .tag { visibility: hidden; }
+.scale li { display: flex; padding: 2px 0; }
+.scale span.on { display: flex; align-items: center; width: 7rem; padding: 0 22px 0 24px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); font: 400 min(2.25rem, 4.2vh)/1 Anton, Impact, sans-serif; white-space: nowrap; transition: width var(--snap); }
+.scale [data-over] span.on { width: 10.5rem; }
+.scale:has([data-over]) li:not([data-over]) { opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) { .scale { animation: scale-in 0.2s cubic-bezier(0.2, 0.9, 0.2, 1); } }
+@keyframes scale-in { from { translate: -100% 0; } }
 .rows .hint { margin: 0 20px 16px calc(11.125rem + 42px); color: #b3b1aa; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 @media not (hover: hover) { .rows .hint { display: none; } }
 .strips [data-fresh] .art { --edge: #ffe45c; --rule: 6px; }
 .row[data-over] { outline: 4px solid var(--c); outline-offset: 10px; }
+
+/* What to watch next, in the room the empty grades leave. */
+.next .tag + div { min-width: 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+.next section:first-child { margin-top: 0; }
 
 /* Strips of slanted covers. The one you point at jumps up and shows its whole cover. */
 .strips { display: grid; gap: 22px; }
@@ -210,9 +218,13 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 12px; }
   .row::before { content: none; }
   .row > .tag { position: static; margin-left: -12px; }
-  .row h2 { width: 128px; padding: 6px 22px 8px 14px; font-size: 3.25rem; }
+  .row > h2, .row > .tag h2 { width: 128px; padding: 6px 22px 8px 14px; font-size: 3.25rem; }
   .rows .hint { margin-left: 12px; }
-  .row.new h2 { width: 210px; font-size: 1.375rem; }
+  .row:is(.new, .next) > .tag h2 { width: 210px; font-size: 1.375rem; }
+  .next .tag + div { margin-top: -20px; }
+  .scale { width: 6rem; }
+  .scale span.on { width: 4.75rem; padding: 0 12px; }
+  .scale [data-over] span.on { width: 6rem; }
   .strips .art { height: 158px; }
   .strips .name { font-size: 1.125rem; }
   .four h1 { font-size: 1.5rem; }

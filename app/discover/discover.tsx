@@ -5,16 +5,15 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId, isHiddenWith, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
-import type { Grade } from "../../lib/rankings";
 import { ROWS } from "../../lib/rows";
 import type { Show } from "../../lib/shows";
-import { print } from "../board/grade-mark";
 import { Blanks } from "../browse/blanks";
 import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
 import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
 import { UndoBar } from "../undo-bar";
+import { because } from "./because";
 import { ComingSoon } from "./coming-soon";
 import { Hidden } from "./hidden";
 import { HIDDEN } from "./hidden-href";
@@ -22,9 +21,6 @@ import { StudioPage } from "./studio-page";
 import { StudioMatches, Studios } from "./studios";
 import { TypeRow } from "./type-row";
 import { useSuggestions } from "./use-suggestions";
-
-const because = (show: Show, grade: Grade | undefined) =>
-  grade ? `Because you gave ${show.label} ${/^[SAF]/.test(grade) ? "an" : "a"} ${print(grade)}` : `Because ${show.label} is on your Mt. Rushmore`;
 
 interface Props {
   listed: Show[];
