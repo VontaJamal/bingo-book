@@ -491,6 +491,19 @@ export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promis
   }]));
 }
 
+/** How many titles fit in one question. */
+export const MOST_TITLES = 50;
+
+/** Only what these are called. */
+export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<Map<number, string>> {
+  const { Page } = await ask<{ Page: { media: Pick<AniListMedia, "id" | "title">[] } }>(
+    `query ($ids: [Int]) { Page(perPage: ${MOST_TITLES}) { media(id_in: $ids, type: ANIME) { id title { english romaji } } } }`,
+    { ids: ids.slice(0, MOST_TITLES) },
+    signal,
+  );
+  return new Map(Page.media.map((media) => [media.id, toTitle(media)]));
+}
+
 /** These anime, most popular first. */
 export async function fetchByIds(ids: number[]): Promise<Anime[]> {
   const { Page } = await ask<{ Page: { media: AniListMedia[] } }>(QUERY, { page: 1, perPage: PER_PAGE, sort: ["POPULARITY_DESC"], id_in: ids });
