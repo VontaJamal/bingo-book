@@ -17,9 +17,12 @@ import { Sideways } from "../browse/sideways";
 import { FinishFour, ListedSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
-import { Alike } from "./alike";
+import { Alike, Few } from "./alike";
 import { Cards } from "./cards";
 import { Start } from "./start";
+
+/** Up to here everyone fits on the screen, so there's nothing to sort or search through. */
+const FEW = 6;
 
 const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/village");
 
@@ -115,6 +118,8 @@ interface Props {
 
 /** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
 export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+  const others = people.filter(({ isMe }) => !isMe);
+  const isSmall = page === 1 && !hasMore && others.length <= FEW;
   const search = <IdSearch typed={typed} problem={problem} />;
   if (popular) {
     return (
@@ -129,18 +134,31 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
       <SiteNav />
       <main>
         <header>
-          <h1>Find your village</h1>
+          <div>
+            <h1>Find your village</h1>
+            <p className="lead">Meet people through the anime they love. Open anyone to see their rankings.</p>
+          </div>
           {search}
         </header>
-        <You listed={listed} start={start} />
-        {page === 1 && <Alike listed={listed} start={start} />}
-        {top.length > 0 && <TopShows top={top} />}
-        <section aria-labelledby="everyone">
-          <h2 id="everyone">Everyone</h2>
-          <p role="status">{people.length === 0 && "That’s everyone."}</p>
-          <Cards people={people} />
-          <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
-        </section>
+        {isSmall ? (
+          <div className="small">
+            <section aria-labelledby="here">
+              <h2 id="here">Who’s here</h2>
+              <Few people={others} listed={listed} start={start} />
+            </section>
+            <aside aria-label="You"><You listed={listed} start={start} /></aside>
+          </div>
+        ) : <>
+          <You listed={listed} start={start} />
+          {page === 1 && <Alike listed={listed} start={start} />}
+          {top.length > 0 && <TopShows top={top} />}
+          <section aria-labelledby="everyone">
+            <h2 id="everyone">Everyone</h2>
+            <p role="status">{people.length === 0 && "That’s everyone."}</p>
+            <Cards people={people} />
+            <Pages page={page} hasMore={hasMore} hrefOf={addressOf} />
+          </section>
+        </>}
       </main>
     </div>
   );

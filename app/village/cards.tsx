@@ -40,12 +40,12 @@ function Card({ person: { name, handle, isMe, four, graded, watching, why, place
         <h3><Link href={profileHref(handle)}>{name}</Link>{isMe && <span className="me-mark">You</span>}{place !== null && <Place place={place} />}</h3>
         <Covers four={four} />
         {why && <p className="why">{why}</p>}
-        <p>{graded} graded{watching && <span>Watching {watching}</span>}</p>
+        <p><Link className="all" href={profileHref(handle)}>See all {graded} rankings</Link>{watching && <span>Watching {watching}</span>}</p>
       </article>
     </li>
   );
 }
 
-export const Cards = ({ people }: { people: Person[] }) => (
-  <ul className="cards">{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
+export const Cards = ({ people, isBig = false }: { people: Person[]; isBig?: boolean }) => (
+  <ul className="cards" data-big={isBig || undefined}>{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
 );
