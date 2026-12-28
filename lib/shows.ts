@@ -1,7 +1,7 @@
 import list from "../data/anime_list.json";
 import covers from "../data/covers.json";
 import facts from "../data/shows.json";
-import { type Board, type BoardShow, type Cover, restore, type ShowFacts, toBoard, toSlug } from "./board";
+import { type Board, type BoardShow, type Cover, restore, type ShowFacts, toBoard, toSlug, type Whole } from "./board";
 import type { Anime } from "./catalog";
 import { checked } from "./rankings";
 
@@ -66,6 +66,10 @@ export const toShow = ({ id, title, cover, color }: Anime): Show => ({
   studio: null,
 });
 
+/** A show the way it is on Mt. Rushmore. When it stands for its franchise, it carries that name and cover. */
+export const standing = (show: Show, whole: Whole | undefined): Show =>
+  whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
+
 export const factsFor = (name: string): ShowFacts | null => FACTS[name] ?? null;
 export const START: Board = toBoard(checked(list));
 
@@ -76,9 +80,5 @@ export function collect(listed: Show[], start: Board, saved: { board: unknown; s
   const onList = new Set(kept.map(({ id }) => id));
   const added = saved.seen.filter(({ id }) => !onList.has(id));
   const board = restore(start, saved.board, added.map(({ id }) => nameOf(id)));
-  const shows = [...kept, ...added.map(toShow)].map((show) => {
-    const whole = board.whole?.[show.name];
-    return whole ? { ...show, label: whole.label, isFranchise: true, includes: whole.ids, cover: whole.cover ?? show.cover } : show;
-  });
-  return { shows, board };
+  return { shows: [...kept, ...added.map(toShow)].map((show) => standing(show, board.whole?.[show.name])), board };
 }

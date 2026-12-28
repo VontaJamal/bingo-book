@@ -1,4 +1,4 @@
-import { EMPTY, restore } from "./board";
+import { EMPTY, restore, type Whole } from "./board";
 import type { Anime, SavedCategory } from "./catalog";
 import { type Grade, GRADES } from "./rankings";
 import type { Saved } from "./saved-data";
@@ -22,6 +22,8 @@ export interface Genre {
 export interface Picks {
   four: Anime[];
   graded: { anime: Anime; grade: Grade }[];
+  /** The ones of the four that stand for their franchise, by their name on the board. */
+  whole: Record<string, Whole>;
 }
 
 export const bestFirst = (graded: Picks["graded"]) => graded.toSorted((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
@@ -75,18 +77,19 @@ export function toGrade(popular: Anime[], four: Anime[], kinds: Kinds): Anime[] 
 /** What someone has on Mt. Rushmore and graded, as the landing page shows it. */
 export function picksOf(saved: Saved): Picks {
   const known = new Map(saved.seen.map((anime) => [nameOf(anime.id), anime]));
-  const { four, grades } = restore(EMPTY, saved.board, [...known.keys()]);
+  const { four, grades, whole = {} } = restore(EMPTY, saved.board, [...known.keys()]);
   return {
     four: four.flatMap((name) => known.get(name) ?? []),
     graded: Object.entries(grades).flatMap(([name, grade]) => {
       const anime = known.get(name);
       return anime ? [{ anime, grade }] : [];
     }),
+    whole,
   };
 }
 
 /** Saves the landing page's picks. What was taken off there leaves the list, and nothing else in it changes. */
-export function savePicks(saved: Saved, { four, graded }: Picks): Saved {
+export function savePicks(saved: Saved, { four, graded, whole: wholes }: Picks): Saved {
   const before = picksOf(saved);
   const all = [...four, ...graded.map(({ anime }) => anime)];
   const kept = new Set(all.map(({ id }) => id));
@@ -98,7 +101,7 @@ export function savePicks(saved: Saved, { four, graded }: Picks): Saved {
   const only = <T,>(values: Record<string, T> | undefined, names: string[]) => Object.fromEntries(Object.entries(values ?? {}).filter(([name]) => names.includes(name)));
   const names = four.map(({ id }) => nameOf(id));
   const grades = Object.fromEntries(graded.map(({ anime, grade }) => [nameOf(anime.id), grade]));
-  const whole = only(old.whole, names);
+  const whole = only(wholes, names);
   return {
     seen,
     watch: saved.watch.filter(({ id }) => !kept.has(id)),

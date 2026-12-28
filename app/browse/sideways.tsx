@@ -34,8 +34,8 @@ interface Room {
   after: boolean;
 }
 
-/** Whether there's more of the row on either side. */
-function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => void): Room {
+/** Whether there's more of the row on either side. Asks for more while someone gets close to the end. */
+export function useRoom(row: RefObject<HTMLElement | null>, onNearEnd?: () => void): Room {
   const [room, setRoom] = useState<Room>({ before: false, after: false });
   const nearEnd = useRef(onNearEnd);
   useEffect(() => void (nearEnd.current = onNearEnd));
