@@ -3,10 +3,12 @@ import { useState } from "react";
 import { SPOTS } from "../../lib/board";
 import { changeProfile } from "../account";
 import type { ProfileRequest } from "../api/profile/types";
+import { useBusy } from "../click-feedback";
 
 function Switch({ label, isOn, toChange }: { label: string; isOn: boolean; toChange: (next: boolean) => ProfileRequest }) {
   /** Where they just put it. It moves right away, and goes back when it didn't save. */
   const [asked, setAsked] = useState<boolean | null>(null);
+  useBusy(asked !== null);
   const [hasFailed, setHasFailed] = useState(false);
 
   const change = async (next: boolean) => {
@@ -18,7 +20,7 @@ function Switch({ label, isOn, toChange }: { label: string; isOn: boolean; toCha
 
   return (
     <>
-      <label className="switch" data-busy={asked !== null || undefined}>
+      <label className="switch">
         <input type="checkbox" role="switch" checked={asked ?? isOn} disabled={asked !== null} onChange={(event) => void change(event.target.checked)} />
         {label}
       </label>

@@ -40,7 +40,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
         <Link href="/me" onClick={close}>Your profile</Link>
         {profile && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
         {profile && <div><PrivateSwitch isPrivate={profile.isPrivate} /></div>}
-        <button type="button" disabled={isLeaving} data-busy={isLeaving || undefined} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
+        <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
         <p role="alert">{isStuck && STUCK}</p>
       </div>
     </div>

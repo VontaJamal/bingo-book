@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { authClient } from "../auth-client";
+import { useBusy } from "../click-feedback";
 import { SiteNav } from "../site-nav";
 import { PROVIDERS, type Way } from "./providers";
 
@@ -21,6 +22,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+  useBusy(isBusy);
   const [problem, setProblem] = useState(error ? REASONS[error] ?? FAILED : "");
   const providers = PROVIDERS.filter(({ way }) => ways[way]);
 
@@ -62,7 +64,7 @@ export function SignIn({ ways, error }: { ways: Record<Way | "email", boolean>; 
   return (
     <div className="manga">
       <SiteNav />
-      <main className="sign-in" data-busy={isBusy || undefined}>
+      <main className="sign-in">
         <h1>{sentTo ? "Check your email" : "Sign in"}</h1>
         {sentTo ? (
           <form onSubmit={submit(enter)}>

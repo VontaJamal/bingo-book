@@ -7,6 +7,7 @@ import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { changeProfile, useAccount } from "../account";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { useFavorite } from "../favorite/use-favorite";
@@ -27,6 +28,7 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
   const [typed, setTyped] = useState(name);
   const [hasFailed, setHasFailed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  useBusy(isSaving);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSaving) return;
@@ -39,7 +41,7 @@ function NameForm({ name, onDone, asksListing = false, children }: { name: strin
     else setHasFailed(true);
   };
   return (
-    <form className="naming" onSubmit={save} data-busy={isSaving || undefined}>
+    <form className="naming" onSubmit={save}>
       <label>
         What should we call you?
         <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={40} pattern=".*\S.*" autoComplete="nickname" autoFocus required />
@@ -205,7 +207,7 @@ export function Me({ profile: savedProfile, suggested, lately, listed, start, wa
               : isBehind ? "Your account can’t be reached right now. Your changes are safe here and will be sent later."
               : status === "in" && email && `Signed in as ${email}`}
           </p>
-          <button type="button" className="quiet" disabled={isLeaving} data-busy={isLeaving || undefined} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
+          <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

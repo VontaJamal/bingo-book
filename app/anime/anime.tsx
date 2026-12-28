@@ -9,6 +9,7 @@ import { toAnime } from "../../lib/seasons";
 import { type Show, toLarge } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { BestEver, useFavorite } from "../favorite/use-favorite";
+import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
 import { GradeControl, RareActions } from "../show/grade-control";
@@ -88,6 +89,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const { details, failed, retry } = useDetails(id);
   const router = useRouter();
   const known = recall(id);
+  useBusy(!details && !failed);
   const collection = useCollection(listed, start);
   const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
@@ -106,7 +108,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     return (
       <>
       <SiteNav />
-      <main className="manga show" data-late data-busy={!failed || undefined}>
+      <main className="manga show" data-late>
         <Link className="back" transitionTypes={["back"]} href={back?.href ?? "/rankings"}>Back to {back?.label ?? "the rankings"}</Link>
         {failed ? (
           <div className="wait" role="status">

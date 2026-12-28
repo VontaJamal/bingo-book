@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { authClient } from "../auth-client";
+import { useBusy } from "../click-feedback";
 import { PROVIDERS, type Way } from "../sign-in/providers";
 
 const FAILED = "That didn’t connect. Try again.";
@@ -16,6 +17,7 @@ export interface Connection { way: Way; isConnected: boolean }
 /** Which other sign-ins open this account. They can have a different address. */
 export function Connections({ ways, error }: { ways: Connection[]; error: string | undefined }) {
   const [isBusy, setIsBusy] = useState(false);
+  useBusy(isBusy);
   const [problem, setProblem] = useState(error ? REASONS[error] ?? FAILED : "");
 
   const connect = async (provider: Way) => {
@@ -29,7 +31,7 @@ export function Connections({ ways, error }: { ways: Connection[]; error: string
   };
 
   return (
-    <section aria-labelledby="ways" className="ways" data-busy={isBusy || undefined}>
+    <section aria-labelledby="ways" className="ways">
       <h2 id="ways">Ways to sign in</h2>
       <ul>
         {PROVIDERS.flatMap(({ way, name, mark }) => {

@@ -4,6 +4,9 @@ import type { EpisodeNames } from "./episode-names";
 /** What the list of shows to start later is called, everywhere it has a name. */
 export const UP_NEXT = "Up Next";
 
+/** What the parts of a watch list are called on a profile other people see. There they say what that person is doing. */
+export const THEIRS = { watching: "Watching now", wanted: "Wants to watch", upcoming: "Waiting on" };
+
 /** The same list, for a show that isn't out yet. */
 export const WAITING = { choice: "Waiting on it", tag: "Waiting" };
 

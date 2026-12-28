@@ -71,7 +71,7 @@ function subtitleOf(title: string, name: string): string | null {
 }
 
 export function readShow(saved: SavedSeason[], today: number): SeasonedShow {
-  const name = withoutSeason(saved[0]![1]).replace(/ \(TV\)$|:? seasons? \d+(?: &.*)?$/i, "");
+  const name = withoutSeason(saved[0]![1]).replace(/ \(TV\)$|:? seasons? \d+(?: ?[&-].*)?$/i, "");
   const seasons = saved.map(([id, title, cover, color, episodes, starts, season, part], i): Season => ({
     id,
     title,
