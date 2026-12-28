@@ -12,7 +12,8 @@ const OTHER_HOSTS = ["www.kageville.com", "anime.nyxline.app"];
 const POLICY = [
   "default-src 'self'",
   // Next.js puts its own scripts inside the page, and reloads changes with eval while developing.
-  `script-src 'self' 'unsafe-inline'${isLive ? "" : " 'unsafe-eval'"}`,
+  // The other place has Cloudflare's visitor counter, which it adds to the live site's pages. That reports back to the site itself.
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isLive ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://*.anilist.co",
   `connect-src 'self' https://graphql.anilist.co https://api.tenrai.org${isLive ? "" : " ws:"}`,
