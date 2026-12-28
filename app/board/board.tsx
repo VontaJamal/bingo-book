@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
+import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { useAccount } from "../account";
@@ -18,8 +19,10 @@ import { calm } from "./calm";
 import { TakeOff } from "./cross";
 import { Ghost, GHOST } from "./ghost";
 import { GradeMark, print, sayGrade } from "./grade-mark";
+import { NextWatch } from "./next-watch";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
+import { Scale } from "./scale";
 import { type Point, useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
@@ -57,7 +60,8 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 const SETTLE_MS = 700;
 
 export function BoardPage(props: { listed: Show[]; start: Board }) {
-  const { shows, board, start, ungraded, place, takeOut, undo } = useCollection(props.listed, props.start);
+  const collection = useCollection(props.listed, props.start);
+  const { shows, board, start, ungraded, rankedShows, place, takeOut, undo } = collection;
   const { status, isMember } = useAccount();
   /** Until the server answers, that's anyone this browser doesn't know as a member, so nothing moves when it does. */
   const isVisitor = HAS_ACCOUNTS && status !== "in" && !isMember;
@@ -145,6 +149,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   const dragged = drag && byName.get(drag.name);
   const changes = changesSince(start, board);
   const hasGrades = Object.keys(board.grades).length > 0;
+  const rows = toRows(board).filter(({ names }) => names.length > 0);
 
   // Layout effects run before the page is seen. The others wait for the slash, and what they move would jump.
   useLayoutEffect(() => {
@@ -276,20 +281,20 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
               </div>
             </section>
           )}
-          {(hasGrades || drag) && toRows(board).map(({ grade, names }) => (
+          {rows.map(({ grade, names }) => (
             <section
               key={grade}
               className="row"
               data-grade={grade}
               data-drop={grade}
               data-over={drag?.over === grade || undefined}
-              data-empty={names.length === 0 || undefined}
               style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties}
             >
               <div className="tag"><h2 aria-label={sayGrade(grade)}><GradeMark grade={grade} /></h2></div>
               {strips(find(names))}
             </section>
           ))}
+          {rankedShows.length > 0 && rows.length < GRADES.length && <NextWatch collection={collection} onLast={setLast} />}
         </div>
 
         {changes.length > 0 && (
@@ -311,7 +316,10 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
       <UndoBar last={last} onDone={() => setLast(null)} />
 
       {drag && dragged && (
-        <Ghost show={dragged} from={drag.from} pointer={pointer} />
+        <>
+          <Scale over={drag.over} />
+          <Ghost show={dragged} from={drag.from} pointer={pointer} />
+        </>
       )}
       {asking && (
         <RushmoreDialog

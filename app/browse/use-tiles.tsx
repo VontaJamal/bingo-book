@@ -17,9 +17,13 @@ const says = ({ title }: Anime, to: Status | null, from: Status | undefined): st
   return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
 };
 
-/** The tiles of a page of anime: the ones with a grade show it, and the others ask where someone is with them. */
-export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<typeof useCollection>, from: string) {
-  const [last, setLast] = useState<Undoable | null>(null);
+/**
+ * The tiles of a page of anime: the ones with a grade show it, and the others ask where someone is with them. A page
+ * that has a bar of its own for what changed takes the news in `onLast`.
+ */
+export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<typeof useCollection>, from: string, onLast?: (last: Undoable | null) => void) {
+  const [last, setOwnLast] = useState<Undoable | null>(null);
+  const setLast = onLast ?? setOwnLast;
   /** What they changed while the page was open. Those stay where they are, or the next one would slide under the finger. */
   const [changed, setChanged] = useState<ReadonlySet<number>>(new Set());
   /** How to take back each show they marked one by one. */
