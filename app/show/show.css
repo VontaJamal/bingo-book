@@ -85,9 +85,8 @@
 .show .countries b { grid-area: 1 / 2 / span 2; font: 400 1.5rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .countries [data-answer="Yes"] { color: #ffd84a; }
 .show .countries [data-answer="Not sure"] { color: #b3b1aa; font-size: 1.125rem; }
-.show .countries > p { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: #97958e; font-size: 0.8125rem; line-height: 1.25; }
-.show .countries p > a { flex: none; }
-.show .countries p span a { text-decoration: underline; text-underline-offset: 2px; }
+.show .countries > p { margin-top: 16px; color: #97958e; font-size: 0.9375rem; }
+.show .countries p a { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 721px) {
   @supports (position-area: bottom) {
     .show .countries { inset: auto; margin: 8px 0; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
@@ -137,6 +136,7 @@
 .show .related a:hover .name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Hardly ever needed, so it stays quiet at the end of the page. */
+.show > footer { margin-top: 48px; padding: 0 var(--gutter); }
 .show .foot { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 64px; padding: 0 var(--gutter); }
 .show .poster.blank { display: block; height: 100%; }
 .show .line { display: inline-block; width: min(260px, 60vw); height: 0.8em; }
