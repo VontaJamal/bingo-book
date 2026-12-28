@@ -13,3 +13,6 @@
 .sign-in .code { font: 700 2.125rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0.3em; }
 .sign-in .others { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 12px; }
 .sign-in .problem { min-height: 30px; margin-top: 18px; color: #ffd84a; }
+.sign-in h1:focus { outline: none; }
+.sign-in input[name="age"] { width: 5.5em; font-size: 1.75rem; }
+.sign-in input[aria-invalid] { outline: 4px solid #ffd84a; outline-offset: 3px; }

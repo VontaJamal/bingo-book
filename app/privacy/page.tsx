@@ -1,0 +1,103 @@
+import "../fonts";
+import "../board/board.css";
+import "./privacy.css";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { YOUNGEST } from "../../lib/age";
+import { CONTACT_EMAIL, SITE_NAME } from "../../lib/site";
+import { SiteNav } from "../site-nav";
+
+export const metadata: Metadata = { title: "Privacy", description: `What ${SITE_NAME} keeps about you, who can see it, and how to have it deleted.` };
+
+const Write = () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+
+/**
+ * This has to say what the site really does. When something new is saved, shown to others or sent to another service,
+ * it goes in here too, with a new date.
+ */
+export default function Page() {
+  return (
+    <div className="manga">
+      <SiteNav />
+      <main className="privacy">
+        <h1>Privacy</h1>
+        <p>{SITE_NAME} keeps what it needs to save your rankings and show your profile. There are no ads, and we don’t sell your data.</p>
+        <p className="changed">Last changed <time dateTime="2026-12-28">December 28, 2026</time></p>
+
+        <section aria-labelledby="keep">
+          <h2 id="keep">What we keep</h2>
+          <p><strong>Without a profile,</strong> your rankings and lists stay in your browser. The Village uses your rankings to find people who like the same anime, but we don’t save them.</p>
+          <p><strong>With a profile,</strong> we save:</p>
+          <ul>
+            <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
+            <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
+            <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
+            <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="see">
+          <h2 id="see">Who can see it</h2>
+          <ul>
+            <li><strong>People with your ID or link</strong> can see your name, favorite, Mt. Rushmore, grades, watch list, music and what you did lately.</li>
+            <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. You can leave any time.</li>
+            <li><strong>Only you</strong> can see your page if you turn on Private in your account menu.</li>
+          </ul>
+          <p>Your profile never shows your email address, the episode you’re on or the shows you’ve hidden.</p>
+        </section>
+
+        <section aria-labelledby="others">
+          <h2 id="others">Other companies involved</h2>
+          <p>These run parts of the site for us:</p>
+          <ul>
+            <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days. It also tells us which country you’re in, so we can say where a show streams. We don’t save that.</li>
+            <li><strong>Neon</strong> stores the profiles, in the United States.</li>
+            <li><strong>Resend</strong> sends the sign-in emails, and keeps a copy for up to 30 days.</li>
+            <li><strong>Google and Apple</strong> tell us it’s you, if you sign in with them. We use what they send for your profile here and nothing else.</li>
+          </ul>
+          <p>Your browser also gets some things straight from others, who then see your internet address:</p>
+          <ul>
+            <li><strong>AniList and Tenrai.</strong> Covers and searches come from AniList, and the names of episodes from Tenrai, so they see what you look up.</li>
+            <li><strong>Music services,</strong> like Spotify or YouTube, on a profile with a player. The player loads before you press play, and the service may use its own cookies.</li>
+          </ul>
+          <p>Nobody else gets your data from us, unless the law says we have to hand it over.</p>
+        </section>
+
+        <section aria-labelledby="browser">
+          <h2 id="browser">What’s in your browser</h2>
+          <ul>
+            <li><strong>Your rankings and lists,</strong> so pages open right away. Signing out clears them.</li>
+            <li><strong>A cookie that keeps you signed in.</strong> It runs out after 60 days without a visit. Others last a few minutes while you sign in.</li>
+            <li><strong>The last email address</strong> you asked for a sign-in link with, so the link works in one click.</li>
+            <li><strong>Whether you’re old enough</strong> for a profile, for up to a day.</li>
+            <li><strong>A mark on a browser that a blocked person used,</strong> for up to a year, if a new profile is made there.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="delete">
+          <h2 id="delete">Getting it deleted</h2>
+          <p>We keep your data for as long as you have a profile. To delete it, write to <Write /> from the address you sign in with. Within 30 days we delete your profile, your email address and everything you saved.</p>
+          <p>You can also write to ask what we have about you, or to fix something.</p>
+          <p>If we block someone, we keep the name they used and scrambled copies of their email address, their Google or Apple ID and their sign-ins until we unblock them, also after their profile is deleted. That’s how we keep them from coming back. We also keep a scrambled copy of their internet address and kind of browser, and use it for one day.</p>
+        </section>
+
+        <section aria-labelledby="age">
+          <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
+          <p>We ask your age before you make one. We don’t save it. If you’re younger, you can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
+          <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
+        </section>
+
+        <section aria-labelledby="safe">
+          <h2 id="safe">Keeping it safe</h2>
+          <p>Everything between you and the site is encrypted. Sign-in codes are stored scrambled and stop working after 10 minutes. The keys that Google and Apple give us are stored encrypted.</p>
+        </section>
+
+        <section aria-labelledby="changes">
+          <h2 id="changes">Changes and questions</h2>
+          <p>When this page changes, the date at the top does too. If we want to use your data in a new way, we’ll tell you on the site first.</p>
+          <p>Questions? Write to <Write />.</p>
+        </section>
+      </main>
+    </div>
+  );
+}

@@ -175,6 +175,7 @@ function Mine({ profile: savedProfile, suggested, lately, listed, start, ways, e
               : !isNew && status === "in" && email && `Signed in as ${email}`}
           </p>
           {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
+          <Link href="/privacy" className="quiet">Privacy</Link>
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

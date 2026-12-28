@@ -2,8 +2,9 @@ import "../fonts";
 import "../board/board.css";
 import "./sign-in.css";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { AGE_COOKIE, toAnswer } from "../../lib/age";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { SignIn } from "./sign-in";
 
@@ -14,5 +15,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!HAS_ACCOUNTS) notFound();
   const [{ auth, WAYS }, { logsCodes }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/email")]);
   if (await auth.api.getSession({ headers: await headers() })) redirect("/me");
-  return <SignIn ways={WAYS} logsCodes={logsCodes} error={(await searchParams).error} />;
+  return <SignIn ways={WAYS} logsCodes={logsCodes} error={(await searchParams).error} age={toAnswer((await cookies()).get(AGE_COOKIE)?.value)} />;
 }

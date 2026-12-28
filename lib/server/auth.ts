@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
+import { AGE_COOKIE, toAnswer } from "../age";
 import { CODE_MINUTES, hasCodes, sendCode } from "./email";
 import { db } from "./db";
 import { isWithin } from "./guard";
@@ -18,6 +19,7 @@ const HOUR = 60 * 60;
 /** Requests whose code couldn't be sent. Better Auth only logs that, and the page would say to check the inbox. */
 const unsent = new WeakSet<Request>();
 const SEND_CODE = "/email-otp/send-verification-otp";
+const ENTER_CODE = "/sign-in/email-otp";
 const CODES_PER_EMAIL = 5;
 const CODES_PER_COMPUTER = 20;
 
@@ -61,6 +63,10 @@ function refuseStrangers(email: string) {
   }
 }
 
+/** Nobody gets a new account before saying they're old enough. People who have one are never asked. */
+const isOldEnough = (cookie: string | null | undefined) => toAnswer(cookie) === "ok";
+const askAge = () => new APIError("FORBIDDEN", { code: "age_unknown", message: "Someone new has to say how old they are first" });
+
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
 export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: hasCodes };
 
@@ -86,7 +92,15 @@ export const auth = betterAuth({
   rateLimit: { storage: "database", customRules: { [SEND_CODE]: { window: HOUR, max: CODES_PER_COMPUTER } } },
   hooks: {
     // Many computers together could still fill one person's inbox, or keep guessing their code.
-    before: createAuthMiddleware(async ({ path, body }) => {
+    before: createAuthMiddleware(async ({ path, body, getCookie }) => {
+      if (path === ENTER_CODE && !isOldEnough(getCookie(AGE_COOKIE))) {
+        // Making the account would be refused below, but by then the code is used up. This checks it and leaves it as it was,
+        // and only someone with the right code finds out whether there's an account.
+        const { email, otp } = (body ?? {}) as { email?: unknown; otp?: unknown };
+        await auth.api.checkVerificationOTP({ body: { email: String(email), otp: String(otp), type: "sign-in" } }).catch((error: unknown) => {
+          throw error instanceof APIError && error.body?.code === "USER_NOT_FOUND" ? askAge() : error;
+        });
+      }
       if (path !== SEND_CODE) return;
       const email = String((body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
       refuseStrangers(email);
@@ -97,7 +111,16 @@ export const auth = betterAuth({
       if (request && unsent.has(request)) throw new APIError("BAD_GATEWAY", { code: "code_not_sent", message: "The code couldn't be sent" });
     }),
   },
-  databaseHooks: { user: { create: { before: async ({ email }) => refuseStrangers(email) } } },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async ({ email }, context) => {
+          refuseStrangers(email);
+          if (!isOldEnough(context?.getCookie(AGE_COOKIE))) throw askAge();
+        },
+      },
+    },
+  },
   account: {
     // Google, Apple and Facebook hand these out, and nothing here uses them.
     encryptOAuthTokens: true,

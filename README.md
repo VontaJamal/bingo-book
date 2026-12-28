@@ -65,6 +65,7 @@ The pages:
   In the menu's account box, on every page, they can pick the color of the site's highlights, or any color of their own. They see it everywhere, also on other people's pages, and nobody else does. The logo and the landing page stay Kageville's red, and the grades keep their own colors. `lib/accent.ts` keeps the words on it readable. It's kept inside the board, and its shades in the browser, so a page has them before it's drawn.
 - `/u/<handle>`: someone's profile as other people see it. Names don't have to be unique, so everyone also has an ID like K7M2Q to give out, and it opens this too. Anyone can open it, unless they've made it private.
 - `/village`: people who said they can be found. The ones whose rankings are closest to yours come first, each with the reason. Then there's a row of the shows the most people like, which lead to those people, and a box for the ID someone gave you. Liking a show means it's on their Mt. Rushmore or graded B or higher, and the higher it is, the higher they show up. Only people with all four on their Mt. Rushmore are here, to keep empty and spam profiles out. Only there when accounts are set up. Picking a name for the first time asks the question, and the switch is on `/me` and on this page.
+- `/privacy`: what the site keeps, who sees it, and how to have it deleted. It has to match what the code does, so change it, and its date, together with anything new that's saved, shown or sent somewhere. The address on it is `CONTACT_EMAIL` in `lib/site.ts`.
 - `/anime?id=<AniList id>`: any other anime. Mark it as seen and grade it, put it on your watch list, or keep track of the episode you're on. A show's seasons share the page, with a tab for each, and an episode past the last one goes on in the next season: 26 of Kuroko's Basketball is season 2, episode 1. The latest news about it is here too.
 
 `/show` and `/anime` also link to the show on Crunchyroll, Netflix, Hulu and Prime Video, from AniList's links (`lib/streaming.ts`). When AniList lists no matching links, the page says "No streaming services found. Set sail!" Nothing is there for what isn't out yet.
@@ -94,6 +95,8 @@ Without a database, there's no sign-in and everything stays in the browser, star
 1. Copy `.env.example` to `.env.local` and fill in the first three lines. Never commit `.env.local`.
 2. `npm run db:migrate`, which makes the tables. Run it again whenever `prisma/migrations` changes.
 3. Restart `npm run dev`. On `localhost`, email links and codes are printed in the terminal, also with a finished build (`npm run build`, then `npx next start`), so nothing else is needed.
+
+Profiles are for people who are 13 or older. Someone new types their age before the ways to sign in, and the server makes no account without that answer (`lib/age.ts`). Only whether they're old enough is kept, in a cookie. People who already have an account are never kept out by it.
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
