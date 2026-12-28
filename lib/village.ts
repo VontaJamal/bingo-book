@@ -13,7 +13,7 @@ export interface Person {
     anime: number | null;
   })[];
   /** Their one favorite, and why, when they picked one. */
-  favorite: { label: string; why: string | null } | null;
+  favorite: { label: string; isFranchise: boolean; why: string | null } | null;
   graded: number;
   /** The last show they started, when there is one. */
   watching: string | null;
@@ -62,7 +62,7 @@ export function fourOf(listed: Show[], start: Board, saved: { board: unknown; se
   const byName = new Map(shows.map((show) => [show.name, show]));
   const favorite = favoriteOf(shows, board);
   return {
-    favorite: favorite && { label: favorite.show.label, why: favorite.why },
+    favorite: favorite && { label: favorite.show.label, isFranchise: favorite.show.isFranchise, why: favorite.why },
     four: board.four.flatMap((one) => byName.get(one) ?? []).map((show) => ({ name: show.name, label: show.label, cover: show.cover, isFranchise: show.isFranchise, anime: mainOf(show) })),
     graded: Object.keys(board.grades).length + board.four.length,
   };

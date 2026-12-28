@@ -14,6 +14,11 @@
 .me .covers .name { display: block; margin-top: 9px; padding-right: 26px; font-weight: 700; line-height: 1.1; }
 .me .covers a:hover .name, .me .news a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
+/* Over the cover's lower edge. The cover can't hold it, because that's cut to its shape. */
+.me .covers .name { position: relative; }
+.me .covers .franchise { bottom: calc(100% + 16px); left: -3px; padding: 1px 6px 2px; font-size: 0.75rem; }
+.me .covers.best .franchise { left: -4px; padding: 3px 14px 5px 13px; font-size: 0.9375rem; }
+
 /* The one above every other, bigger than anything else on the page */
 .me .favorite { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 34px; align-items: center; max-width: 1100px; }
 .me .favorite > .art { --slant: 40px; --rule: 5px; display: block; aspect-ratio: 2 / 3; }
@@ -21,7 +26,7 @@
 .me .favorite h3 { font: 400 clamp(2.5rem, 6vw, 5rem)/1.02 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .me .favorite h3[data-long] { font-size: clamp(2rem, 4vw, 3.25rem); }
 .me .favorite h3 a:hover { color: #ffd84a; }
-.me .favorite .all-of-it { margin-top: 8px; color: #c9c7c0; }
+.me .favorite .franchise { position: relative; display: inline-block; margin: 14px 0 0 4px; padding: 3px 14px 5px 13px; }
 .me .favorite .why { max-width: 34ch; margin-top: 16px; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
 .me .favorite .actions { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 14px; }
 /* Looks like the box it opens. */
@@ -36,6 +41,7 @@
 
 .me .news li { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 10px 0; border-top: 2px solid #2b2b31; }
 .me .news a { font-weight: 700; }
+.me .news .franchise { position: relative; align-self: center; margin-left: 2px; padding: 1px 6px 2px; font-size: 0.75rem; }
 .me .news time { margin-left: auto; color: #b3b1aa; }
 
 .me .naming { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
@@ -47,6 +53,7 @@
   .me main { padding-inline: 12px; }
   .me .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .me .covers.best { --slant: 6vw; --rule: 3px; grid-template-columns: 1fr 1fr; }
+  .me .covers.best .franchise { padding: 2px 9px 3px 8px; font-size: 0.75rem; }
 }
 
 .me .sharing { flex-basis: 100%; margin-top: 10px; }

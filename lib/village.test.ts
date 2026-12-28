@@ -34,8 +34,8 @@ it("knows which anime each cover opens, also for a franchise", () => {
 it("shows the favorite and why, as the franchise it was picked for", () => {
   const favorite = { name: "anime-1", whole: { label: "The Saga", ids: [1, 2], cover: null }, why: "It has everything." };
   const of = (board: object) => fourOf([], EMPTY, { board: { four: ["anime-3"], whole: null, ...board }, seen: [anime(1), anime(3)] }).favorite;
-  expect(of({ favorite })).toEqual({ label: "The Saga", why: "It has everything." });
-  expect(of({ favorite: { name: "anime-3" } })).toEqual({ label: "Show 3", why: null });
+  expect(of({ favorite })).toEqual({ label: "The Saga", isFranchise: true, why: "It has everything." });
+  expect(of({ favorite: { name: "anime-3" } })).toEqual({ label: "Show 3", isFranchise: false, why: null });
   // While it's on Mt. Rushmore, what it stands for there counts.
   expect(of({ favorite, four: ["anime-1"] })?.label).toBe("Show 1");
   expect(of({})).toBeNull();

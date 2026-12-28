@@ -89,7 +89,7 @@ function Why({ show, why, isNow, onSave, onClose }: { show: Show; why: string; i
         <span className="art"><Poster show={show} big /></span>
         <div>
           <h2 id="why">{show.label}</h2>
-          {show.isFranchise && <p className="all-of-it">The whole franchise</p>}
+          {show.isFranchise && <p><span className="franchise">Franchise</span></p>}
           <label>
             Why is it the best anime ever?
             <textarea value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={MOST_WHY} rows={2} autoFocus aria-describedby="why-note" />

@@ -23,12 +23,14 @@ function when(at: string): string {
   return days === 1 ? "yesterday" : new Date(at).toLocaleDateString("en", { month: "short", day: "numeric" });
 }
 
-function Cover({ href, label, cover, big = false }: { href: string; label: string; cover: Show["cover"] | { large: string; extraLarge: string }; big?: boolean }) {
+const Mark = () => <span className="franchise">Franchise</span>;
+
+function Cover({ href, label, cover, isFranchise = false, big = false }: { href: string; label: string; isFranchise?: boolean; cover: Show["cover"] | { large: string; extraLarge: string }; big?: boolean }) {
   return (
     <li>
       <Link href={href}>
         <span className="art"><Poster show={{ label, cover }} big={big} /></span>
-        <span className="name">{label}</span>
+        <span className="name">{label}{isFranchise && <> <Mark /></>}</span>
       </Link>
     </li>
   );
@@ -63,7 +65,7 @@ export function AllTimeFavorite({ favorite: { show, why }, children }: { favorit
       <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
       <div>
         <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
-        {show.isFranchise && <p className="all-of-it">The whole franchise</p>}
+        {show.isFranchise && <p><Mark /></p>}
         {why && <p className="why">{why}</p>}
         {children}
       </div>
@@ -80,14 +82,14 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
     .flatMap(({ id, kind, show, at }) => {
       if (kind === "watch" || kind === "started") {
         const anime = wanted.get(show);
-        return anime ? [{ id, at, label: anime.title, href: pageOf(anime, isMine), text: kind === "started" ? "Started watching" : "Put on the watch list" }] : [];
+        return anime ? [{ id, at, label: anime.title, isFranchise: false, href: pageOf(anime, isMine), text: kind === "started" ? "Started watching" : "Put on the watch list" }] : [];
       }
       const on = byName.get(show);
       if (!on) return [];
       const grade = board.grades[show];
       const isFavorite = kind === "favorite" && board.favorite?.name === show;
       const text = isFavorite ? "Picked as all-time favorite" : board.four.includes(show) ? "Put on Mt. Rushmore" : grade ? `Graded ${print(grade)}` : "Marked as seen";
-      return [{ id, at, label: on.label, href: on.href, text }];
+      return [{ id, at, label: on.label, isFranchise: on.isFranchise, href: on.href, text }];
     })
     .slice(0, MOST_NEWS);
 
@@ -96,8 +98,8 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
     <section aria-labelledby="lately">
       <h2 id="lately">Lately</h2>
       <ul className="news">
-        {news.map(({ id, href, label, text, at }) => (
-          <li key={id}><Link href={href}>{label}</Link><span>{text}</span><time dateTime={at} suppressHydrationWarning>{when(at)}</time></li>
+        {news.map(({ id, href, label, isFranchise, text, at }) => (
+          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <Mark />}<span>{text}</span><time dateTime={at} suppressHydrationWarning>{when(at)}</time></li>
         ))}
       </ul>
     </section>
