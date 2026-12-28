@@ -7,6 +7,8 @@ export interface ProfileReply {
   isPrivate: boolean;
   /** In the Village, where anyone can find them. */
   isListed: boolean;
+  /** A new account that looks like a blocked one. Only they see it, until the owner of the site says yes. */
+  isHeld: boolean;
 }
 
 export interface ProfileRequest {

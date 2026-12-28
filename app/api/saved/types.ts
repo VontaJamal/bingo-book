@@ -5,6 +5,8 @@ import type { Saved } from "../../../lib/saved-data";
 export interface AccountReply {
   user: { id: string; name: string; email: string };
   isOwner: boolean;
+  /** For the owner of the site: how many new accounts wait for a yes. */
+  waiting: number;
   profile: ProfileReply | null;
   saved: Saved;
   /** 0 until the first save. */

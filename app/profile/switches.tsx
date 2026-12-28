@@ -34,6 +34,9 @@ export const PrivateSwitch = ({ isPrivate }: { isPrivate: boolean }) => <Switch 
 /** Puts someone in the Village, or takes them off. */
 export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me in the Village" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
 
+/** For a new account that looks like a blocked one. */
+export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
+
 /** What's left to pick for a whole Mt. Rushmore. */
 export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);
 
