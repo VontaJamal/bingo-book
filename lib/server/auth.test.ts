@@ -20,7 +20,7 @@ beforeAll(async () => {
   auth = await import("./auth");
 });
 
-const OLD_ENOUGH = { cookie: "age=ok" };
+const OLD_ENOUGH = { cookie: "age=199004" };
 
 async function signIn(email: string, headers: HeadersInit = OLD_ENOUGH) {
   await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
@@ -29,12 +29,16 @@ async function signIn(email: string, headers: HeadersInit = OLD_ENOUGH) {
 }
 
 it("asks someone new for their age before there's an account, and lets everyone else in", async () => {
-  for (const cookie of ["", "age=under", "age=13"]) await expect(signIn("new@example.com", { cookie })).rejects.toMatchObject({ body: { code: "age_unknown" } });
+  for (const cookie of ["", "age=under", "age=ok", "age=202001"]) await expect(signIn("new@example.com", { cookie })).rejects.toMatchObject({ body: { code: "age_unknown" } });
   expect(tables.user?.some(({ email }) => email === "new@example.com")).toBe(false);
 
   // The code from the last try still works, so nobody needs another email.
   const otp = codes.get("new@example.com") ?? "";
   const { user } = await auth.auth.api.signInEmailOTP({ body: { email: "new@example.com", otp }, headers: OLD_ENOUGH });
+
+  // The month is with the account, and doesn't go out with a session.
+  expect(tables.user?.find(({ email }) => email === "new@example.com")).toMatchObject({ born: 199004 });
+  expect(user).not.toHaveProperty("born");
 
   // Whoever has an account is never kept out by it.
   for (const cookie of ["", "age=under"]) expect((await signIn("new@example.com", { cookie })).id).toBe(user.id);
@@ -91,7 +95,7 @@ describe("on a site for invited people", () => {
   });
 
   /** Comes back from Facebook as someone with this address, and says where the site sends them. */
-  async function fromFacebook(id: string, email?: string, age = "age=ok") {
+  async function fromFacebook(id: string, email?: string, age = "age=199004") {
     const start = await invited.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/social", {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
@@ -113,6 +117,7 @@ describe("on a site for invited people", () => {
   it("lets them in with Facebook, and nobody else", async () => {
     for (const age of ["", "age=under"]) expect(await fromFacebook("1", "lee@example.com", age)).toContain("error=age_unknown");
     expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
+    expect(tables.user?.find(({ email }) => email === "lee@example.com")).toMatchObject({ born: 199004 });
     expect(await fromFacebook("1", "lee@example.com", "")).toContain("/me");
     expect(await fromFacebook("2", "max@example.com")).toContain("error=not_invited");
     expect(await fromFacebook("3")).toContain("error=email_not_found");

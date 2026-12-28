@@ -30,6 +30,7 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
+            <li><strong>When you were born,</strong> only the month and year, from when you sign up. It tells us you’re old enough, and lets us give younger people their own part of the Village later.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
@@ -43,7 +44,7 @@ export default function Page() {
             <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. You can leave any time.</li>
             <li><strong>Only you</strong> can see your page if you turn on Private in your account menu.</li>
           </ul>
-          <p>Your profile never shows your email address, the episode you’re on or the shows you’ve hidden.</p>
+          <p>Your profile never shows your email address, when you were born, the episode you’re on or the shows you’ve hidden.</p>
         </section>
 
         <section aria-labelledby="others">
@@ -69,7 +70,7 @@ export default function Page() {
             <li><strong>Your rankings and lists,</strong> so pages open right away. Signing out clears them.</li>
             <li><strong>A cookie that keeps you signed in.</strong> It runs out after 60 days without a visit. Others last a few minutes while you sign in.</li>
             <li><strong>The last email address</strong> you asked for a sign-in link with, so the link works in one click.</li>
-            <li><strong>Whether you’re old enough</strong> for a profile, for up to a day.</li>
+            <li><strong>What you said about your age,</strong> until your profile is made or for an hour. If you’re too young for a profile, only that, for a day.</li>
             <li><strong>A mark on a browser that a blocked person used,</strong> for up to a year, if a new profile is made there.</li>
           </ul>
         </section>
@@ -83,7 +84,7 @@ export default function Page() {
 
         <section aria-labelledby="age">
           <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
-          <p>We ask your age before you make one. We don’t save it. If you’re younger, you can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
+          <p>We ask when you were born before you make one. If you’re younger, we don’t save your answer, and you can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
           <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
         </section>
 

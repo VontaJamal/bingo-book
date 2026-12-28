@@ -4,7 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
-import { AGE_COOKIE, toAnswer } from "../age";
+import { AGE_COOKIE, type Born, toAnswer } from "../age";
 import { CODE_MINUTES, hasCodes, sendCode } from "./email";
 import { db } from "./db";
 import { isWithin } from "./guard";
@@ -64,7 +64,10 @@ function refuseStrangers(email: string) {
 }
 
 /** Nobody gets a new account before saying they're old enough. People who have one are never asked. */
-const isOldEnough = (cookie: string | null | undefined) => toAnswer(cookie) === "ok";
+function bornIn(cookie: string | null | undefined): Born | null {
+  const answer = toAnswer(cookie);
+  return answer === "under" ? null : answer;
+}
 const askAge = () => new APIError("FORBIDDEN", { code: "age_unknown", message: "Someone new has to say how old they are first" });
 
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
@@ -87,13 +90,15 @@ export const auth = betterAuth({
     // Cloudflare writes this header itself, so nobody can make up an address to get around the limits.
     ...(IS_WORKER && { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } }),
   },
+  // `input` keeps a request from setting it, and `returned` keeps it from going out with a session.
+  user: { additionalFields: { born: { type: "number", required: false, input: false, returned: false } } },
   session: { expiresIn: 60 * 60 * 24 * 60 },
   // Kept in the database because a host may run several copies of the site.
   rateLimit: { storage: "database", customRules: { [SEND_CODE]: { window: HOUR, max: CODES_PER_COMPUTER } } },
   hooks: {
     // Many computers together could still fill one person's inbox, or keep guessing their code.
     before: createAuthMiddleware(async ({ path, body, getCookie }) => {
-      if (path === ENTER_CODE && !isOldEnough(getCookie(AGE_COOKIE))) {
+      if (path === ENTER_CODE && !bornIn(getCookie(AGE_COOKIE))) {
         // Making the account would be refused below, but by then the code is used up. This checks it and leaves it as it was,
         // and only someone with the right code finds out whether there's an account.
         const { email, otp } = (body ?? {}) as { email?: unknown; otp?: unknown };
@@ -116,8 +121,12 @@ export const auth = betterAuth({
       create: {
         before: async ({ email }, context) => {
           refuseStrangers(email);
-          if (!isOldEnough(context?.getCookie(AGE_COOKIE))) throw askAge();
+          const born = bornIn(context?.getCookie(AGE_COOKIE));
+          if (!born) throw askAge();
+          return { data: { born } };
         },
+        // It's in the account now, and the next person at this computer has an age of their own.
+        after: async (_, context) => { context?.setCookie(AGE_COOKIE, "", { path: "/", maxAge: 0 }); },
       },
     },
   },

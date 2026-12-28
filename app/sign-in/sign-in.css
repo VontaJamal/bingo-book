@@ -14,5 +14,7 @@
 .sign-in .others { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 12px; }
 .sign-in .problem { min-height: 30px; margin-top: 18px; color: #ffd84a; }
 .sign-in h1:focus { outline: none; }
-.sign-in input[name="age"] { width: 5.5em; font-size: 1.75rem; }
-.sign-in input[aria-invalid] { outline: 4px solid #ffd84a; outline-offset: 3px; }
+.sign-in .born { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.sign-in select { display: block; width: 100%; height: 54px; margin-top: 8px; padding: 0 12px; background: #fff; color: #0b0b0d; color-scheme: light; cursor: pointer; }
+.sign-in [aria-invalid] { outline: 4px solid #ffd84a; outline-offset: 3px; }
+.sign-in #about-age { text-wrap: balance; }
