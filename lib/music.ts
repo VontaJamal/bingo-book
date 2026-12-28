@@ -86,7 +86,8 @@ const deezer: Reader = (parts) => {
 };
 
 const amazon: Reader = (parts, { hostname, searchParams }) => {
-  const make = (kind: string, id: string): Music => ({ url: `https://${hostname}/${kind}/${id}`, from: "Amazon Music", player: `https://${hostname}/embed/${id}`, height: kind === "tracks" ? 250 : 352 });
+  // On a phone, a lower player for a song cuts off its play button.
+  const make = (kind: string, id: string): Music => ({ url: `https://${hostname}/${kind}/${id}`, from: "Amazon Music", player: `https://${hostname}/embed/${id}`, height: 352 });
   const id = /^B[0-9A-Z]{9}$/;
   const song = searchParams.get("trackAsin");
   if (song && id.test(song)) return make("tracks", song);
