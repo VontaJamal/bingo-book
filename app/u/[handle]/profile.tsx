@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
@@ -24,9 +24,11 @@ interface Props {
   board: Board;
   watch: (Anime & { isStarted: boolean })[];
   lately: Lately[];
+  /** Blocking and deleting them, for the owner of the site. */
+  controls: ReactNode;
 }
 
-export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
+export function Profile({ name, isMine, shows, board, watch, lately, controls }: Props) {
   usePageName(isMine ? "your profile" : `${name}’s rankings`);
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
@@ -41,6 +43,7 @@ export function Profile({ name, isMine, shows, board, watch, lately }: Props) {
           <h1>{name}</h1>
           {isMine && <p>This is what other people see. <Link href="/me" className="all">Back to your profile</Link></p>}
         </header>
+        {controls}
 
         {board.music && (
           <section aria-label="Music">

@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
+import { hasBlockedEmail, isBlocked } from "./blocked";
 import { CODE_MINUTES, hasCodes, sendCode } from "./email";
 import { db } from "./db";
 import { isWithin } from "./guard";
@@ -61,6 +62,8 @@ function refuseStrangers(email: string) {
   }
 }
 
+const refuse = () => new APIError("FORBIDDEN", { code: "blocked", message: "This account is blocked" });
+
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
 export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: hasCodes };
 
@@ -97,7 +100,18 @@ export const auth = betterAuth({
       if (request && unsent.has(request)) throw new APIError("BAD_GATEWAY", { code: "code_not_sent", message: "The code couldn't be sent" });
     }),
   },
-  databaseHooks: { user: { create: { before: async ({ email }) => refuseStrangers(email) } } },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async ({ email }) => {
+          refuseStrangers(email);
+          if (await hasBlockedEmail(email)) throw refuse();
+        },
+      },
+    },
+    // Every way to sign in ends here.
+    session: { create: { before: async ({ userId }) => { if (await isBlocked(userId)) throw refuse(); } } },
+  },
   account: {
     // Google, Apple and Facebook hand these out, and nothing here uses them.
     encryptOAuthTokens: true,

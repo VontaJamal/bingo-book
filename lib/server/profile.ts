@@ -41,10 +41,10 @@ export async function latelyOf(userId: string): Promise<Lately[]> {
   return rows.map(({ id, kind, show, at }) => ({ id: `${id}`, kind: kind as Lately["kind"], show, at: at.toISOString() }));
 }
 
-/** What someone's profile shows to `viewerId`: "private" when it isn't theirs to see, null when there's nobody. */
-export async function profileFor(handle: string, viewerId: string | undefined) {
-  const user = await db.user.findUnique({ where: { handle }, include: { collection: true } });
-  if (!user) return null;
+/** What someone's profile shows to `viewerId`: "private" when it isn't theirs to see, null when there's nobody. Someone who's blocked is only there for `canModerate`. */
+export async function profileFor(handle: string, viewerId: string | undefined, canModerate = false) {
+  const user = await db.user.findUnique({ where: { handle }, include: { collection: true, blocked: { select: { id: true } } } });
+  if (!user || (user.blocked && !canModerate)) return null;
   if (user.isPrivate && user.id !== viewerId) return "private" as const;
 
   const [saved = NOTHING] = user.collection ? await forOthers([fromRow(user.collection)]) : [];

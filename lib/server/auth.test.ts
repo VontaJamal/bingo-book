@@ -6,6 +6,8 @@ const tables = vi.hoisted(() => ({ user: [], session: [], account: [], verificat
 
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(tables) }));
 vi.mock("./db", () => ({ db: {} }));
+const blocked = vi.hoisted(() => ({ emails: new Set<string>(), users: new Set<string>() }));
+vi.mock("./blocked", () => ({ hasBlockedEmail: async (email: string) => blocked.emails.has(email), isBlocked: async (id: string) => blocked.users.has(id) }));
 vi.mock("./guard", () => ({ isWithin: async () => true }));
 vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, sendCode: async (to: string, code: string) => {
   if (to.startsWith("unreachable")) throw new Error("Not a verified address");
@@ -38,6 +40,18 @@ it("treats every email alias as an account of its own", async () => {
 
   // The owner's list belongs to the plain address only.
   expect([plain, alias, dotted].map((user) => auth.isOwner(user))).toEqual([true, false, false]);
+});
+
+it("keeps out who's blocked, and whoever was deleted", async () => {
+  const kim = await signIn("kim@example.com");
+  blocked.users.add(kim.id);
+  await expect(signIn("kim@example.com")).rejects.toMatchObject({ body: { code: "blocked" } });
+  blocked.users.clear();
+  expect((await signIn("kim@example.com")).id).toBe(kim.id);
+
+  blocked.emails.add("gone@example.com");
+  await expect(signIn("gone@example.com")).rejects.toMatchObject({ body: { code: "blocked" } });
+  expect(tables.user?.some(({ email }) => email === "gone@example.com")).toBe(false);
 });
 
 describe("on a site for invited people", () => {
@@ -93,6 +107,14 @@ describe("on a site for invited people", () => {
     expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
     expect(await fromFacebook("2", "max@example.com")).toContain("error=not_invited");
     expect(await fromFacebook("3")).toContain("error=email_not_found");
+  });
+
+  it("tells someone who's blocked, also when they come back from Facebook", async () => {
+    const lee = tables.user?.find(({ email }) => email === "lee@example.com") as unknown as { id: string };
+    blocked.users.add(lee.id);
+    expect(await fromFacebook("1", "lee@example.com")).toContain("error=blocked");
+    blocked.users.clear();
+    expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
   });
 
   it("doesn't let Facebook into an account that's already there", async () => {

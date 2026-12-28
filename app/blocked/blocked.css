@@ -1,0 +1,9 @@
+/* Only the owner of the site sees these. */
+.me .moderate { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; }
+.me .moderate > p { color: #ffd84a; }
+.me .private .moderate { justify-content: center; margin-top: 14px; }
+.me .blocked { max-width: 1100px; margin-top: 30px; }
+.me .blocked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 30px; padding: 10px 0; border-top: 2px solid #2b2b31; }
+.me .blocked li > :first-child { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.me .blocked li > a { text-decoration: underline; text-underline-offset: 5px; }
+.me .blocked .moderate > p { color: #b3b1aa; }

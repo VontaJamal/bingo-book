@@ -34,6 +34,7 @@ model User {
   collection Collection?
   activity   Activity[]
   taste      Taste[]
+  blocked    Blocked?
 
   @@map("user")
 }
@@ -88,6 +89,21 @@ model Taste {
   @@id([userId, anime])
   @@index([anime, place])
   @@map("taste")
+}
+
+/// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.
+/// Without one the account was deleted, and this only keeps them from making another.
+model Blocked {
+  id     String   @id @default(uuid())
+  userId String?  @unique
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// What they were called, to recognize them by once the account is gone.
+  name   String
+  /// Every way they signed in, hashed. See lib/server/blocked.ts.
+  keys   String[]
+  at     DateTime @default(now())
+
+  @@map("blocked")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.
