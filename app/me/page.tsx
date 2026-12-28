@@ -1,6 +1,7 @@
 import "../fonts";
 import "../board/board.css";
 import "../profile/profile.css";
+import "../sign-in/sign-in.css";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -8,6 +9,7 @@ import { isTeen } from "../../lib/age";
 import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../lib/site";
+import { AskBorn } from "./ask-born";
 import { Me } from "./me";
 
 export const metadata: Metadata = { title: "Your profile" };
@@ -20,6 +22,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (!session) redirect("/sign-in");
 
   const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id }, include: { accounts: { select: { providerId: true } }, collection: true, blocked: { select: { id: true } } } });
+  if (user.born === null) return <AskBorn />;
+
   // People see this name, so a last name from Google or Apple isn't suggested.
   const [suggested = ""] = user.name.trim().split(/\s+/);
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));

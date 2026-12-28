@@ -32,13 +32,18 @@ export const bornBefore = (now = new Date()): Born => (now.getUTCFullYear() - VI
 /** Too young for the Village. Accounts from before the question have no month, and count as old enough. */
 export const isTeen = (born: Born | null, now = new Date()): boolean => born !== null && born >= bornBefore(now);
 
-/** Reads what someone picked and typed, or null when nobody alive was born then. Of someone too young, the month isn't kept. */
-export function answerFor(month: string, year: string, now = new Date()): AgeAnswer | null {
+/** Reads what someone picked and typed, or null when nobody alive was born then. */
+export function readBorn(month: string, year: string, now = new Date()): Born | null {
   if (!/^([1-9]|1[0-2])$/.test(month) || !/^\d{4}$/.test(year.trim())) return null;
   const born = Number(year) * 100 + Number(month);
   const isLater = born > now.getUTCFullYear() * 100 + now.getUTCMonth() + 1;
-  if (isLater || ageOf(born, now) > OLDEST) return null;
-  return ageOf(born, now) >= YOUNGEST ? born : "under";
+  return isLater || ageOf(born, now) > OLDEST ? null : born;
+}
+
+/** The answer of someone new. If they're too young, the month isn't kept. */
+export function answerFor(month: string, year: string, now = new Date()): AgeAnswer | null {
+  const born = readBorn(month, year, now);
+  return born && ageOf(born, now) < YOUNGEST ? "under" : born;
 }
 
 /** Reads the cookie. Anyone can write what they like in there, so it's checked again. */
