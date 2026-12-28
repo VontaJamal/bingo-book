@@ -23,6 +23,9 @@ const NAMES: Record<string, RegExp> = {
   "Prime Video": /^Amazon Prime Video( with Ads)?$/,
 };
 
+/** Hulu in Japan is another company, and its shows aren't at the address the button opens. */
+const isSame = (service: string, country: string) => service !== "Hulu" || country !== "JP";
+
 export interface Offer { provider_name: string }
 
 /** Where to watch one film or season, by country, as TMDB has it. Renting and buying are left out. */
@@ -38,7 +41,7 @@ export const toAreas = (providers: Provider[]): Areas =>
   Object.fromEntries(
     Object.entries(NAMES).map(([service, name]) => [
       service,
-      [...new Set(providers.filter(({ provider_name }) => name.test(provider_name)).flatMap(({ display_priorities }) => Object.keys(display_priorities)))],
+      [...new Set(providers.filter(({ provider_name }) => name.test(provider_name)).flatMap(({ display_priorities }) => Object.keys(display_priorities)))].filter((country) => isSame(service, country)),
     ]),
   );
 
@@ -48,7 +51,7 @@ export function toReach(offers: Offers, areas: Areas): Record<string, Reach> {
     Object.entries(NAMES).flatMap(([service, name]) => {
       const on = Object.keys(offers).filter((country) => {
         const { flatrate = [], free = [], ads = [] } = offers[country]!;
-        return [...flatrate, ...free, ...ads].some(({ provider_name }) => name.test(provider_name));
+        return isSame(service, country) && [...flatrate, ...free, ...ads].some(({ provider_name }) => name.test(provider_name));
       });
       return on.length > 0 ? [[service, { on, off: (areas[service] ?? []).filter((country) => !on.includes(country)) }]] : [];
     }),
