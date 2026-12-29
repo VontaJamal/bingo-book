@@ -10,7 +10,6 @@ import { nameOf } from "../../lib/shows";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
-import { Animedoro } from "../animedoro";
 import { calm } from "../board/calm";
 import { Brand } from "../brand";
 import { readSaved, save, useSaved } from "../saved";
@@ -192,10 +191,6 @@ export function Landing({ popular, genres, kinds }: Props) {
           <YourPage popular={popular} four={picked} graded={graded} whole={whole} />
         </section>
       </main>
-      <footer className="end">
-        <Animedoro />
-        <Link href="/privacy" className="quiet">Privacy</Link>
-      </footer>
       <UndoBar last={last} onDone={() => setLast(null)} />
     </div>
   );
