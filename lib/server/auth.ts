@@ -4,7 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware, getIP } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { importPKCS8, SignJWT } from "jose";
-import { AGE_COOKIE, type Born, toAnswer } from "../age";
+import { AGE_COOKIE, UNDER } from "../age";
 import { BROWSER_COOKIE, hasBlockedEmail, holdIfFamiliar, isBlocked } from "./blocked";
 import { CODE_MINUTES, hasCodes, logsCodes, sendCode } from "./email";
 import { db } from "./db";
@@ -22,7 +22,6 @@ const YEAR = 365 * 24 * HOUR;
 /** Requests whose code couldn't be sent. Better Auth only logs that, and the page would say to check the inbox. */
 const unsent = new WeakSet<Request>();
 const SEND_CODE = "/email-otp/send-verification-otp";
-const ENTER_CODE = "/sign-in/email-otp";
 const CODES_PER_EMAIL = 5;
 const CODES_PER_COMPUTER = 20;
 /** Resend's free plan sends 100 a day for all of its owner's sites together, so this one leaves room for the others. */
@@ -68,13 +67,6 @@ function refuseStrangers(email: string) {
   }
 }
 
-/** Nobody gets a new account before saying they're old enough. People who have one are never asked. */
-function bornIn(cookie: string | null | undefined): Born | null {
-  const answer = toAnswer(cookie);
-  return answer === "under" ? null : answer;
-}
-const askAge = () => new APIError("FORBIDDEN", { code: "age_unknown", message: "Someone new has to say how old they are first" });
-
 /** Nobody new gets in with an address that's gone in ten minutes. The list is only read for someone new. */
 async function refuseThrowaway(email: string) {
   const { default: services } = await import("../../data/throwaway-emails.json");
@@ -110,15 +102,7 @@ export const auth = betterAuth({
   rateLimit: { storage: "database", customRules: { [SEND_CODE]: { window: HOUR, max: CODES_PER_COMPUTER } } },
   hooks: {
     // Many computers together could still fill one person's inbox, or keep guessing their code.
-    before: createAuthMiddleware(async ({ path, body, getCookie }) => {
-      if (path === ENTER_CODE && !bornIn(getCookie(AGE_COOKIE))) {
-        // Making the account would be refused below, but by then the code is used up. This checks it and leaves it as it was,
-        // and only someone with the right code finds out whether there's an account.
-        const { email, otp } = (body ?? {}) as { email?: unknown; otp?: unknown };
-        await auth.api.checkVerificationOTP({ body: { email: String(email), otp: String(otp), type: "sign-in" } }).catch((error: unknown) => {
-          throw error instanceof APIError && error.body?.code === "USER_NOT_FOUND" ? askAge() : error;
-        });
-      }
+    before: createAuthMiddleware(async ({ path, body }) => {
       if (path !== SEND_CODE) return;
       const email = String((body as { email?: unknown } | undefined)?.email).trim().toLowerCase();
       refuseStrangers(email);
@@ -137,13 +121,10 @@ export const auth = betterAuth({
           refuseStrangers(email);
           await refuseThrowaway(email);
           if (await hasBlockedEmail(email)) throw refuse();
-          const born = bornIn(context?.getCookie(AGE_COOKIE));
-          if (!born) throw askAge();
-          return { data: { born } };
+          // They said so here a moment ago. Everyone else new is asked right after this, on /me.
+          if (context?.getCookie(AGE_COOKIE) === UNDER) throw new APIError("FORBIDDEN", { code: "too_young", message: "This person said they're too young" });
         },
         after: async (user, context) => {
-          // It's in the account now, and the next person at this computer has an age of their own.
-          context?.setCookie(AGE_COOKIE, "", { path: "/", maxAge: 0 });
           if (!context || isOwner(user)) return;
           const { authCookies, secret, options, createAuthCookie } = context.context;
           const headers = context.headers ?? new Headers();

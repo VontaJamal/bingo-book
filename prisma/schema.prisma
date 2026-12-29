@@ -26,8 +26,8 @@ model User {
   isPrivate     Boolean  @default(false)
   /// Shown in the Village. Only once they've said yes, and never while they're private.
   isListed      Boolean  @default(false)
-  /// The year and month they were born, like 201004, from when they signed up or were asked later. Nobody else gets to see it, and it's never sent
-  /// to a browser. Null until someone from before it was asked opens /me. `ageOf` in lib/age.ts says how old that makes them.
+  /// The year and month they were born, like 201004, from the question on /me. Nobody else gets to see it, and it's never sent
+  /// to a browser. Null until they answer. `ageOf` in lib/age.ts says how old that makes them.
   born          Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

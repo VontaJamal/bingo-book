@@ -1,6 +1,6 @@
 import type { ProfileReply, ProfileRequest } from "../../app/api/profile/types";
 import type { Lately } from "../../app/profile/parts";
-import { isTeen } from "../age";
+import { isTeen, isUnasked } from "../age";
 import { EMPTY } from "../board";
 import { toHandle } from "../handle";
 import { fromRow, NOTHING } from "../saved-data";
@@ -23,7 +23,9 @@ export const toProfile = ({ name, handle, code, isPrivate, isListed, blocked }: 
 export async function changeProfile(id: string, change: ProfileRequest): Promise<ProfileReply | null> {
   // Going private also takes them out of the Village, so going public again doesn't put them back without asking.
   // Someone who's too young for the Village can't join it, whatever their browser sends.
-  const { born } = await db.user.findUniqueOrThrow({ where: { id }, select: { born: true } });
+  const { born, createdAt } = await db.user.findUniqueOrThrow({ where: { id }, select: { born: true, createdAt: true } });
+  // Without a name there's no profile either, so nobody gets around the question.
+  if (isUnasked({ born, createdAt })) return null;
   const data = change.isPrivate || (change.isListed && isTeen(born)) ? { ...change, isListed: false } : change;
   const user = await db.user.update({ where: { id }, data, include: HELD });
   if (data.isListed !== undefined) await syncTaste(id);

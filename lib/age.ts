@@ -4,21 +4,16 @@ export const YOUNGEST = 13;
 export const VILLAGE_AGE = 18;
 const OLDEST = 120;
 
-/**
- * What this browser's person said about when they were born: the month, or only that they're too young. It's a cookie, because
- * it has to survive the trip to Google or Apple, and the server looks at it before it makes an account.
- */
+/** Set to `UNDER` in a browser where someone new was too young, for a day, so picking another year doesn't work right away. */
 export const AGE_COOKIE = "age";
+export const UNDER = "under";
+export const UNDER_SECONDS = 24 * 60 * 60;
 
 /** Year and month as one number, like 201004. */
 export type Born = number;
-export type AgeAnswer = Born | "under";
 
-const HOUR = 60 * 60;
-/** Long enough to sign up, and the server takes it away once there's an account. */
-const BORN_SECONDS = HOUR;
-/** So going back and typing another year doesn't work right away. */
-const UNDER_SECONDS = 24 * HOUR;
+/** Accounts from before this were made without the question, or with it already answered. They're asked too, and keep working until then. */
+const ASKED_FIRST_SINCE = Date.UTC(2026, 11, 29, 2, 20);
 
 /** How old someone is for sure. The day isn't known, so a birthday counts from the month after it. */
 export function ageOf(born: Born, now = new Date()): number {
@@ -32,27 +27,16 @@ export const bornBefore = (now = new Date()): Born => (now.getUTCFullYear() - VI
 /** Too young for the Village. Accounts from before the question have no month, and count as old enough. */
 export const isTeen = (born: Born | null, now = new Date()): boolean => born !== null && born >= bornBefore(now);
 
-/** Reads what someone picked and typed, or null when nobody alive was born then. */
+/** Reads what someone picked, or null when nobody alive was born then. */
 export function readBorn(month: string, year: string, now = new Date()): Born | null {
-  if (!/^([1-9]|1[0-2])$/.test(month) || !/^\d{4}$/.test(year.trim())) return null;
+  if (!/^([1-9]|1[0-2])$/.test(month) || !/^\d{4}$/.test(year)) return null;
   const born = Number(year) * 100 + Number(month);
   const isLater = born > now.getUTCFullYear() * 100 + now.getUTCMonth() + 1;
   return isLater || ageOf(born, now) > OLDEST ? null : born;
 }
 
-/** The answer of someone new. If they're too young, the month isn't kept. */
-export function answerFor(month: string, year: string, now = new Date()): AgeAnswer | null {
-  const born = readBorn(month, year, now);
-  return born && ageOf(born, now) < YOUNGEST ? "under" : born;
-}
+/** Signed in for the first time, and not old enough for anything until they've answered. */
+export const isUnasked = ({ born, createdAt }: { born: Born | null; createdAt: Date }): boolean => born === null && createdAt.getTime() >= ASKED_FIRST_SINCE;
 
-/** Reads the cookie. Anyone can write what they like in there, so it's checked again. */
-export function toAnswer(value: string | null | undefined, now = new Date()): AgeAnswer | null {
-  if (value === "under") return value;
-  const [, year = "", month = ""] = /^(\d{4})(\d{2})$/.exec(value ?? "") ?? [];
-  return answerFor(month.replace(/^0/, ""), year, now);
-}
-
-/** The line for `document.cookie`. */
-export const ageCookie = (answer: AgeAnswer, isSecure: boolean): string =>
-  `${AGE_COOKIE}=${answer}; Path=/; Max-Age=${answer === "under" ? UNDER_SECONDS : BORN_SECONDS}; SameSite=Lax${isSecure ? "; Secure" : ""}`;
+/** The years someone alive could be born in, the last one first. */
+export const bornYears = (now = new Date()): number[] => Array.from({ length: OLDEST + 1 }, (_, i) => now.getUTCFullYear() - i);

@@ -30,7 +30,7 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
-            <li><strong>When you were born,</strong> only the month and year. We ask when you sign up, or once if your profile is older than the question. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
+            <li><strong>When you were born,</strong> only the month and year. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
@@ -73,7 +73,7 @@ export default function Page() {
             <li><strong>Your rankings and lists,</strong> so pages open right away. Signing out clears them.</li>
             <li><strong>A cookie that keeps you signed in.</strong> It runs out after 60 days without a visit. Others last a few minutes while you sign in.</li>
             <li><strong>The last email address</strong> you asked for a sign-in link with, so the link works in one click.</li>
-            <li><strong>What you said about your age,</strong> until your profile is made or for an hour. If you’re too young for a profile, only that, for a day.</li>
+            <li><strong>That you’re too young for a profile,</strong> for a day, if that’s what your answer says.</li>
             <li><strong>A mark on a browser that a blocked person used,</strong> for up to a year, if a new profile is made there.</li>
           </ul>
         </section>
@@ -87,7 +87,7 @@ export default function Page() {
 
         <section aria-labelledby="age">
           <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
-          <p>We ask when you were born before you make one. If you’re younger, we don’t save your answer, and you can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
+          <p>We ask when you were born right after you first sign in. If you’re younger, we don’t save your answer, and we delete the account that signing in made, with your email address and name. You can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
           <p>If you’re younger and had a profile before we started asking, you keep it, with the same limits as everyone under {VILLAGE_AGE}. We save your answer then, because the limits depend on it.</p>
           <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
         </section>
