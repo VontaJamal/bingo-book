@@ -20,6 +20,17 @@ export interface Suggestion {
 /** The anime to ask about for a show. A whole franchise goes by its first series. */
 const seedOf = (show: Show): number | undefined => show.id ?? show.includes[0];
 
+/** The shows that count, best first. */
+function gradedOf(shows: Show[], board: Board): Show[] {
+  const byName = new Map(shows.map((show) => [show.name, show]));
+  return byRank(board).flatMap((name) => byName.get(name) ?? []).filter(seedOf);
+}
+
+const toCome = (graded: Show[]): number => Math.min(ROWS, graded.length) + (graded.length > ROWS ? 1 : 0);
+
+/** How many rows to hold a place for before anything is looked up. */
+export const rowsToCome = (shows: Show[], board: Board): number => toCome(gradedOf(shows, board));
+
 /** What was added to the end of a row, and the shows in it that this came from. */
 interface Added {
   anime: Anime[];
@@ -61,8 +72,7 @@ async function askAbout(ids: number[], times25: number, signal: AbortSignal): Pr
  * shows that are in it.
  */
 export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Anime) => boolean) {
-  const byName = new Map(shows.map((show) => [show.name, show]));
-  const graded = byRank(board).flatMap((name) => byName.get(name) ?? []).filter(seedOf);
+  const graded = gradedOf(shows, board);
   const best = graded.slice(0, ASKED);
   const weightOf = ({ name }: Show) => (board.four.includes(name) ? ON_RUSHMORE : WEIGHT[board.grades[name] ?? "B-"]);
   // The grades that say the most, high or low.
@@ -159,5 +169,5 @@ export function useSuggestions(shows: Show[], board: Board, isKnown: (anime: Ani
     }
   };
 
-  return { rows, coming: answer || hasFailed ? 0 : Math.min(ROWS, best.length) + (graded.length > ROWS ? 1 : 0), grow: (id: number | null) => void grow(id) };
+  return { rows, coming: answer || hasFailed ? 0 : toCome(graded), grow: (id: number | null) => void grow(id) };
 }

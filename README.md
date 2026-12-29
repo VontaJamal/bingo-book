@@ -73,6 +73,8 @@ The pages:
 
 `data/tmdb-ids.json` says which seasons belong to the same show, by TMDB's numbers, for `npm run seasons`. `npm run tmdb-ids` refreshes it. It's made from [Fribb/anime-lists](https://github.com/Fribb/anime-lists), and it's available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), like the list it comes from.
 
+The name someone picks and the reason under their all-time favorite are the only words of their own that others read. Neither can have slurs, sexual content, threats, or links and contact details in it: `problemIn` in `lib/words.ts` decides, in the form and again on the server. Swearing is fine. What was saved before stays.
+
 What people save goes through `app/saved.ts`, and nothing else knows where it's kept.
 
 Changes are saved in the browser, and in someone's account once they sign in. Pictures and facts come from [AniList](https://docs.anilist.co/), saved in `data/` so pages open right away. To refresh them, run `npm run covers`, then `npm run shows`, then `npm run catalog`. `npm run catalog -- rows` does only the rows by type. `npm run studios` saves the well-known studios. `npm run seasons` saves which anime are seasons of the same show, going by the list from `npm run tmdb-ids`. Search, "Show more", synopses, `/discover` and `/anime` ask AniList from the browser, so there's no key to set up. The names of episodes come from [Tenrai](https://api.tenrai.org/documentation), also without a key, or from AniList when Tenrai doesn't have them.
