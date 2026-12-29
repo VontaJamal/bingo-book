@@ -29,20 +29,20 @@
 
 .club .pick-show { margin-top: 18px; }
 
-/* Starting one: a row of shows, and the one they pick lands big */
+/* Starting one: a row of shows, and the one they pick lands big. The pictures are 460 by 636, so much bigger is a blur. */
 .club main:has(.tray) { max-width: none; }
 .club .tray { margin: 26px calc(-1 * var(--gutter)) 0; }
 .club .tray .tools { justify-content: flex-start; padding: 0 var(--gutter); }
 .club .tray ul { padding-inline: var(--gutter); }
-.club .tray li { width: clamp(112px, 11vw, 156px); }
+.club .tray li { width: clamp(112px, 11vw, 156px); min-height: 0; }
 .club .tray .art { height: auto; aspect-ratio: 5 / 7; }
 .club .tray .name { overflow: hidden; text-overflow: ellipsis; }
 .club .tray button { cursor: pointer; }
 .club .tray [data-picked] { cursor: default; }
-.starting-club { display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); gap: 28px 64px; align-items: center; max-width: 1320px; margin-top: 34px; }
+.starting-club { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 20px 60px; align-items: center; max-width: 1320px; margin-top: 34px; }
 .starting-club .drop { position: relative; }
 .starting-club .drop::before { position: absolute; inset: -9% -13%; background: repeating-conic-gradient(from 4deg at 50% 50%, var(--accent) 0 4deg, #0000 4deg 9deg); mask-image: radial-gradient(closest-side, #000 72%, #0000); content: ""; }
-.starting-club .art { --slant: 46px; --rule: 6px; position: relative; scroll-margin-block: 40px; aspect-ratio: 2 / 3; }
+.starting-club .art { --slant: 38px; --rule: 5px; position: relative; scroll-margin-block: 40px; aspect-ratio: 5 / 7; }
 .starting-club .air { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
 .starting-club .air i { position: absolute; }
 .starting-club .title { margin-top: 4px; font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1.02; text-wrap: balance; overflow-wrap: anywhere; }
@@ -55,10 +55,11 @@
 @keyframes rays { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } }
 @keyframes slam { from { opacity: 0; scale: 1.35; } }
 @media (max-width: 720px) {
-  .starting-club { grid-template-columns: minmax(0, 1fr); }
-  .starting-club .drop { width: min(62vw, 300px); margin: 22px auto 0; }
-  /* So the title under it is in view too. */
-  .starting-club .art { scroll-margin-bottom: 170px; }
+  .starting-club { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+  .starting-club .drop { width: min(50vw, 260px); margin: 0 auto; }
+  /* So the title and the first box under it are in view too. */
+  .starting-club .art { --slant: 26px; scroll-margin-bottom: 340px; }
+  .starting-club .boxes { margin: 18px 0; }
 }
 
 /* The show they're on */
