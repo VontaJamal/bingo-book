@@ -98,12 +98,38 @@ export interface PastRound extends Round {
   all: number | null;
 }
 
+/** A club someone was in, on the page with all of them. */
+export interface PastCard {
+  id: string;
+  name: string;
+  /** The last one they had there. */
+  show: ClubShow;
+  /** How many shows it had while they were in it. */
+  count: number;
+  /** When it was over for them. */
+  at: string;
+  /** The whole club is over, and they were in it until then. Otherwise they left, or were taken out. */
+  hasEnded: boolean;
+}
+
+/** A show from a club someone was in. */
+export interface PastShow {
+  id: string;
+  show: ClubShow;
+  mine: number | null;
+  /** The club's own grade. Null until they've graded it too, and after leaving. */
+  all: number | null;
+  /** What was written about it: their own, and everyone's when the club has ended and they've graded the show. */
+  takes: { name: string; isMe: boolean; place: number | null; text: string }[];
+}
+export interface PastClub { id: string; name: string; at: string; hasEnded: boolean; shows: PastShow[] }
+
 /** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
   | { do: "start"; name: string; show: number; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
-  | { do: "invite" | "leave" | "end"; club: string }
+  | { do: "invite" | "leave" | "end" | "forget"; club: string }
   | { do: "remove"; club: string; handle: string }
   | { do: "edit"; club: string; name?: string; endsAt?: string }
   | { do: "picking"; club: string; isOn: boolean }
@@ -126,6 +152,8 @@ export const clubHref = (id: string) => `/club/${id}`;
 export const gradesHref = (id: string, round?: string) => `/club/${id}/grades${round ? `?round=${round}` : ""}`;
 /** Everything the club has watched. */
 export const historyHref = (id: string) => `/club/${id}/history`;
+/** What a club someone was in had. */
+export const pastHref = (id: string) => `/club/past/${id}`;
 export const inviteHref = (invite: string) => `/club/join/${invite}`;
 
 /** What club addresses are made of: nothing that looks alike, and far too many to guess. */
@@ -191,7 +219,7 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   if (!isKey(club)) return null;
   const handle = typeof body.handle === "string" && body.handle !== "" && body.handle.length <= 60 ? body.handle : null;
   switch (body.do) {
-    case "invite": case "leave": case "end": return { do: body.do, club };
+    case "invite": case "leave": case "end": case "forget": return { do: body.do, club };
     case "answer": return handle && typeof body.isYes === "boolean" ? { do: "answer", club, handle, isYes: body.isYes } : null;
     case "remove": return handle ? { do: "remove", club, handle } : null;
     case "edit": {

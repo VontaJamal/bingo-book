@@ -15,6 +15,7 @@ import { Place } from "../../village/place";
 import { ClubNameBox } from "../name-box";
 import { PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
+import { Sure } from "../sure";
 import { useChange } from "../use-change";
 import { When } from "../when";
 import { Rounds } from "./rounds";
@@ -121,19 +122,6 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
       )}
       {isLatest && isHost && <Invite club={club} change={change} isBusy={isBusy} />}
     </section>
-  );
-}
-
-/** Something that can't be undone asks first, in its own place. */
-function Sure({ children, ask, yes, onYes }: { children: string; ask: string; yes: string; onYes: () => void }) {
-  const [isAsking, setIsAsking] = useState(false);
-  if (!isAsking) return <button type="button" className="quiet" onClick={() => setIsAsking(true)}>{children}</button>;
-  return (
-    <span className="sure">
-      <span>{ask}</span>
-      <button type="button" className="quiet" onClick={() => { setIsAsking(false); onYes(); }}>{yes}</button>
-      <button type="button" className="quiet" autoFocus onClick={() => setIsAsking(false)}>Cancel</button>
-    </span>
   );
 }
 
@@ -300,8 +288,8 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
         <button type="button" className="quiet" onClick={close}>Cancel</button>
       </p>
       <div className="ending">
-        {next && <Sure ask={`${next.name} becomes the Club Kage, and you’ll need an invite to come back.`} yes="Leave" onYes={() => onGone("leave")}>Leave the club</Sure>}
-        <Sure ask={`This ends it ${next ? "for everyone" : "for good"}. Its history and what people wrote are deleted. The grades in your rankings stay.`} yes="End it" onYes={() => onGone("end")}>End the club</Sure>
+        {next && <Sure ask={`${next.name} becomes the Club Kage, and you’ll need an invite to come back. Your grades and reviews stay in your past clubs.`} yes="Leave" onYes={() => onGone("leave")}>Leave the club</Sure>}
+        <Sure ask={`This ends it ${next ? "for everyone" : "for good"}, and it can’t start again. ${next ? "Everyone" : "You"} can still look back at it in past clubs.`} yes="End it" onYes={() => onGone("end")}>End the club</Sure>
       </div>
     </form>
   );
@@ -362,7 +350,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
             <p><Link className="all" href={gradesHref(club.id, isLatest ? undefined : club.round.id)}>See the club’s grades</Link></p>
             {isLatest && (isHost
               ? <Edit club={club} change={change} isBusy={isBusy} onGone={(how) => void go(how)} />
-              : <p className="manage"><Sure ask="It’s off your clubs, and you’ll need a new invite to come back." yes="Leave" onYes={() => void go("leave")}>Leave the club</Sure></p>)}
+              : <p className="manage"><Sure ask="You’ll need a new invite to come back. Your grades and reviews stay in your past clubs." yes="Leave" onYes={() => void go("leave")}>Leave the club</Sure></p>)}
           </div>
         </div>
         <p className="problem" role="alert">{problem}</p>

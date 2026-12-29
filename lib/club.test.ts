@@ -34,6 +34,7 @@ describe("what a browser can ask for", () => {
     expect(readRequest({ do: "edit", club, name: " Ours " }, NOW)).toEqual({ do: "edit", club, name: "Ours" });
     for (const wrong of [{}, { endsAt: null }, { name: "Ours", endsAt: "soon" }, { name: "", endsAt: soon }]) expect(readRequest({ do: "edit", club, ...wrong }, NOW)).toBeNull();
     expect(readRequest({ do: "end", club }, NOW)).toEqual({ do: "end", club });
+    expect(readRequest({ do: "forget", club }, NOW)).toEqual({ do: "forget", club });
     expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234 });
     expect(readRequest({ do: "picking", club, isOn: true }, NOW)).toEqual({ do: "picking", club, isOn: true });
     expect(readRequest({ do: "picking", club }, NOW)).toBeNull();

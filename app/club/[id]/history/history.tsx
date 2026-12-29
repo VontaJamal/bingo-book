@@ -4,15 +4,12 @@ import Link from "next/link";
 import { clubHref, type PastRound } from "../../../../lib/club";
 import { Poster } from "../../../board/poster";
 import { SiteNav } from "../../../site-nav";
-import { useIsHere } from "../../../use-is-here";
 import { Place } from "../../../village/place";
 import { posterOf } from "../../pick-show";
-
-const sayDay = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+import { Day } from "../../when";
 
 /** Every show the club is done with. Each one opens its grades and what everyone thought. */
 export function History({ id, name, rounds }: { id: string; name: string; rounds: PastRound[] }) {
-  const isHere = useIsHere();
   return (
     <div className="manga village club">
       <SiteNav />
@@ -27,7 +24,7 @@ export function History({ id, name, rounds }: { id: string; name: string; rounds
                 <span className="art"><Poster show={posterOf(show)} /></span>
                 <span className="words">
                   <span className="name">{show.title}</span>
-                  <time className="count" dateTime={endsAt}>{isHere ? sayDay(endsAt) : "\u00a0"}</time>
+                  <span className="count"><Day at={endsAt} /></span>
                   {all !== null && mine !== null ? (
                     <span className="both"><span>Club <Place place={all} /></span><span>You <Place place={mine} /></span></span>
                   ) : (

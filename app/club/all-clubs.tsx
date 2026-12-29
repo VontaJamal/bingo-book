@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import type { ClubStatus } from "../../lib/club";
+import { type ClubStatus, type PastCard, pastHref } from "../../lib/club";
+import { Poster } from "../board/poster";
 import { SiteNav } from "../site-nav";
 import { ClubCards } from "../village/clubs";
 import { Flip } from "./flip";
+import { posterOf } from "./pick-show";
+import { Day } from "./when";
 
 const Part = ({ id, title, clubs }: { id: string; title: string; clubs: ClubStatus[] }) => clubs.length > 0 && (
   <section aria-labelledby={id}>
@@ -13,18 +16,40 @@ const Part = ({ id, title, clubs }: { id: string; title: string; clubs: ClubStat
   </section>
 );
 
+/** The clubs that ended, and the ones they left. */
+const Past = ({ past }: { past: PastCard[] }) => past.length > 0 && (
+  <section aria-labelledby="past">
+    <h2 id="past">Past clubs</h2>
+    <ul className="history">
+      {past.map(({ id, name, show, count, at, hasEnded }) => (
+        <li key={id}>
+          <Link href={pastHref(id)}>
+            <span className="art"><Poster show={posterOf(show)} /></span>
+            <span className="words">
+              <span className="club-name">{name}</span>
+              <span className="show">{show.title}{count > 1 && ` and ${count - 1} more`}</span>
+              <span className="count">{hasEnded ? "Ended " : "You were in it until "}<Day at={at} /></span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
 /** All of someone's clubs in one place, the ones they run first. `clubs` is null without an account. */
-export function AllClubs({ clubs }: { clubs: ClubStatus[] | null }) {
-  if (!clubs?.length) return <div className="manga village club"><SiteNav /><Flip isSignedIn={clubs !== null} /></div>;
+export function AllClubs({ clubs, past }: { clubs: ClubStatus[] | null; past: PastCard[] }) {
+  if (!clubs || (clubs.length === 0 && past.length === 0)) return <div className="manga village club"><SiteNav /><Flip isSignedIn={clubs !== null} /></div>;
   const [run, joined] = [clubs.filter(({ isHost }) => isHost), clubs.filter(({ isHost }) => !isHost)];
   return (
     <div className="manga village club">
       <SiteNav />
       <main>
         <h1>Your anime clubs</h1>
-        <p className="sign"><Link className="go" href="/club/new">Start another club</Link></p>
+        <p className="sign"><Link className="go" href="/club/new">{clubs.length > 0 ? "Start another watch club" : "Start Watch Club"}</Link></p>
         <Part id="run" title={run.length === 1 ? "The club you run" : "Clubs you run"} clubs={run} />
         <Part id="in" title="Clubs you’re in" clubs={joined} />
+        <Past past={past} />
       </main>
     </div>
   );

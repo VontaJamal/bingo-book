@@ -154,6 +154,8 @@ model Club {
   /// The one who runs it is ready for the next show, so everyone can put shows up and vote.
   isPicking    Boolean   @default(false)
   createdAt    DateTime  @default(now())
+  /// The one who runs it ended it, or the last one left. Nothing changes in it anymore, and the people who were in it can still look back.
+  endedAt      DateTime?
 
   members ClubMember[]
   asks    ClubAsk[]
@@ -169,6 +171,8 @@ model ClubMember {
   userId   String
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   joinedAt DateTime @default(now())
+  /// They left, or were taken out. They keep what they watched, graded and wrote until then, and see nothing of the others.
+  leftAt   DateTime?
 
   wishes ClubWish[]
 

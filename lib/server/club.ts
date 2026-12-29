@@ -1,5 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client";
-import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubShow, type ClubStatus, INVITE_DAYS, type Member, MOST_MEMBERS, newKey, type PastRound, type Round } from "../club";
+import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubShow, type ClubStatus, INVITE_DAYS, type Member, MOST_MEMBERS, newKey, type PastCard, type PastClub, type PastRound, type PastShow, type Round } from "../club";
 import { GRADES } from "../rankings";
 import { nameOf, SHOWS } from "../shows";
 import { type Problem, problemIn } from "../words";
@@ -17,7 +17,10 @@ const DAY_MS = 86_400_000;
 
 /** Someone who's blocked, or whose account waits for the owner of the site, is in no club until that's over: they don't see it, and it doesn't see them. */
 const SEEN = { user: { blocked: null } } as const;
-const seenAs = (userId: string) => ({ userId, ...SEEN });
+/** Someone who's in it now. The ones who left are kept for their own past clubs. */
+const IN = { leftAt: null, ...SEEN } as const;
+/** The clubs someone is in, without the ones that ended. */
+const withMe = (userId: string) => ({ endedAt: null, members: { some: { userId, ...IN } } });
 
 /** Whoever has been in it the longest runs the club. Two who joined at the same moment go by their id, so everyone agrees on who it is. */
 const FIRST_IN = [{ joinedAt: "asc" as const }, { userId: "asc" as const }];
@@ -32,11 +35,11 @@ const toColumns = ({ id, ...show }: ClubShow) => ({ anime: id, title: show.title
 /** The clubs someone is in, the next one to finish first and the ones whose time is up last. */
 export async function clubsOf(userId: string): Promise<ClubCard[]> {
   const clubs = await db.club.findMany({
-    where: { members: { some: seenAs(userId) } },
+    where: withMe(userId),
     select: {
       id: true, name: true,
       rounds: { orderBy: LATEST, take: 1 },
-      members: { where: SEEN, orderBy: FIRST_IN, take: 1, select: { userId: true } },
+      members: { where: IN, orderBy: FIRST_IN, take: 1, select: { userId: true } },
       _count: { select: { asks: { where: { isRefused: false, ...SEEN } } } },
     },
   });
@@ -67,17 +70,17 @@ function membersOf(clubId: string, round: RoundRow) {
     FROM club_member m JOIN "user" u ON u.id = m."userId"
       LEFT JOIN collection c ON c."userId" = u.id
       LEFT JOIN club_take t ON t."userId" = u.id AND t."roundId" = ${round.id}
-    WHERE m."clubId" = ${clubId} AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = u.id)
+    WHERE m."clubId" = ${clubId} AND m."leftAt" IS NULL AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = u.id)
     ORDER BY m."joinedAt", m."userId"`;
 }
 
 /** A club the way one of its members sees it. Null for anyone else, the same as when there's no such club. The one who runs it can check the takes before grading, or nobody could take a bad one down. */
 export async function clubFor(id: string, viewerId: string, roundId: string | null, wantsCheck = false): Promise<ClubPage | null> {
   const club = await db.club.findFirst({
-    where: { id, members: { some: seenAs(viewerId) } },
+    where: { id, ...withMe(viewerId) },
     include: {
       rounds: { orderBy: LATEST, take: MOST_ROUNDS },
-      wishes: { where: { member: SEEN }, orderBy: { at: "asc" } },
+      wishes: { where: { member: IN }, orderBy: { at: "asc" } },
       asks: { where: { isRefused: false, ...SEEN }, orderBy: { at: "asc" }, select: { user: { select: { id: true, name: true, handle: true } } } },
     },
   });
@@ -149,32 +152,85 @@ export async function clubStatusOf(userId: string): Promise<ClubStatus[]> {
 /** How many people wait for a yes from someone, in all the clubs they run. */
 export const countClubAsks = async (userId: string): Promise<number> => (await clubsOf(userId)).reduce((sum, { asks }) => sum + asks, 0);
 
-/** Every show a club is done with, newest first, with the club's grade for the ones its member has graded too. Null for anyone else. */
-export async function historyFor(id: string, viewerId: string): Promise<{ name: string; rounds: PastRound[] } | null> {
-  const club = await db.club.findFirst({ where: { id, members: { some: seenAs(viewerId) } }, select: { name: true, rounds: { orderBy: LATEST, take: MOST_ROUNDS } } });
-  if (!club) return null;
-  const past = club.rounds.slice(1);
-  const names = [...new Set(past.flatMap(({ anime }) => namesOf(anime)))];
+/** What everyone in a club made of some shows, by show and then by person. `viewerId` is in it too after leaving. */
+async function placesIn(clubId: string, viewerId: string, rounds: RoundRow[]): Promise<Map<RoundRow, Map<string, number>>> {
+  const names = [...new Set(rounds.flatMap(({ anime }) => namesOf(anime)))];
   const rows = await db.$queryRaw<{ userId: string; name: string; grade: string | null }[]>`
-    SELECT c."userId", g.key AS name, g.value AS grade
-    FROM club_member m JOIN collection c ON c."userId" = m."userId" CROSS JOIN LATERAL json_each_text(c.board->'grades') g
-    WHERE m."clubId" = ${id} AND g.key = ANY(${names}) AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")
+    WITH people AS (
+      SELECT c."userId", c.board FROM club_member m JOIN collection c ON c."userId" = m."userId"
+      WHERE m."clubId" = ${clubId} AND (m."leftAt" IS NULL OR m."userId" = ${viewerId}) AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")
+    )
+    SELECT "userId", g.key AS name, g.value AS grade FROM people CROSS JOIN LATERAL json_each_text(board->'grades') g WHERE g.key = ANY(${names})
     UNION ALL
-    SELECT c."userId", f.value, NULL
-    FROM club_member m JOIN collection c ON c."userId" = m."userId" CROSS JOIN LATERAL json_array_elements_text(c.board->'four') f
-    WHERE m."clubId" = ${id} AND f.value = ANY(${names}) AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")`;
+    SELECT "userId", f.value, NULL FROM people CROSS JOIN LATERAL json_array_elements_text(board->'four') f WHERE f.value = ANY(${names})`;
   const byName = Map.groupBy(rows, ({ name }) => name);
-  const rounds = past.map((round): PastRound => {
+  return new Map(rounds.map((round) => {
     const places = new Map<string, number>();
     for (const { userId, grade } of namesOf(round.anime).flatMap((name) => byName.get(name) ?? [])) {
       const place = placeOf(grade === null, grade);
       // A show on Mt. Rushmore can have a grade as well. The mountain is the higher one.
       if (place !== null) places.set(userId, Math.min(place, places.get(userId) ?? place));
     }
+    return [round, places];
+  }));
+}
+
+/** Every show a club is done with, newest first, with the club's grade for the ones its member has graded too. Null for anyone else. */
+export async function historyFor(id: string, viewerId: string): Promise<{ name: string; rounds: PastRound[] } | null> {
+  const club = await db.club.findFirst({ where: { id, ...withMe(viewerId) }, select: { name: true, rounds: { orderBy: LATEST, take: MOST_ROUNDS } } });
+  if (!club) return null;
+  const rounds = [...(await placesIn(id, viewerId, club.rounds.slice(1)))].map(([round, places]): PastRound => {
     const mine = places.get(viewerId) ?? null;
     return { ...toRound(round), graded: places.size, mine, all: mine === null ? null : clubPlace([...places.values()]) };
   });
   return { name: club.name, rounds };
+}
+
+const wasIn = (userId: string) => ({ userId, ...SEEN, OR: [{ leftAt: { not: null } }, { club: { endedAt: { not: null } } }] });
+
+/** The clubs someone was in, the last one first. */
+export async function pastClubsOf(userId: string): Promise<PastCard[]> {
+  const past = await db.clubMember.findMany({ where: wasIn(userId), select: { leftAt: true, club: { select: { id: true, name: true, endedAt: true, rounds: { orderBy: LATEST, take: MOST_ROUNDS } } } } });
+  return past
+    .flatMap(({ leftAt, club: { id, name, endedAt, rounds } }): PastCard[] => {
+      const at = leftAt ?? endedAt;
+      const seen = rounds.filter(({ startedAt }) => at && startedAt <= at);
+      return at && seen[0] ? [{ id, name, show: toShow(seen[0]), count: seen.length, at: at.toISOString(), hasEnded: leftAt === null }] : [];
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** A club someone was in. After leaving it's only what's theirs. When the club ended with them in it, it's everyone's too, for the shows they graded. */
+export async function pastClubFor(id: string, viewerId: string): Promise<PastClub | null> {
+  const found = await db.clubMember.findFirst({ where: { clubId: id, ...wasIn(viewerId) }, select: { leftAt: true, club: { select: { name: true, endedAt: true, rounds: { orderBy: LATEST, take: MOST_ROUNDS } } } } });
+  const at = found?.leftAt ?? found?.club.endedAt;
+  if (!found || !at) return null;
+  const hasEnded = found.leftAt === null;
+  const rounds = found.club.rounds.filter(({ startedAt }) => startedAt <= at);
+  const [placesBy, takes] = await Promise.all([
+    placesIn(id, viewerId, rounds),
+    db.clubTake.findMany({
+      where: { roundId: { in: rounds.map((round) => round.id) }, isTakenDown: false, ...(hasEnded ? { user: { blocked: null, clubs: { some: { clubId: id, leftAt: null } } } } : { userId: viewerId }) },
+      select: { roundId: true, userId: true, text: true, user: { select: { name: true } } },
+    }),
+  ]);
+  const byRound = Map.groupBy(takes, ({ roundId }) => roundId);
+  const shows = [...placesBy].map(([round, places]): PastShow => {
+    const mine = places.get(viewerId) ?? null;
+    const isOpen = hasEnded && mine !== null;
+    return {
+      id: round.id,
+      show: toShow(round),
+      mine,
+      all: isOpen ? clubPlace([...places.values()]) : null,
+      takes: (byRound.get(round.id) ?? [])
+        // The same as while the club was going: nothing of the others before their own grade.
+        .filter(({ userId }) => userId === viewerId || (isOpen && places.has(userId)))
+        .map(({ userId, text, user }) => ({ name: user.name, isMe: userId === viewerId, place: places.get(userId) ?? null, text }))
+        .sort((a, b) => Number(b.isMe) - Number(a.isMe)),
+    };
+  });
+  return { id, name: found.club.name, at: at.toISOString(), hasEnded, shows };
 }
 
 /** Whether someone can be in a club. The others need something to call them, and nobody gets in while they're blocked or not approved yet. */
@@ -194,7 +250,7 @@ export interface Invite {
 export async function inviteFor(invite: string, viewerId: string | undefined): Promise<Invite | null> {
   const club = await db.club.findUnique({
     where: { invite, inviteEndsAt: { gt: new Date() } },
-    include: { rounds: { orderBy: LATEST, take: 1 }, members: { where: SEEN, orderBy: FIRST_IN, select: { userId: true, user: { select: { name: true } } } } },
+    include: { rounds: { orderBy: LATEST, take: 1 }, members: { where: IN, orderBy: FIRST_IN, select: { userId: true, user: { select: { name: true } } } } },
   });
   const [round] = club?.rounds ?? [];
   const [host] = club?.members ?? [];
@@ -219,13 +275,39 @@ type Of<Do extends ClubRequest["do"]> = Extract<ClubRequest, { do: Do }>;
 
 const newInvite = () => ({ invite: newKey(), inviteEndsAt: new Date(Date.now() + INVITE_DAYS * DAY_MS) });
 
-/** One change to a club at a time, so two at once can't get past a limit or both become the first. False when it's gone. */
-async function hold(tx: Tx, clubId: string): Promise<boolean> {
-  return (await tx.$queryRaw<unknown[]>`SELECT id FROM club WHERE id = ${clubId} FOR UPDATE`).length > 0;
+/** One change to a club at a time, so two at once can't get past a limit or both become the first. Null when it's gone. */
+async function hold(tx: Tx, clubId: string): Promise<{ endedAt: Date | null } | null> {
+  return (await tx.$queryRaw<{ endedAt: Date | null }[]>`SELECT "endedAt" FROM club WHERE id = ${clubId} FOR UPDATE`)[0] ?? null;
+}
+
+/** Only the clubs they're in now count. */
+const countClubs = (tx: Tx, userId: string) => tx.clubMember.count({ where: { userId, leftAt: null, club: { endedAt: null } } });
+
+/** Someone is out of a club that goes on without them. */
+async function takeOut(tx: Tx, clubId: string, userId: string) {
+  await tx.clubWish.deleteMany({ where: { clubId, userId } });
+  await tx.clubMember.update({ where: { clubId_userId: { clubId, userId } }, data: { leftAt: new Date() } });
+}
+
+/** Nothing happens in it after this. Whoever is in it now keeps it with their past clubs. */
+async function close(tx: Tx, clubId: string) {
+  await tx.clubAsk.deleteMany({ where: { clubId } });
+  await tx.clubWish.deleteMany({ where: { clubId } });
+  await tx.club.update({ where: { id: clubId }, data: { endedAt: new Date(), invite: null, inviteEndsAt: null, isPicking: false } });
+}
+
+/** Takes a club off someone's past clubs, with what they wrote in it. Once nobody has it anymore, all of it goes. */
+async function forget(tx: Tx, userId: string, clubId: string): Promise<Answer> {
+  const club = await hold(tx, clubId);
+  const { count } = await tx.clubMember.deleteMany({ where: { clubId, userId, ...(!club?.endedAt && { leftAt: { not: null } }) } });
+  if (count === 0) return no("gone");
+  await tx.clubTake.deleteMany({ where: { userId, round: { clubId } } });
+  if ((await tx.clubMember.count({ where: { clubId } })) === 0) await tx.club.delete({ where: { id: clubId } });
+  return { club: null };
 }
 
 async function start(tx: Tx, userId: string, { name, endsAt, days }: Of<"start">, show: ClubShow): Promise<Answer> {
-  if ((await tx.clubMember.count({ where: { userId } })) >= MOST_CLUBS) return no("too-many");
+  if ((await countClubs(tx, userId)) >= MOST_CLUBS) return no("too-many");
   const { id } = await tx.club.create({
     data: { id: newKey(), name, ...newInvite(), days, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toColumns(show), endsAt } } },
   });
@@ -238,12 +320,12 @@ async function askIn(tx: Tx, userId: string, invite: string): Promise<Answer> {
   const found = await tx.club.findUnique({ where, select: { id: true } });
   if (!found || !(await hold(tx, found.id))) return no("gone");
   // It may have changed while this was waiting for its turn.
-  const club = await tx.club.findUnique({ where, select: { id: true, members: { where: SEEN, select: { userId: true } } } });
+  const club = await tx.club.findUnique({ where, select: { id: true, members: { where: IN, select: { userId: true } } } });
   if (!club || club.members.length === 0) return no("gone");
   const clubId = club.id;
   if (club.members.some((one) => one.userId === userId)) return { club: clubId };
   if (club.members.length >= MOST_MEMBERS) return no("full");
-  if ((await tx.clubMember.count({ where: { userId } })) >= MOST_CLUBS) return no("too-many");
+  if ((await countClubs(tx, userId)) >= MOST_CLUBS) return no("too-many");
   const before = await tx.clubAsk.findUnique({ where: { clubId_userId: { clubId, userId } } });
   if (before && (!before.isRefused || before.invite === invite)) return { club: clubId };
   if ((await tx.clubAsk.count({ where: { clubId, isRefused: false } })) >= MOST_ASKS) return no("busy");
@@ -266,10 +348,12 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
     if (ask.do === "ask") return askIn(tx, userId, ask.invite);
 
     const { club: clubId } = ask;
-    if (!(await hold(tx, clubId))) return no("gone");
+    if (ask.do === "forget") return forget(tx, userId, clubId);
+    const held = await hold(tx, clubId);
+    if (!held || held.endedAt) return no("gone");
     const [club, members, latest] = await Promise.all([
       tx.club.findUniqueOrThrow({ where: { id: clubId }, select: { isPicking: true } }),
-      tx.clubMember.findMany({ where: { clubId, ...SEEN }, orderBy: FIRST_IN, select: { userId: true, user: { select: { handle: true } } } }),
+      tx.clubMember.findMany({ where: { clubId, ...IN }, orderBy: FIRST_IN, select: { userId: true, user: { select: { handle: true } } } }),
       tx.clubRound.findFirst({ where: { clubId }, orderBy: LATEST }),
     ]);
     if (!latest || !members.some((one) => one.userId === userId)) return no("gone");
@@ -278,14 +362,13 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
 
     switch (ask.do) {
       case "leave":
-        await tx.clubMember.delete({ where: { clubId_userId: { clubId, userId } } });
-        // Nobody could ever open it again.
-        if ((await tx.clubMember.count({ where: { clubId } })) === 0) await tx.club.delete({ where: { id: clubId } });
+        // The last one to go ends it. Someone who's blocked for now still counts.
+        if ((await tx.clubMember.count({ where: { clubId, leftAt: null, userId: { not: userId } } })) === 0) await close(tx, clubId);
+        else await takeOut(tx, clubId, userId);
         return { club: null };
       case "end":
-        // Everything in it goes along. What people graded is theirs, so that stays.
         if (!isHost) return no("not-host");
-        await tx.club.delete({ where: { id: clubId } });
+        await close(tx, clubId);
         return { club: null };
       case "invite":
         if (!isHost) return no("not-host");
@@ -301,16 +384,17 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
           return done;
         }
         if (members.length >= MOST_MEMBERS) return no("full");
-        if ((await tx.clubMember.count({ where: { userId: asker.userId } })) >= MOST_CLUBS) return no("they-have-too-many");
+        if ((await countClubs(tx, asker.userId)) >= MOST_CLUBS) return no("they-have-too-many");
         await tx.clubAsk.delete({ where: { clubId_userId: key } });
-        await tx.clubMember.createMany({ data: key, skipDuplicates: true });
+        // Someone who comes back starts at the end of the line, so they don't run it right away.
+        await tx.clubMember.upsert({ where: { clubId_userId: key }, create: key, update: { leftAt: null, joinedAt: new Date() } });
         return done;
       }
       case "remove": {
         if (!isHost) return no("not-host");
         const gone = members.find((one) => one.user.handle === ask.handle);
         if (!gone || gone.userId === userId) return done;
-        await tx.clubMember.delete({ where: { clubId_userId: { clubId, userId: gone.userId } } });
+        await takeOut(tx, clubId, gone.userId);
         // They may still have the link.
         await tx.club.update({ where: { id: clubId }, data: { invite: null, inviteEndsAt: null } });
         return done;

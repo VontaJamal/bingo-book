@@ -46,7 +46,7 @@ export default function Page() {
             <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. When you leave, your page is private.</li>
             <li><strong>If you’re under {VILLAGE_AGE},</strong> only you can see your page. You aren’t in the Village, and nobody can ask to connect with you. The people in an anime club you joined are the only ones who see your name.</li>
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
-            <li><strong>People in an anime club with you</strong> see your name, what you graded the club’s shows, your votes and what you write about a show. Whoever runs a club sees your name when you ask to join, and people with that club’s invite link see its name and who runs it once they sign in. Nobody else can see that you’re in a club.</li>
+            <li><strong>People in an anime club with you</strong> see your name, what you graded the club’s shows, your votes and what you write about a show. Whoever runs a club sees your name when you ask to join, and people with that club’s invite link see its name and who runs it once they sign in. Nobody else can see that you’re in a club. When a club ends, the people in it can still look back at what they saw there. Once you leave a club, nobody in it sees what you wrote.</li>
             <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
           </ul>
           <p>Your profile never shows your email address, when you were born, the episode you’re on or the shows you’ve hidden.</p>

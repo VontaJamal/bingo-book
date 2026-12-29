@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { endIn, fromBox, MOST_DAYS, sayWhen, toBox } from "../../lib/club";
+import { Calendar } from "./calendar";
 
 const DAYS = { days: 1, weeks: 7, months: 30 };
 const toDays = (data: FormData) => Math.round(Number(data.get("count")) * (DAYS[data.get("unit") as keyof typeof DAYS] ?? 1));
@@ -37,21 +38,17 @@ export function readLength(form: HTMLFormElement): { days: number; endsAt: strin
   return { days, endsAt: endIn(days).toISOString() };
 }
 
-const MORE = [{ days: 3, label: "3 more days" }, { days: 7, label: "1 more week" }];
-
-/** The last day for the show they're on, with a quick way to get more time. After that day it's empty, so changing something else doesn't start it again. */
+/** The last day for the show they're on. After that day none is picked, so changing something else doesn't start it again. */
 export function EndBox({ first }: { first: Date }) {
   const [today] = useState(() => new Date());
   const isOver = first <= today;
   const [value, setValue] = useState(isOver ? "" : toBox(first));
-  const add = (days: number) => setValue(toBox(endIn(days, value ? fromBox(value) : today)));
   return (
-    <fieldset className="last-day">
-      <legend>{isOver ? "Time’s up. Want more?" : "Finish by the end of"}</legend>
-      <input type="date" name="end" aria-label="Last day" value={value} min={toBox(today)} max={toBox(endIn(MOST_DAYS, today))} required={!isOver} onChange={(event) => setValue(event.target.value)} />
-      {MORE.map(({ days, label }) => <button key={days} type="button" className="extra" onClick={() => add(days)}>{label}</button>)}
+    <div className="last-day">
+      <p>{isOver ? "Time’s up. Pick a new last day for more." : "Last day to watch"}</p>
+      <Calendar name="end" label="Last day to watch" value={value} min={toBox(today)} max={toBox(endIn(MOST_DAYS, today))} onChange={setValue} />
       <p role="status">{value && `Finish by ${sayWhen(fromBox(value))}.`}</p>
-    </fieldset>
+    </div>
   );
 }
 
