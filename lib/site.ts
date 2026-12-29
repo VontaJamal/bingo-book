@@ -1,6 +1,12 @@
 /** Changing it here changes it in the menu, the browser tab and the emails. */
 export const SITE_NAME = "Kageville";
 
+/** What it does. Search engines get it, and it's at the bottom of every page. */
+export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next.";
+
+/** The same, at the bottom of the manga pages. */
+export const MANGA_DESCRIPTION = "Grade every manga you’ve read, put four on your Mt. Rushmore, and find what to read next.";
+
 /** Where people can write to. It's on the privacy page, so it has to work before that page goes up. */
 export const CONTACT_EMAIL = "hello@kageville.com";
 
