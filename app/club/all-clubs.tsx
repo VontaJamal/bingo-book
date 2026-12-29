@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ClubStatus } from "../../lib/club";
 import { SiteNav } from "../site-nav";
 import { ClubCards } from "../village/clubs";
+import { Flip } from "./flip";
 
 const Part = ({ id, title, clubs }: { id: string; title: string; clubs: ClubStatus[] }) => clubs.length > 0 && (
   <section aria-labelledby={id}>
@@ -14,16 +15,16 @@ const Part = ({ id, title, clubs }: { id: string; title: string; clubs: ClubStat
 
 /** All of someone's clubs in one place, the ones they run first. `clubs` is null without an account. */
 export function AllClubs({ clubs }: { clubs: ClubStatus[] | null }) {
-  const isNew = !clubs || clubs.length === 0;
+  if (!clubs?.length) return <div className="manga village club"><SiteNav /><Flip isSignedIn={clubs !== null} /></div>;
+  const [run, joined] = [clubs.filter(({ isHost }) => isHost), clubs.filter(({ isHost }) => !isHost)];
   return (
     <div className="manga village club">
       <SiteNav />
       <main>
-        <h1>{isNew ? "Anime clubs" : "Your anime clubs"}</h1>
-        {isNew && <p className="lead">Watch the same show as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>}
-        <p className="sign">{clubs ? <Link className="go" href="/club/new">{isNew ? "Start a club" : "Start another club"}</Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
-        {clubs && <Part id="run" title={clubs.filter(({ isHost }) => isHost).length === 1 ? "The club you run" : "Clubs you run"} clubs={clubs.filter(({ isHost }) => isHost)} />}
-        {clubs && <Part id="in" title="Clubs you’re in" clubs={clubs.filter(({ isHost }) => !isHost)} />}
+        <h1>Your anime clubs</h1>
+        <p className="sign"><Link className="go" href="/club/new">Start another club</Link></p>
+        <Part id="run" title={run.length === 1 ? "The club you run" : "Clubs you run"} clubs={run} />
+        <Part id="in" title="Clubs you’re in" clubs={joined} />
       </main>
     </div>
   );
