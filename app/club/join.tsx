@@ -53,7 +53,7 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
         <main className="round">
           <div className="cover art"><Poster show={posterOf(club.show)} big /></div>
           <div className="words">
-            <p className="kicker">{club.host} runs this anime club</p>
+            <p className="kicker">An anime club. {club.host} is the Club Kage.</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
             <p className="lead">Everyone watches the same show, then you see what the others thought.</p>
             <dl>
@@ -68,7 +68,7 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
       ) : found ? (
         <main>
           <h1 data-long>You’re invited to an anime club</h1>
-          <p className="lead">Everyone watches the same show, then you see what the others thought. Sign in to see who runs it and what they’re watching.</p>
+          <p className="lead">Everyone watches the same show, then you see what the others thought. Sign in to see whose club it is and what they’re watching.</p>
           <p className="sign"><Link className="go" href={`/sign-in?to=${inviteHref(invite)}`}>Sign in</Link></p>
         </main>
       ) : (

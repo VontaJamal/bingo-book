@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { type Asker, type ClubCard, type ClubPage, type ClubShow, clubHref, gradesHref, historyHref, inviteHref, type Member, MOST_TAKE, type Wish } from "../../../lib/club";
+import { type Asker, type ClubCard, type ClubPage, type ClubShow, clubHref, clubPlace, gradesHref, historyHref, inviteHref, type Member, MOST_TAKE, type Wish } from "../../../lib/club";
 import { ADVICE, problemIn } from "../../../lib/words";
 import { remember } from "../../anime/known";
 import { Poster } from "../../board/poster";
@@ -102,7 +102,7 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
             <p className="who">
               <button type="button" className="name" aria-haspopup="dialog" onClick={() => setOpen(member.handle)}>{member.name}</button>
               {member.isMe && <span className="me-mark">You</span>}
-              {member.isHost && <span className="tag">Runs the club</span>}
+              {member.isHost && <span className="tag">Club Kage</span>}
             </p>
             <p className="far">{gradeOf(member)}</p>
             {isHost && isLatest && !member.isMe && (
@@ -167,7 +167,7 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
       {!isOpen && <p>{graded === 0 ? "Grade the show when you’re done, then write what you thought." : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
       {!isOpen && isHost && !isChecking && graded > 0 && <p><Link href={`${clubHref(club.id)}?round=${round.id}&check=yes`} scroll={false}>Check what they wrote first (spoilers)</Link></p>}
       {isOpen && (me?.isTakenDown ? (
-        <p>The person who runs the club took your take down.</p>
+        <p>The Club Kage took your take down.</p>
       ) : isWriting && (
         <form className="take" onSubmit={(event) => void save(event)}>
           <label>Your take
@@ -245,7 +245,7 @@ function Next({ club, host, change, isBusy }: { club: ClubPage; host: string; ch
   return (
     <section aria-labelledby="next" className="next">
       <h2 id="next">{isHost ? "Pick the next show" : "What should the club watch next?"}</h2>
-      {isHost ? <h3>1. Everyone suggests shows and votes</h3> : <p>Suggest a show, or vote for the ones here. Then {host} picks one.</p>}
+      {isHost ? <h3>1. Everyone suggests shows and votes</h3> : <p>Suggest a show, or vote for the ones here. Then {host}, the Club Kage, picks one.</p>}
       <PickShow label="Search for a show to suggest" isBusy={isBusy} onPick={(show) => void change({ do: "wish", club: id, show: show.id })} />
       {wishes.length > 0 && (
         <ul className="wishes">
@@ -256,6 +256,15 @@ function Next({ club, host, change, isBusy }: { club: ClubPage; host: string; ch
       {isHost && <button type="button" className="quiet" disabled={isBusy} onClick={() => void change({ do: "picking", club: id, isOn: false })}>Not now</button>}
     </section>
   );
+}
+
+/** The club's own grade, out of everyone who has graded the show so far. Like the others' grades, it's only there after your own. */
+function Average({ club }: { club: ClubPage }) {
+  const { live, place: mine } = useMine(club.round.show, club.isChecking);
+  const places = club.members.map(live).flatMap(({ place }) => (place === null ? [] : [place]));
+  const all = clubPlace(places);
+  if (mine === null || all === null || places.length < 2) return null;
+  return <p className="average">The club gives it <Place place={all} /><span className="count">{places.length} grades so far</span></p>;
 }
 
 /** Another last day, and another show while nobody has written about this one. */
@@ -324,12 +333,13 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
         <div className="round">
           <ShowCover show={show} />
           <div className="words">
-            <p className="kicker">{isHost ? "Your anime club" : `${host?.name}’s anime club`}</p>
+            <p className="kicker">{isHost ? "Your anime club. You’re the Club Kage." : `${host?.name}’s anime club`}</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
             <p className="kicker">{!isLatest ? "You watched" : isOver ? "Time’s up for" : "Now watching"}</p>
             <p className="title">{show.title}</p>
             <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} />
+            <Average club={club} />
             <p><Link className="all" href={gradesHref(club.id, isLatest ? undefined : club.round.id)}>See the club’s grades</Link></p>
             {isLatest && isHost && <Plans club={club} change={change} isBusy={isBusy} />}
           </div>
@@ -343,7 +353,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
         {club.others.length > 0 && isLatest && <Rounds title="What you’ve watched" rounds={club.others.slice(0, MOST_SHOWN)} hrefOf={(id) => `${clubHref(club.id)}?round=${id}`} all={historyHref(club.id)} />}
         {isLatest && (
           <p className="leave">
-            <Sure ask={isLast ? "You’re the last one, so this deletes the club." : isHost ? "Then whoever has been in it the longest runs it. You’ll need an invite to come back." : "You’ll need a new invite to come back."} yes={isLast ? "Delete the club" : "Leave"} onYes={() => void leave()}>Leave this club</Sure>
+            <Sure ask={isLast ? "You’re the last one, so this deletes the club." : isHost ? "Then whoever has been in it the longest becomes the Club Kage. You’ll need an invite to come back." : "You’ll need a new invite to come back."} yes={isLast ? "Delete the club" : "Leave"} onYes={() => void leave()}>Leave this club</Sure>
           </p>
         )}
       </main>

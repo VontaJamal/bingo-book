@@ -37,7 +37,7 @@ export function Grades({ club }: { club: ClubPage }) {
               <p className="lead">{count > 0 && `${count} of ${members.length} graded it. `}You’ll see everyone’s grades once you’ve given yours.</p>
             ) : (
               <>
-                {all !== null && graded.length > 1 && <p className="together">Together that’s <Place place={all} /></p>}
+                {all !== null && graded.length > 1 && <p className="together">The club gives it <Place place={all} /><span className="count">{graded.length} grades so far</span></p>}
                 <ol>
                   {graded.map(({ handle, name, isMe, place }) => (
                     <li key={handle}>
