@@ -5,9 +5,16 @@ const codes = vi.hoisted(() => new Map<string, string>());
 const tables = vi.hoisted(() => ({ user: [], session: [], account: [], verification: [], rateLimit: [] }) as Record<string, { email: string }[]>);
 
 vi.mock("better-auth/adapters/prisma", () => ({ prismaAdapter: () => memoryAdapter(tables) }));
-vi.mock("./db", () => ({ db: {} }));
-vi.mock("./guard", () => ({ isWithin: async () => true }));
-vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, sendCode: async (to: string, code: string) => {
+vi.mock("./db", () => ({ db: { user: { findUnique: async ({ where }: { where: { email: string } }) => tables.user?.find(({ email }) => email === where.email) ?? null } } }));
+const blocked = vi.hoisted(() => ({ emails: new Set<string>(), users: new Set<string>(), visits: [] as { email: string; token: string | null; seen: string | null }[] }));
+vi.mock("./blocked", () => ({ hasBlockedEmail: async (email: string) => blocked.emails.has(email), isBlocked: async (id: string) => blocked.users.has(id),
+  BROWSER_COOKIE: "seen", holdIfFamiliar: async ({ email }: { email: string }, visit: { token: string | null; seen: string | null }) => {
+    blocked.visits.push({ ...visit, email });
+    return visit.token ?? visit.seen;
+  } }));
+const today = vi.hoisted(() => ({ hasRoom: true }));
+vi.mock("./guard", () => ({ isWithin: async () => true, isWithinToday: async () => today.hasRoom }));
+vi.mock("./email", () => ({ CODE_MINUTES: 10, hasCodes: true, logsCodes: false, sendCode: async (to: string, code: string) => {
   if (to.startsWith("unreachable")) throw new Error("Not a verified address");
   codes.set(to, code);
 } }));
@@ -20,11 +27,49 @@ beforeAll(async () => {
   auth = await import("./auth");
 });
 
-async function signIn(email: string) {
+const OLD_ENOUGH = { cookie: "age=199004" };
+
+async function signIn(email: string, headers: HeadersInit = OLD_ENOUGH) {
   await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
   const otp = codes.get(email.toLowerCase()) ?? "";
-  return (await auth.auth.api.signInEmailOTP({ body: { email, otp } })).user;
+  return (await auth.auth.api.signInEmailOTP({ body: { email, otp }, headers })).user;
 }
+
+it("asks someone new for their age before there's an account, and lets everyone else in", async () => {
+  for (const cookie of ["", "age=under", "age=ok", "age=202001"]) await expect(signIn("new@example.com", { cookie })).rejects.toMatchObject({ body: { code: "age_unknown" } });
+  expect(tables.user?.some(({ email }) => email === "new@example.com")).toBe(false);
+
+  // The code from the last try still works, so nobody needs another email.
+  const otp = codes.get("new@example.com") ?? "";
+  const { user } = await auth.auth.api.signInEmailOTP({ body: { email: "new@example.com", otp }, headers: OLD_ENOUGH });
+
+  // The month is with the account, and doesn't go out with a session.
+  expect(tables.user?.find(({ email }) => email === "new@example.com")).toMatchObject({ born: 199004 });
+  expect(user).not.toHaveProperty("born");
+
+  // Whoever has an account is never kept out by it.
+  for (const cookie of ["", "age=under"]) expect((await signIn("new@example.com", { cookie })).id).toBe(user.id);
+  tables.user?.splice(0);
+});
+
+it("doesn't say whether there's an account to someone without the right code", async () => {
+  await auth.auth.api.sendVerificationOTP({ body: { email: "new@example.com", type: "sign-in" } });
+  const otp = codes.get("new@example.com") === "000000" ? "000001" : "000000";
+  await expect(auth.auth.api.signInEmailOTP({ body: { email: "new@example.com", otp }, headers: {} })).rejects.toMatchObject({ body: { code: "INVALID_OTP" } });
+});
+
+it("says no email went out once the day's are used up", async () => {
+  const ask = () => auth.auth.handler(new Request("http://localhost:3000/api/auth/email-otp/send-verification-otp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
+    body: JSON.stringify({ email: "late@example.com", type: "sign-in" }),
+  }));
+  today.hasRoom = false;
+  expect(await (await ask()).json()).toMatchObject({ code: "code_not_sent" });
+  expect(codes.has("late@example.com")).toBe(false);
+  today.hasRoom = true;
+  expect((await ask()).status).toBe(200);
+});
 
 it("treats every email alias as an account of its own", async () => {
   const plain = await signIn("sam@example.com");
@@ -38,6 +83,49 @@ it("treats every email alias as an account of its own", async () => {
 
   // The owner's list belongs to the plain address only.
   expect([plain, alias, dotted].map((user) => auth.isOwner(user))).toEqual([true, false, false]);
+});
+
+it("keeps out who's blocked, and whoever was deleted", async () => {
+  const kim = await signIn("kim@example.com");
+  blocked.users.add(kim.id);
+  await expect(signIn("kim@example.com")).rejects.toMatchObject({ body: { code: "blocked" } });
+  blocked.users.clear();
+  expect((await signIn("kim@example.com")).id).toBe(kim.id);
+
+  blocked.emails.add("gone@example.com");
+  await expect(signIn("gone@example.com")).rejects.toMatchObject({ body: { code: "blocked" } });
+  expect(tables.user?.some(({ email }) => email === "gone@example.com")).toBe(false);
+});
+
+it("doesn't take throwaway addresses, except from who's here already", async () => {
+  await expect(signIn("kim@mailinator.com")).rejects.toMatchObject({ body: { code: "throwaway_email" } });
+  tables.user?.push({ id: "old", email: "old@mailinator.com", emailVerified: true, name: "" } as { email: string });
+  expect((await signIn("old@mailinator.com")).id).toBe("old");
+});
+
+it("knows a browser by its last sign-in, and by the cookie it gets for that", async () => {
+  const cookiesOf = (response: Response) => response.headers.getSetCookie().map((line) => line.split(";")[0]!).filter((cookie) => cookie !== "age=");
+  async function signUp(email: string, cookies: string[]) {
+    await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+    return auth.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/email-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", cookie: ["age=199004", ...cookies].join("; ") },
+      body: JSON.stringify({ email, otp: codes.get(email) }),
+    }));
+  }
+  const first = cookiesOf(await signUp("first@example.com", []));
+  expect(blocked.visits.at(-1)).toMatchObject({ email: "first@example.com", token: null, seen: null });
+  expect(first.some((cookie) => cookie.includes("seen"))).toBe(false);
+
+  const second = cookiesOf(await signUp("second@example.com", first));
+  const { token } = blocked.visits.at(-1)!;
+  expect(token).toBeTruthy();
+  await signUp("third@example.com", second.filter((cookie) => cookie.includes("seen")));
+  expect(blocked.visits.at(-1)).toMatchObject({ email: "third@example.com", token: null, seen: token });
+  // Signing in again isn't a new account.
+  const visits = blocked.visits.length;
+  await signUp("third@example.com", second);
+  expect(blocked.visits.length).toBe(visits);
 });
 
 describe("on a site for invited people", () => {
@@ -70,7 +158,7 @@ describe("on a site for invited people", () => {
   });
 
   /** Comes back from Facebook as someone with this address, and says where the site sends them. */
-  async function fromFacebook(id: string, email?: string) {
+  async function fromFacebook(id: string, email?: string, age = "age=199004") {
     const start = await invited.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/social", {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
@@ -83,16 +171,27 @@ describe("on a site for invited people", () => {
       if (url.includes("access_token")) return Response.json({ access_token: "token", token_type: "bearer" });
       return Response.json({ id, name: "Someone", email, picture: { data: { url: "https://example.com/a.jpg" } } });
     });
-    const cookie = start.headers.getSetCookie().map((line) => line.split(";")[0]).join("; ");
+    const cookie = start.headers.getSetCookie().map((line) => line.split(";")[0]).concat(age).join("; ");
     const back = await invited.auth.handler(new Request(`http://localhost:3000/api/auth/callback/facebook?code=x&state=${state}`, { headers: { cookie } }));
     vi.unstubAllGlobals();
     return back.headers.get("location");
   }
 
   it("lets them in with Facebook, and nobody else", async () => {
+    for (const age of ["", "age=under"]) expect(await fromFacebook("1", "lee@example.com", age)).toContain("error=age_unknown");
     expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
+    expect(tables.user?.find(({ email }) => email === "lee@example.com")).toMatchObject({ born: 199004 });
+    expect(await fromFacebook("1", "lee@example.com", "")).toContain("/me");
     expect(await fromFacebook("2", "max@example.com")).toContain("error=not_invited");
     expect(await fromFacebook("3")).toContain("error=email_not_found");
+  });
+
+  it("tells someone who's blocked, also when they come back from Facebook", async () => {
+    const lee = tables.user?.find(({ email }) => email === "lee@example.com") as unknown as { id: string };
+    blocked.users.add(lee.id);
+    expect(await fromFacebook("1", "lee@example.com")).toContain("error=blocked");
+    blocked.users.clear();
+    expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
   });
 
   it("doesn't let Facebook into an account that's already there", async () => {
@@ -101,7 +200,7 @@ describe("on a site for invited people", () => {
 
   it("connects Google with another address to the account someone is in", async () => {
     await invited.auth.api.sendVerificationOTP({ body: { email: "kim@example.com", type: "sign-in" } });
-    const kim = await invited.auth.api.signInEmailOTP({ body: { email: "kim@example.com", otp: codes.get("kim@example.com") ?? "" }, asResponse: true });
+    const kim = await invited.auth.api.signInEmailOTP({ body: { email: "kim@example.com", otp: codes.get("kim@example.com") ?? "" }, headers: OLD_ENOUGH, asResponse: true });
     const session = kim.headers.getSetCookie().map((line) => line.split(";")[0]).join("; ");
     const people = tables.user?.length;
 

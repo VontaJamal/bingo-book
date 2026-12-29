@@ -26,6 +26,9 @@ model User {
   isPrivate     Boolean  @default(false)
   /// Shown in the Village. Only once they've said yes, and never while they're private.
   isListed      Boolean  @default(false)
+  /// The year and month they were born, like 201004, from when they signed up or were asked later. Nobody else gets to see it, and it's never sent
+  /// to a browser. Null until someone from before it was asked opens /me. `ageOf` in lib/age.ts says how old that makes them.
+  born          Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -34,6 +37,10 @@ model User {
   collection Collection?
   activity   Activity[]
   taste      Taste[]
+  blocked    Blocked?
+  /// Two halves of one list, see `Connection`.
+  connectionsA Connection[] @relation("first")
+  connectionsB Connection[] @relation("second")
 
   @@map("user")
 }
@@ -88,6 +95,47 @@ model Taste {
   @@id([userId, anime])
   @@index([anime, place])
   @@map("taste")
+}
+
+/// Two villagers who are connected, or where one asked the other. They share one row: `a` is the lower of the two ids.
+model Connection {
+  a          String
+  b          String
+  first      User      @relation("first", fields: [a], references: [id], onDelete: Cascade)
+  second     User      @relation("second", fields: [b], references: [id], onDelete: Cascade)
+  /// One of the two.
+  askedBy    String
+  askedAt    DateTime  @default(now())
+  /// Null until the other one says yes.
+  acceptedAt DateTime?
+  /// Who said no, or ended it. From then on only they can ask.
+  refusedBy  String?
+
+  @@id([a, b])
+  @@index([b])
+  @@map("connection")
+}
+
+/// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.
+/// Without one the account was deleted, and this only keeps them from making another. With `isHeld` it's a new account
+/// that looks like one of those: it works, but nobody else sees it until the owner says yes, which deletes this.
+model Blocked {
+  id     String   @id @default(uuid())
+  userId String?  @unique
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// What they were called, to recognize them by once the account is gone.
+  name   String
+  /// Every way they signed in and the browsers they were signed in on, hashed. See lib/server/blocked.ts.
+  keys   String[]
+  /// Their network together with the kind of browser, hashed. Only looked at for a day, and then emptied.
+  nearby String[] @default([])
+  at     DateTime @default(now())
+  isHeld Boolean  @default(false)
+  /// For a held account: who it looks like, and whether that's by "browser", "email" or "network".
+  like   String?
+  why    String?
+
+  @@map("blocked")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.

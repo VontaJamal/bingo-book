@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { VILLAGE_AGE } from "../../lib/age";
 import { SPOTS } from "../../lib/board";
 import { changeProfile } from "../account";
 import type { ProfileRequest } from "../api/profile/types";
@@ -33,6 +34,12 @@ export const PrivateSwitch = ({ isPrivate }: { isPrivate: boolean }) => <Switch 
 
 /** Puts someone in the Village, or takes them off. */
 export const ListedSwitch = ({ isListed }: { isListed: boolean }) => <Switch label="Show me in the Village" isOn={isListed} toChange={(next) => ({ isListed: next })} />;
+
+/** For a new account that looks like a blocked one. */
+export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
+
+/** For someone who's too young for the Village. */
+export const Teen = () => <>The Village and Connect are for people {VILLAGE_AGE} and older, so nobody else can see your profile. Your rankings and watch list work the same. This changes by itself the month after you turn {VILLAGE_AGE}.</>;
 
 /** What's left to pick for a whole Mt. Rushmore. */
 export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);

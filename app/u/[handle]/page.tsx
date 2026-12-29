@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SPOTS } from "../../../lib/board";
 import { HAS_ACCOUNTS, SITE_NAME } from "../../../lib/site";
+import { Moderate } from "../../blocked/moderate";
 import { SiteNav } from "../../site-nav";
 import { Profile } from "./profile";
 
@@ -19,13 +20,15 @@ export const dynamic = "force-dynamic";
 
 const find = cache(async (handle: string) => {
   if (!HAS_ACCOUNTS) notFound();
-  const [{ auth }, { profileFor }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/profile")]);
+  const [{ auth, isOwner }, { profileFor }, { standingOf }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/profile"), import("../../../lib/server/moderate")]);
   const session = await auth.api.getSession({ headers: await headers() });
-  return (await profileFor(handle, session?.user.id)) ?? notFound();
+  const canModerate = !!session && isOwner(session.user);
+  const profile = (await profileFor(handle, session?.user.id, canModerate)) ?? notFound();
+  return { profile, standing: canModerate ? await standingOf(handle) : null };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const profile = await find((await params).handle);
+  const { profile } = await find((await params).handle);
   if (profile === "private") return { title: "Private profile", robots: { index: false } };
   const title = `${profile.name}: anime rankings`;
   const four = profile.board.four.flatMap((name) => profile.shows.find((show) => show.name === name)?.label ?? []);
@@ -37,14 +40,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Someone's profile, as other people see it. */
 export default async function Page({ params }: Props) {
-  const profile = await find((await params).handle);
-  if (profile !== "private") return <Profile {...profile} />;
+  const { profile, standing } = await find((await params).handle);
+  const controls = standing && <Moderate {...standing} />;
+  if (profile !== "private") return <Profile {...profile} controls={controls} />;
   return (
     <div className="manga me">
       <SiteNav />
       <main className="private">
         <h1>This profile is private</h1>
         <Link href="/rankings" className="all">Go to your own rankings</Link>
+        {controls}
       </main>
     </div>
   );

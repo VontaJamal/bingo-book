@@ -1,6 +1,9 @@
 /** Changing it here changes it in the menu, the browser tab and the emails. */
 export const SITE_NAME = "Kageville";
 
+/** Where people can write to. It's on the privacy page, so it has to work before that page goes up. */
+export const CONTACT_EMAIL = "hello@kageville.com";
+
 /** What the browser tab says on a page. app/layout.tsx does this for every page that has a title of its own. */
 export const tabTitle = (page: string) => `${page} · ${SITE_NAME}`;
 

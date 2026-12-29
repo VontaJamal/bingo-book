@@ -11,7 +11,7 @@ import { ShowLink } from "../show-link";
 import { SiteNav } from "../site-nav";
 import type { SeasonedShow } from "../../lib/seasons";
 import type { Way } from "../../lib/way-back";
-import { BackLink, usePageName } from "../way-back";
+import { BackLink, PageName } from "../way-back";
 import { Seasons } from "./seasons";
 import { useMore } from "./use-more";
 import { WhereToWatch } from "./where-to-watch";
@@ -48,7 +48,6 @@ const NONE: ShowFacts["related"] = [];
 
 /** One anime's page, whether it's on the board or not. */
 export function Details({ id, label, cover, facts, synopsis, streams, note, isFranchise = false, seasoned, isBusy = false, shows, board, from, back, children, foot, isLate }: Props) {
-  usePageName(label);
   const line = isFranchise
     ? ["Franchise"]
     : [facts?.year, facts?.format, facts?.episodes && facts.episodes > 1 && `${facts.episodes} episodes`].filter(Boolean);
@@ -67,6 +66,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
 
   return (
     <>
+    <PageName name={label} />
     <SiteNav />
     <main className="manga show" data-late={isLate || undefined} aria-busy={isBusy || undefined}>
       <div className="banner" data-plain={!facts?.banner || undefined} style={facts?.banner ? { backgroundImage: `url(${JSON.stringify(facts.banner)})` } : undefined} />
@@ -89,7 +89,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
               )}
             </p>
           )}
-          <WhereToWatch id={id} streams={streams} />
+          <WhereToWatch streams={streams} />
           {children}
         </div>
       </header>

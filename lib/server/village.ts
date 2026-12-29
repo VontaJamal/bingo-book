@@ -1,4 +1,5 @@
 import { Prisma } from "../../generated/prisma/client";
+import { bornBefore, isTeen } from "../age";
 import { type Asked, compare, LAST_LIKED, type Ranked } from "../alike";
 import { EMPTY, SPOTS } from "../board";
 import { fromRow } from "../saved-data";
@@ -15,12 +16,16 @@ const MOST_ALIKE = 6;
 const MOST_COMPARED = 60;
 const MOST_TOP = 30;
 
+/** People whose profile others can open: not private, not blocked, and old enough. It's made for each question, because people get older. */
+const canBeSeen = () => Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL AND (u.born IS NULL OR u.born < ${bornBefore()})
+  AND NOT EXISTS (SELECT 1 FROM blocked WHERE blocked."userId" = u.id)`;
+
 /**
  * People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of
- * people here goes through this. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
+ * people here goes through this, and nobody who's blocked or too young is in it. A few shows aren't in the catalog, so they aren't in taste, but they're on the board. The
  * owner's board isn't saved until they change it, and then only taste has it.
  */
-const CAN_BE_FOUND = Prisma.sql`u."isListed" AND NOT u."isPrivate" AND u.handle IS NOT NULL
+const canBeFound = () => Prisma.sql`u."isListed" AND ${canBeSeen()}
   AND EXISTS (SELECT 1 FROM taste one WHERE one."userId" = u.id AND one.place = 0)
   AND greatest(
     (SELECT count(DISTINCT four.show) FROM taste four WHERE four."userId" = u.id AND four.place = 0),
@@ -43,7 +48,7 @@ interface Row {
 }
 
 /** Cards for these people, in this order. The database picks what a card needs out of each collection, because a whole one can be megabytes. */
-async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<string, Partial<Pick<Person, "why" | "place">>>): Promise<Person[]> {
+async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<string, Partial<Pick<Person, "why" | "place">>>, who = canBeFound()): Promise<Person[]> {
   if (ids.length === 0) return [];
   const rows = await db.$queryRaw<Row[]>`
     SELECT u.id, u.name, u.handle, u.email, u."emailVerified",
@@ -58,7 +63,7 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
       (SELECT one->>'id' FROM json_array_elements(c.watch) WITH ORDINALITY AS list(one, place)
         WHERE one->'episode' IS NOT NULL ORDER BY place DESC LIMIT 1) AS watching
     FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
-    WHERE u.id = ANY(${ids}) AND ${CAN_BE_FOUND}`;
+    WHERE u.id = ANY(${ids}) AND ${who}`;
 
   await learn(rows.flatMap(({ watching }) => (watching ? Number(watching) : [])));
   const saved = await forOthers(await Promise.all(rows.map(async (row) => {
@@ -76,21 +81,27 @@ async function cardsOf(ids: string[], viewerId: string | undefined, more?: Map<s
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
+/** The name and Mt. Rushmore of these people, by handle. They don't have to be in the Village, but nobody private, blocked or too young is here. */
+export async function fourFor(ids: string[]): Promise<Map<string, Pick<Person, "name" | "handle" | "four">>> {
+  const cards = await cardsOf(ids, undefined, undefined, canBeSeen());
+  return new Map(cards.map(({ name, handle, four }) => [handle, { name, handle, four }]));
+}
+
 const pageOf = (page: number) => Prisma.sql`LIMIT ${PER_PAGE + 1} OFFSET ${(page - 1) * PER_PAGE}`;
 
 /** Everyone, the ones who changed something last first. */
 export async function findPeople(page: number, viewerId: string | undefined): Promise<{ people: Person[]; hasMore: boolean }> {
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT u.id FROM "user" u LEFT JOIN collection c ON c."userId" = u.id
-    WHERE ${CAN_BE_FOUND}
+    WHERE ${canBeFound()}
     ORDER BY c."updatedAt" DESC NULLS LAST, u.id ${pageOf(page)}`;
   return { people: await cardsOf(rows.slice(0, PER_PAGE).map(({ id }) => id), viewerId), hasMore: rows.length > PER_PAGE };
 }
 
-/** The handle behind an ID someone gave out. Like their link, it works without being in the Village, but not for a private profile. */
+/** The handle behind an ID someone gave out. Like their link, it works without being in the Village, but not for a private or blocked profile, or a teen's. */
 export async function handleFor(code: string, viewerId: string | undefined): Promise<string | null> {
-  const user = await db.user.findUnique({ where: { code }, select: { id: true, handle: true, isPrivate: true } });
-  return user && (!user.isPrivate || user.id === viewerId) ? user.handle : null;
+  const user = await db.user.findUnique({ where: { code }, select: { id: true, handle: true, isPrivate: true, born: true, blocked: { select: { id: true } } } });
+  return user && !user.blocked && ((!user.isPrivate && !isTeen(user.born)) || user.id === viewerId) ? user.handle : null;
 }
 
 /** Who likes one of these anime, by itself or as part of a franchise. Mt. Rushmore goes first, then the best grades. */
@@ -98,7 +109,7 @@ async function whoLikes(ids: number[], limit: Prisma.Sql) {
   return db.$queryRaw<(Who & { id: string })[]>`
     SELECT u.id, u.name, u.handle, min(t.place) AS place
     FROM taste t JOIN "user" u ON u.id = t."userId" LEFT JOIN collection c ON c."userId" = u.id
-    WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
+    WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${canBeFound()}
     GROUP BY u.id, c."updatedAt"
     ORDER BY place, c."updatedAt" DESC NULLS LAST, u.id ${limit}`;
 }
@@ -115,7 +126,7 @@ export async function findPeopleWhoLike(ids: number[], page: number, viewerId: s
     // What most people call it. Someone with the whole franchise only decides that when nobody has it by itself.
     db.$queryRaw<{ label: string; anime: number }[]>`
       SELECT t.label, min(t.anime) AS anime FROM taste t JOIN "user" u ON u.id = t."userId"
-      WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
+      WHERE t.anime = ANY(${ids}::int[]) AND t.place <= ${LAST_LIKED} AND ${canBeFound()}
       GROUP BY t.label ORDER BY bool_or(t."isMain") DESC, count(*) DESC, t.label LIMIT 1`,
   ]);
   await learn(ids);
@@ -130,7 +141,7 @@ export async function findTopShows(): Promise<TopShow[]> {
     SELECT t.anime, mode() WITHIN GROUP (ORDER BY t.label) FILTER (WHERE t."isMain") AS label,
       mode() WITHIN GROUP (ORDER BY t.cover) FILTER (WHERE t."isMain") AS cover, count(*)::int AS count
     FROM taste t JOIN "user" u ON u.id = t."userId"
-    WHERE t.place <= ${LAST_LIKED} AND ${CAN_BE_FOUND}
+    WHERE t.place <= ${LAST_LIKED} AND ${canBeFound()}
     GROUP BY t.anime HAVING bool_or(t."isMain")
     ORDER BY count DESC, count(*) FILTER (WHERE t.place = 0) DESC, label LIMIT ${MOST_TOP}`;
   await learn(rows.map(({ anime }) => anime));
@@ -149,7 +160,7 @@ export async function findAlike(mine: Asked[], viewerId: string | undefined): Pr
     likely AS (
       SELECT t."userId"
       FROM taste t JOIN mine ON mine.anime = t.anime JOIN "user" u ON u.id = t."userId"
-      WHERE ${CAN_BE_FOUND} AND u.id <> ${viewerId ?? ""}
+      WHERE ${canBeFound()} AND u.id <> ${viewerId ?? ""}
       GROUP BY t."userId"
       ORDER BY 6 * count(DISTINCT t.show) FILTER (WHERE t.place = 0 AND mine.place = 0)
         + 3 * count(DISTINCT t.show) FILTER (WHERE least(t.place, mine.place) = 0 AND greatest(t.place, mine.place) BETWEEN 1 AND 4)

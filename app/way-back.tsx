@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { type MouseEvent, useLayoutEffect, useState } from "react";
+import { type ComponentProps, type MouseEvent, Suspense, useLayoutEffect, useState } from "react";
 import { addressOf, isShow, placeOf, type Way } from "../lib/way-back";
 
 const NAMES = "page-names";
@@ -35,11 +35,14 @@ function write(key: string, value: string) {
 const namesNow = (): Record<string, string> => JSON.parse(read(NAMES) ?? "{}");
 
 /** Says what this page is called, for the back button of the page after it. */
-export function usePageName(name: string | null) {
+export const PageName = (props: { name: string }) => <Suspense><Named {...props} /></Suspense>;
+
+function Named({ name }: { name: string }) {
   const address = `${usePathname()}?${useSearchParams()}`;
   useLayoutEffect(() => {
-    if (name) write(NAMES, JSON.stringify({ ...namesNow(), [addressOf(new URL(location.href))]: name }));
+    write(NAMES, JSON.stringify({ ...namesNow(), [addressOf(new URL(location.href))]: name }));
   }, [name, address]);
+  return null;
 }
 
 interface Found extends Way {
@@ -74,7 +77,14 @@ function findWay(): Found | null {
 }
 
 /** Goes back to the page someone came from, at the same spot, and says which one that is. `otherwise` is for a page they opened directly. */
-export function BackLink({ otherwise, className }: { otherwise: Way; className: string }) {
+export const BackLink = (props: ComponentProps<typeof WayBack>) => (
+  // A page that's built ahead of time doesn't know its full address yet.
+  <Suspense fallback={<Link className={props.className} transitionTypes={["back"]} href={props.otherwise.href}>Back to {props.otherwise.label}</Link>}>
+    <WayBack {...props} />
+  </Suspense>
+);
+
+function WayBack({ otherwise, className }: { otherwise: Way; className: string }) {
   const address = `${usePathname()}?${useSearchParams()}`;
   const [found, setFound] = useState<Found | null>(null);
   // By now the address is this page's own, and nothing is on the screen yet.

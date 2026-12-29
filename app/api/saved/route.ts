@@ -1,7 +1,9 @@
 import list from "../../../data/anime_list.json";
+import { isTeen } from "../../../lib/age";
 import { toBoard } from "../../../lib/board";
-import { fromRow, NOTHING, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
+import { fromRow, NOTHING, type Saved, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../../lib/site";
+import { withFineWhy } from "../../../lib/words";
 import type { AccountReply, SaveRequest } from "./types";
 
 const MOST_BYTES = 4_000_000;
@@ -21,15 +23,20 @@ async function open(request: Request) {
 type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 
 async function answer({ user, isOwner, db }: Opened, status = 200) {
-  const [row, person, { toProfile }] = await Promise.all([
+  const [row, person, waiting, asks, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
-    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true, born: true, blocked: { select: { id: true } } } }),
+    isOwner ? import("../../../lib/server/blocked").then(({ countHeld }) => countHeld()) : 0,
+    import("../../../lib/server/connections").then(({ countAsks }) => countAsks(user.id)),
     import("../../../lib/server/profile"),
   ]);
   const reply: AccountReply = {
     user: { id: user.id, name: user.name, email: user.email },
     isOwner,
+    waiting,
     profile: toProfile(person),
+    isTeen: isTeen(person.born),
+    asks: isTeen(person.born) ? 0 : asks,
     saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),
@@ -66,21 +73,24 @@ export async function PUT(request: Request) {
 
   const { db, user } = opened;
   const userId = user.id;
-  const data = JSON.parse(JSON.stringify(toRow(saved))) as { board: object | null; seen: object[]; watch: object[] };
   const { Prisma } = await import("../../../generated/prisma/client");
-  // Leaving out an empty board would keep the old one, with everything that was hidden in it.
-  const columns = { ...data, board: data.board ?? Prisma.DbNull };
+  const toColumns = (saved: Saved) => {
+    const data = JSON.parse(JSON.stringify(toRow(saved))) as { board: object | null; seen: object[]; watch: object[] };
+    // Leaving out an empty board would keep the old one, with everything that was hidden in it.
+    return { ...data, board: data.board ?? Prisma.DbNull };
+  };
 
   const isSaved = await db.$transaction(async (tx) => {
     if (version === 0) {
       // Someone's first save is their whole list, which isn't something they just did.
-      const { count } = await tx.collection.createMany({ data: { userId, ...columns }, skipDuplicates: true });
+      const { count } = await tx.collection.createMany({ data: { userId, ...toColumns(withFineWhy(saved, null)) }, skipDuplicates: true });
       return count === 1;
     }
     const row = await tx.collection.findUnique({ where: { userId } });
-    const { count } = await tx.collection.updateMany({ where: { userId, version }, data: { ...columns, version: version + 1 } });
-    if (count === 0 || !row) return false;
+    if (!row) return false;
     const before = fromRow(row);
+    const { count } = await tx.collection.updateMany({ where: { userId, version }, data: { ...toColumns(withFineWhy(saved, before)), version: version + 1 } });
+    if (count === 0) return false;
     await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });
     return true;
   });
