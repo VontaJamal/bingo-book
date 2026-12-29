@@ -14,7 +14,12 @@
 .sign-in .others { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 12px; }
 .sign-in .problem { min-height: 30px; margin-top: 18px; color: #ffd84a; }
 .sign-in h1:focus { outline: none; }
-.sign-in .born { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-.sign-in select { display: block; width: 100%; height: 54px; margin-top: 8px; padding: 0 12px; background: #fff; color: #0b0b0d; color-scheme: light; cursor: pointer; }
+.sign-in .born { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sign-in .born label { position: relative; }
+.sign-in .born label::after { content: ""; position: absolute; right: 18px; bottom: 23px; width: 11px; height: 11px; border: solid #0b0b0d; border-width: 0 3px 3px 0; transform: rotate(45deg); pointer-events: none; }
+.sign-in select { display: block; width: 100%; height: 54px; margin-top: 8px; padding: 0 40px 0 16px; appearance: none; border: 0; border-radius: 0; background: #fff; color: #0b0b0d; cursor: pointer; }
+.sign-in input, .sign-in select { color-scheme: light; }
+/* The browser paints what it filled in itself. This keeps it white like the rest, with a thin line instead. */
+.sign-in :is(input, select):autofill { box-shadow: inset 0 0 0 2px #8a8a93, inset 0 0 0 100vmax #fff; -webkit-text-fill-color: #0b0b0d; caret-color: #0b0b0d; }
 .sign-in [aria-invalid] { outline: 4px solid #ffd84a; outline-offset: 3px; }
 .sign-in #about-age { text-wrap: balance; }
