@@ -19,6 +19,7 @@ import { Share } from "../profile/share";
 import { Held, Teen, VillageSwitch, WhileOff } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { FindHere, Finder } from "../search/find-here";
+import { useListName } from "../side";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { STUCK, useSignOut } from "../use-sign-out";
@@ -66,6 +67,7 @@ export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy
 function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
+  const list = useListName();
   const [last, setLast] = useState<Undoable | null>(null);
   const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
   const four = usePickFour(collection, setLast);
@@ -165,7 +167,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
             <h2 id="next">{UP_NEXT}</h2>
             <Covers anime={upNext.slice(0, NEXT)} isMine />
             <FindHere label="Add a show" onClick={() => setIsAdding(true)} />
-            {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+            {upNext.length > NEXT && <Link href="/watch" className="all">Your whole {list}</Link>}
           </section>
         )}
 
@@ -173,7 +175,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
           <section aria-labelledby="upcoming">
             <h2 id="upcoming">Upcoming</h2>
             <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} isMine />
-            {upcoming.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+            {upcoming.length > NEXT && <Link href="/watch" className="all">Your whole {list}</Link>}
           </section>
         )}
 
@@ -195,8 +197,8 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
       {four.dialog}
       {isAdding && (
         <Finder
-          to="your watch list"
-          onPick={(anime) => setLast({ text: `${anime.title} is on your watch list.`, undo: setWatch(anime, true) })}
+          to={`your ${list}`}
+          onPick={(anime) => setLast({ text: `${anime.title} is on your ${list}.`, undo: setWatch(anime, true) })}
           onClose={() => setIsAdding(false)}
         />
       )}

@@ -59,10 +59,20 @@ html[data-into="manga"] .for-anime { display: none; }
 .picker .lead { margin: 22px 0 14px; font-size: 1.5rem; font-weight: 600; }
 .picker .categories { z-index: 8; }
 
-/* Marks a manga as read, in the corner of its cover. */
-.read-it { position: absolute; z-index: 2; top: 0; right: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 20px; background: #0b0b0d; color: #f3f1ea; clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%); font: 700 1.125rem/1 "Barlow Condensed", sans-serif; cursor: pointer; }
-.read-it:hover { background: var(--accent); color: var(--on-accent); }
-.read-it[aria-pressed="true"] { background: #ffe45c; color: #0b0b0d; }
+/* The corner of a cover and its choices. They're drawn on black in both. */
+.paper .stands .plus, .paper .choices .hide { color: #f3f1ea; }
+.paper .choices :is(button, a):not(.hide) { background: #f3f1ea; color: #0b0b0d; }
+.paper .choices :is(button, a):not(.hide):hover { background: var(--accent); color: var(--on-accent); }
+.paper .status { background: #ffe45c; color: #0b0b0d; }
+.paper .outline-sun { outline-color: #ffc400; }
+.paper .counter > div:not(.about-it) { background: var(--well); }
+.paper .counter button { background: #0b0b0d1f; }
+.paper .counter progress { background: #b3afa2; }
+.paper .counter :is(.of, .name, .next) { color: var(--soft-ink); }
+
+/* "Watch list" and "Reading list" are both "My list" for someone into both. */
+.if-both, html[data-into="both"] .unless-both { display: none; }
+html[data-into="both"] .if-both { display: inline; }
 
 /* A volume, with its spine on the right */
 .paper .volume { perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; }

@@ -1,24 +1,25 @@
 "use client";
 
-import { animate, spring } from "animejs";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Anime } from "../../../lib/catalog";
 import { MANGA_CATEGORIES, type MangaCategoryId } from "../../../lib/manga";
 import { mangaHref, mangaName } from "../../../lib/shelf";
+import type { Status } from "../../../lib/status";
+import { UP_NEXT } from "../../../lib/watching";
 import { remember } from "../../anime/known";
-import { calm } from "../../board/calm";
 import { Blanks, GRID } from "../../browse/blanks";
 import { LIGHT, Loading, useDebounced } from "../../browse/browser";
 import { Categories } from "../../browse/categories";
+import { Choose } from "../../browse/choose";
 import { PageSearch } from "../../browse/page-search";
 import { usePeek } from "../../browse/peek";
 import { Sideways } from "../../browse/sideways";
-import { Cover, keepNumber, KnownTile, Tick, TITLE } from "../../browse/tiles";
+import { Cover, keepNumber, KnownTile, TITLE } from "../../browse/tiles";
 import { useCatalog } from "../../browse/use-catalog";
 import { usePlace } from "../../browse/use-place";
 import { setUpFirst } from "../../grade/up-first";
-import { OtherSide } from "../../side";
+import { OtherSide, useInto } from "../../side";
 import { SiteNav } from "../../site-nav";
 import { type Undoable, UndoBar } from "../../undo-bar";
 import { useMangaCollection } from "../collection";
@@ -43,7 +44,8 @@ let opened: { tab: Tab; typed: string } = { tab: "all", typed: "" };
 /** Every manga in the catalog, to read about or to mark as read. */
 export function MangaDiscover() {
   const collection = useMangaCollection();
-  const { board, find, ranked, addRead, forget } = collection;
+  const { board, ranked, statusOf, addRead, readTo, want, takeOffList, forget } = collection;
+  const list = useInto() === "both" ? "list" : "reading list";
   const [tab, setTab] = useState<Tab>(opened.tab);
   const [typed, setTyped] = useState(opened.typed);
   const [last, setLast] = useState<Undoable | null>(null);
@@ -57,14 +59,17 @@ export function MangaDiscover() {
     if (new URLSearchParams(location.search).has("find")) document.querySelector<HTMLElement>("[data-page-search]")?.focus();
   }, []);
 
-  const mark = (manga: Anime, isRead: boolean) => {
-    if (isRead) return setLast({ text: `${manga.title} isn’t marked as read anymore.`, undo: forget(manga.id) });
-    setLast({ text: `${manga.title} is marked as read.`, undo: addRead(manga), link: { href: "/manga/grade", text: "Grade it", onClick: () => setUpFirst(mangaName(manga.id)) } });
+  const choose = (manga: Anime, to: Status | null) => {
+    const from = statusOf(manga.id);
+    if (to === "seen") return setLast({ text: `${manga.title} is marked as read.`, undo: addRead(manga), link: { href: "/manga/grade", text: "Grade it", onClick: () => setUpFirst(mangaName(manga.id)) } });
+    if (to === "watching") return setLast({ text: from === "wanted" ? "Moved to Reading" : `Added to your ${list}`, undo: readTo(manga, 0) });
+    if (to === "wanted") return setLast({ text: from === "watching" ? `Moved to ${UP_NEXT}` : `Added to your ${list}`, undo: want(manga) });
+    setLast(from === "seen" ? { text: `${manga.title} isn’t marked as read anymore.`, undo: forget(manga.id) } : { text: `${manga.title} is off your ${list}.`, undo: takeOffList(manga.id) });
   };
   const tile = (manga: Anime) => {
     const show = ranked(manga.id);
     if (show) return <KnownTile key={manga.id} anime={manga} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
-    return <Tile key={manga.id} manga={manga} isRead={!!find(manga.id)} onMark={(isRead) => mark(manga, isRead)} />;
+    return <MangaTile key={manga.id} manga={manga} status={statusOf(manga.id)} onChoose={(to) => choose(manga, to)} />;
   };
 
   return (
@@ -108,31 +113,19 @@ export function Row({ id, tile }: { id: MangaCategoryId; tile: (manga: Anime) =>
   return <Sideways title={nameOf(id)} className={ROW}>{anime.length > 0 ? anime.map(tile) : <Blanks count={16} />}</Sideways>;
 }
 
-/** A manga without a grade. The button in the corner marks it as read. */
-function Tile({ manga, isRead, onMark }: { manga: Anime; isRead: boolean; onMark: (isRead: boolean) => void }) {
+/** A manga without a grade. The corner asks where they are with it. */
+export function MangaTile({ manga, status, onChoose, when, children }: { manga: Anime; status?: Status | undefined; onChoose?: (to: Status | null) => void; when?: string; children?: React.ReactNode }) {
   const peek = usePeek(manga, true);
-  const root = useRef<HTMLDivElement>(null);
   return (
-    <div ref={root} data-tile className="relative min-w-0">
+    <div data-tile className="relative min-w-0">
       <Link href={mangaHref(manga.id)} {...peek.trigger} onClick={() => { peek.close(); remember(manga, mangaHref(manga.id)); }} className="flex flex-col">
-        <Cover anime={manga} {...peek.cover} />
+        <Cover anime={manga} isMarked={status === "seen"} {...peek.cover} />
         <span className={TITLE}>{keepNumber(manga.title)}</span>
-        {manga.year && <span className="text-lg leading-tight font-semibold text-paper/70">{manga.year}</span>}
+        {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : manga.year && <span className="text-lg leading-tight font-semibold text-paper/70">{manga.year}</span>}
       </Link>
-      <button
-        type="button"
-        className="read-it"
-        aria-pressed={isRead}
-        aria-label={`I’ve read ${manga.title}`}
-        onClick={() => {
-          onMark(isRead);
-          const cover = root.current?.querySelector(".cover-box");
-          if (cover && !calm()) animate(cover, { scale: [0.92, 1], ease: spring({ stiffness: 420, damping: 18 }) });
-        }}
-      >
-        {isRead && <Tick />}Read
-      </button>
+      {onChoose && <Choose title={manga.title} name={mangaName(manga.id)} status={status} isComing={false} onChoose={onChoose} />}
       {peek.card}
+      {children}
     </div>
   );
 }

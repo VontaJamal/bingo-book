@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addPage, type Anime } from "./catalog";
 import { type MangaDetailsMedia, toLength, toMakers, toMangaDetails, toMangaVariables } from "./manga";
-import { boardOf } from "./shelf";
+import { boardOf, sayChapter, withListed } from "./shelf";
 
 const media = (more: object = {}) => ({
   id: 1, format: "MANGA", status: "FINISHED", title: { english: "One", romaji: "Ichi" }, coverImage: { large: "l", extraLarge: "x", color: null }, startDate: { year: 1999 },
@@ -54,4 +54,18 @@ describe("one manga", () => {
 it("only has manga on the board that are on the shelf", () => {
   const seen = [1, 2].map((id) => ({ id })) as Anime[];
   expect(boardOf({ seen, four: ["manga-1", "manga-9", "manga-1"], grades: { "manga-1": "A", "manga-2": "B", "manga-9": "C" }, was: {} })).toMatchObject({ four: ["manga-1"], grades: { "manga-2": "B" } });
+});
+
+describe("the reading list", () => {
+  const one = (id: number, more: object = {}) => ({ id, title: `${id}`, ...more }) as Anime;
+  it("keeps the place of what they're reading, and moves what they start to the end", () => {
+    expect(withListed([one(1, { episode: 3 }), one(2)], one(1, { episode: 4 })).map(({ id }) => id)).toEqual([1, 2]);
+    expect(withListed([one(1), one(2)], one(1, { episode: 0 }))).toEqual([one(2), one(1, { episode: 0 })]);
+    expect(withListed([one(1, { episode: 3 })], { ...one(1), episode: undefined! })).toEqual([one(1)]);
+  });
+  it("says the chapter, and how many there are when that's known", () => {
+    expect(sayChapter(one(1, { episode: 12, total: 108 }))).toBe("Chapter 12 of 108");
+    expect(sayChapter(one(1, { episode: 12 }))).toBe("Chapter 12");
+    expect(sayChapter(one(1, { episode: 0 }))).toBe("Not started yet");
+  });
 });

@@ -193,9 +193,14 @@ describe("manga", () => {
 
   it("is saved as it is, and refused when it's not a shelf", () => {
     expect(toSaved(withManga(shelf({ into: "both" })))).toEqual(withManga(shelf({ into: "both" })));
-    for (const more of [{ into: "novels" }, { four: ["1", "2", "3", "4", "5"] }, { grades: { a: "Z" } }, { seen: [anime(1, { cover: "https://example.com/1.jpg" })] }]) {
+    for (const more of [{ into: "novels" }, { four: ["1", "2", "3", "4", "5"] }, { grades: { a: "Z" } }, { list: [anime(1, { episode: -1 })] }, { seen: [anime(1, { cover: "https://example.com/1.jpg" })] }]) {
       expect(toSaved(withManga(shelf(more)))).toBeNull();
     }
+  });
+
+  it("keeps the reading list, and the chapter", () => {
+    const one = withManga(shelf({ list: [anime(3, { episode: 12, total: 108 }), anime(4)] }));
+    expect(fromRow(toRow(toSaved(JSON.parse(JSON.stringify(one)))!)).manga).toEqual(one.manga);
   });
 
   it("tells a page that doesn't know about it from one that emptied it", () => {
