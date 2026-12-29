@@ -26,11 +26,10 @@ const pages = (rankings: string, isManga: boolean, isBoth: boolean) => [
 /** These are about anime for anyone who opens them. */
 const ANIME_PAGES: ReadonlySet<string> = new Set(["/", "/rankings", "/discover", "/anime", "/watch", "/grade"]);
 
-/** The menu. On a phone it opens over the whole screen, because the words don't fit side by side. */
-export function SiteNav() {
+/** What the menu and the footer lead to, for the side of the site someone is on. */
+export function usePages() {
   const here = useHere();
-  const menu = useRef<HTMLDialogElement>(null);
-  const { status, isMember, clubAsks } = useAccount();
+  const { status, isMember } = useAccount();
   const into = useInto();
   const isManga = here.startsWith("/manga") || (into === "manga" && !ANIME_PAGES.has(here));
   // Visitors don't get this menu on the main address, and "/me" sends them away.
@@ -39,10 +38,24 @@ export function SiteNav() {
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
   const rankings = isManga ? "/manga" : isVisitor || here === "/rankings" ? "/rankings" : "/";
+  const links = pages(rankings, isManga, into === "both").map(({ href, name }) => ({
+    href, name,
+    className: name === "Rankings" || name === "Discover" || name === "List" ? undefined : "for-anime",
+    says: name === "List" ? <ListName side={isManga ? "manga" : "anime"} /> : name,
+  }));
+  return { links, isManga, isForMembers, home: into === "manga" ? { href: "/manga" } : {} };
+}
+
+/** The menu. On a phone it opens over the whole screen, because the words don't fit side by side. */
+export function SiteNav() {
+  const here = useHere();
+  const menu = useRef<HTMLDialogElement>(null);
+  const { clubAsks } = useAccount();
+  const { links: all, isManga, isForMembers, home } = usePages();
   const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
-  const links = pages(rankings, isManga, into === "both").map(({ href, name }) => (
-    <Link key={name} href={href} className={name === "Rankings" || name === "Discover" || name === "List" ? undefined : "for-anime"} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
-      <span>{name === "List" ? <ListName side={isManga ? "manga" : "anime"} /> : name}{href === "/club" && asks}</span>
+  const links = all.map(({ href, name, says, className }) => (
+    <Link key={name} href={href} className={className} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
+      <span>{says}{href === "/club" && asks}</span>
     </Link>
   ));
 
@@ -54,7 +67,7 @@ export function SiteNav() {
 
   return (
     <header className="site-nav" data-mine={HAS_ACCOUNTS || undefined}>
-      <Brand {...(into === "manga" && { href: "/manga" })} />
+      <Brand {...home} />
       <nav aria-label="Site">{links}</nav>
       <SearchButton side={isManga ? "manga" : "anime"} />
       <AccountMenu isForMembers={isForMembers} />

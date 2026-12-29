@@ -1,0 +1,37 @@
+/* The bottom of every page. A crooked white line closes it off, like the menu opens it. */
+.site-footer { --ink: var(--color-page-dark); position: relative; padding: 76px var(--gutter) 28px; background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.3 "Barlow Condensed", "Arial Narrow", sans-serif; }
+.site-footer::before { position: absolute; inset: 0 0 auto; height: 14px; background: var(--color-paper); clip-path: polygon(0 0, 100% 36%, 100% 64%, 0 100%); content: ""; }
+.site-footer .columns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto min(400px, 32vw); gap: 48px clamp(40px, 6vw, 110px); }
+.site-footer .brand { display: inline-block; margin-left: -4px; }
+.site-footer .brand svg { width: 232px; }
+.site-footer .pitch-line p { max-width: 21em; margin-top: 20px; color: #b3b1aa; text-wrap: pretty; }
+.site-footer h2 { margin-bottom: 10px; font: var(--heading); font-size: 1.5rem; text-transform: uppercase; }
+.site-footer ul { margin: 0; padding: 0; list-style: none; }
+
+/* The same slanted cut-out as the menu's. */
+.site-footer li a { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-left: -12px; padding: 0 12px; }
+.site-footer li a::before { position: absolute; inset: 5px 0; background: var(--accent); clip-path: polygon(4% 8%, 97% 0, 100% 90%, 0 100%); opacity: 0; transform: scaleX(0.2) rotate(-2deg); transform-origin: 0 50%; transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.06s; content: ""; }
+.site-footer li a > span { position: relative; }
+.site-footer li a:is(:hover, :focus-visible) { color: var(--on-accent); }
+.site-footer li a:is(:hover, :focus-visible)::before { opacity: 1; transform: rotate(-2deg); }
+
+.site-footer .animedoro { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 16px; padding: 16px 20px 16px 16px; background: #1b1b20; line-height: 1.2; transition: translate var(--snap), background-color 0.1s; }
+.site-footer .animedoro img { padding: 7px; background: var(--color-paper); clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%); }
+.site-footer .animedoro strong { display: block; margin-bottom: 4px; font: 400 1.625rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.site-footer .animedoro:is(:hover, :focus-visible) { background: var(--color-paper); color: var(--color-page-dark); }
+@media (hover: hover) { .site-footer .animedoro:hover { translate: 0 -4px; } }
+
+.site-footer .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 56px; padding-top: 18px; border-top: 2px solid #2b2b31; color: #b3b1aa; font-size: 1.125rem; }
+.site-footer .base a { text-decoration: underline; text-underline-offset: 4px; }
+.site-footer .base a:hover { color: var(--color-paper); }
+
+@media (max-width: 66.25rem) {
+  .site-footer .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .site-footer { padding-top: 56px; }
+  .site-footer .columns { gap: 36px 24px; }
+  .site-footer :is(.pitch-line, section) { grid-column: 1 / -1; }
+  .site-footer .base { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-footer :is(.animedoro, li a::before) { transition: none; } }
