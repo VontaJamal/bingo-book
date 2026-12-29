@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ageCookie, ageOf, answerFor, toAnswer } from "./age";
+import { ageCookie, ageOf, answerFor, readBorn, toAnswer } from "./age";
 
 const NOW = new Date("2026-12-28T12:00:00Z");
 
@@ -13,6 +13,11 @@ it("lets in who's 13 or older, and keeps nothing about the rest", () => {
 
 it("asks again when nobody was born then", () => {
   for (const [month, year] of [["", "1990"], ["4", ""], ["13", "1990"], ["0", "1990"], ["4", "90"], ["1", "2027"], ["1", "1890"], ["4", "teen"]] as const) expect(answerFor(month, year, NOW)).toBeNull();
+});
+
+it("keeps the month of someone young who already has a profile", () => {
+  expect(readBorn("6", "2016", NOW)).toBe(201606);
+  expect(readBorn("1", "2027", NOW)).toBeNull();
 });
 
 it("knows how old someone is as time goes by", () => {

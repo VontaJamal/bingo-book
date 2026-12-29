@@ -30,7 +30,7 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
-            <li><strong>When you were born,</strong> only the month and year, from when you sign up. It tells us you’re old enough, and lets us give younger people their own part of the Village later.</li>
+            <li><strong>When you were born,</strong> only the month and year. We ask when you sign up, or once if your profile is older than the question. It tells us you’re old enough, and lets us give younger people their own part of the Village later.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>

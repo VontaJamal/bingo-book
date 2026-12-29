@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "rea
 import { type AgeAnswer, ageCookie, answerFor, YOUNGEST } from "../../lib/age";
 import { type LinkedCode, readLink } from "../../lib/sign-in-link";
 import { authClient } from "../auth-client";
+import { BornForm } from "../born-form";
 import { useBusy } from "../click-feedback";
 import { SiteNav } from "../site-nav";
 import { PROVIDERS, type Way } from "./providers";
@@ -21,8 +22,6 @@ const REASONS: Record<string, string> = {
   age_unknown: "You’re new here, so there’s one question first.",
   access_denied: "You stopped before signing in. Try again when you’re ready.",
 };
-const WRONG_AGE = "Pick a month, and type the year with 4 numbers, like 1998.";
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const HOME = "/me";
 /** Which address this browser asked a link for. */
 const ASKED_KEY = "sign-in-email";
@@ -47,14 +46,9 @@ export function SignIn({ ways, logsCodes, error, age }: Props) {
   /** What stands before the ways to sign in: their age, or that they're too young for a profile. Someone who has one skips it. */
   const [gate, setGate] = useState<"age" | "under" | null>(typeof age === "number" || (error && error !== "age_unknown") ? null : age ?? "age");
   const [said, setSaid] = useState(age);
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
   /** What was being signed in with when it turned out they're new. It goes on after the question. */
   const [paused, setPaused] = useState<LinkedCode | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const monthBox = useRef<HTMLSelectElement>(null);
-  const yearBox = useRef<HTMLInputElement>(null);
-  const isWrongAge = problem === WRONG_AGE;
   const providers = PROVIDERS.filter(({ way }) => ways[way]);
 
   /** Runs one step, and says what went wrong when it doesn't work. */
@@ -99,16 +93,10 @@ export function SignIn({ ways, logsCodes, error, age }: Props) {
     requestAnimationFrame(() => heading.current?.focus());
   };
 
-  const giveAge = async () => {
+  const giveAge = async (month: string, year: string) => {
     const answer = answerFor(month, year);
-    if (!answer) {
-      setProblem(WRONG_AGE);
-      (month ? yearBox : monthBox).current?.focus();
-      return;
-    }
+    if (!answer) return;
     document.cookie = ageCookie(answer, location.protocol === "https:");
-    setMonth("");
-    setYear("");
     setSaid(answer);
     pass(answer === "under" ? "under" : null);
     if (answer === "under" || !paused) return;
@@ -176,24 +164,9 @@ export function SignIn({ ways, logsCodes, error, age }: Props) {
             <div className="others">{hasOne}</div>
           </>
         ) : gate === "age" ? (
-          <form onSubmit={submit(giveAge)} noValidate>
-            <div className="born">
-              <label>
-                Month
-                <select name="month" value={month} onChange={(event) => { setMonth(event.target.value); setProblem(""); }} autoComplete="bday-month" required aria-invalid={(isWrongAge && !month) || undefined} aria-describedby="about-age sign-in-problem" ref={monthBox}>
-                  <option value="" disabled>Pick one</option>
-                  {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
-                </select>
-              </label>
-              <label>
-                Year
-                <input key="year" name="year" value={year} onChange={(event) => { setYear(event.target.value); setProblem(""); }} inputMode="numeric" autoComplete="bday-year" maxLength={4} enterKeyHint="next" required aria-invalid={(isWrongAge && !!month) || undefined} aria-describedby="about-age sign-in-problem" ref={yearBox} />
-              </label>
-            </div>
-            <p id="about-age">We ask everyone who’s new. Other people never see it.</p>
-            <button type="submit" className="go" disabled={isBusy}>Next</button>
+          <BornForm hint="We ask everyone who’s new. Other people never see it." isBusy={isBusy} onAnswer={(month, year) => void giveAge(month, year)} onProblem={setProblem}>
             <div className="others">{hasOne}</div>
-          </form>
+          </BornForm>
         ) : sentTo ? (
           <form onSubmit={submit(typeCode)}>
             {!logsCodes && <p>We sent a link to {sentTo}. Click it and you’re in.</p>}
