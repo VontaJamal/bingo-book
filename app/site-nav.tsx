@@ -11,12 +11,14 @@ import { Brand } from "./brand";
 import { SearchButton } from "./search/search-button";
 import { useHere } from "./use-here";
 
-const PAGES = [
+/** In the order people use them: find a show, grade it, see what's next, then the people. News is last. */
+const pages = (rankings: string) => [
   { href: "/discover", name: "Discover" },
-  { href: "/news", name: "News" },
+  { href: rankings, name: "Rankings" },
   { href: "/watch", name: "Watch list" },
-  // Without accounts there's nobody to find, and nobody to watch with.
-  ...(HAS_ACCOUNTS ? [{ href: "/village", name: "Village" }, { href: "/club", name: "Clubs" }] : []),
+  // Without accounts there's nobody to watch with, and nobody to find.
+  ...(HAS_ACCOUNTS ? [{ href: "/club", name: "Clubs" }, { href: "/village", name: "Village" }] : []),
+  { href: "/news", name: "News" },
 ];
 
 /** The menu. On a phone it opens over the whole screen, because the words don't fit side by side. */
@@ -29,9 +31,9 @@ export function SiteNav() {
   // Until it's known who this is, it's the menu for visitors.
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
-  const rankings = { href: isVisitor || here === "/rankings" ? "/rankings" : "/", name: "Rankings" };
+  const rankings = isVisitor || here === "/rankings" ? "/rankings" : "/";
   const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
-  const links = [rankings, ...PAGES].map(({ href, name }) => (
+  const links = pages(rankings).map(({ href, name }) => (
     <Link key={name} href={href} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
       <span>{name}{href === "/club" && asks}</span>
     </Link>
