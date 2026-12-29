@@ -89,7 +89,7 @@ export function Details({ id, label, cover, facts, synopsis, streams, note, isFr
               )}
             </p>
           )}
-          <WhereToWatch streams={streams} />
+          <WhereToWatch id={id} label={label} streams={streams} />
           {children}
         </div>
       </header>

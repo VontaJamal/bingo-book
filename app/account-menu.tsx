@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
 import { AccentPicker } from "./accent";
 import { useAccount } from "./account";
 import { PrivateSwitch } from "./profile/switches";
+import { useHere } from "./use-here";
 import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";
@@ -18,7 +18,7 @@ interface Props {
 
 /** The right end of the menu: signing in, or everything about someone's own account. */
 export function AccountMenu({ isForMembers = false }: Props) {
-  const here = usePathname();
+  const here = useHere();
   const panel = useRef<HTMLDivElement>(null);
   const { status, isMember, name, email, profile, isOwner, waiting, isTeen, asks } = useAccount();
   const { leave, isLeaving, isStuck } = useSignOut();

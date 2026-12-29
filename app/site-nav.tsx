@@ -2,7 +2,6 @@
 
 import { animate, stagger } from "animejs";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { HAS_ACCOUNTS } from "../lib/site";
 import { useAccount } from "./account";
@@ -10,6 +9,7 @@ import { AccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 import { Brand } from "./brand";
 import { SearchButton } from "./search/search-button";
+import { useHere } from "./use-here";
 
 const PAGES = [
   { href: "/discover", name: "Discover" },
@@ -21,7 +21,7 @@ const PAGES = [
 
 /** The menu. On a phone it opens over the whole screen, because the words don't fit side by side. */
 export function SiteNav() {
-  const here = usePathname();
+  const here = useHere();
   const menu = useRef<HTMLDialogElement>(null);
   const { status, isMember, clubAsks } = useAccount();
   // Visitors don't get this menu on the main address, and "/me" sends them away.
