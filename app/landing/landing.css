@@ -337,7 +337,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .card[data-picks="1"] .tier .tag { font-size: 1.25rem; }
 }
 
-.landing .end { padding: 10px var(--gutter) 24px; }
+.landing .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 30px; padding: 10px var(--gutter) 24px; }
 .landing .end .quiet { min-height: 48px; }
 
 /* Every page after this one has the whole menu. */
