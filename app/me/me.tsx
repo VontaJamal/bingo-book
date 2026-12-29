@@ -7,6 +7,7 @@ import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
 import { type AccountCopy, AccountCopyContext } from "../account-copy";
+import { Animedoro } from "../animedoro";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { type Villagers, YourVillagers } from "../connect/villagers";
@@ -186,6 +187,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
           </p>
           {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
           <Link href="/privacy" className="quiet">Privacy</Link>
+          <Animedoro />
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />
