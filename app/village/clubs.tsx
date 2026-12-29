@@ -7,7 +7,7 @@ import { useIsHere } from "../use-is-here";
 
 export const sayAsks = (asks: number) => (asks === 1 ? "1 person wants to join" : `${asks} people want to join`);
 
-/** What a club is up to: the show and the day to be done. The page with all of them also says who's in it and how far they are. */
+/** What a club is up to: the show and the day to be done, in the time where whoever looks is. The page with all of them also says how many people are in it. */
 function Card({ club }: { club: ClubCard | ClubStatus }) {
   const { id, name, show, endsAt, asks } = club;
   const isHere = useIsHere();
@@ -17,10 +17,9 @@ function Card({ club }: { club: ClubCard | ClubStatus }) {
         <span className="art"><Poster show={{ label: show.title, cover: { large: show.cover, extraLarge: show.cover, color: show.color } }} /></span>
         <span className="words">
           <span className="name">{name}</span>
-          <span className="show">Watching {show.title}</span>
+          <span className="show">{show.title}</span>
           <span className="at">{isHere && new Date(endsAt) <= new Date() ? "Time’s up" : <>Finish by <When at={endsAt} /></>}</span>
-          {"members" in club && <span className="about">{club.members.length === 1 ? "Just you so far" : club.members.join(", ")}</span>}
-          {"members" in club && club.members.length > 1 && <span className="about">{club.graded} of {club.members.length} graded it</span>}
+          {"members" in club && club.members > 1 && <span className="about">{club.members} members, {club.graded === club.members ? "all graded it" : `${club.graded} graded it`}</span>}
           {asks > 0 && <span className="asks">{sayAsks(asks)}</span>}
         </span>
       </Link>

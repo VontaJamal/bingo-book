@@ -135,14 +135,14 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
   };
 }
 
-/** The clubs someone is in with who's in each one and how far they are, for the page with all of them. */
+/** The clubs someone is in with how many people are in each one and how many graded the show, for the page with all of them. */
 export async function clubStatusOf(userId: string): Promise<ClubStatus[]> {
   const clubs = await clubsOf(userId);
   const latest = await db.clubRound.findMany({ where: { clubId: { in: clubs.map(({ id }) => id) } }, orderBy: LATEST });
   return Promise.all(clubs.map(async (club) => {
     const round = latest.find(({ clubId }) => clubId === club.id);
     const rows = round ? await membersOf(club.id, round) : [];
-    return { ...club, members: rows.map(({ name }) => name), graded: rows.filter(({ isFour, grade }) => placeOf(isFour, grade) !== null).length };
+    return { ...club, members: rows.length, graded: rows.filter(({ isFour, grade }) => placeOf(isFour, grade) !== null).length };
   }));
 }
 

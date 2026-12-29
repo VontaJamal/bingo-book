@@ -47,7 +47,7 @@ function Invite({ club: { id, invite, members }, change, isBusy }: { club: ClubP
   const copy = () => navigator.clipboard.writeText(href()).then(() => setSaid("Copied. Send it to someone you know."), () => setIsShown(true));
   return (
     <div className="invite">
-      {isAlone && <p>A club needs people. Send your friends or family the link.</p>}
+      {isAlone && <p>Send your friends or family the link.</p>}
       {invite ? <button type="button" className={look} onClick={() => void copy()}>Copy invite link</button> : <button type="button" className={look} disabled={isBusy} onClick={() => void change({ do: "invite", club: id })}>Make an invite link</button>}
       <span role="status">{said}</span>
       {isShown && invite && <input readOnly value={href()} aria-label="Invite link" onFocus={(event) => event.currentTarget.select()} />}
@@ -93,7 +93,7 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
   return (
     <section aria-labelledby="crew">
       <h2 id="crew">Members</h2>
-      <p className="count">{members.length === 1 ? "Just you so far" : `${members.length} people`}</p>
+      {members.length > 1 && <p className="count">{members.length} people</p>}
       <ul className="crew">
         {members.map((member) => (
           <li key={member.handle}>

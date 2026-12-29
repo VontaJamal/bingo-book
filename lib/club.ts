@@ -22,8 +22,8 @@ export interface ClubCard {
 
 /** A club on the page with all of them. */
 export interface ClubStatus extends ClubCard {
-  /** Everyone's name, the one who runs it first. */
-  members: string[];
+  /** How many people are in it. Their names are on the club's own page. */
+  members: number;
   /** How many of them graded the show. */
   graded: number;
 }
