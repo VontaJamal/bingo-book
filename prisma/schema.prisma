@@ -151,8 +151,8 @@ model Club {
   inviteEndsAt DateTime?
   /// How many days they get for each show.
   days         Int
-  /// How many people can be in it.
-  most         Int
+  /// The one who runs it is ready for the next show, so everyone can put shows up and vote.
+  isPicking    Boolean   @default(false)
   createdAt    DateTime  @default(now())
 
   members ClubMember[]
@@ -193,7 +193,7 @@ model ClubAsk {
   @@map("club_ask")
 }
 
-/// A show the club watches, up to the day to be done with it. The one with the last day is the one they're on.
+/// A show the club watches, up to the day to be done with it. The one that started last is the one they're on.
 model ClubRound {
   id       String   @id
   clubId   String
@@ -205,15 +205,16 @@ model ClubRound {
   color    String?
   /// Null when the catalog doesn't know.
   episodes Int?
+  startedAt DateTime @default(now())
   endsAt   DateTime
 
   takes ClubTake[]
 
-  @@index([clubId, endsAt(sort: Desc)])
+  @@index([clubId, startedAt(sort: Desc)])
   @@map("club_round")
 }
 
-/// What someone has to say about a show, one for each person. Nobody else in the club gets to see it before the time is up.
+/// What someone has to say about a show, one for each person. The rest of the club gets to see it once they've graded the show too.
 model ClubTake {
   roundId     String
   round       ClubRound @relation(fields: [roundId], references: [id], onDelete: Cascade)

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { endIn, fromBox, MOST_DAYS, MOST_MEMBERS, sayWhen, toBox, USUAL_MEMBERS } from "../../lib/club";
+import { endIn, fromBox, MOST_DAYS, sayWhen, toBox } from "../../lib/club";
 
 const DAYS = { days: 1, weeks: 7, months: 30 };
 const toDays = (data: FormData) => Math.round(Number(data.get("count")) * (DAYS[data.get("unit") as keyof typeof DAYS] ?? 1));
@@ -39,16 +39,9 @@ export function readLength(form: HTMLFormElement): { days: number; endsAt: strin
 
 /** The last day for the show they're on. */
 export function EndBox({ first }: { first: Date }) {
-  const [value] = useState(() => toBox(first));
+  // After the last day, more time starts from today.
+  const [value] = useState(() => toBox(first > new Date() ? first : new Date()));
   const [min] = useState(() => toBox(new Date()));
   return <label>Finish by the end of<input type="date" name="end" defaultValue={value} min={min} required /></label>;
 }
-export const readEnd = (data: FormData): string | null => (data.get("end") ? fromBox(String(data.get("end"))).toISOString() : null);
-
-export const MostBox = ({ most = USUAL_MEMBERS }: { most?: number }) => (
-  <label className="most">
-    How many people at most?
-    <input type="number" name="most" defaultValue={most} min={2} max={MOST_MEMBERS} required />
-    <small>With you. Up to {MOST_MEMBERS}.</small>
-  </label>
-);
+export const readEnd = (form: HTMLFormElement): string => fromBox(String(new FormData(form).get("end"))).toISOString();

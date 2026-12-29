@@ -50,7 +50,7 @@ export function Grades({ club }: { club: ClubPage }) {
               </>
             )}
             {/* Always here, so a grade can still be undone. */}
-            <Watching show={show} endsAt={endsAt} saysGrade={false} />
+            <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} saysGrade={false} />
           </div>
         </div>
         {others.length > 0 && <Rounds title="Grades for other shows" rounds={others.slice(0, MOST_SHOWN)} hrefOf={(id) => gradesHref(club.id, id)} all={historyHref(club.id)} />}

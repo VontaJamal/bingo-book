@@ -4,7 +4,7 @@ import "../../village/village.css";
 import "../club.css";
 import type { Metadata } from "next";
 import { Club } from "./club";
-import { type ClubProps, findClub } from "./find";
+import { type ClubProps, findClub, findClubs } from "./find";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,6 @@ export async function generateMetadata(props: ClubProps): Promise<Metadata> {
 
 /** A club, for the people in it. */
 export default async function Page(props: ClubProps) {
-  const [club, { SHORT_SHOWS }] = await Promise.all([findClub(props), import("../../../lib/server/club-shows")]);
-  return <Club key={club.round.id} club={club} shows={SHORT_SHOWS} />;
+  const club = await findClub(props);
+  return <Club key={club.round.id} club={club} clubs={await findClubs()} />;
 }

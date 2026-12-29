@@ -31,7 +31,7 @@ function GradePad({ title, onGrade, onBack }: { title: string; onGrade: (grade: 
 }
 
 /** The next thing to do with the show: start it, count an episode, and at the end grade it, right here. Every tap can be undone. Only they see which episode they're on. The page with the grades already says the grade. */
-export function Watching({ show, endsAt, saysGrade = true }: { show: ClubShow; endsAt: string; saysGrade?: boolean }) {
+export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: ClubShow; endsAt: string; hasGraded: boolean; saysGrade?: boolean }) {
   const { collection, name, place, episode, isDone, isReady } = useMine(show);
   const [last, setLast] = useState<Undoable | null>(null);
   const [unfinish, setUnfinish] = useState<(() => void) | null>(null);
@@ -49,6 +49,9 @@ export function Watching({ show, endsAt, saysGrade = true }: { show: ClubShow; e
     firstGrade(name, to);
     setLast({ text: `${show.title} is in your rankings`, undo: () => { undo(board); putBack(); }, link: { href: "/rankings", text: "See it" } });
   };
+
+  // With a grade there's nothing left to do, so it doesn't need the room.
+  const isShort = isReady ? place !== null && !isAgain : hasGraded;
 
   const next = () => {
     if (place !== null && !isAgain) return saysGrade && <p className="mine">You gave it <Place place={place} /></p>;
@@ -73,7 +76,7 @@ export function Watching({ show, endsAt, saysGrade = true }: { show: ClubShow; e
   };
 
   return (
-    <div className="watching" data-done={(!saysGrade && place !== null && !isAgain) || undefined}>
+    <div className="watching" data-done={isShort ? (saysGrade ? "says" : "") : undefined}>
       {isReady && next()}
       <UndoBar last={last} onDone={() => setLast(null)} />
     </div>

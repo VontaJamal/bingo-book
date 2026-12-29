@@ -100,7 +100,7 @@ export function Start({ clubs, people, popular, listed, start, search, onPickFou
         <div className="next">{next()}</div>
         <p className="clubs-line">
           {clubs.map(({ id, name, asks }) => <Link key={id} href={clubHref(id)}>{name}{asks > 0 && `: ${sayAsks(asks)}`}</Link>)}
-          <Link href="/club">{clubs.length > 0 ? "Start another anime club" : "Start an anime club"}</Link>
+          <Link href="/club/new">{clubs.length > 0 ? "Start another anime club" : "Start an anime club"}</Link>
         </p>
         {search}
       </div>

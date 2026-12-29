@@ -10,7 +10,7 @@ import { Held } from "../profile/switches";
 import { SiteNav } from "../site-nav";
 import { NameBox } from "./name-box";
 import { posterOf, sayEpisodes } from "./pick-show";
-import type { Standing } from "./start-club";
+import type { Standing } from "./standing";
 import { useChange } from "./use-change";
 import { When } from "./when";
 
@@ -32,8 +32,7 @@ function Ask({ invite, club, standing }: { invite: string; club: About; standing
   };
 
   if (standing === "held") return <p className="lead"><Held /></p>;
-  if (club.hasAsked) return <p className="lead" role="status">You asked to join. Once {club.host} says yes, the club is on your Village page.</p>;
-  if (club.count >= club.most) return <p className="lead">This club is full right now.</p>;
+  if (club.hasAsked) return <p className="lead" role="status">You asked to join. Once {club.host} says yes, the club is on your Clubs page.</p>;
   return (
     <form onSubmit={(event) => void ask(event)}>
       {asksName && <div className="boxes"><NameBox /></div>}
@@ -61,7 +60,7 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
               <div><dt>Watching</dt><dd>{[club.show.title, sayEpisodes(club.show.episodes)].filter(Boolean).join(", ")}</dd></div>
               <div><dt>Finish by</dt><dd><When at={club.endsAt} /></dd></div>
               <div><dt>Pace</dt><dd>{sayLength(club.days)} for each show</dd></div>
-              <div><dt>People</dt><dd>{club.count} of {club.most}</dd></div>
+              <div><dt>Members</dt><dd>{club.count}</dd></div>
             </dl>
             <Ask invite={invite} club={club} standing={standing} />
           </div>
@@ -76,7 +75,7 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
         <main>
           <h1 data-long>This invite doesn’t work anymore</h1>
           <p className="lead">Links run out after a week. Ask whoever sent it for a new one.</p>
-          <p className="sign"><Link className="go" href="/village">Go to the Village</Link></p>
+          <p className="sign"><Link className="go" href="/club">Go to your clubs</Link></p>
         </main>
       )}
     </div>

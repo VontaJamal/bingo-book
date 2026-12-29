@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import catalog from "../data/catalog.json";
-import rows from "../data/rows.json";
 import { CLUB_NAMES, clubPlace, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
-import { ONE_SEASON } from "./one-season";
 import { problemIn } from "./words";
 
 const NOW = Date.parse("2026-12-27T17:00:00Z");
@@ -10,12 +7,12 @@ const club = "BCDFGHJKMNPQRSTV";
 const soon = "2027-01-03T01:00:00.000Z";
 
 describe("what a browser can ask for", () => {
-  const whole = { do: "start", name: "The Night Owls", show: 21234, endsAt: soon, days: 7, most: 20 };
+  const whole = { do: "start", name: "The Night Owls", show: 21234, endsAt: soon, days: 7 };
   it("starts a club", () => {
     expect(readRequest(whole, NOW)).toEqual(whole);
   });
   it("needs a name from the list, a show and a day that's still to come", () => {
-    for (const wrong of [{ name: "" }, { name: "My own words" }, { name: "the night owls" }, { show: null }, { show: 0 }, { show: "21234" }, { endsAt: "2026-12-27T16:00:00Z" }, { endsAt: "2036-01-01T00:00:00Z" }, { endsAt: "soon" }, { days: 0 }, { days: 366 }, { days: 1.5 }, { most: 1 }, { most: 51 }, { most: "20" }]) {
+    for (const wrong of [{ name: "" }, { name: "My own words" }, { name: "the night owls" }, { show: null }, { show: 0 }, { show: "21234" }, { endsAt: "2026-12-27T16:00:00Z" }, { endsAt: "2036-01-01T00:00:00Z" }, { endsAt: "soon" }, { days: 0 }, { days: 366 }, { days: 1.5 }]) {
       expect(readRequest({ ...whole, ...wrong }, NOW)).toBeNull();
     }
   });
@@ -33,9 +30,12 @@ describe("what a browser can ask for", () => {
     expect(readRequest({ do: "answer", club, handle: "mika" }, NOW)).toBeNull();
     expect(readRequest({ do: "answer", club, isYes: true }, NOW)).toBeNull();
   });
-  it("keeps the last day when only the rest changes", () => {
-    expect(readRequest({ do: "plan", club, endsAt: null, most: 20 }, NOW)).toEqual({ do: "plan", club, endsAt: null, most: 20 });
-    expect(readRequest({ do: "plan", club, endsAt: "x", most: 20 }, NOW)).toBeNull();
+  it("lets the date, the show and the picking change", () => {
+    expect(readRequest({ do: "plan", club, endsAt: soon }, NOW)).toEqual({ do: "plan", club, endsAt: soon });
+    expect(readRequest({ do: "plan", club, endsAt: null }, NOW)).toBeNull();
+    expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234 });
+    expect(readRequest({ do: "picking", club, isOn: true }, NOW)).toEqual({ do: "picking", club, isOn: true });
+    expect(readRequest({ do: "picking", club }, NOW)).toBeNull();
   });
   it("keeps the lines of a take, without hidden characters", () => {
     expect(readRequest({ do: "take", club, round: club, text: " One\r\ntwo\u202E\u0007 " }, NOW)).toEqual({ do: "take", club, round: club, text: "One\ntwo" });
@@ -61,6 +61,7 @@ it("only sends people back to a club after signing in", () => {
   expect(readReturn(`/club/join/${club}`)).toBe(`/club/join/${club}`);
   expect(readReturn(`/club/${club}`)).toBe(`/club/${club}`);
   expect(readReturn("/club")).toBe("/club");
+  expect(readReturn("/club/new")).toBe("/club/new");
   for (const wrong of ["https://example.com", "//example.com", "/club/join/../../x", `/club/join/${club}?x`, "/me", ["/club"], undefined]) expect(readReturn(wrong)).toBeNull();
 });
 
@@ -92,12 +93,4 @@ it("averages the club's grades, with Mt. Rushmore as an S+", () => {
   expect(clubPlace([])).toBeNull();
   expect(clubPlace([0, 1])).toBe(1);
   expect(clubPlace([0, 4, 8])).toBe(4);
-});
-
-it("suggests shows that are in the catalog and fit in a round", () => {
-  const known = new Set([...Object.values(catalog).flatMap(({ anime }) => anime.map(({ id }) => id)), ...Object.values(rows.anime).map(({ id }) => id)]);
-  for (const [id, episodes] of ONE_SEASON) {
-    expect(known.has(id), `${id}`).toBe(true);
-    expect(episodes).toBeLessThanOrEqual(13);
-  }
 });

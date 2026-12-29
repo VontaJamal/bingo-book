@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import type { ClubRequest } from "../../lib/club";
 import type { Refusal } from "../../lib/server/club";
 import { ADVICE } from "../../lib/words";
+import { syncNow } from "../account";
 
 const REASONS: Record<Refusal, string> = {
   ...ADVICE,
@@ -14,8 +15,9 @@ const REASONS: Record<Refusal, string> = {
   held: "Your profile has to be approved before you can be in a club.",
   "no-name": "Pick your name first.",
   "not-host": "Only the one who runs the club can do that.",
-  "has-takes": "Someone already wrote a take on this show, so it stays until the time is up.",
-  "already-over": "The time for this show is up. Pick the next one instead.",
+  "has-takes": "Someone already wrote a take on this show, so you can’t swap it. Pick the next show instead.",
+  "not-picking": "The club isn’t picking a new show right now.",
+  "not-graded": "Grade the show first.",
   "no-show": "That show can’t be looked up right now. Try again, or pick another one.",
   "taken-down": "The person who runs the club took your take down, so you can’t write another one for this show.",
 };
@@ -42,6 +44,7 @@ export function useChange() {
         return undefined;
       }
       const { club } = (await response.json()) as { club: string | null };
+      if (ask.do === "answer") void syncNow(); // The number in the menu depends on it.
       if (club) startRefresh(() => router.refresh());
       return club;
     } catch {

@@ -5,7 +5,7 @@ CREATE TABLE "club" (
     "invite" TEXT,
     "inviteEndsAt" TIMESTAMP(3),
     "days" INTEGER NOT NULL,
-    "most" INTEGER NOT NULL,
+    "isPicking" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "club_pkey" PRIMARY KEY ("id")
@@ -40,6 +40,7 @@ CREATE TABLE "club_round" (
     "cover" TEXT NOT NULL,
     "color" TEXT,
     "episodes" INTEGER,
+    "startedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "endsAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "club_round_pkey" PRIMARY KEY ("id")
@@ -79,7 +80,7 @@ CREATE INDEX "club_member_userId_idx" ON "club_member"("userId");
 CREATE INDEX "club_ask_userId_idx" ON "club_ask"("userId");
 
 -- CreateIndex
-CREATE INDEX "club_round_clubId_endsAt_idx" ON "club_round"("clubId", "endsAt" DESC);
+CREATE INDEX "club_round_clubId_startedAt_idx" ON "club_round"("clubId", "startedAt" DESC);
 
 -- CreateIndex
 CREATE INDEX "club_take_userId_idx" ON "club_take"("userId");

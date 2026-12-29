@@ -8,7 +8,7 @@ import { useCollection } from "../../collection";
 import { useIsHere } from "../../use-is-here";
 
 /** Where someone has a show themselves, from what's in this browser, so it moves the moment they tap. */
-export function useMine(show: ClubShow) {
+export function useMine(show: ClubShow, isChecking = false) {
   const collection = useCollection(SHOWS, START);
   const { find, board, episodeOf } = collection;
   const isHere = useIsHere();
@@ -19,9 +19,9 @@ export function useMine(show: ClubShow) {
   const episode = episodeOf(show.id) ?? null;
   const isDone = !!find(show.id) || place !== null || (show.episodes !== null && episode !== null && episode >= show.episodes);
   const isReady = isHere && status === "in";
-  /** A member the way things are right now. Taking their own grade back hides everyone else's again. */
+  /** A member the way things are right now. Taking their own grade back hides everyone else's grades and takes again. */
   const live = (member: Member): Member =>
-    !isReady ? member : member.isMe ? { ...member, place, hasGrade: place !== null } : place === null ? { ...member, place: null } : member;
+    !isReady ? member : member.isMe ? { ...member, place, hasGrade: place !== null } : place === null ? { ...member, place: null, take: isChecking ? member.take : null } : member;
   return { collection, name, place, episode, isDone, isReady, live };
 }
 

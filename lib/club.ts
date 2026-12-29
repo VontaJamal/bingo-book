@@ -1,4 +1,5 @@
 import type { Anime } from "./catalog";
+import type { Person } from "./village";
 
 /** A show the way a club keeps it. */
 export interface ClubShow extends Pick<Anime, "id" | "title" | "cover" | "color"> {
@@ -13,15 +14,27 @@ export interface ClubCard {
   show: ClubShow;
   /** The day to be done with it, as an ISO date. */
   endsAt: string;
+  /** Whoever asks runs it. */
+  isHost: boolean;
   /** How many people wait for a yes. Only for the one who runs the club. */
   asks: number;
 }
 
-/** Someone who wants in, for the one who runs the club. A club never leads to anyone's profile, because some of its members may be under 18. */
+/** A club on the page with all of them. */
+export interface ClubStatus extends ClubCard {
+  /** Everyone's name, the one who runs it first. */
+  members: string[];
+  /** How many of them graded the show. */
+  graded: number;
+}
+
+/** Someone who wants in, for the one who runs the club. */
 export interface Asker {
   name: string;
   /** Only to say who's meant. */
   handle: string;
+  /** Their Mt. Rushmore, when their profile is open to anyone. Null when it's private, and for everyone under 18. */
+  four: Person["four"] | null;
 }
 
 export interface Member extends Asker {
@@ -29,7 +42,7 @@ export interface Member extends Asker {
   /** The one who runs the club. */
   isHost: boolean;
   hasTake: boolean;
-  /** Their own, or everyone's once the time is up. */
+  /** Their own, or everyone's once whoever asks has graded the show too. */
   take: string | null;
   /** The one who runs the club took down what they wrote. Only they get to know. */
   isTakenDown: boolean;
@@ -58,14 +71,16 @@ export interface ClubPage {
   invite: { key: string; endsAt: string } | null;
   asks: Asker[];
   days: number;
-  most: number;
+  isPicking: boolean;
   isHost: boolean;
   /** The show the page is about: the one they're on, or an earlier one. */
   round: Round;
   isLatest: boolean;
-  /** The time for it is up, so everyone's takes are open. */
-  isOpen: boolean;
-  /** Whoever asks has graded the show, so everyone's grades are here. */
+  /** The day to be done with it is over. */
+  isOver: boolean;
+  /** Takes are here without a grade, because the one who runs the club is checking them. */
+  isChecking: boolean;
+  /** Whoever asks has graded the show, so everyone's grades and takes are here. */
   hasGraded: boolean;
   members: Member[];
   /** The most wanted first. */
@@ -85,13 +100,14 @@ export interface PastRound extends Round {
 
 /** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
-  | { do: "start"; name: ClubName; show: number; endsAt: string; days: number; most: number }
+  | { do: "start"; name: ClubName; show: number; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
   | { do: "invite" | "leave"; club: string }
   | { do: "remove"; club: string; handle: string }
-  | { do: "plan"; club: string; endsAt: string | null; most: number }
-  | { do: "wish" | "unwish"; club: string; show: number }
+  | { do: "plan"; club: string; endsAt: string }
+  | { do: "picking"; club: string; isOn: boolean }
+  | { do: "wish" | "unwish" | "swap"; club: string; show: number }
   | { do: "pick"; club: string; show: number; endsAt: string; days: number }
   | { do: "take"; club: string; round: string; text: string }
   | { do: "take down"; club: string; round: string; handle: string };
@@ -107,9 +123,8 @@ export type ClubName = (typeof CLUB_NAMES)[number];
 
 export const MOST_DAYS = 365;
 export const MOST_TAKE = 1000;
+/** Nobody has to think about this one. It keeps a club from becoming a crowd. */
 export const MOST_MEMBERS = 50;
-/** How many people a club has room for, unless the one who starts it says something else. */
-export const USUAL_MEMBERS = 20;
 /** How long an invite link works. */
 export const INVITE_DAYS = 7;
 
@@ -136,7 +151,7 @@ export function newKey(): string {
 
 /** Where signing in may send someone back to: only a club, never another site. */
 export const readReturn = (to: unknown): string | null =>
-  typeof to === "string" && (to === "/club" || isKey(/^\/club\/(?:join\/)?(\w+)$/.exec(to)?.[1])) ? to : null;
+  typeof to === "string" && (to === "/club" || to === "/club/new" || isKey(/^\/club\/(?:join\/)?(\w+)$/.exec(to)?.[1])) ? to : null;
 
 /** Control characters, and the ones that turn the text around it back to front. A take can have more than one line. */
 const HIDDEN = /[\u202A-\u202E\u2066-\u2069]|(?!\n)\p{Cc}/gu;
@@ -168,8 +183,7 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   const show = isId(body.show) ? body.show : null;
   const endsAt = readEnd(body.endsAt, now);
   const days = isId(body.days) && body.days <= MOST_DAYS ? body.days : null;
-  const most = isId(body.most) && body.most > 1 && body.most <= MOST_MEMBERS ? body.most : null;
-  if (body.do === "start") return isName(body.name) && show && endsAt && days && most ? { do: "start", name: body.name, show, endsAt, days, most } : null;
+  if (body.do === "start") return isName(body.name) && show && endsAt && days ? { do: "start", name: body.name, show, endsAt, days } : null;
 
   const { club } = body;
   if (!isKey(club)) return null;
@@ -178,8 +192,9 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
     case "invite": case "leave": return { do: body.do, club };
     case "answer": return handle && typeof body.isYes === "boolean" ? { do: "answer", club, handle, isYes: body.isYes } : null;
     case "remove": return handle ? { do: "remove", club, handle } : null;
-    case "plan": return (endsAt || body.endsAt === null) && most ? { do: "plan", club, endsAt, most } : null;
-    case "wish": case "unwish": return show ? { do: body.do, club, show } : null;
+    case "plan": return endsAt ? { do: "plan", club, endsAt } : null;
+    case "picking": return typeof body.isOn === "boolean" ? { do: "picking", club, isOn: body.isOn } : null;
+    case "wish": case "unwish": case "swap": return show ? { do: body.do, club, show } : null;
     case "pick": return show && endsAt && days ? { do: "pick", club, show, endsAt, days } : null;
     case "take": {
       const text = readTake(body.text);

@@ -23,11 +23,12 @@ async function open(request: Request) {
 type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 
 async function answer({ user, isOwner, db }: Opened, status = 200) {
-  const [row, person, waiting, asks, { toProfile }] = await Promise.all([
+  const [row, person, waiting, asks, clubAsks, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
     db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true, born: true, blocked: { select: { id: true } } } }),
     isOwner ? import("../../../lib/server/blocked").then(({ countHeld }) => countHeld()) : 0,
     import("../../../lib/server/connections").then(({ countAsks }) => countAsks(user.id)),
+    import("../../../lib/server/club").then(({ countClubAsks }) => countClubAsks(user.id)),
     import("../../../lib/server/profile"),
   ]);
   const reply: AccountReply = {
@@ -37,6 +38,7 @@ async function answer({ user, isOwner, db }: Opened, status = 200) {
     profile: toProfile(person),
     isTeen: isTeen(person.born),
     asks: isTeen(person.born) ? 0 : asks,
+    clubAsks,
     saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),

@@ -4,6 +4,7 @@
 .clubs .words { display: grid; }
 .clubs .name { overflow: hidden; font: 400 1.875rem/1.2 Anton, Impact, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .clubs .show { font-weight: 700; line-height: 1.15; }
+.clubs .about { overflow: hidden; color: #c9c7c0; font-size: 1.1875rem; text-overflow: ellipsis; white-space: nowrap; }
 .clubs .at { min-height: 1lh; margin-top: 4px; color: var(--color-sun); }
 .clubs .asks { justify-self: start; margin-top: 6px; padding: 1px 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .village section > p:has(> .go) { margin-top: 16px; }
