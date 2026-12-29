@@ -187,7 +187,7 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   /* Between two words here, so it's small enough to cover neither. */
   .site-nav .asks { top: -8px; right: -14px; min-width: 14px; padding: 1px 2px 2px; font-size: 0.75rem; }
   .site-nav .mine-name { max-width: 5.125rem; }
-  .site-nav > .open .asks { right: 0; }
+  .site-nav > .open .asks { top: -15px; right: -2px; }
   .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
   .site-nav .mine { right: 0; height: 3.25rem; }
   .site-nav:has(> .open) .mine { right: var(--open); }

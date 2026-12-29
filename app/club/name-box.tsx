@@ -10,12 +10,11 @@ const TypedName = ({ name, label, hint, autoComplete = "off" }: Props) => (
     <input
       name={name}
       maxLength={MOST_NAME}
-      pattern=".*\S.*"
       autoComplete={autoComplete}
       required
       onChange={({ currentTarget }) => {
         const problem = problemIn(currentTarget.value);
-        currentTarget.setCustomValidity(problem ? ADVICE[problem] : "");
+        currentTarget.setCustomValidity(problem ? ADVICE[problem] : currentTarget.value && !currentTarget.value.trim() ? "Type a name, not only spaces." : "");
       }}
     />
     {hint && <small>{hint}</small>}

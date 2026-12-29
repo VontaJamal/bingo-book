@@ -27,6 +27,7 @@
 .club .grades .place[data-four] { font-size: 1.1875rem; }
 .club .together { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-size: 1.5rem; }
 .club .starting-club .boxes { margin: 20px 0 28px; }
+.club .starting-club .go + small { margin-top: 12px; }
 
 .club .pick-show { margin-top: 18px; }
 .club .starting-club h2 { margin-top: 34px; }

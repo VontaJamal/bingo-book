@@ -58,7 +58,8 @@ export function StartClub({ standing }: { standing: Standing }) {
               <ClubNameBox />
               {isHere && <LengthBoxes label="How long do you get to watch?" days={7} />}
             </div>
-            <button type="submit" className="go" disabled={isBusy}>Start the club</button>
+            <button type="submit" className="go" disabled={isBusy} aria-describedby="what-kage">Become Club Kage</button>
+            <small id="what-kage">This starts your club. The Club Kage runs it, picks the shows and says who gets in.</small>
             <p className="problem" role="alert">{said || problem}</p>
           </form>
         )}
