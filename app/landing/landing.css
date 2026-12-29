@@ -337,6 +337,9 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .card[data-picks="1"] .tier .tag { font-size: 1.25rem; }
 }
 
+.landing .end { padding: 10px var(--gutter) 24px; }
+.landing .end .quiet { min-height: 48px; }
+
 /* Every page after this one has the whole menu. */
 @media (max-width: 475px) { .landing .site-nav a[href="/news"] { display: none; } }
 @media (max-width: 359px) {
