@@ -20,7 +20,7 @@ interface Props {
 export function AccountMenu({ isForMembers = false }: Props) {
   const here = usePathname();
   const panel = useRef<HTMLDivElement>(null);
-  const { status, isMember, name, email, profile, isOwner, waiting } = useAccount();
+  const { status, isMember, name, email, profile, isOwner, waiting, isTeen, asks } = useAccount();
   const { leave, isLeaving, isStuck } = useSignOut();
   if (!HAS_ACCOUNTS || (isForMembers && status === "loading" && !isMember)) return null;
 
@@ -35,12 +35,13 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
-      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>Account</span></button>
+      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>Account{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}</span></button>
       <div ref={panel} id={PANEL} className="account" popover="auto" role="group" aria-label="Your account">
         <p><strong>{profile?.name ?? name}</strong>{email}</p>
+        {asks > 0 && <Link href="/me#villagers" onClick={close}>{asks === 1 ? "Someone wants" : `${asks} villagers want`} to connect</Link>}
         <Link href="/me" onClick={close}>Your profile</Link>
-        {profile && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
-        {profile && <div><PrivateSwitch isPrivate={profile.isPrivate} /></div>}
+        {profile && !isTeen && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
+        {profile && !isTeen && <div><PrivateSwitch isPrivate={profile.isPrivate} /></div>}
         {isOwner && <Link href="/blocked" onClick={close}>Blocked people{waiting > 0 && ` (${waiting} waiting)`}</Link>}
         <AccentPicker />
         <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>

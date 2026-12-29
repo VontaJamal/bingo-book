@@ -5,12 +5,14 @@ import type { CSSProperties, ReactNode } from "react";
 import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
+import type { Offer } from "../../../lib/connection";
 import { favoriteOf, type Show } from "../../../lib/shows";
 import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
+import { Connect } from "../../connect/connect";
 import { Player } from "../../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore, Shows } from "../../profile/parts";
-import { Held } from "../../profile/switches";
+import { Held, Teen } from "../../profile/switches";
 import { SiteNav } from "../../site-nav";
 import { splitWanted } from "../../watch/split-wanted";
 import { PageName } from "../../way-back";
@@ -20,8 +22,12 @@ const NEXT = 12;
 
 interface Props {
   name: string;
+  handle: string;
+  /** Connecting with them. Null on someone's own. */
+  offer: Offer | null;
   isMine: boolean;
   isHeld: boolean;
+  isTeen: boolean;
   shows: Show[];
   board: Board;
   watch: (Anime & { isStarted: boolean })[];
@@ -30,7 +36,7 @@ interface Props {
   controls: ReactNode;
 }
 
-export function Profile({ name, isMine, isHeld, shows, board, watch, lately, controls }: Props) {
+export function Profile({ name, handle, offer, isMine, isHeld, isTeen, shows, board, watch, lately, controls }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
@@ -43,7 +49,8 @@ export function Profile({ name, isMine, isHeld, shows, board, watch, lately, con
       <main>
         <header>
           <h1>{name}</h1>
-          {isMine && <p>{isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
+          {isMine && <p>{isTeen ? <Teen /> : isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
+          {offer && <Connect name={name} handle={handle} offer={offer} />}
         </header>
         {controls}
 

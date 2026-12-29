@@ -8,6 +8,10 @@ export interface AccountReply {
   /** For the owner of the site: how many new accounts wait for a yes. */
   waiting: number;
   profile: ProfileReply | null;
+  /** Too young for the Village. Their month never leaves the server. */
+  isTeen: boolean;
+  /** How many people want to connect and wait for an answer. */
+  asks: number;
   saved: Saved;
   /** 0 until the first save. */
   version: number;

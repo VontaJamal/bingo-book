@@ -5,6 +5,7 @@ import type { Anime } from "../../lib/catalog";
 import { favoriteOf, type Show, toShow } from "../../lib/shows";
 import { Poster } from "../board/poster";
 import { RushmoreDialog } from "../board/rushmore-dialog";
+import { ADVICE, type Problem, problemIn } from "../../lib/words";
 import { Finder } from "../search/find-here";
 
 /** How close to the limit it starts to count down. */
@@ -76,10 +77,19 @@ export function FavoriteDialog({ shows, board, show, onSave, onClose }: Props) {
 function Why({ show, why, isNow, onSave, onClose }: { show: Show; why: string; isNow: boolean; onSave: (why: string) => void; onClose: () => void }) {
   const { dialog, close } = useOpen();
   const [typed, setTyped] = useState(why);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   const left = MOST_WHY - typed.length;
   const save = (event: FormEvent) => {
     event.preventDefault();
-    onSave(toWhy(typed));
+    const why = toWhy(typed);
+    const found = problemIn(why);
+    setProblem(found);
+    if (found) {
+      area.current?.focus();
+      return;
+    }
+    onSave(why);
     close();
   };
   return (
@@ -92,8 +102,9 @@ function Why({ show, why, isNow, onSave, onClose }: { show: Show; why: string; i
           {show.isFranchise && <p><span className="franchise">Franchise</span></p>}
           <label>
             Why is it the best anime ever?
-            <textarea value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={MOST_WHY} rows={2} autoFocus aria-describedby="why-note" />
+            <textarea ref={area} value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={MOST_WHY} rows={2} autoFocus aria-invalid={!!problem} aria-describedby={problem ? "why-problem why-note" : "why-note"} />
           </label>
+          {problem && <p id="why-problem" role="alert">{ADVICE[problem]}</p>}
           <p id="why-note">{left <= NEARLY ? `${left} left` : "One line is plenty, and you can skip it."}</p>
           <div className="actions">
             <button type="submit" className="go">{isNow ? "Save" : "Make it my favorite"}</button>
