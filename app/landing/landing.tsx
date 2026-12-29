@@ -123,8 +123,8 @@ export function Landing({ popular, genres, kinds }: Props) {
         <Brand />
         <nav aria-label="Site">
           <Link href="/discover"><span>Discover</span></Link>
-          <Link href="/news"><span>News</span></Link>
           {HAS_ACCOUNTS && <Link href="/village"><span>Village</span></Link>}
+          <Link href="/news"><span>News</span></Link>
         </nav>
         <AccountMenu />
       </header>
