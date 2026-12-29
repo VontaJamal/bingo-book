@@ -110,7 +110,7 @@
 .select [data-open] .poster { filter: none; scale: 1.03; }
 .select li::after { position: absolute; inset: 40% 0 0; background: linear-gradient(#0000, #000c 52%, #000e); content: ""; pointer-events: none; }
 .select li button { position: absolute; z-index: 2; inset: 0; display: flex; align-items: flex-end; padding: 0 28px 30px; text-align: left; cursor: pointer; }
-@media (min-width: 861px) { .select li:first-child .pic { left: 24px; } .select li:last-child .pic { right: 72px; } .select li:first-child button { padding-left: 100px; } .select li:first-child .more { padding-left: 124px; } .select li:last-child :is(button, .more) { padding-right: 90px; } }
+@media (min-width: 861px) { .select li:first-child .pic { left: 24px; } .select li:last-child .pic { right: 56px; } .select li:first-child button { padding-left: 100px; } .select li:first-child .more { padding-left: 124px; } .select li:last-child :is(button, .more) { padding-right: 90px; } }
 .select button .club-name { transform: skewX(7deg); font-size: clamp(1.75rem, 2.5vw, 2.5rem); transition: translate var(--soft); }
 .select [data-open] button .club-name { padding: 2px 14px 5px; background: var(--accent); color: var(--on-accent); translate: 0 -222px; white-space: nowrap; }
 .select .more { position: absolute; z-index: 3; right: 0; bottom: 26px; left: 0; height: 210px; padding: 0 28px; transform: skewX(7deg); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
