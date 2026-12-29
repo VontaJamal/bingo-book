@@ -12,6 +12,8 @@ export interface AccountReply {
   isTeen: boolean;
   /** How many people want to connect and wait for an answer. */
   asks: number;
+  /** How many people want to join the clubs they run. */
+  clubAsks: number;
   saved: Saved;
   /** 0 until the first save. */
   version: number;

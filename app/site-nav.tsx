@@ -16,8 +16,8 @@ const pages = (rankings: string) => [
   { href: "/discover", name: "Discover" },
   { href: rankings, name: "Rankings" },
   { href: "/watch", name: "Watch list" },
-  // Without accounts there's nobody to find.
-  ...(HAS_ACCOUNTS ? [{ href: "/village", name: "Village" }] : []),
+  // Without accounts there's nobody to watch with, and nobody to find.
+  ...(HAS_ACCOUNTS ? [{ href: "/club", name: "Clubs" }, { href: "/village", name: "Village" }] : []),
   { href: "/news", name: "News" },
 ];
 
@@ -25,16 +25,17 @@ const pages = (rankings: string) => [
 export function SiteNav() {
   const here = useHere();
   const menu = useRef<HTMLDialogElement>(null);
-  const { status, isMember } = useAccount();
+  const { status, isMember, clubAsks } = useAccount();
   // Visitors don't get this menu on the main address, and "/me" sends them away.
   const isForMembers = here === "/" || here === "/me";
   // Until it's known who this is, it's the menu for visitors.
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
   const rankings = isVisitor || here === "/rankings" ? "/rankings" : "/";
+  const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
   const links = pages(rankings).map(({ href, name }) => (
-    <Link key={name} href={href} aria-current={here === href ? "page" : undefined} onClick={() => menu.current?.close()}>
-      <span>{name}</span>
+    <Link key={name} href={href} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
+      <span>{name}{href === "/club" && asks}</span>
     </Link>
   ));
 
@@ -50,7 +51,7 @@ export function SiteNav() {
       <nav aria-label="Site">{links}</nav>
       <SearchButton />
       <AccountMenu isForMembers={isForMembers} />
-      <button type="button" className="open" onClick={open}><span>Menu</span></button>
+      <button type="button" className="open" onClick={open}><span>Menu{asks}</span></button>
       <dialog ref={menu} aria-label="Menu">
         <button type="button" onClick={() => menu.current?.close()}><span>Close</span></button>
         <nav aria-label="Site">{links}</nav>
