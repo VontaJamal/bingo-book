@@ -1,3 +1,4 @@
+import { useSide } from "../side";
 import { useId, useState } from "react";
 import { MOST_EPISODES, toEpisode } from "../../lib/watching";
 
@@ -24,6 +25,7 @@ export function EpisodeCounter({ title, episode, total, name, inAll, next, onCha
   /** What's being typed. It counts when they leave the box, so "12" doesn't pass through 1. */
   const [typed, setTyped] = useState<string | null>(null);
   const id = useId();
+  const isManga = useSide() === "manga";
   const change = (next: number, isTyped = false) => {
     setTyped(null);
     if (onPast && total !== null && next > total) return onPast(next, isTyped);
@@ -33,7 +35,7 @@ export function EpisodeCounter({ title, episode, total, name, inAll, next, onCha
 
   return (
     <div className="counter">
-      <label htmlFor={id}>Episodes watched</label>
+      <label htmlFor={id}>{isManga ? "Chapters read" : "Episodes watched"}</label>
       <div>
         <button type="button" disabled={episode === 0} aria-label={`One less: ${title}`} onClick={() => change(episode - 1)}><span aria-hidden="true">−</span></button>
         <input
@@ -62,7 +64,7 @@ export function EpisodeCounter({ title, episode, total, name, inAll, next, onCha
         {inAll !== null && <p className="next">Episode {inAll} counting every season</p>}
         {next && <p className="next">{next}</p>}
       </div>
-      <span className="sr-only" role="status">{episode}{total !== null && ` of ${total}`} watched{name && `, “${name}”`}{inAll !== null && `, episode ${inAll} counting every season`}</span>
+      <span className="sr-only" role="status">{episode}{total !== null && ` of ${total}`} {isManga ? "read" : "watched"}{name && `, “${name}”`}{inAll !== null && `, episode ${inAll} counting every season`}</span>
     </div>
   );
 }

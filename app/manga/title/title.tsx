@@ -12,7 +12,9 @@ import { RushmoreDialog } from "../../board/rushmore-dialog";
 import { Poster } from "../../board/poster";
 import { useBusy } from "../../click-feedback";
 import { GradeControl } from "../../show/grade-control";
+import { EpisodeCounter } from "../../watch/episode-counter";
 import { useTakeOff } from "../../show/use-take-off";
+import { useInto } from "../../side";
 import { SiteNav } from "../../site-nav";
 import { UndoBar } from "../../undo-bar";
 import { useTabTitle } from "../../use-tab-title";
@@ -87,7 +89,7 @@ export function MangaTitle() {
                     <p className="genres"><span className="blank line" /></p>
                   </>
                 )}
-                {show || details ? <Yours key={id} id={id} manga={details?.manga ?? recalled} collection={collection} /> : <div className="keep" />}
+                {show || details ? <Yours key={id} id={id} chapters={details?.chapters ?? null} manga={details?.manga ?? recalled} collection={collection} /> : <div className="keep" />}
               </div>
             </header>
             {details?.synopsis && <section className="body" aria-label="About"><p>{details.synopsis}</p></section>}
@@ -115,12 +117,21 @@ export function MangaTitle() {
 }
 
 /** Marking it as read, its grade, and putting it on Mt. Rushmore. */
-function Yours({ id, manga, collection }: { id: number; manga: Anime | undefined; collection: ReturnType<typeof useMangaCollection> }) {
-  const { shows, board, find, ranked, place, addRead, putUp } = collection;
+function Yours({ id, chapters, manga, collection }: { id: number; chapters: number | null; manga: Anime | undefined; collection: ReturnType<typeof useMangaCollection> }) {
+  const { shows, board, find, ranked, place, addRead, putUp, onList, readTo, want, takeOffList } = collection;
+  const list = useInto() === "both" ? "list" : "reading list";
+  const listed = onList(id);
+  const total = chapters ?? listed?.total ?? null;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
   const [asking, setAsking] = useState(false);
   const show = find(id);
   const isUp = show && board.four.includes(show.name);
+
+  const isReading = listed?.episode !== undefined;
+  const listHref = list === "list" ? "/watch" : "/manga/list";
+  const finish = () => manga && say({ text: show ? `You finished ${manga.title}.` : `${manga.title} is marked as read.`, undo: addRead(manga) });
+  const begin = () => manga && say({ text: listed ? "Moved to Reading" : `Added to your ${list}`, undo: readTo({ ...manga, ...(total && { total }) }, 0) });
+  const takeOffAgain = () => manga && say({ text: `${manga.title} is off your ${list}.`, undo: takeOffList(id) });
 
   const goUp = (spot?: number) => {
     if (manga) say({ text: `${manga.title} is on your manga Mt. Rushmore.`, undo: putUp(manga, spot), link: { href: "/manga", text: "See it" } });
@@ -129,10 +140,27 @@ function Yours({ id, manga, collection }: { id: number; manga: Anime | undefined
     <>
       {show
         ? <GradeControl show={show} board={board} place={place} stand={() => {}} onTakeDown={() => takeDown(show)} onForget={() => takeOut(show)} />
-        : manga && <div className="keep"><button type="button" className="seen lead" onClick={() => say({ text: `${manga.title} is marked as read.`, undo: addRead(manga) })}>I’ve read it</button></div>}
-      {!isUp && manga && (
+        : manga && !isReading && (
+          <div className="keep">
+            <button type="button" className="seen lead" onClick={finish}>I’ve read it</button>
+            <button type="button" className="seen" onClick={() => begin()}>I’m reading it</button>
+            {listed
+              ? <p className="where" role="status">On your <Link href={listHref}>{list}</Link>. <button type="button" className="quiet" onClick={takeOffAgain}>Take it off</button></p>
+              : <button type="button" className="seen" onClick={() => { want(manga); }}>I want to read it</button>}
+          </div>
+        )}
+      {isReading && listed && (
+        <div className="keep" data-counting>
+          <EpisodeCounter title={listed.title} episode={listed.episode ?? 0} total={total} name={undefined} inAll={null} next={null} onChange={(to) => { readTo({ ...listed, ...(total && { total }) }, to); }} />
+          <button type="button" className="save" onClick={finish}>{show ? "Finished it" : "Finished. Grade it"}</button>
+          <Link className="seen" href={listHref}>See your {list}</Link>
+          <button type="button" className="quiet" onClick={takeOffAgain}>Take it off my list</button>
+        </div>
+      )}
+      {manga && (!isUp || !isReading) && (
         <p className="where">
-          <button type="button" className="quiet" onClick={() => (board.four.length === 4 ? setAsking(true) : goUp())}>Put it on Mt. Rushmore</button>
+          {!isUp && <button type="button" className="quiet" onClick={() => (board.four.length === 4 ? setAsking(true) : goUp())}>Put it on Mt. Rushmore</button>}
+          {show && !isReading && <button type="button" className="quiet" onClick={() => begin()}>I’m still reading it</button>}
           {show && ranked(id) && <button type="button" className="quiet" onClick={() => takeOut(show)}>Take it out of my rankings</button>}
         </p>
       )}

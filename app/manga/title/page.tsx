@@ -1,4 +1,5 @@
 import "../../show/show.css";
+import "../../watch/watch.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteNav } from "../../site-nav";

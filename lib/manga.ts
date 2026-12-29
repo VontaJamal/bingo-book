@@ -77,6 +77,8 @@ export interface MangaDetails {
   kind: string;
   /** How long it is, like "42 volumes". The catalog only knows that once it's finished. */
   length: string;
+  /** How many chapters there are, or null while it isn't finished. */
+  chapters: number | null;
   /** Who made it, with what they did when it wasn't one person. */
   by: string | null;
   /** The anime made from it, first one first. */
@@ -138,6 +140,7 @@ export function toMangaDetails(media: MangaDetailsMedia): MangaDetails {
     synopsis: toPlainText(media.description ?? "") || null,
     kind: media.format === "ONE_SHOT" ? "One-shot" : KINDS[media.countryOfOrigin ?? ""] ?? "Manga",
     length: toLength(media),
+    chapters: media.chapters,
     by: toMakers(media.staff.edges),
     anime: first ? { id: first.id, title: toTitle(first) } : null,
     related: linked.filter(({ relationType, node }) => RELATED.has(relationType) && node.type === "MANGA" && SHOWN.includes(node.format ?? "")).map(({ node }) => toEntry(node)),

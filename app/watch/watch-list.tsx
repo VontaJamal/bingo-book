@@ -13,10 +13,14 @@ import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
 import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
+import { ListName, useInto, useListName } from "../side";
+import { MangaReading, MangaWanted } from "../manga/list/reading";
 import { SiteNav } from "../site-nav";
 import { oneEach } from "../../lib/seasons";
 import { showOf, useSeasons } from "../use-seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { PageName } from "../way-back";
+import { useTabTitle } from "../use-tab-title";
 import { useIsHere } from "../use-is-here";
 import { ClubPicks, useClubPicks } from "./club-picks";
 import { splitWanted } from "./split-wanted";
@@ -50,6 +54,9 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const upNext = oneEach(later, showOf, "earliest");
   /** The season on the list, and the ones it stands for. */
   const withSeasons = (anime: Anime) => later.filter(({ id }) => id === anime.id || showOf(anime.id)?.seasons.some((season) => season.id === id));
+  const list = useListName();
+  const isBoth = useInto() === "both";
+  useTabTitle(isBoth ? "My list" : null);
   const isHere = useIsHere() && hasSeasons;
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -61,16 +68,17 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
     setStatus([anime], "seen");
     router.push(pageOf(anime)); // its page asks for the grade
   };
-  const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
+  const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id), list), undo: startWatching(anime) });
   /** One that isn't out yet can only wait. */
-  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: "Already on your watch list" }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
-  const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
+  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: `Already on your ${list}` }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id), list), undo: setWatch(anime, true) }) : begin(anime));
+  const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your ${list}.`, undo: setWatch(anime, false) });
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
+      {isBoth && <PageName name="your list" />}
       <SiteNav />
       <main {...place} className="px-(--gutter) pt-5">
-        <h1 className="page-title">Watch list</h1>
+        <h1 className="page-title"><ListName side="anime" /></h1>
 
         {isHere && picks.length > 0 && <ClubPicks picks={picks} heading="heading" lists={lists} episodesOf={episodesOf} small={SMALL} onChange={setLast} />}
 
@@ -89,8 +97,10 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
+        {isBoth && <MangaReading onLast={setLast} />}
+
         <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
-          <h2 id="wanted" className="heading">{UP_NEXT}</h2>
+          <h2 id="wanted" className="heading">{isBoth ? "Up next: anime" : UP_NEXT}</h2>
           {!isHere && <div className="if-wanted"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {upNext.length === 0 ? (
             <div className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-wanted"}`}>
@@ -110,13 +120,15 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
                       Start watching
                     </button>
                     <button type="button" className={SMALL} onClick={() => grade(anime)}>I’ve seen it</button>
-                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => setLast({ text: `${nameOf(anime).title} is off your watch list.`, undo: setStatus(withSeasons(anime), null) })}>Take it off</button>
+                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => setLast({ text: `${nameOf(anime).title} is off your ${list}.`, undo: setStatus(withSeasons(anime), null) })}>Take it off</button>
                   </span>
                 </FindTile>
               ))}
             </div>
           )}
         </section>
+
+        {isBoth && <MangaWanted onLast={setLast} />}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming" className="mt-12">

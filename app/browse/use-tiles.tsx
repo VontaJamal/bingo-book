@@ -5,16 +5,17 @@ import type { Status } from "../../lib/status";
 import { isComing, sayListed } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { setUpFirst } from "../grade/up-first";
+import { useListName } from "../side";
 import type { Undoable } from "../undo-bar";
 import { HIDDEN } from "../discover/hidden-href";
 import { FindTile, KnownTile } from "./tiles";
 
-const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
+const says = ({ title }: Anime, to: Status | null, from: Status | undefined, list: string): string => {
   if (to === "seen") return `${title} is marked as seen.`;
-  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted");
+  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted", list);
   if (to === "hidden") return `${title} is hidden.`;
   if (from === "hidden") return `${title} isn’t hidden anymore.`;
-  return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
+  return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your ${list}.`;
 };
 
 /**
@@ -22,6 +23,7 @@ const says = ({ title }: Anime, to: Status | null, from: Status | undefined): st
  * that has a bar of its own for what changed takes the news in `onLast`.
  */
 export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<typeof useCollection>, from: string, onLast?: (last: Undoable | null) => void) {
+  const list = useListName();
   const [last, setOwnLast] = useState<Undoable | null>(null);
   const setLast = onLast ?? setOwnLast;
   /** What they changed while the page was open. Those stay where they are, or the next one would slide under the finger. */
@@ -37,7 +39,7 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
   const choose = (anime: Anime, to: Status | null) => {
     const undo = change([anime], to);
     const link = to === "hidden" ? HIDDEN : to === "seen" && { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
-    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(link && { link }) });
+    setLast({ text: says(anime, to, statusOf(anime.id), list), undo, ...(link && { link }) });
   };
 
   /** For marking many. Tapping one again puts it back where it was, on the watch list or nowhere. */

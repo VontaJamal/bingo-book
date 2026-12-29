@@ -2,6 +2,7 @@ import { type Board, EMPTY } from "./board";
 import type { Anime } from "./catalog";
 import { type Grade, readGrade } from "./rankings";
 import { type Show, toLarge } from "./shows";
+import { isWatching, type Listed } from "./watching";
 
 /** What someone said they're into. Until they say, it's anime. */
 export type Into = "anime" | "manga" | "both";
@@ -10,11 +11,32 @@ export const INTO = ["anime", "manga", "both"] as const satisfies readonly Into[
 /** The two sides of the site. */
 export type Side = Exclude<Into, "both">;
 
+/** A manga on the reading list. Its `episode` is the last chapter they read, left out until they start. */
+export interface Reading extends Listed {
+  /** How many chapters there are, once that's known. */
+  total?: number;
+}
+
 /** Everything about manga, apart from anime: its own Mt. Rushmore, its own grades, and what they've read. */
 export interface Shelf extends Pick<Board, "four" | "grades" | "was"> {
   into?: Into;
   /** Manga they've read, oldest pick first. The catalog gives manga and anime the same kind of entry. */
   seen: Anime[];
+  /** What they want to read or have started, oldest pick first. Left out by the first version, which had no list. */
+  list?: Reading[];
+}
+
+/** "Chapter 12 of 108", for one they've started. */
+export const sayChapter = ({ episode, total }: Reading): string =>
+  !episode ? "Not started yet" : total ? `Chapter ${episode} of ${total}` : `Chapter ${episode}`;
+
+/** Puts a manga on the list, or changes how far they are. One that's only wanted has no chapter. */
+export function withListed(list: Reading[], manga: Reading): Reading[] {
+  const { episode, total, ...rest } = manga;
+  const one: Reading = { ...rest, ...(episode !== undefined && { episode }), ...(total && { total }) };
+  // One that's started goes to the end, like something new. After that it keeps its place.
+  const before = list.find(({ id }) => id === one.id);
+  return before && isWatching(before) === isWatching(one) ? list.map((old) => (old === before ? one : old)) : [...list.filter((old) => old !== before), one];
 }
 
 export const EMPTY_SHELF: Shelf = { four: [], grades: {}, was: {}, seen: [] };

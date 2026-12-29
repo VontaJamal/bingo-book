@@ -8,16 +8,16 @@ import { useAccount } from "./account";
 import { AccountMenu } from "./account-menu";
 import { calm } from "./board/calm";
 import { Brand } from "./brand";
-import { useInto } from "./side";
+import { ListName, useInto } from "./side";
 import { SearchButton } from "./search/search-button";
 import { useHere } from "./use-here";
 
 /** In the order people use them: find a show, grade it, see what's next, then the people. News is last. */
-const pages = (rankings: string, isManga: boolean) => [
+const pages = (rankings: string, isManga: boolean, isBoth: boolean) => [
   { href: isManga ? "/manga/discover" : "/discover", name: "Discover" },
   { href: rankings, name: "Rankings" },
-  // The rest is about anime. globals.css hides `for-anime` from someone who's only into manga.
-  ...(isManga ? [] : [{ href: "/watch", name: "Watch list" }]),
+  { href: isManga && !isBoth ? "/manga/list" : "/watch", name: "List" },
+  // The rest is about anime. manga.css hides `for-anime` from someone who's only into manga.
   // Without accounts there's nobody to watch with, and nobody to find.
   ...(HAS_ACCOUNTS ? [{ href: "/club", name: "Clubs" }, { href: "/village", name: "Village" }] : []),
   { href: "/news", name: "News" },
@@ -40,9 +40,9 @@ export function SiteNav() {
   // The main address is the landing page for visitors, and the rankings for everyone else.
   const rankings = isManga ? "/manga" : isVisitor || here === "/rankings" ? "/rankings" : "/";
   const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
-  const links = pages(rankings, isManga).map(({ href, name }) => (
-    <Link key={name} href={href} className={href.startsWith("/manga") || name === "Rankings" || name === "Discover" ? undefined : "for-anime"} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
-      <span>{name}{href === "/club" && asks}</span>
+  const links = pages(rankings, isManga, into === "both").map(({ href, name }) => (
+    <Link key={name} href={href} className={name === "Rankings" || name === "Discover" || name === "List" ? undefined : "for-anime"} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
+      <span>{name === "List" ? <ListName side={isManga ? "manga" : "anime"} /> : name}{href === "/club" && asks}</span>
     </Link>
   ));
 

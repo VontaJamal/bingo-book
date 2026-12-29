@@ -31,7 +31,7 @@ export default function Page() {
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
             <li><strong>When you were born,</strong> only the month and year. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
-            <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color. Also whether you’re into anime, manga or both, and your manga: a Mt. Rushmore, grades and what you’ve read.</li>
+            <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color. Also whether you’re into anime, manga or both, and your manga: a Mt. Rushmore, grades, what you’ve read, and your reading list with the chapter you’re on.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
             <li><strong>Your anime clubs.</strong> What they’re called, who’s in them, who asked to join, what you watch together, your votes for the next show and what you write about a show.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
