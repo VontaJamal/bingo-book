@@ -4,9 +4,7 @@ import "./flip.css";
 import Link from "next/link";
 import { type CSSProperties, useState } from "react";
 import { clubPlace } from "../../lib/club";
-import { COLORS } from "../../lib/colors";
 import { type Grade, GRADES } from "../../lib/rankings";
-import { GradeMark, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { Place } from "../village/place";
 
@@ -21,12 +19,11 @@ const SAID: { name: string; grade: Grade; take: string; isKage?: boolean }[] = [
 ];
 
 const placeOf = (grade: Grade) => GRADES.indexOf(grade) + 1;
-const TAPS = ["S", "A", "B", "C", "D", "F"] as const satisfies readonly Grade[];
+const CLUB_GIVES = clubPlace(SAID.map(({ grade }) => placeOf(grade)));
 
-/** For anyone without a club: try the best moment of one. The others' cards are face down until you give the show a grade. */
+/** For anyone without a club: the best moment of one, where you turn over a card and see what someone thought. The first is face up already. */
 export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
-  const [mine, setMine] = useState<Grade | null>(null);
-  const all = mine && clubPlace([...SAID.map(({ grade }) => placeOf(grade)), placeOf(mine)]);
+  const [open, setOpen] = useState(["Juno"]);
   return (
     <main className="flip">
       <div className="say">
@@ -34,28 +31,30 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
         <p className="lead">Watch the same show as your friends or family. Grade it, then see what everyone else said. Only people you let in can see it.</p>
         <p className="sign">{isSignedIn ? <Link className="go" href="/club/new">Start a club</Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
       </div>
-      <div className="table" data-open={mine !== null || undefined}>
+      <div className="table">
         <div className="art cover"><Poster show={COVER} big /></div>
-        <div className="try">
+        <div className="about">
           <p className="club-name">The Night Owls</p>
-          <p className="ask-you">{mine ? <><span>The club gives <i>{SHOW}</i></span> {all && <Place place={all} />}</> : <span>What would you give <i>{SHOW}</i>?</span>}</p>
-          <div className="pad" role="group" aria-label={`Grade ${SHOW}`}>
-            {TAPS.map((grade) => <button key={grade} type="button" aria-pressed={mine === grade} aria-label={sayGrade(grade)} style={{ "--c": COLORS[grade][0], "--on": COLORS[grade][1] } as CSSProperties} onClick={() => setMine(grade)}><GradeMark grade={grade} /></button>)}
-          </div>
-          <p className="hush" role="status">{mine ? "They’re all face up now." : "Three people already graded it. Give it yours to flip their cards."}</p>
+          <p className="title">{SHOW}</p>
+          {CLUB_GIVES && <p className="gives">The club gives it <Place place={CLUB_GIVES} /></p>}
+          <p className="hush">Flip a card to see what they said.</p>
         </div>
         <ul>
-          {SAID.map(({ name, grade, take, isKage }, i) => (
-            <li key={name} style={{ "--i": i } as CSSProperties}>
-              <div className="card">
-                <div className="back" aria-hidden={mine !== null}><span>{name}</span><small>graded it</small></div>
-                <div className="face" aria-hidden={mine === null}>
-                  <p className="who"><b>{name}</b>{isKage && <em>Club Kage</em>}<Place place={placeOf(grade)} /></p>
-                  <blockquote>{take}</blockquote>
+          {SAID.map(({ name, grade, take, isKage }, i) => {
+            const isOpen = open.includes(name);
+            return (
+              <li key={name} style={{ "--i": i } as CSSProperties}>
+                <button type="button" aria-expanded={isOpen} aria-label={`${name}’s card`} onClick={() => setOpen(isOpen ? open.filter((other) => other !== name) : [...open, name])} />
+                <div className="card">
+                  <div className="back" aria-hidden><span>{name}</span></div>
+                  <div className="face" aria-hidden={!isOpen}>
+                    <p className="who"><b>{name}</b>{isKage && <em>Club Kage</em>}<Place place={placeOf(grade)} /></p>
+                    <blockquote>{take}</blockquote>
+                  </div>
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </main>

@@ -1,4 +1,4 @@
-/* The clubs page for anyone without a club: grade a show, and the others' cards flip over */
+/* The clubs page for anyone without a club: turn over a card to see what someone thought */
 .club main.flip { max-width: none; }
 .flip .say { max-width: 780px; }
 .flip .lead { max-width: 27em; }
@@ -8,23 +8,20 @@
 .flip h1 { line-height: 1; font-size: clamp(3rem, 5.6vw, 5.5rem); }
 .flip .table { display: grid; grid-template-columns: minmax(190px, 300px) minmax(0, 1fr); gap: 26px 36px; align-items: center; }
 .flip .cover { --slant: 38px; --rule: 5px; aspect-ratio: 2 / 3; }
-.flip .try .club-name { color: #c9c7c0; font-size: 1.375rem; }
-.flip .ask-you { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 2.4em; margin-top: 8px; font: 700 clamp(1.75rem, 2.7vw, 2.5rem)/1.1 "Barlow Condensed", sans-serif; }
-.flip .ask-you i { font: italic 600 0.86em/1.1 "Archivo Variable", Archivo, sans-serif; }
-.flip .pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 520px; margin-top: 14px; }
-.flip .pad button { aspect-ratio: 1; min-height: 48px; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 2rem/1 Anton, Impact, sans-serif; cursor: pointer; transition: translate var(--snap), box-shadow var(--snap); }
-@media (hover: hover) { .flip .pad button:hover { translate: -2px -6px; box-shadow: 6px 7px 0 var(--color-paper); } }
-.flip .pad button:active { translate: 0 2px; }
-.flip .pad [aria-pressed="true"] { box-shadow: 0 0 0 4px var(--page), 0 0 0 8px var(--color-paper); }
-.flip .hush { min-height: 1.3em; margin-top: 18px; color: #c9c7c0; }
+.flip .about .club-name { color: #c9c7c0; font-size: 1.375rem; }
+.flip .title { margin-top: 8px; font: italic 700 clamp(2.25rem, 4vw, 3.75rem)/1.05 "Archivo Variable", Archivo, sans-serif; }
+.flip .gives { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; font: 700 1.75rem/1.1 "Barlow Condensed", sans-serif; }
+.flip .hush { margin-top: 22px; color: #c9c7c0; }
 .flip .table ul { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; perspective: 1400px; }
-.flip li { rotate: calc((var(--i) - 1) * 1.6deg); translate: 0 calc(var(--i) * (var(--i) - 2) * -6px); }
-.flip .card { display: grid; min-height: 190px; transform-style: preserve-3d; transition: transform 0.62s var(--flip, cubic-bezier(0.3, 1.3, 0.5, 1)) calc(var(--i) * 110ms); }
-.flip [data-open] .card { transform: rotateY(180deg); }
+.flip li { position: relative; transition: scale var(--snap); rotate: calc((var(--i) - 1) * 1.6deg); translate: 0 calc(var(--i) * (var(--i) - 2) * -6px); }
+.flip .card { display: grid; min-height: 190px; transform-style: preserve-3d; transition: transform 0.62s var(--flip, cubic-bezier(0.3, 1.3, 0.5, 1)); }
+.flip li button { position: absolute; z-index: 1; inset: 0; cursor: pointer; }
+@media (hover: hover) { .flip li:hover { scale: 1.035; } }
+.flip li:active { scale: 0.98; }
+.flip [aria-expanded="true"] + .card { transform: rotateY(180deg); }
 .flip .card > div { grid-area: 1 / 1; padding: 16px 18px; backface-visibility: hidden; }
 .flip .back { display: grid; place-content: center; background: repeating-conic-gradient(from 4deg at 50% 46%, var(--accent) 0 5deg, color-mix(in srgb, var(--accent) 78%, #000) 5deg 10deg); color: var(--on-accent); text-align: center; border: 6px solid var(--color-paper); }
 .flip .back span { font: 400 2.375rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.flip .back small { margin: 4px 0 0; color: inherit; font-weight: 700; }
 .flip .face { transform: rotateY(180deg); background: var(--color-paper); color: var(--color-page-dark); }
 .flip .face .who { flex-wrap: wrap; gap: 4px 10px; }
 .flip .face b { font: 400 1.75rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
@@ -35,12 +32,9 @@
 @media (max-width: 620px) {
   .flip .table { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; }
   .flip .cover { --slant: 14px; --rule: 3px; }
-  .flip .ask-you { min-height: 0; font-size: 1.75rem; }
-  .flip .try { display: contents; }
-  .flip .try .club-name { display: none; }
-  .flip .pad, .flip .hush { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .flip .gives { font-size: 1.5rem; }
   .flip .table ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .flip .card { min-height: 128px; }
   .flip li { translate: none; rotate: calc((var(--i) - 1) * 0.8deg); }
 }
-@media (prefers-reduced-motion: reduce) { .flip .card, .flip .pad button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flip li, .flip .card { transition: none; } }
