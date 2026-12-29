@@ -1,0 +1,34 @@
+/* A row of covers to pick from, with a search above it */
+.tray { margin-top: 20px; }
+.tray .tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
+.tray label { flex: 0 1 560px; }
+.tray input { width: 100%; height: 48px; padding: 0 16px; background: #fff; color: var(--page); font-size: 1.25rem; font-weight: 600; }
+.tray input::placeholder { color: #5c5a55; }
+.tray input:disabled { background: #1c1c21; }
+.tray input:disabled::placeholder { color: #a9a69e; }
+.tray .steps { display: flex; gap: 8px; }
+.tray .steps .go { min-width: 56px; justify-content: center; padding: 0 12px; }
+.tray ul { --slant: 18px; display: flex; gap: 4px; padding: 14px 24px 8px; overflow-x: auto; overscroll-behavior-x: contain; }
+.tray li { flex: none; width: 124px; }
+.tray li button { display: block; width: 100%; text-align: left; transition: translate var(--snap), opacity 0.15s; }
+.tray .art { height: 152px; }
+.tray .waiting .poster { display: block; height: 100%; }
+.tray .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.tray [data-picked], .tray [data-full] button { opacity: 0.32; cursor: default; }
+.tray button[data-asking] { translate: 0 -8px; }
+.tray button[data-asking] .art { --edge: var(--red, var(--accent)); --rule: 5px; }
+.tray button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
+@media (hover: hover) {
+  .tray li button:hover:not([aria-disabled="true"]) { translate: 0 -8px; }
+  .tray li button:hover:not([aria-disabled="true"]) .art { --edge: var(--red, var(--accent)); --rule: 5px; }
+}
+.tray .nothing { display: flex; align-items: center; gap: 14px; height: 200px; padding: 0 24px; font-size: 1.375rem; font-weight: 600; }
+@media (max-width: 720px) {
+  .tray { margin-top: 10px; }
+  .tray .tools { padding: 0 12px; }
+  .tray .steps { display: none; }
+  .tray label { flex: 1; }
+  .tray ul { padding: 10px 12px 4px; }
+  .tray li { width: 98px; }
+  .tray .art { height: 122px; }
+}
