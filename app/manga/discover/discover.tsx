@@ -1,0 +1,138 @@
+"use client";
+
+import { animate, spring } from "animejs";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { Anime } from "../../../lib/catalog";
+import { MANGA_CATEGORIES, type MangaCategoryId } from "../../../lib/manga";
+import { mangaHref, mangaName } from "../../../lib/shelf";
+import { remember } from "../../anime/known";
+import { calm } from "../../board/calm";
+import { Blanks, GRID } from "../../browse/blanks";
+import { LIGHT, Loading, useDebounced } from "../../browse/browser";
+import { Categories } from "../../browse/categories";
+import { PageSearch } from "../../browse/page-search";
+import { usePeek } from "../../browse/peek";
+import { Sideways } from "../../browse/sideways";
+import { Cover, keepNumber, KnownTile, Tick, TITLE } from "../../browse/tiles";
+import { useCatalog } from "../../browse/use-catalog";
+import { usePlace } from "../../browse/use-place";
+import { setUpFirst } from "../../grade/up-first";
+import { OtherSide } from "../../side";
+import { SiteNav } from "../../site-nav";
+import { type Undoable, UndoBar } from "../../undo-bar";
+import { useMangaCollection } from "../collection";
+
+type Tab = MangaCategoryId | "all";
+
+export const GROUPS: { name: string; ids: readonly MangaCategoryId[] }[] = [
+  { name: "Made for", ids: ["shonen", "seinen", "shojo"] },
+  { name: "Genres", ids: ["action", "fantasy", "mind-games", "sci-fi", "horror", "sports", "romance", "slice-of-life", "comedy"] },
+  { name: "More", ids: ["running", "finished", "popular", "classics"] },
+];
+export const QUICK: readonly MangaCategoryId[] = ["running", "shonen", "seinen", "shojo", "horror", "romance"];
+/** The rows the page opens with. Each is a question to the catalog, which only takes so many a minute. */
+export const ROWS: readonly MangaCategoryId[] = ["running", "seinen", "shojo"];
+export const ROW = "suggested -mx-(--gutter) mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-2 pb-3 sm:auto-cols-[200px]";
+
+const nameOf = (id: MangaCategoryId) => MANGA_CATEGORIES.find((one) => one.id === id)!.name;
+
+/** What was open, so coming back from a manga continues there. */
+let opened: { tab: Tab; typed: string } = { tab: "all", typed: "" };
+
+/** Every manga in the catalog, to read about or to mark as read. */
+export function MangaDiscover() {
+  const collection = useMangaCollection();
+  const { board, find, ranked, addRead, forget } = collection;
+  const [tab, setTab] = useState<Tab>(opened.tab);
+  const [typed, setTyped] = useState(opened.typed);
+  const [last, setLast] = useState<Undoable | null>(null);
+  const search = useDebounced(typed.trim(), 350);
+  const { anime, status, hasMore, loadMore } = useCatalog(search ? { manga: "search", text: search } : { manga: tab === "all" ? "popular" : tab });
+  const place = usePlace("Discover manga");
+
+  useEffect(() => void (opened = { tab, typed }), [tab, typed]);
+  // The search button of the menu leads here.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("find")) document.querySelector<HTMLElement>("[data-page-search]")?.focus();
+  }, []);
+
+  const mark = (manga: Anime, isRead: boolean) => {
+    if (isRead) return setLast({ text: `${manga.title} isn’t marked as read anymore.`, undo: forget(manga.id) });
+    setLast({ text: `${manga.title} is marked as read.`, undo: addRead(manga), link: { href: "/manga/grade", text: "Grade it", onClick: () => setUpFirst(mangaName(manga.id)) } });
+  };
+  const tile = (manga: Anime) => {
+    const show = ranked(manga.id);
+    if (show) return <KnownTile key={manga.id} anime={manga} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
+    return <Tile key={manga.id} manga={manga} isRead={!!find(manga.id)} onMark={(isRead) => mark(manga, isRead)} />;
+  };
+
+  return (
+    <div className="paper min-h-screen bg-page-dark pb-32 font-pick text-paper">
+      <SiteNav />
+      <main className="px-(--gutter) pt-5" {...place}>
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+          <div className="top-line flex-[1_1_300px]"><h1 className="page-title">Discover</h1><OtherSide /></div>
+          <PageSearch label="Search manga" placeholder="Berserk, One Piece, Nana…" value={typed} onChange={(event) => setTyped(event.target.value)} />
+        </div>
+        <Categories categories={MANGA_CATEGORIES} groups={GROUPS} quick={QUICK} open={search ? null : tab} onOpen={(id) => { setTab(id); setTyped(""); }} />
+
+        {!search && tab === "all" && (
+          <>
+            {ROWS.map((id) => <Row key={id} id={id} tile={tile} />)}
+            <h2 className="heading mt-7">Popular</h2>
+          </>
+        )}
+        {search && <p className="mt-4 text-xl font-bold">Matches for “{search}”</p>}
+        <div className={`${GRID} mt-4`}>
+          {anime.map(tile)}
+          {status === "loading" && anime.length === 0 && <Blanks />}
+        </div>
+        <div aria-live="polite" className="mt-6 text-xl font-bold">
+          {status === "loading" && <Loading />}
+          {status === "ready" && anime.length === 0 && <p>Nothing yet. Try the whole name, in Japanese or English.</p>}
+          {status === "error" && <p>The manga didn’t load. Check your connection.</p>}
+        </div>
+        {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
+        {status === "ready" && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
+      </main>
+      <UndoBar last={last} onDone={() => setLast(null)} />
+    </div>
+  );
+}
+
+export function Row({ id, tile }: { id: MangaCategoryId; tile: (manga: Anime) => React.ReactNode }) {
+  const { anime, status } = useCatalog({ manga: id });
+  // The page has a message of its own when the catalog can't be reached.
+  if (status === "error") return null;
+  return <Sideways title={nameOf(id)} className={ROW}>{anime.length > 0 ? anime.map(tile) : <Blanks count={16} />}</Sideways>;
+}
+
+/** A manga without a grade. The button in the corner marks it as read. */
+function Tile({ manga, isRead, onMark }: { manga: Anime; isRead: boolean; onMark: (isRead: boolean) => void }) {
+  const peek = usePeek(manga, true);
+  const root = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={root} data-tile className="relative min-w-0">
+      <Link href={mangaHref(manga.id)} {...peek.trigger} onClick={() => { peek.close(); remember(manga, mangaHref(manga.id)); }} className="flex flex-col">
+        <Cover anime={manga} {...peek.cover} />
+        <span className={TITLE}>{keepNumber(manga.title)}</span>
+        {manga.year && <span className="text-lg leading-tight font-semibold text-paper/70">{manga.year}</span>}
+      </Link>
+      <button
+        type="button"
+        className="read-it"
+        aria-pressed={isRead}
+        aria-label={`I’ve read ${manga.title}`}
+        onClick={() => {
+          onMark(isRead);
+          const cover = root.current?.querySelector(".cover-box");
+          if (cover && !calm()) animate(cover, { scale: [0.92, 1], ease: spring({ stiffness: 420, damping: 18 }) });
+        }}
+      >
+        {isRead && <Tick />}Read
+      </button>
+      {peek.card}
+    </div>
+  );
+}

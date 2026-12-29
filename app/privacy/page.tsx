@@ -22,7 +22,7 @@ export default function Page() {
       <main className="privacy">
         <h1>Privacy</h1>
         <p>{SITE_NAME} keeps what it needs to save your rankings and show your profile. There are no ads, and we don’t sell your data.</p>
-        <p className="changed">Last changed <time dateTime="2026-12-28">December 28, 2026</time></p>
+        <p className="changed">Last changed <time dateTime="2026-12-29">December 29, 2026</time></p>
 
         <section aria-labelledby="keep">
           <h2 id="keep">What we keep</h2>
@@ -31,7 +31,7 @@ export default function Page() {
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
             <li><strong>When you were born,</strong> only the month and year. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
-            <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
+            <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color. Also whether you’re into anime, manga or both, and your manga: a Mt. Rushmore, grades and what you’ve read.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
@@ -47,7 +47,7 @@ export default function Page() {
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
             <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
           </ul>
-          <p>Your profile never shows your email address, when you were born, the episode you’re on or the shows you’ve hidden.</p>
+          <p>Your profile never shows your email address, when you were born, the episode you’re on, the shows you’ve hidden or anything about manga.</p>
         </section>
 
         <section aria-labelledby="others">

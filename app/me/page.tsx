@@ -10,6 +10,7 @@ import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { AskBorn } from "./ask-born";
+import { IntoGate } from "./ask-into";
 import { Me } from "./me";
 
 export const metadata: Metadata = { title: "Your profile" };
@@ -29,5 +30,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));
   const copy = { email: user.email, isOwner: isOwner(user), saved: user.collection ? fromRow(user.collection) : NOTHING };
   const [lately, villagers] = await Promise.all([latelyOf(user.id), villagersOf(user.id)]);
-  return <Me copy={copy} ways={ways} error={(await searchParams).error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} isTeen={isTeen(user.born)} listed={SHOWS} start={START} />;
+  const { board, seen, watch } = copy.saved;
+  // Someone who has picks, or the list the site came with, has shown what they're into.
+  const isNew = !copy.isOwner && !board && seen.length + watch.length === 0;
+  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={(await searchParams).error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
 }

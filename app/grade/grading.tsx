@@ -13,6 +13,7 @@ import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { useCollection } from "../collection";
+import { SIDES, useSide } from "../side";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { setJustGraded } from "./just-graded";
 import { Scale } from "./scale";
@@ -25,8 +26,14 @@ const STAMP_MS = 240;
 const useIsReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
 
 /** Everything without a grade, one show at a time. A tap grades it and brings up the next one. */
-export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, ungraded, firstGrade, forget } = useCollection(listed, start);
+export const Grading = ({ listed, start }: { listed: Show[]; start: Board }) => <GradingRun collection={useCollection(listed, start)} />;
+
+/** The same for anime and for manga. */
+export function GradingRun({ collection }: { collection: Pick<ReturnType<typeof useCollection>, "shows" | "board" | "ungraded" | "firstGrade" | "forget"> }) {
+  const { shows, board, ungraded, firstGrade, forget } = collection;
+  const side = useSide();
+  const words = SIDES[side];
+  const look = side === "manga" ? "manga paper" : "manga";
   const [run, setRun] = useState(() => {
     const name = upFirst();
     return name ? hold(NEW_RUN, name) : NEW_RUN;
@@ -102,26 +109,26 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   useEffect(() => {
     if (!isDone) return;
     setJustGraded(graded);
-    router.replace("/rankings");
+    router.replace(words.rankings);
   }, [isDone]);
 
-  if (!isReady || isDone) return <div className="manga" />;
+  if (!isReady || isDone) return <div className={look} />;
   if (!show) {
     return (
-      <div className="manga run-empty">
+      <div className={`${look} run-empty`}>
         <h1>Everything you picked has a grade</h1>
-        <p><Link href="/discover?mark=seen" className="go">Add more you’ve seen</Link> <Link href="/rankings" className="quiet">See your rankings</Link></p>
+        <p><Link href={words.add} className="go">{words.addSays}</Link> <Link href={words.rankings} className="quiet">See your rankings</Link></p>
       </div>
     );
   }
 
   const total = run.past.length + 1 + next.length;
   return (
-    <div className="manga run">
+    <div className={`${look} run`}>
       <header>
         <p>{run.past.length + 1} of {total}</p>
-        <Link href="/rankings" className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>
-        <progress max={total} value={run.past.length} aria-label="Shows done" />
+        <Link href={words.rankings} className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>
+        <progress max={total} value={run.past.length} aria-label="Done" />
       </header>
       <main>
         <div className="stage" ref={stage}>
@@ -146,7 +153,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
         <div className="moves">
           <button type="button" className="quiet" disabled={!before} onClick={goBack}>Back</button>
           <button type="button" className="quiet" onClick={skip}>{grade && !isStamped ? `Keep ${print(grade)}` : "Skip"}</button>
-          <button type="button" className="quiet" onClick={notSeen}>I haven’t seen it</button>
+          <button type="button" className="quiet" onClick={notSeen}>{words.notDone}</button>
         </div>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

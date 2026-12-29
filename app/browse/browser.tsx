@@ -5,6 +5,7 @@ import { calm } from "../board/calm";
 import { findByName, useSavedShows } from "../search/saved-shows";
 import { oneEach } from "../../lib/seasons";
 import { showOf } from "../use-seasons";
+import { SIDES, OtherSide, useSide } from "../side";
 import { SiteNav } from "../site-nav";
 import { Blanks, GRID } from "./blanks";
 import { Categories, LIGHT, type Tab } from "./categories";
@@ -28,12 +29,13 @@ export function useDebounced(value: string, ms: number): string {
 
 /** AniList only takes so many questions a minute. When it's full, the page asks again by itself. */
 export function Loading() {
+  const { many } = SIDES[useSide()];
   const [isSlow, setIsSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setIsSlow(true), 6000);
     return () => clearTimeout(timer);
   }, []);
-  return <p>{isSlow ? "Still loading. The catalog is busy, so this can take up to a minute." : "Loading anime…"}</p>;
+  return <p>{isSlow ? "Still loading. The catalog is busy, so this can take up to a minute." : `Loading ${many === "shows" ? "anime" : many}…`}</p>;
 }
 
 interface Props {
@@ -93,7 +95,7 @@ export function Browser({ title, categories, first, last, isLeftOut, tile, lead,
       <SiteNav />
       <main className="px-(--gutter) pt-5" {...place}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <h1 className="page-title flex-[1_1_300px]">{title}</h1>
+          <div className="top-line flex-[1_1_300px]"><h1 className="page-title">{title}</h1>{title === "Discover" && <OtherSide />}</div>
           <PageSearch value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
 

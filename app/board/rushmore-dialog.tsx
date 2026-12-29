@@ -4,6 +4,7 @@ import type { Cover, Whole } from "../../lib/board";
 import { startsWith } from "../../lib/catalog";
 import { fetchFranchise, type Franchise, isFranchise, type Part, toWhole } from "../../lib/franchise";
 import { factsFor, type Show, toLarge } from "../../lib/shows";
+import { useSide } from "../side";
 import { calm } from "./calm";
 import { Poster } from "./poster";
 
@@ -43,12 +44,14 @@ const sameTitle = (a: string, b: string) => startsWith(a, b) && startsWith(b, a)
 
 /** Everything a show belongs to: a franchise, or null when it's the only one. Undefined while it's looking. */
 function useFranchise(show: Show): Franchise | null | undefined {
+  // A manga goes up by itself.
+  const isManga = useSide() === "manga";
   const [saved] = useState(() => savedFranchise(show));
-  const [franchise, setFranchise] = useState<Franchise | null | undefined>(show.id === null ? saved : undefined);
+  const [franchise, setFranchise] = useState<Franchise | null | undefined>(isManga ? null : show.id === null ? saved : undefined);
 
   useEffect(() => {
     const { id } = show;
-    if (id === null) return;
+    if (id === null || isManga) return;
     const settle = (found: Franchise | null) =>
       setFranchise((now) => (now === undefined ? found && isFranchise(found, id) ? found : null : now));
     const controller = new AbortController();

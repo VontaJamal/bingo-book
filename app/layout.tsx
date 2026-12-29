@@ -9,6 +9,7 @@ import { AccountSync } from "./account";
 import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
 import { PageChange } from "./page-change";
+import { IntoLook } from "./side";
 import { LastPage } from "./way-back";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: firstLook(HAS_ACCOUNTS) }} />
         <AccentLook />
+        <IntoLook />
         <AccountSync />
         {children}
         <PageChange />

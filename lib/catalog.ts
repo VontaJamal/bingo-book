@@ -6,6 +6,7 @@ import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names.ts";
 import { ENERGY, TRANSFORMS } from "./main-character.ts";
+import { fetchMangaPage, type MangaQuery } from "./manga.ts";
 import { ROW_RANK, ROWS } from "./rows.ts";
 import { type Stream, type StreamLink, toStreams } from "./streaming.ts";
 import type { Fans, Likeness } from "./suggestions";
@@ -121,7 +122,7 @@ export const NEW_CATEGORIES = [
 const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
 /** A category, a type of show inside one, or a search. */
-export type Query = { category: CategoryId; row?: string } | { search: string } | { studio: string };
+export type Query = { category: CategoryId; row?: string } | { search: string } | { studio: string } | MangaQuery;
 
 /** There's nothing to watch of these yet. The ones that will come are in a row of their own. */
 const NOT_OUT = ["NOT_YET_RELEASED", "CANCELLED"];
@@ -250,7 +251,7 @@ export function isHiddenWith(anime: Anime, hidden: Anime): boolean {
 export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   const known = new Set(loaded.map((a) => a.id));
   const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
-  if ("search" in query) return all;
+  if ("search" in query || "manga" in query) return all;
   if ("category" in query) {
     const first = FIRST[query.category];
     all.sort((a, b) => Number(b.id === first) - Number(a.id === first));
@@ -266,7 +267,7 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
 
 const rowOf = (query: { category: CategoryId; row?: string }) => ROWS[query.category]?.find(({ id }) => id === query.row);
 
-export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
+export function toVariables(query: Exclude<Query, { studio: string } | MangaQuery>, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
   if ("search" in query) {
     return { ...base, search: query.search, sort: ["POPULARITY_DESC"] };
@@ -511,6 +512,7 @@ export async function fetchByIds(ids: number[]): Promise<Anime[]> {
 }
 
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  if ("manga" in query) return fetchMangaPage(query, page, signal);
   if ("studio" in query) return fetchStudioPage(query.studio, page, signal);
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
     QUERY,
@@ -694,13 +696,13 @@ export interface Blurb {
   text: string | null;
 }
 
-/** Blurbs for many shows at once, up to a page of them, because AniList only takes so many requests a minute. */
+/** Blurbs for many shows or manga at once, whose numbers are never the same, up to a page of them, because AniList only takes so many requests a minute. */
 export async function fetchBlurbs(ids: number[]): Promise<Map<number, Blurb>> {
   const { Page } = await ask<{ Page: { media: { id: number; startDate: { year: number | null }; format: string | null; genres: string[]; description: string | null }[] } }>(
-    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id startDate { year } format genres description(asHtml: false) } } }`,
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id startDate { year } format genres description(asHtml: false) } } }`,
     { ids: ids.slice(0, PER_PAGE) },
   );
-  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
+  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: format === "MANGA" ? "Manga" : format === "ONE_SHOT" ? "One-shot" : toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
 }
 
 /** The start of a text on one line. It stops after a sentence when one ends in the second half, or else after a word. */

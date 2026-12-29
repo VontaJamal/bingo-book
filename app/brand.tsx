@@ -2,9 +2,9 @@ import Link from "next/link";
 import { SITE_NAME } from "../lib/site";
 
 /** The logo, at the left end of every menu. It leads home, and it stays red whatever color someone picks. The letters are drawn, so it doesn't wait for a font. */
-export function Brand() {
+export function Brand({ href = "/" }: { href?: string }) {
   return (
-    <Link href="/" className="brand" aria-label={`${SITE_NAME}, home`}>
+    <Link href={href} className="brand" aria-label={`${SITE_NAME}, home`}>
       <svg viewBox="-38.5 -132.5 545.3 167" aria-hidden="true">
         <path className="edge" d="M-10.5 -116.5L506.8 -122.5L484.8 34.5L-28.5 26.5Z" />
         <path className="slab" d="M-20.5 -126.5L496.8 -132.5L474.8 24.5L-38.5 16.5Z" />

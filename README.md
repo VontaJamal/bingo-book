@@ -56,6 +56,8 @@ The pages:
 - `/discover?mark=seen`: the same page, ready for marking many shows as seen.
 - `/discover?studio=<name>`: everything one animation studio made, by genre, with your grades on the ones you know.
 - `/discover?show=hidden`: the shows you've hidden, to bring them back. A hidden show and its other seasons are never suggested, but a search still finds them.
+- `/manga`: the same rankings for manga, apart from the ones for anime. Until there are four on Mt. Rushmore, it has every manga in the catalog to pick from, and a tapped cover flies up into its place. `app/manga` has the pages, `lib/shelf.ts` what's saved and `lib/manga.ts` the catalog. What's saved goes inside the board's column, like the hidden shows.
+- `/manga/discover`, `/manga/title?id=<id>` and `/manga/grade`: the manga to find, one manga, and grading the ones marked as read. Someone says in their account box whether they're into anime, manga or both. Only people into both get a link from one side to the other.
 - `/news`: new trailers, seasons, films, anime and manga. Your shows and their franchises come first, then upcoming anime that's close to what you grade highly. Every story opens on the site that wrote it.
 - `/watch`: what you're watching, with the episode you're on, what you want to watch, and what isn't out yet, with its release as far as it's known. You change the episode on the show's own page. A show is there once, at the season you're on.
 - `/show/<name>`: one show from the list, with its grade, the latest news about it, who else is into it, seasons and films.
