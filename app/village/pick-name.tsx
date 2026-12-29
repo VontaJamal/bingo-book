@@ -8,7 +8,7 @@ export function PickName() {
   const [suggested = ""] = name.trim().split(/\s+/);
   return (
     <NameForm name={suggested}>
-      <p>Use any name you want. You also get an ID to give your friends.</p>
+      <p>Use any name you want, even one somebody else has.</p>
     </NameForm>
   );
 }

@@ -42,10 +42,10 @@ export default function Page() {
           <h2 id="see">Who can see it</h2>
           <ul>
             <li><strong>People with your ID or link</strong> can see your name, favorite, Mt. Rushmore, grades, watch list, music and what you did lately.</li>
-            <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. You can leave any time.</li>
+            <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. When you leave, your page is private.</li>
             <li><strong>If you’re under {VILLAGE_AGE},</strong> only you can see your page. You aren’t in the Village, and nobody can ask to connect with you.</li>
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
-            <li><strong>Only you</strong> can see your page if you turn on Private in your account menu.</li>
+            <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
           </ul>
           <p>Your profile never shows your email address, when you were born, the episode you’re on or the shows you’ve hidden.</p>
         </section>

@@ -20,10 +20,10 @@ async function find(pasted: string): Promise<Music | null> {
   }
 }
 
-/** The song or playlist on someone's own profile, and the box to paste one into. */
-export function MyMusic({ collection: { board, setMusic }, say }: { collection: Collection; say: (what: Undoable) => void }) {
+/** The song or playlist on someone's own profile, and the box to paste one into. `onClose` is for when that box isn't needed anymore. */
+export function MyMusic({ collection: { board, setMusic }, say, onClose }: { collection: Collection; say: (what: Undoable) => void; onClose: () => void }) {
   const { music } = board;
-  const [isChanging, setIsChanging] = useState(false);
+  const [isChanging, setIsChanging] = useState(!music);
   const [problem, setProblem] = useState("");
   const [isLooking, setIsLooking] = useState(false);
   useBusy(isLooking);
@@ -32,6 +32,7 @@ export function MyMusic({ collection: { board, setMusic }, say }: { collection: 
   const close = () => {
     setIsChanging(false);
     setProblem("");
+    onClose();
   };
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
