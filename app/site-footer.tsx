@@ -2,7 +2,7 @@
 
 import "./site-footer.css";
 import Link from "next/link";
-import { CONTACT_EMAIL, DESCRIPTION, HAS_ACCOUNTS, SITE_NAME } from "../lib/site";
+import { CONTACT_EMAIL, DESCRIPTION, HAS_ACCOUNTS, MANGA_DESCRIPTION, SITE_NAME } from "../lib/site";
 import { useAccount } from "./account";
 import { Brand } from "./brand";
 import { usePages } from "./site-nav";
@@ -12,7 +12,7 @@ import { useHere } from "./use-here";
 export function SiteFooter() {
   const here = useHere();
   const { isMember } = useAccount();
-  const { links, home } = usePages();
+  const { links, isManga, home } = usePages();
   if (here === "/grade" || here === "/manga/grade") return null;
 
   return (
@@ -20,7 +20,7 @@ export function SiteFooter() {
       <div className="columns">
         <div className="pitch-line">
           <Brand {...home} />
-          <p>{DESCRIPTION}</p>
+          <p>{isManga ? MANGA_DESCRIPTION : DESCRIPTION}</p>
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
@@ -44,7 +44,7 @@ export function SiteFooter() {
       </div>
       <div className="base">
         <p>© 2026 {SITE_NAME}</p>
-        <p>Covers and show details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
+        <p>Covers and {isManga ? "manga" : "show"} details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
       </div>
     </footer>
   );
