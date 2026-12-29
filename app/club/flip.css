@@ -1,0 +1,40 @@
+/* The clubs page for anyone without a club: turn over a card to see what someone thought */
+.club main.flip { max-width: none; }
+.flip .say { max-width: 780px; }
+.flip .lead { max-width: 27em; }
+.flip .club-name { font: 400 1.5rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.flip blockquote { max-width: none; white-space: normal; }
+.club main.flip { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr); gap: 32px 5vw; align-items: center; min-height: calc(100svh - 5rem); padding-bottom: 40px; }
+.flip h1 { line-height: 1; font-size: clamp(3rem, 5.6vw, 5.5rem); }
+.flip .table { display: grid; grid-template-columns: minmax(190px, 300px) minmax(0, 1fr); gap: 26px 36px; align-items: center; }
+.flip .cover { --slant: 38px; --rule: 5px; aspect-ratio: 2 / 3; }
+.flip .about .club-name { color: #c9c7c0; font-size: 1.375rem; }
+.flip .title { margin-top: 8px; font: italic 700 clamp(2.25rem, 4vw, 3.75rem)/1.05 "Archivo Variable", Archivo, sans-serif; }
+.flip .gives { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; font: 700 1.75rem/1.1 "Barlow Condensed", sans-serif; }
+.flip .hush { margin-top: 22px; color: #c9c7c0; }
+.flip .table ul { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; perspective: 1400px; }
+.flip li { position: relative; transition: scale var(--snap); rotate: calc((var(--i) - 1) * 1.6deg); translate: 0 calc(var(--i) * (var(--i) - 2) * -6px); }
+.flip .card { display: grid; min-height: 190px; transform-style: preserve-3d; transition: transform 0.62s var(--flip, cubic-bezier(0.3, 1.3, 0.5, 1)); }
+.flip li button { position: absolute; z-index: 1; inset: 0; cursor: pointer; }
+@media (hover: hover) { .flip li:hover { scale: 1.035; } }
+.flip li:active { scale: 0.98; }
+.flip [aria-expanded="true"] + .card { transform: rotateY(180deg); }
+.flip .card > div { grid-area: 1 / 1; padding: 16px 18px; backface-visibility: hidden; }
+.flip .back { display: grid; place-content: center; background: repeating-conic-gradient(from 4deg at 50% 46%, var(--accent) 0 5deg, color-mix(in srgb, var(--accent) 78%, #000) 5deg 10deg); color: var(--on-accent); text-align: center; border: 6px solid var(--color-paper); }
+.flip .back span { font: 400 2.375rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.flip .face { transform: rotateY(180deg); background: var(--color-paper); color: var(--color-page-dark); }
+.flip .face .who { flex-wrap: wrap; gap: 4px 10px; }
+.flip .face b { font: 400 1.75rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.flip .face em { color: var(--accent-on-paper); font-style: normal; font-weight: 700; }
+.flip .face .place { margin-left: auto; }
+.flip .face blockquote { margin-top: 12px; font-size: 1.4375rem; font-weight: 600; line-height: 1.2; }
+@media (max-width: 1100px) { .club main.flip { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) {
+  .flip .table { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; }
+  .flip .cover { --slant: 14px; --rule: 3px; }
+  .flip .gives { font-size: 1.5rem; }
+  .flip .table ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .flip .card { min-height: 128px; }
+  .flip li { translate: none; rotate: calc((var(--i) - 1) * 0.8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .flip li, .flip .card { transition: none; } }

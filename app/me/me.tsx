@@ -90,7 +90,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
         <header>
           {!profile || isNaming ? (
             <NameForm autoFocus asksListing={!profile && !isTeen} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && isTeen && <p>Use any name you want. Nobody else sees it for now.</p>}
+              {!profile && isTeen && <p>Use any name you want. Only people in an anime club with you see it.</p>}
               {!profile && !isTeen && <p>Use any name you want, even one somebody else has.</p>}
             </NameForm>
           ) : (

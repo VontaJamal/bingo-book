@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { YOUNGEST } from "../../lib/age";
+import { readReturn } from "../../lib/club";
 import { type LinkedCode, readLink } from "../../lib/sign-in-link";
 import { authClient } from "../auth-client";
 import { useBusy } from "../click-feedback";
@@ -25,17 +26,31 @@ const HOME = "/me";
 const TOO_YOUNG = "too_young";
 /** Which address this browser asked a link for. */
 const ASKED_KEY = "sign-in-email";
+/** Where the link in the email goes on to, because that opens a page of its own. */
+const HOME_KEY = "sign-in-home";
 
 interface Props {
   ways: Record<Way | "email", boolean>;
   /** This copy of the site can't send email, so codes are in its log. */
   logsCodes: boolean;
-  error?: string;
+  error?: string | undefined;
+  /** The club they came from, to go back to. */
+  home: string | null;
   /** Someone new was too young here, less than a day ago. */
   isUnder: boolean;
 }
 
-export function SignIn({ ways, logsCodes, error, isUnder }: Props) {
+function takeHome(): string | null {
+  try {
+    const home = readReturn(localStorage.getItem(HOME_KEY));
+    localStorage.removeItem(HOME_KEY);
+    return home;
+  } catch {
+    return null; // Storage is off.
+  }
+}
+
+export function SignIn({ ways, logsCodes, error, home, isUnder }: Props) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -60,7 +75,7 @@ export function SignIn({ ways, logsCodes, error, isUnder }: Props) {
   };
 
   const goTo = (provider: Way) =>
-    attempt(() => authClient.signIn.social({ provider, callbackURL: HOME, errorCallbackURL: "/sign-in" }), FAILED);
+    attempt(() => authClient.signIn.social({ provider, callbackURL: home ?? HOME, errorCallbackURL: "/sign-in" }), FAILED);
 
   const send = async () => {
     const to = email.trim();
@@ -68,6 +83,8 @@ export function SignIn({ ways, logsCodes, error, isUnder }: Props) {
     if (!isSent) return;
     try {
       localStorage.setItem(ASKED_KEY, to.toLowerCase());
+      if (home) localStorage.setItem(HOME_KEY, home);
+      else localStorage.removeItem(HOME_KEY);
     } catch {
       // Storage is off, so the link asks before signing in.
     }
@@ -78,7 +95,7 @@ export function SignIn({ ways, logsCodes, error, isUnder }: Props) {
   const enter = async (link: LinkedCode, whenWrong: string) => {
     const isIn = await attempt(() => authClient.signIn.emailOtp({ email: link.email, otp: link.code }), whenWrong);
     // A full load, so the account and this browser's list come together from the start.
-    if (isIn) location.assign(HOME);
+    if (isIn) location.assign(home ?? takeHome() ?? HOME);
     return isIn;
   };
 

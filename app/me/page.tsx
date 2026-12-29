@@ -8,6 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import { isTeen, isUnasked } from "../../lib/age";
 import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
+import { readReturn } from "../../lib/club";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { AskBorn } from "./ask-born";
 import { IntoGate } from "./ask-into";
@@ -16,7 +17,7 @@ import { Me } from "./me";
 export const metadata: Metadata = { title: "Your profile" };
 export const dynamic = "force-dynamic";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; to?: string | string[] }> }) {
   if (!HAS_ACCOUNTS) notFound();
   const [{ auth, CONNECTABLE, isOwner }, { db }, { latelyOf, toProfile }, { villagersOf }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/db"), import("../../lib/server/profile"), import("../../lib/server/connections")]);
   const session = await auth.api.getSession({ headers: await headers() });
@@ -24,6 +25,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
 
   const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id }, include: { accounts: { select: { providerId: true } }, collection: true, blocked: { select: { id: true } } } });
   if (user.born === null) return <AskBorn isNew={isUnasked(user)} />;
+  const { error, to } = await searchParams;
+  // They came from a club, which sent them here to answer that first.
+  const home = readReturn(to);
+  if (home) redirect(home);
 
   // People see this name, so a last name from Google or Apple isn't suggested.
   const [suggested = ""] = user.name.trim().split(/\s+/);
@@ -33,5 +38,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { board, seen, watch } = copy.saved;
   // Someone who has picks, or the list the site came with, has shown what they're into.
   const isNew = !copy.isOwner && !board && seen.length + watch.length === 0;
-  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={(await searchParams).error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
+  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
 }

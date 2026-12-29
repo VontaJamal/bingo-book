@@ -114,7 +114,7 @@ main:focus { outline: none; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
 /* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
 .site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; text-align: center; }
-.site-nav .who .sr-only { position: absolute; }
+.site-nav :is(.who, .asks) .sr-only { position: absolute; }
 .site-nav .account :is(a, button):is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
 .site-nav .account :is(a, button):focus-visible { outline-color: var(--focus-on-accent); }
@@ -146,7 +146,7 @@ main:focus { outline: none; }
 .site-nav .find:hover svg { scale: 1.15; }
 .site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
 .site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid color-mix(in srgb, currentColor 35%, #0000); font: 700 1rem/1 "Barlow Condensed", sans-serif; }
-@media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
+@media (max-width: 85rem) { .site-nav > nav a { padding: 0 14px; } .site-nav .find :is(span, kbd) { display: none; } }
 /* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
 body:has([data-page-search]) .site-nav > .find { display: none; }
 .page-search svg { position: absolute; top: 50%; left: 15px; translate: 0 -50%; pointer-events: none; }
@@ -177,7 +177,7 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
 }
 
-@media (max-width: 66.25rem) {
+@media (max-width: 70rem) {
   .site-nav { --open: 3.75rem; --mine: 5.75rem; }
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
   .site-nav::before { height: 3.5rem; }
@@ -189,6 +189,7 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   /* Between two words here, so it's small enough to cover neither. */
   .site-nav .asks { top: -8px; right: -14px; min-width: 14px; padding: 1px 2px 2px; font-size: 0.75rem; }
   .site-nav .mine-name { max-width: 5.125rem; }
+  .site-nav > .open .asks { top: -15px; right: -2px; }
   .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
   .site-nav .mine { right: 0; height: 3.25rem; }
   .site-nav:has(> .open) .mine { right: var(--open); }

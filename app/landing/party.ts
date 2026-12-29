@@ -16,7 +16,7 @@ const APART = 110;
 const pickOne = <T,>(all: readonly T[]): T => all[random(0, all.length - 1)]!;
 
 /** Throws bits out of a point in `air`. They fly up and out, then fall. */
-function burst(air: HTMLElement, x: number, y: number, count: number, reach: number) {
+export function burst(air: HTMLElement, x: number, y: number, count: number, reach: number) {
   for (let i = 0; i < count; i++) {
     const bit = document.createElement("i");
     const size = random(14, 36);
