@@ -10,3 +10,5 @@
 .privacy .changed { color: #b3b1aa; }
 .privacy a { text-decoration: underline; text-underline-offset: 5px; }
 .privacy a:hover { text-decoration-thickness: 3px; }
+.privacy .credits { font-size: 1.125rem; }
+.privacy .credits img { display: block; width: 93px; height: auto; margin-bottom: 10px; }

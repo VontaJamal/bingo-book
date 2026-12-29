@@ -54,7 +54,7 @@ export default function Page() {
           <h2 id="others">Other companies involved</h2>
           <p>These run parts of the site for us:</p>
           <ul>
-            <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days.</li>
+            <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days. It also tells us which country you’re in, so we can show the services that have a show there. We don’t save that.</li>
             <li><strong>Neon</strong> stores the profiles, in the United States.</li>
             <li><strong>Resend</strong> sends the sign-in emails, and keeps a copy for up to 30 days.</li>
             <li><strong>Google and Apple</strong> tell us it’s you, if you sign in with them. We use what they send for your profile here and nothing else.</li>
@@ -101,6 +101,13 @@ export default function Page() {
           <h2 id="changes">Changes and questions</h2>
           <p>When this page changes, the date at the top does too. If we want to use your data in a new way, we’ll tell you on the site first.</p>
           <p>Questions? Write to <Write />.</p>
+        </section>
+
+        {/* JustWatch has to be named for its data, and TMDB asks for its logo and this sentence, word for word. */}
+        <section aria-labelledby="credits" className="credits">
+          <h2 id="credits">Credits</h2>
+          <p>Where a show is streaming comes from JustWatch, through TMDB.</p>
+          <p><img src="/tmdb.svg" alt="TMDB" width="93" height="40" /> This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
         </section>
       </main>
     </div>

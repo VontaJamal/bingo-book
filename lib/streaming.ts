@@ -16,10 +16,10 @@ export interface StreamLink {
 
 /** In the order they're shown. Hulu in Japan is another company, so hulu.jp isn't here. */
 const SERVICES = [
-  { service: "Crunchyroll", sites: ["Crunchyroll"], hosts: ["crunchyroll.com", "beta.crunchyroll.com"] },
-  { service: "Netflix", sites: ["Netflix"], hosts: ["netflix.com"] },
-  { service: "Hulu", sites: ["Hulu"], hosts: ["hulu.com"] },
-  { service: "Prime Video", sites: ["Amazon Prime Video", "Prime Video"], hosts: ["primevideo.com", "amazon.com"] },
+  { service: "Crunchyroll", sites: ["Crunchyroll"], hosts: ["crunchyroll.com", "beta.crunchyroll.com"], search: "https://www.crunchyroll.com/search?q=" },
+  { service: "Netflix", sites: ["Netflix"], hosts: ["netflix.com"], search: "https://www.netflix.com/search?q=" },
+  { service: "Hulu", sites: ["Hulu"], hosts: ["hulu.com"], search: "https://www.hulu.com/search?q=" },
+  { service: "Prime Video", sites: ["Amazon Prime Video", "Prime Video"], hosts: ["primevideo.com", "amazon.com"], search: "https://www.primevideo.com/search?phrase=" },
 ];
 
 /** The address, if it really goes to the service. */
@@ -41,3 +41,10 @@ export function toStreams(links: StreamLink[]): Stream[] {
     return href ? [{ service, href }] : [];
   });
 }
+
+/** Only the services that have it, with AniList's link, or a search for the title when AniList has none. */
+export const streamsAt = (services: string[], streams: Stream[], title: string): Stream[] =>
+  SERVICES.filter(({ service }) => services.includes(service)).map(({ service, search }) => ({
+    service,
+    href: streams.find((stream) => stream.service === service)?.href ?? search + encodeURIComponent(title),
+  }));

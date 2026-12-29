@@ -44,10 +44,10 @@ async function ask(ids: number[]): Promise<Media[]> {
   }
 }
 
-const tmdb: Record<string, number | [number, number]> = JSON.parse(await readFile(file("tmdb-ids.json"), "utf8"));
+const tmdb: Record<string, number | [number, number?]> = JSON.parse(await readFile(file("tmdb-ids.json"), "utf8"));
 const byShow = new Map<number, { id: number; tmdb: number }[]>();
 for (const [id, at] of Object.entries(tmdb)) {
-  if (Array.isArray(at)) byShow.set(at[0], [...(byShow.get(at[0]) ?? []), { id: Number(id), tmdb: at[1] }]);
+  if (Array.isArray(at) && at[1]) byShow.set(at[0], [...(byShow.get(at[0]) ?? []), { id: Number(id), tmdb: at[1] }]);
 }
 const groups = [...byShow.values()].filter((all) => all.length > 1);
 const ids = groups.flat().map(({ id }) => id);
