@@ -12,7 +12,7 @@ import { SearchButton } from "./search/search-button";
 import { useHere } from "./use-here";
 
 /** In the order people use them: find a show, grade it, see what's next, then the people. News is last. */
-const pages = (rankings: string) => [
+export const pages = (rankings: string) => [
   { href: "/discover", name: "Discover" },
   { href: rankings, name: "Rankings" },
   { href: "/watch", name: "Watch list" },
