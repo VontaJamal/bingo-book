@@ -90,6 +90,7 @@ export default function Page() {
         <section aria-labelledby="age">
           <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
           <p>We ask when you were born before you make one. If you’re younger, we don’t save your answer, and you can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
+          <p>If you’re younger and had a profile before we started asking, you keep it, with the same limits as everyone under {VILLAGE_AGE}. We save your answer then, because the limits depend on it.</p>
           <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
         </section>
 
