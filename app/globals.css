@@ -112,7 +112,7 @@ main:focus { outline: none; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
 /* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
 .site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; text-align: center; }
-.site-nav .who .sr-only { position: absolute; }
+.site-nav :is(.who, .asks) .sr-only { position: absolute; }
 .site-nav .account :is(a, button):is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
 .site-nav .account :is(a, button):focus-visible { outline-color: var(--focus-on-accent); }
