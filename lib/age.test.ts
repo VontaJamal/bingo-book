@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ageCookie, ageOf, answerFor, readBorn, toAnswer } from "./age";
+import { ageCookie, ageOf, answerFor, bornBefore, isTeen, readBorn, toAnswer, VILLAGE_AGE } from "./age";
 
 const NOW = new Date("2026-12-28T12:00:00Z");
 
@@ -23,6 +23,21 @@ it("keeps the month of someone young who already has a profile", () => {
 it("knows how old someone is as time goes by", () => {
   expect(ageOf(201012, NOW)).toBe(15);
   expect(ageOf(201012, new Date("2027-01-01T00:00:00Z"))).toBe(16);
+});
+
+it("keeps someone out of the Village until they're old enough, and lets them in by itself", () => {
+  const year = NOW.getUTCFullYear() - VILLAGE_AGE;
+  expect(isTeen(year * 100 + 11, NOW)).toBe(false);
+  expect(isTeen(year * 100 + 12, NOW)).toBe(true);
+  expect(isTeen(year * 100 + 12, new Date("2027-01-01T00:00:00Z"))).toBe(false);
+  expect(isTeen(null, NOW)).toBe(false);
+});
+
+it("means the same in the database as in ageOf, in every month", () => {
+  for (let month = 0; month < 12; month++) {
+    const now = new Date(Date.UTC(2026, month, 15));
+    for (let born = 200701; born <= 201012; born = born % 100 === 12 ? born + 89 : born + 1) expect(born < bornBefore(now)).toBe(ageOf(born, now) >= VILLAGE_AGE);
+  }
 });
 
 it("checks the cookie again", () => {

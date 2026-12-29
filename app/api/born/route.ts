@@ -1,4 +1,4 @@
-import { type Born, readBorn } from "../../../lib/age";
+import { type Born, isTeen, readBorn } from "../../../lib/age";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 import type { BornRequest } from "./types";
 
@@ -29,6 +29,13 @@ export async function POST(request: Request) {
 
   const born = parse(await readUpTo(request, MOST_BYTES));
   if (!born) return no(400);
-  await db.user.updateMany({ where: { id: session.user.id, born: null }, data: { born } });
+  const { id } = session.user;
+  // Someone who's too young leaves the Village, and joins again themselves once they're old enough.
+  const isTooYoung = isTeen(born);
+  const { count } = await db.user.updateMany({ where: { id, born: null }, data: { born, ...(isTooYoung && { isListed: false }) } });
+  if (count > 0 && isTooYoung) {
+    const { syncTaste } = await import("../../../lib/server/taste");
+    await syncTaste(id).catch((error: unknown) => console.error("The Village is behind:", error));
+  }
   return no(204);
 }

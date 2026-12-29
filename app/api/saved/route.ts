@@ -1,4 +1,5 @@
 import list from "../../../data/anime_list.json";
+import { isTeen } from "../../../lib/age";
 import { toBoard } from "../../../lib/board";
 import { fromRow, NOTHING, type Saved, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../../lib/site";
@@ -24,7 +25,7 @@ type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 async function answer({ user, isOwner, db }: Opened, status = 200) {
   const [row, person, waiting, asks, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
-    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true, blocked: { select: { id: true } } } }),
+    db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true, born: true, blocked: { select: { id: true } } } }),
     isOwner ? import("../../../lib/server/blocked").then(({ countHeld }) => countHeld()) : 0,
     import("../../../lib/server/connections").then(({ countAsks }) => countAsks(user.id)),
     import("../../../lib/server/profile"),
@@ -34,7 +35,8 @@ async function answer({ user, isOwner, db }: Opened, status = 200) {
     isOwner,
     waiting,
     profile: toProfile(person),
-    asks,
+    isTeen: isTeen(person.born),
+    asks: isTeen(person.born) ? 0 : asks,
     saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),

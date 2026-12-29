@@ -1,5 +1,7 @@
 /** How old someone has to be for a profile. */
 export const YOUNGEST = 13;
+/** From this age, someone can be in the Village, connect with people and show their profile. Change it here and it changes everywhere. */
+export const VILLAGE_AGE = 18;
 const OLDEST = 120;
 
 /**
@@ -23,6 +25,12 @@ export function ageOf(born: Born, now = new Date()): number {
   const [year, month] = [Math.floor(born / 100), born % 100];
   return now.getUTCFullYear() - year - (now.getUTCMonth() + 1 > month ? 0 : 1);
 }
+
+/** Everyone born before this month is old enough for the Village. For the database, which has `born`. */
+export const bornBefore = (now = new Date()): Born => (now.getUTCFullYear() - VILLAGE_AGE) * 100 + now.getUTCMonth() + 1;
+
+/** Too young for the Village. Accounts from before the question have no month, and count as old enough. */
+export const isTeen = (born: Born | null, now = new Date()): boolean => born !== null && born >= bornBefore(now);
 
 /** Reads what someone picked and typed, or null when nobody alive was born then. */
 export function readBorn(month: string, year: string, now = new Date()): Born | null {

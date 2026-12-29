@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { syncNow } from "../account";
 import type { BornRequest } from "../api/born/types";
 import { BornForm } from "../born-form";
 import { useBusy } from "../click-feedback";
@@ -22,7 +23,10 @@ export function AskBorn() {
     const body: BornRequest = { month, year };
     const isSaved = await fetch("/api/born", { method: "POST", body: JSON.stringify(body) }).then(({ ok }) => ok, () => false);
     setIsSending(false);
-    if (isSaved) startLoading(() => router.refresh());
+    if (isSaved) {
+      startLoading(() => router.refresh());
+      void syncNow(); // The menu depends on it too.
+    }
     else setProblem("That didn’t save. Try again in a minute.");
   };
 
