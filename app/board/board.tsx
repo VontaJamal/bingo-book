@@ -2,8 +2,8 @@
 
 import { animate, spring, stagger } from "animejs";
 import Link from "next/link";
-import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type Board, changesSince, type Drop, toRows } from "../../lib/board";
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Board, changesSince, type Drop, SPOTS, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
@@ -12,6 +12,7 @@ import { useAccount } from "../account";
 import { useCollection } from "../collection";
 import { justGraded, setJustGraded } from "../grade/just-graded";
 import { ShowLink } from "../show-link";
+import { SIDES, OtherSide, useSide } from "../side";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
@@ -59,20 +60,41 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
 /** How long the covers can't be clicked after one is taken off. */
 const SETTLE_MS = 700;
 
-export function BoardPage(props: { listed: Show[]; start: Board }) {
-  const collection = useCollection(props.listed, props.start);
+type Collection = ReturnType<typeof useCollection>;
+
+interface Props {
+  /** What it needs to know about someone's shows, or about their manga. */
+  collection: Pick<Collection, "shows" | "board" | "start" | "ungraded" | "rankedShows" | "place" | "takeOut" | "undo">;
+  /** Shows that may come back after they were taken out. */
+  listed?: Show[];
+  /** Something to pick from, for as long as there's room on Mt. Rushmore. `onArrive` says what's going up, and from where on the screen. */
+  picker?: (onArrive: (name: string, label: string, at: Point, undo: () => void) => void) => ReactNode;
+  /** What goes under the grades. */
+  next?: (onLast: (last: Undoable | null) => void) => ReactNode;
+}
+
+/** The anime rankings. */
+export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
+  const collection = useCollection(listed, start);
+  return <Rankings collection={collection} listed={listed} next={(onLast) => <NextWatch collection={collection} onLast={onLast} />} />;
+}
+
+/** Mt. Rushmore and every grade, for anime or for manga. */
+export function Rankings({ collection, listed = [], picker, next }: Props) {
+  const side = useSide();
+  const words = SIDES[side];
   const { shows, board, start, ungraded, rankedShows, place, takeOut, undo } = collection;
   const { status, isMember } = useAccount();
   /** Until the server answers, that's anyone this browser doesn't know as a member, so nothing moves when it does. */
   const isVisitor = HAS_ACCOUNTS && status !== "in" && !isMember;
   const isHere = useIsHere();
   /** With the ones they took out, which can come back. */
-  const byName = new Map([...props.listed, ...shows].map((show) => [show.name, show]));
+  const byName = new Map([...listed, ...shows].map((show) => [show.name, show]));
   const [asking, setAsking] = useState<{ show: Show; spot: number } | null>(null);
   /** Shows from a grading run that just ended. They're marked until someone leaves the page. */
   const [fresh] = useState(justGraded);
   const [last, setLast] = useState<(Undoable & { off?: { fromFour: boolean; count: number } }) | null>(
-    fresh.length > 0 ? { text: `${fresh.length === 1 ? "1 show is" : `${fresh.length} shows are`} in your rankings now, marked in yellow.` } : null,
+    fresh.length > 0 ? { text: `${fresh.length === 1 ? `1 ${words.one} is` : `${fresh.length} ${words.many} are`} in your rankings now, marked in yellow.` } : null,
   );
   /** Touch screens show the crosses on graded covers only while someone is clearing out. */
   const [isClearing, setIsClearing] = useState(false);
@@ -112,6 +134,13 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
     }
   };
 
+  /** One that was picked from the page below flies up. That can be out of sight from further down, so the bar says it too. */
+  const arrive = (name: string, label: string, at: Point, putBack: () => void) => {
+    moved.current = { name, at };
+    const left = SPOTS - board.four.length - 1;
+    setLast({ text: `${label} is up. ${left > 0 ? `${left} to go.` : "Your Mt. Rushmore is set!"}`, undo: putBack });
+  };
+
   const covers = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];
   const slide = (change: () => void) => {
     places.current = new Map(covers().map((cover) => [cover.dataset.show, cover.getBoundingClientRect()]));
@@ -133,7 +162,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
     }
     setLast({
       off: { fromFour, count },
-      text: `${count === 1 ? `${label} is` : `${count} shows are`} ${fromFour ? "off Mt. Rushmore and in S now" : "out of your rankings"}.`,
+      text: `${count === 1 ? `${label} is` : `${count} ${words.many} are`} ${fromFour ? "off Mt. Rushmore and in S now" : "out of your rankings"}.`,
       undo: before?.undo ?? (() => slide(putBack)),
       isByKey,
     });
@@ -227,12 +256,15 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
   );
 
   return (
-    <div ref={root} className={`manga board ${drag ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
+    <div ref={root} className={`manga board ${side === "manga" ? "paper" : ""} ${drag ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
       <SiteNav />
       <main>
-        <section className="four" aria-labelledby="four">
-          <h1 id="four">Mt. Rushmore</h1>
-          <ol data-none={(isHere && board.four.length === 0) || undefined} data-waiting={!isHere || undefined}>
+        <section className="four" aria-labelledby="four" data-full={board.four.length === 4 || undefined}>
+          <div className="top-line">
+            <h1 id="four">{picker && isHere && board.four.length < 4 ? "What’s your four?" : "Mt. Rushmore"}</h1>
+            <OtherSide />
+          </div>
+          <ol data-none={(!picker && isHere && board.four.length === 0) || undefined} data-waiting={!isHere || undefined}>
             {find(board.four).map((show, i) => (
               <li key={show.name} data-show={show.name} data-cover={show.cover?.id} data-drop={`four:${i}`} data-lifted={lifted(show)} data-over={drag?.over === `four:${i}` || undefined}>
                 <Link href={show.href} draggable={false}>
@@ -245,8 +277,13 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
                 <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />
               </li>
             ))}
-            {!isHere && Array.from({ length: 4 }, (_, i) => <li key={i} className="if-four" aria-hidden="true"><span className="art"><span className="poster blank" /></span></li>)}
-            {board.four.length < 4 && (
+            {!isHere && !picker && Array.from({ length: 4 }, (_, i) => <li key={i} className="if-four" aria-hidden="true"><span className="art"><span className="poster blank" /></span></li>)}
+            {picker && Array.from({ length: 4 - board.four.length }, (_, i) => {
+              const spot = board.four.length + i;
+              // Before it's known who's looking, these are the places for the covers they have.
+              return <li key={`spot ${spot}`} className="spot" data-next={(isHere && i === 0) || undefined} data-drop={i === 0 ? `four:${spot}` : undefined} data-over={drag?.over === `four:${spot}` || undefined}><span className="art"><span>{spot + 1}</span></span></li>;
+            })}
+            {!picker && board.four.length < 4 && (
               <li className={`room ${isHere ? "" : "unless-four"}`} data-drop={`four:${board.four.length}`} data-over={drag?.over === `four:${board.four.length}` || undefined}>
                 <p className={isHere ? undefined : "unless-lists"}>
                   {shows.length === board.four.length // Nothing left to put up here
@@ -256,13 +293,14 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
               </li>
             )}
           </ol>
-          {isVisitor && (
-            <div className="signed-out visitor" data-in-room={(isHere && board.four.length === 0) || undefined}>
+          {isHere && board.four.length < 4 && picker?.(arrive)}
+          {isVisitor && !(picker && !isHere) && (
+            <div className="signed-out visitor" data-in-room={(!picker && isHere && board.four.length === 0) || undefined}>
               <h2>You’re not signed in</h2>
               {(!isHere || shows.length > 0) && <p className={isHere ? undefined : "if-lists"}>These rankings are only in this browser. Sign in to keep them, and they’ll join any you already have.</p>}
               {shows.length === 0 && <p className={isHere ? undefined : "unless-lists"}>Sign in to see your own rankings. Anything you grade before that joins them.</p>}
               <Link href="/sign-in" className="go">Sign in</Link>
-              {(!isHere || board.four.length > 0) && <Link href="/" className="quiet">Change your four</Link>}
+              {!picker && (!isHere || board.four.length > 0) && <Link href="/" className="quiet">Change your four</Link>}
             </div>
           )}
         </section>
@@ -271,14 +309,14 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
           {hasGrades && (
             <>
               <p className="hint">Drag a cover to change its grade.</p>
-              <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : "Take shows out"}</button>
+              <button type="button" className="quiet clear" aria-pressed={isClearing} onClick={() => setIsClearing(!isClearing)}>{isClearing ? "Done" : `Take ${words.many} out`}</button>
             </>
           )}
           {ungraded.length > 0 && (
             <section className="row new" id="new" aria-labelledby="not-graded">
               <div className="tag"><h2 id="not-graded">Not graded yet</h2></div>
               <div>
-                <Link href="/grade" className="go">Grade these</Link>
+                <Link href={words.grade} className="go">Grade these</Link>
                 {strips(ungraded)}
               </div>
             </section>
@@ -296,7 +334,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
               {strips(find(names))}
             </section>
           ))}
-          {rankedShows.length > 0 && rows.length < GRADES.length && <NextWatch collection={collection} onLast={setLast} />}
+          {rankedShows.length > 0 && rows.length < GRADES.length && next?.(setLast)}
         </div>
 
         {changes.length > 0 && (

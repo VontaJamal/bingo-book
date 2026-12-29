@@ -10,17 +10,18 @@ import type { Status } from "../../lib/status";
 import { isComing } from "../../lib/watching";
 import { remember } from "../anime/known";
 import { calm } from "../board/calm";
+import { SIDES, useSide } from "../side";
 import { GradeMark, sayGrade } from "../board/grade-mark";
 import { NoCover } from "../board/poster";
 import { Choose, StatusTag } from "./choose";
 import { usePeek } from "./peek";
 
 /** Keeps "Season 2" together, so the number is never alone on a line. */
-const keepNumber = (title: string) => title.replace(/ (?=\d+$)/, "\u00a0");
+export const keepNumber = (title: string) => title.replace(/ (?=\d+$)/, "\u00a0");
 
-const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
+export const TITLE = "mt-2 line-clamp-2 text-xl leading-tight font-bold";
 
-function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
+export function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime; isMarked?: boolean; children?: ReactNode } & Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave">) {
   const [broken, setBroken] = useState<"large" | "both" | null>(null);
   const large = toLarge(anime.cover);
   const hasBoth = large !== anime.cover && !broken;
@@ -47,7 +48,7 @@ function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime
   );
 }
 
-function Tick() {
+export function Tick() {
   return (
     <svg className="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 11.5l5 5L18 6" />
@@ -108,6 +109,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
 
 /** An anime they know already, with the grade they gave it. */
 export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; grade: Grade | "four" | undefined }) {
+  const words = SIDES[useSide()];
   const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
   return (
     <div data-tile className="relative min-w-0">
@@ -117,7 +119,7 @@ export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; 
             className={`absolute top-0 right-0 py-0.5 pr-2.5 pl-4 font-poster [clip-path:polygon(9px_0,100%_0,100%_100%,0_100%)] ${grade && grade !== "four" ? "text-4xl leading-tight" : "text-sm whitespace-nowrap uppercase sm:text-lg"}`}
             style={{ background, color }}
           >
-            {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : "Seen"}
+            {grade === "four" ? "Mt. Rushmore" : grade ? <><GradeMark grade={grade} /><span className="sr-only">{sayGrade(grade)}</span></> : words.done}
           </span>
         </Cover>
         <span className={TITLE}>{keepNumber(anime.title)}</span>

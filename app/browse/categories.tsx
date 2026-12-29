@@ -16,18 +16,20 @@ const GROUPS: { name: string; ids: readonly CategoryId[] }[] = [
   { name: "More", ids: ["airing", "popular", "classics"] },
 ];
 
-/** Next to the button where there's room. */
 const QUICK: readonly CategoryId[] = ["airing", "transforms", "energy", "shonen", "isekai", "mecha"];
 
-interface Props {
-  categories: readonly { id: CategoryId; name: string }[];
+interface Props<Id extends string> {
+  categories: readonly { id: Id; name: string }[];
+  groups?: { name: string; ids: readonly Id[] }[];
+  /** Next to the button where there's room. */
+  quick?: readonly Id[];
   /** Null during a search. */
-  open: Tab | null;
-  onOpen: (tab: Tab) => void;
+  open: Id | "all" | null;
+  onOpen: (tab: Id | "all") => void;
 }
 
 /** One button that shows every category at once, and a way back to all of them. */
-export function Categories({ categories, open, onOpen }: Props) {
+export function Categories<Id extends string = CategoryId>({ categories, groups = GROUPS as unknown as { name: string; ids: readonly Id[] }[], quick = QUICK as unknown as readonly Id[], open, onOpen }: Props<Id>) {
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -55,7 +57,7 @@ export function Categories({ categories, open, onOpen }: Props) {
     };
   }, [isOpen]);
 
-  const pick = (tab: Tab) => {
+  const pick = (tab: Id | "all") => {
     if (isOpen) which.current?.focus({ preventScroll: true });
     setIsOpen(false);
     onOpen(tab);
@@ -63,7 +65,7 @@ export function Categories({ categories, open, onOpen }: Props) {
     if (start.current && start.current.getBoundingClientRect().top < 0) start.current.scrollIntoView({ behavior: "instant" });
   };
 
-  const button = (tab: Tab, name: string | undefined) => (
+  const button = (tab: Id | "all", name: string | undefined) => (
     <button type="button" aria-pressed={tab === open} className={tab === open ? DARK : LIGHT} onClick={() => pick(tab)}>{name}</button>
   );
 
@@ -92,12 +94,12 @@ export function Categories({ categories, open, onOpen }: Props) {
             <svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="4"><path d="M2 2l7 7 7-7" /></svg>
           </button>
           <div className="quick">
-            {QUICK.filter((one) => names.has(one) && one !== picked).map((one) => <span key={one} className="contents">{button(one, names.get(one))}</span>)}
+            {quick.filter((one) => names.has(one) && one !== picked).map((one) => <span key={one} className="contents">{button(one, names.get(one))}</span>)}
           </div>
         </div>
         {isOpen && (
           <div ref={every} id={id} className="every">
-            {GROUPS.map(({ name, ids }) => {
+            {groups.map(({ name, ids }) => {
               const here = ids.filter((one) => names.has(one));
               return here.length > 0 && (
                 <section key={name} aria-label={name}>

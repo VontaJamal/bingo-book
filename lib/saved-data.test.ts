@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Board } from "./board";
 import type { Anime } from "./catalog";
-import { fromRow, merge, NOTHING, type Saved, toRow, toSaved, whatChanged } from "./saved-data";
+import { fromRow, knowsManga, merge, NOTHING, type Saved, toRow, toSaved, whatChanged } from "./saved-data";
 
 const anime = (id: number, more: object = {}): Anime =>
   ({ id, title: `Show ${id}`, cover: `https://s4.anilist.co/${id}.jpg`, color: null, year: 2000, isSequel: false, ...more });
@@ -106,6 +106,7 @@ describe("toRow", () => {
   it.each([
     ["with a board", saved({ board: { ...board({ a: "A" }), out: { b: true } }, hidden: [anime(1)] })],
     ["with nothing hidden", saved({ board: board({ a: "A" }), seen: [anime(2)] })],
+    ["with manga", saved({ board: board({}), manga: { into: "manga", four: ["manga-1"], grades: {}, was: {}, seen: [anime(1)] } })],
     ["with nothing at all", NOTHING],
   ])("gives back the same %s", (_, one) => expect(fromRow(toRow(one))).toEqual(one));
 
@@ -183,6 +184,30 @@ describe("the music", () => {
   it("follows the device that changed it", () => {
     expect(merge(withMusic(one), withMusic(one), withMusic(other)).board?.music).toBe(other);
     expect(merge(withMusic(one), withMusic(), withMusic(one)).board?.music).toBeUndefined();
+  });
+});
+
+describe("manga", () => {
+  const shelf = (more: object = {}) => ({ four: ["manga-1"], grades: { "manga-2": "A" }, was: {}, seen: [anime(1), anime(2)], ...more });
+  const withManga = (manga: unknown) => ({ ...NOTHING, manga }) as Saved;
+
+  it("is saved as it is, and refused when it's not a shelf", () => {
+    expect(toSaved(withManga(shelf({ into: "both" })))).toEqual(withManga(shelf({ into: "both" })));
+    for (const more of [{ into: "novels" }, { four: ["1", "2", "3", "4", "5"] }, { grades: { a: "Z" } }, { seen: [anime(1, { cover: "https://example.com/1.jpg" })] }]) {
+      expect(toSaved(withManga(shelf(more)))).toBeNull();
+    }
+  });
+
+  it("tells a page that doesn't know about it from one that emptied it", () => {
+    expect(knowsManga({ board: null, seen: [], watch: [] })).toBe(false);
+    expect(knowsManga(NOTHING)).toBe(true);
+  });
+
+  it("keeps what two devices added, and isn't in what they did lately", () => {
+    const phone = withManga(shelf({ grades: { "manga-2": "A", "manga-3": "B" } }));
+    const laptop = withManga(shelf({ into: "both" }));
+    expect(merge(withManga(shelf()), phone, laptop).manga).toMatchObject({ into: "both", grades: { "manga-2": "A", "manga-3": "B" } });
+    expect(whatChanged(NOTHING, phone)).toEqual([]);
   });
 });
 
