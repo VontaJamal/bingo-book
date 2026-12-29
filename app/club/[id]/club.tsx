@@ -12,6 +12,7 @@ import { syncNow } from "../../account";
 import { SiteNav } from "../../site-nav";
 import { useIsHere } from "../../use-is-here";
 import { Place } from "../../village/place";
+import { ClubNameBox } from "../name-box";
 import { PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
 import { useChange } from "../use-change";
@@ -267,22 +268,41 @@ function Average({ club }: { club: ClubPage }) {
   return <p className="average">The club gives it <Place place={all} /><span className="count">{places.length} grades so far</span></p>;
 }
 
-/** Another last day, and another show while nobody has written about this one. */
-function Plans({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
+/** Everything the one who runs the club can change: its name, the last day, the show while nobody has written about it, and whether it goes on at all. */
+function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change; isBusy: boolean; onGone: (how: "leave" | "end") => void }) {
   const isHere = useIsHere();
   const [isEditing, setIsEditing] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   if (!isHere) return null;
-  if (!isEditing) return <button type="button" className="quiet" onClick={() => setIsEditing(true)}>Change the show or the date</button>;
+  const close = () => {
+    setIsEditing(false);
+    requestAnimationFrame(() => button.current?.focus());
+  };
+  if (!isEditing) return <p className="manage"><button ref={button} type="button" className="extra" onClick={() => setIsEditing(true)}>Edit club</button></p>;
+  const last = new Date(club.round.endsAt);
+  const next = club.members.find(({ isMe }) => !isMe);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (await change({ do: "plan", club: club.id, endsAt: readEnd(event.currentTarget) })) setIsEditing(false);
+    const form = event.currentTarget;
+    const name = String(new FormData(form).get("name")).trim();
+    const endsAt = readEnd(form, last);
+    if (name === club.name && !endsAt) return close();
+    if (await change({ do: "edit", club: club.id, ...(name !== club.name && { name }), ...(endsAt && { endsAt }) })) close();
   };
   return (
-    <form className="plans" onSubmit={(event) => void save(event)}>
-      {!club.members.some(({ hasTake }) => hasTake) && <PickShow label="Search for another show" isBusy={isBusy} onPick={(show) => void change({ do: "swap", club: club.id, show: show.id }).then((id) => id && setIsEditing(false))} />}
-      <div className="boxes"><EndBox first={new Date(club.round.endsAt)} /></div>
-      <button type="submit" className="go" disabled={isBusy}>Save the date</button>
-      <button type="button" className="quiet" onClick={() => setIsEditing(false)}>Cancel</button>
+    <form className="plans" aria-label="Edit club" onSubmit={(event) => void save(event)}>
+      <div className="boxes"><ClubNameBox first={club.name} /><EndBox first={last} /></div>
+      {club.members.some(({ hasTake }) => hasTake)
+        ? <p className="note">Someone already wrote about {club.round.show.title}, so it stays. To watch something else, pick the next show.</p>
+        : <PickShow label="Swap the show" isBusy={isBusy} onPick={(show) => void change({ do: "swap", club: club.id, show: show.id }).then((id) => id && close())} />}
+      <p className="do">
+        <button type="submit" className="go" disabled={isBusy}>Save</button>
+        <button type="button" className="quiet" onClick={close}>Cancel</button>
+      </p>
+      <div className="ending">
+        {next && <Sure ask={`${next.name} becomes the Club Kage, and you’ll need an invite to come back.`} yes="Leave" onYes={() => onGone("leave")}>Leave the club</Sure>}
+        <Sure ask={`This ends it ${next ? "for everyone" : "for good"}. Its history and what people wrote are deleted. The grades in your rankings stay.`} yes="End it" onYes={() => onGone("end")}>End the club</Sure>
+      </div>
     </form>
   );
 }
@@ -320,10 +340,9 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
     return () => document.removeEventListener("visibilitychange", whenSeen);
   }, [router]);
 
-  const leave = async () => {
-    if ((await change({ do: "leave", club: club.id })) === null) router.push("/club");
+  const go = async (how: "leave" | "end") => {
+    if ((await change({ do: how, club: club.id })) === null) router.push("/club");
   };
-  const isLast = club.members.length === 1;
 
   return (
     <div className="manga village club">
@@ -341,7 +360,9 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} />
             <Average club={club} />
             <p><Link className="all" href={gradesHref(club.id, isLatest ? undefined : club.round.id)}>See the club’s grades</Link></p>
-            {isLatest && isHost && <Plans club={club} change={change} isBusy={isBusy} />}
+            {isLatest && (isHost
+              ? <Edit club={club} change={change} isBusy={isBusy} onGone={(how) => void go(how)} />
+              : <p className="manage"><Sure ask="It’s off your clubs, and you’ll need a new invite to come back." yes="Leave" onYes={() => void go("leave")}>Leave the club</Sure></p>)}
           </div>
         </div>
         <p className="problem" role="alert">{problem}</p>
@@ -351,11 +372,6 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
         <Crew club={club} change={change} isBusy={isBusy} />
         {isLatest && !club.isPicking && <Next club={club} host={host?.name ?? ""} change={change} isBusy={isBusy} />}
         {club.others.length > 0 && isLatest && <Rounds title="What you’ve watched" rounds={club.others.slice(0, MOST_SHOWN)} hrefOf={(id) => `${clubHref(club.id)}?round=${id}`} all={historyHref(club.id)} />}
-        {isLatest && (
-          <p className="leave">
-            <Sure ask={isLast ? "You’re the last one, so this deletes the club." : isHost ? "Then whoever has been in it the longest becomes the Club Kage. You’ll need an invite to come back." : "You’ll need a new invite to come back."} yes={isLast ? "Delete the club" : "Leave"} onYes={() => void leave()}>Leave this club</Sure>
-          </p>
-        )}
       </main>
     </div>
   );

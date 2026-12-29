@@ -37,11 +37,26 @@ export function readLength(form: HTMLFormElement): { days: number; endsAt: strin
   return { days, endsAt: endIn(days).toISOString() };
 }
 
-/** The last day for the show they're on. */
+const MORE = [{ days: 3, label: "3 more days" }, { days: 7, label: "1 more week" }];
+
+/** The last day for the show they're on, with a quick way to get more time. After that day it's empty, so changing something else doesn't start it again. */
 export function EndBox({ first }: { first: Date }) {
-  // After the last day, more time starts from today.
-  const [value] = useState(() => toBox(first > new Date() ? first : new Date()));
-  const [min] = useState(() => toBox(new Date()));
-  return <label>Finish by the end of<input type="date" name="end" defaultValue={value} min={min} required /></label>;
+  const [today] = useState(() => new Date());
+  const isOver = first <= today;
+  const [value, setValue] = useState(isOver ? "" : toBox(first));
+  const add = (days: number) => setValue(toBox(endIn(days, value ? fromBox(value) : today)));
+  return (
+    <fieldset className="last-day">
+      <legend>{isOver ? "Time’s up. Want more?" : "Finish by the end of"}</legend>
+      <input type="date" name="end" aria-label="Last day" value={value} min={toBox(today)} max={toBox(endIn(MOST_DAYS, today))} required={!isOver} onChange={(event) => setValue(event.target.value)} />
+      {MORE.map(({ days, label }) => <button key={days} type="button" className="extra" onClick={() => add(days)}>{label}</button>)}
+      <p role="status">{value && `Finish by ${sayWhen(fromBox(value))}.`}</p>
+    </fieldset>
+  );
 }
-export const readEnd = (form: HTMLFormElement): string => fromBox(String(new FormData(form).get("end"))).toISOString();
+
+/** The new last day, or null when they left it as it was. */
+export function readEnd(form: HTMLFormElement, first: Date): string | null {
+  const value = String(new FormData(form).get("end"));
+  return value === "" || (first > new Date() && value === toBox(first)) ? null : fromBox(value).toISOString();
+}

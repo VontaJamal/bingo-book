@@ -256,7 +256,7 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
   const standing = await standingOf(userId);
   if (standing === "held") return no("held");
   if (standing === "nameless") return no("no-name");
-  const problem = ask.do === "take" ? problemIn(ask.text) : ask.do === "start" ? problemIn(ask.name) : null;
+  const problem = ask.do === "take" ? problemIn(ask.text) : ask.do === "start" || ask.do === "edit" ? problemIn(ask.name ?? "") : null;
   if (problem) return no(problem);
   // The catalog can take a while, so it's asked before anything is locked. What it says is all that's kept of a show.
   const show = ask.do === "start" || ask.do === "wish" || ask.do === "pick" || ask.do === "swap" ? await findShow(ask.show) : null;
@@ -281,6 +281,11 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         await tx.clubMember.delete({ where: { clubId_userId: { clubId, userId } } });
         // Nobody could ever open it again.
         if ((await tx.clubMember.count({ where: { clubId } })) === 0) await tx.club.delete({ where: { id: clubId } });
+        return { club: null };
+      case "end":
+        // Everything in it goes along. What people graded is theirs, so that stays.
+        if (!isHost) return no("not-host");
+        await tx.club.delete({ where: { id: clubId } });
         return { club: null };
       case "invite":
         if (!isHost) return no("not-host");
@@ -310,9 +315,10 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         await tx.club.update({ where: { id: clubId }, data: { invite: null, inviteEndsAt: null } });
         return done;
       }
-      case "plan":
+      case "edit":
         if (!isHost) return no("not-host");
-        await tx.clubRound.update({ where: { id: latest.id }, data: { endsAt: ask.endsAt } });
+        if (ask.name) await tx.club.update({ where: { id: clubId }, data: { name: ask.name } });
+        if (ask.endsAt) await tx.clubRound.update({ where: { id: latest.id }, data: { endsAt: ask.endsAt } });
         return done;
       case "picking":
         if (!isHost) return no("not-host");

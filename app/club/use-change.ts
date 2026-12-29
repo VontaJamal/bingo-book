@@ -23,7 +23,7 @@ const REASONS: Record<Refusal, string> = {
 };
 const FAILED = "That didn’t save. Try again.";
 
-/** Changes a club, then shows the page the way it is now. What `change` returns is the club's id, null after leaving it, or undefined when it didn't work. */
+/** Changes a club, then shows the page the way it is now. What `change` returns is the club's id, null after leaving or ending it, or undefined when it didn't work. */
 export function useChange() {
   const router = useRouter();
   const [isSending, setIsSending] = useState(false);
@@ -44,7 +44,7 @@ export function useChange() {
         return undefined;
       }
       const { club } = (await response.json()) as { club: string | null };
-      if (ask.do === "answer") void syncNow(); // The number in the menu depends on it.
+      if (ask.do === "answer" || ask.do === "leave" || ask.do === "end") void syncNow(); // The number in the menu depends on it.
       if (club) startRefresh(() => router.refresh());
       return club;
     } catch {

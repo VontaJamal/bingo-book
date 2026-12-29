@@ -188,7 +188,13 @@
 .who-is .note { color: #c9c7c0; }
 .who-is li .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .who-is .go { cursor: pointer; }
-.club .leave { margin-top: 56px; }
+.club .manage { margin-top: 14px; }
+.club .last-day > input { width: 190px; }
+.club .extra { cursor: pointer; min-height: 52px; padding: 0 14px; border: 3px solid #55555c; font-weight: 700; }
+@media (hover: hover) { .club .extra:hover { border-color: var(--line); } }
+.club .last-day p { flex-basis: 100%; min-height: 1.3em; color: var(--color-sun); }
+.club .plans .boxes { width: 100%; }
+.club .ending { display: grid; gap: 4px; justify-items: start; width: 100%; padding-top: 14px; border-top: 3px solid #2f2f36; }
 
 @media (max-width: 860px) {
   .club .crew li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }

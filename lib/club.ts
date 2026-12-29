@@ -103,9 +103,9 @@ export type ClubRequest =
   | { do: "start"; name: string; show: number; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
-  | { do: "invite" | "leave"; club: string }
+  | { do: "invite" | "leave" | "end"; club: string }
   | { do: "remove"; club: string; handle: string }
-  | { do: "plan"; club: string; endsAt: string }
+  | { do: "edit"; club: string; name?: string; endsAt?: string }
   | { do: "picking"; club: string; isOn: boolean }
   | { do: "wish" | "unwish" | "swap"; club: string; show: number }
   | { do: "pick"; club: string; show: number; endsAt: string; days: number }
@@ -191,10 +191,15 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   if (!isKey(club)) return null;
   const handle = typeof body.handle === "string" && body.handle !== "" && body.handle.length <= 60 ? body.handle : null;
   switch (body.do) {
-    case "invite": case "leave": return { do: body.do, club };
+    case "invite": case "leave": case "end": return { do: body.do, club };
     case "answer": return handle && typeof body.isYes === "boolean" ? { do: "answer", club, handle, isYes: body.isYes } : null;
     case "remove": return handle ? { do: "remove", club, handle } : null;
-    case "plan": return endsAt ? { do: "plan", club, endsAt } : null;
+    case "edit": {
+      const name = readName(body.name);
+      // Only what changes is sent, and one that can't be right stops all of it.
+      if ((body.name !== undefined && !name) || (body.endsAt !== undefined && !endsAt) || (!name && !endsAt)) return null;
+      return { do: "edit", club, ...(name && { name }), ...(endsAt && { endsAt }) };
+    }
     case "picking": return typeof body.isOn === "boolean" ? { do: "picking", club, isOn: body.isOn } : null;
     case "wish": case "unwish": case "swap": return show ? { do: body.do, club, show } : null;
     case "pick": return show && endsAt && days ? { do: "pick", club, show, endsAt, days } : null;

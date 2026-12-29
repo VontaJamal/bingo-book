@@ -1,14 +1,15 @@
 import { MOST_NAME } from "../../lib/club";
 import { ADVICE, problemIn } from "../../lib/words";
 
-interface Props { name: string; label: string; hint?: string; autoComplete?: string }
+interface Props { name: string; label: string; first?: string; hint?: string; autoComplete?: string }
 
 /** A box for a name other people read. */
-const TypedName = ({ name, label, hint, autoComplete = "off" }: Props) => (
+const TypedName = ({ name, label, first, hint, autoComplete = "off" }: Props) => (
   <label>
     {label}
     <input
       name={name}
+      defaultValue={first}
       maxLength={MOST_NAME}
       autoComplete={autoComplete}
       required
@@ -23,4 +24,5 @@ const TypedName = ({ name, label, hint, autoComplete = "off" }: Props) => (
 
 /** For someone who doesn't have a name here yet, because the rest of the club has to know who they are. */
 export const NameBox = () => <TypedName name="me" label="What should we call you?" hint="A nickname is fine. The club sees it." autoComplete="nickname" />;
-export const ClubNameBox = () => <TypedName name="name" label="Name your club" />;
+/** `first` is what it's called now. */
+export const ClubNameBox = ({ first }: { first?: string }) => <TypedName name="name" label={first ? "Club name" : "Name your club"} {...(first && { first })} />;

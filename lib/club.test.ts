@@ -30,8 +30,10 @@ describe("what a browser can ask for", () => {
     expect(readRequest({ do: "answer", club, isYes: true }, NOW)).toBeNull();
   });
   it("lets the date, the show and the picking change", () => {
-    expect(readRequest({ do: "plan", club, endsAt: soon }, NOW)).toEqual({ do: "plan", club, endsAt: soon });
-    expect(readRequest({ do: "plan", club, endsAt: null }, NOW)).toBeNull();
+    expect(readRequest({ do: "edit", club, endsAt: soon }, NOW)).toEqual({ do: "edit", club, endsAt: soon });
+    expect(readRequest({ do: "edit", club, name: " Ours " }, NOW)).toEqual({ do: "edit", club, name: "Ours" });
+    for (const wrong of [{}, { endsAt: null }, { name: "Ours", endsAt: "soon" }, { name: "", endsAt: soon }]) expect(readRequest({ do: "edit", club, ...wrong }, NOW)).toBeNull();
+    expect(readRequest({ do: "end", club }, NOW)).toEqual({ do: "end", club });
     expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234 });
     expect(readRequest({ do: "picking", club, isOn: true }, NOW)).toEqual({ do: "picking", club, isOn: true });
     expect(readRequest({ do: "picking", club }, NOW)).toBeNull();
