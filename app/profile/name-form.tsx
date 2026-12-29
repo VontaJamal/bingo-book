@@ -2,6 +2,7 @@ import "./name-form.css";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { changeProfile } from "../account";
 import { useBusy } from "../click-feedback";
+import { seenBy } from "./switches";
 import { ADVICE, problemIn } from "../../lib/words";
 
 /** Naming yourself. The first time, `asksListing` also asks whether people can find you, with neither answer picked for them. */
@@ -22,7 +23,7 @@ export function NameForm({ name, onDone, asksListing = false, autoFocus = false,
     }
     const listed = new FormData(event.currentTarget).get("listed");
     setIsSaving(true);
-    const isSaved = await changeProfile({ name: typed.trim(), ...(listed !== null && { isListed: listed === "yes" }) });
+    const isSaved = await changeProfile({ name: typed.trim(), ...(listed !== null && seenBy(listed === "yes")) });
     setIsSaving(false);
     if (isSaved) onDone?.();
     else setFailure("That didn’t save. Try again.");
@@ -37,9 +38,9 @@ export function NameForm({ name, onDone, asksListing = false, autoFocus = false,
       {asksListing && (
         <fieldset>
           <legend>Want other fans to find you?</legend>
-          <p id="what-village">The Village is a page where people find others who like the same anime. If you join, anyone online can see your name, rankings and watch list. You can leave any time.</p>
+          <p id="what-village">The Village is a page where people find others who like the same anime. If you join, anyone online can see your name, rankings and watch list. You can change this any time.</p>
           <label><input type="radio" name="listed" value="yes" required aria-describedby="what-village" />Yes, add me to the Village</label>
-          <label><input type="radio" name="listed" value="no" required />No, only people I give my ID or link to</label>
+          <label><input type="radio" name="listed" value="no" required />No, keep my profile private</label>
         </fieldset>
       )}
       <button type="submit" aria-disabled={isSaving}>{isSaving ? "Saving…" : "Save"}</button>
