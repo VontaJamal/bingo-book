@@ -1,20 +1,27 @@
+import { MOST_NAME } from "../../lib/club";
 import { ADVICE, problemIn } from "../../lib/words";
 
-/** For someone who doesn't have a name here yet, because the rest of the club has to know who they are. */
-export const NameBox = () => (
+interface Props { name: string; label: string; hint?: string; autoComplete?: string }
+
+/** A box for a name other people read. */
+const TypedName = ({ name, label, hint, autoComplete = "off" }: Props) => (
   <label>
-    What should we call you?
+    {label}
     <input
-      name="me"
-      maxLength={40}
+      name={name}
+      maxLength={MOST_NAME}
       pattern=".*\S.*"
-      autoComplete="nickname"
+      autoComplete={autoComplete}
       required
       onChange={({ currentTarget }) => {
         const problem = problemIn(currentTarget.value);
         currentTarget.setCustomValidity(problem ? ADVICE[problem] : "");
       }}
     />
-    <small>A nickname is fine. The club sees it.</small>
+    {hint && <small>{hint}</small>}
   </label>
 );
+
+/** For someone who doesn't have a name here yet, because the rest of the club has to know who they are. */
+export const NameBox = () => <TypedName name="me" label="What should we call you?" hint="A nickname is fine. The club sees it." autoComplete="nickname" />;
+export const ClubNameBox = () => <TypedName name="name" label="Name your club" />;

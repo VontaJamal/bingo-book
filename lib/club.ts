@@ -100,7 +100,7 @@ export interface PastRound extends Round {
 
 /** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
-  | { do: "start"; name: ClubName; show: number; endsAt: string; days: number }
+  | { do: "start"; name: string; show: number; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
   | { do: "invite" | "leave"; club: string }
@@ -112,15 +112,8 @@ export type ClubRequest =
   | { do: "take"; club: string; round: string; text: string }
   | { do: "take down"; club: string; round: string; handle: string };
 
-/** What a club can be called. There's no box to type in, because someone who only has the invite sees it too. */
-export const CLUB_NAMES = [
-  "The Night Owls", "Saturday Morning Crew", "The Couch Crew", "The Snack Squad", "The Ramen Table", "One More Episode",
-  "The Family Room", "The Cousins", "The Clubhouse", "Team Popcorn", "The Moon Watchers", "The Rooftop Club",
-  "The Red Lanterns", "The Paper Cranes", "The Hidden Leaves", "The Fox Den", "The Tiger Cubs", "The Dragon Riders",
-  "The Star Chasers", "The Storm Riders", "The Lucky Cats", "The Sleepy Bears", "The Quiet Storm", "The Final Boss",
-] as const;
-export type ClubName = (typeof CLUB_NAMES)[number];
-
+/** How long the names people type can be: a club's, and their own. */
+export const MOST_NAME = 40;
 export const MOST_DAYS = 365;
 export const MOST_TAKE = 5000;
 /** Nobody has to think about this one. It keeps a club from becoming a crowd. */
@@ -162,8 +155,14 @@ function readTake(value: unknown): string | null {
   return text.length <= MOST_TAKE ? text : null;
 }
 
+/** One line. What's in it is checked against lib/words.ts later, so they hear what to change. */
+function readName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.replace(HIDDEN, "").replace(/\s+/g, " ").trim();
+  return name !== "" && name.length <= MOST_NAME ? name : null;
+}
+
 const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0 && (value as number) <= 2_147_483_647;
-const isName = (value: unknown): value is ClubName => (CLUB_NAMES as readonly unknown[]).includes(value);
 
 const YEAR_MS = 366 * 86_400_000;
 
@@ -183,7 +182,10 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   const show = isId(body.show) ? body.show : null;
   const endsAt = readEnd(body.endsAt, now);
   const days = isId(body.days) && body.days <= MOST_DAYS ? body.days : null;
-  if (body.do === "start") return isName(body.name) && show && endsAt && days ? { do: "start", name: body.name, show, endsAt, days } : null;
+  if (body.do === "start") {
+    const name = readName(body.name);
+    return name && show && endsAt && days ? { do: "start", name, show, endsAt, days } : null;
+  }
 
   const { club } = body;
   if (!isKey(club)) return null;

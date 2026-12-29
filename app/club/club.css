@@ -147,7 +147,7 @@
 .club .switcher ul { --gap: 10px; display: flex; gap: var(--gap); margin: 8px -4px 0; padding: 14px 4px 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
 .club .switcher li { flex: none; }
 .club .switcher li a { position: relative; display: grid; min-height: 56px; align-content: center; max-width: 260px; padding: 6px 18px; border: 3px solid #55555c; line-height: 1.15; }
-.club .switcher li strong { font: 400 1.25rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.club .switcher li strong { font: 400 1.25rem/1.2 Anton, Impact, sans-serif; overflow-wrap: anywhere; text-transform: uppercase; }
 .club .switcher li a > span { overflow: hidden; color: #c9c7c0; font-size: 1.0625rem; text-overflow: ellipsis; white-space: nowrap; }
 .club .switcher [aria-current] { border-color: var(--line); background: var(--line); color: var(--page); }
 .club .switcher li [aria-current] > span { color: #3c3c42; }

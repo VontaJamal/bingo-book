@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLUB_NAMES, clubPlace, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
-import { problemIn } from "./words";
+import { clubPlace, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
 
 const NOW = Date.parse("2026-12-27T17:00:00Z");
 const club = "BCDFGHJKMNPQRSTV";
@@ -11,8 +10,8 @@ describe("what a browser can ask for", () => {
   it("starts a club", () => {
     expect(readRequest(whole, NOW)).toEqual(whole);
   });
-  it("needs a name from the list, a show and a day that's still to come", () => {
-    for (const wrong of [{ name: "" }, { name: "My own words" }, { name: "the night owls" }, { show: null }, { show: 0 }, { show: "21234" }, { endsAt: "2026-12-27T16:00:00Z" }, { endsAt: "2036-01-01T00:00:00Z" }, { endsAt: "soon" }, { days: 0 }, { days: 366 }, { days: 1.5 }]) {
+  it("needs a name, a show and a day that's still to come", () => {
+    for (const wrong of [{ name: "" }, { name: null }, { show: null }, { show: 0 }, { show: "21234" }, { endsAt: "2026-12-27T16:00:00Z" }, { endsAt: "2036-01-01T00:00:00Z" }, { endsAt: "soon" }, { days: 0 }, { days: 366 }, { days: 1.5 }]) {
       expect(readRequest({ ...whole, ...wrong }, NOW)).toBeNull();
     }
   });
@@ -46,9 +45,12 @@ describe("what a browser can ask for", () => {
   });
 });
 
-it("has club names that are all different and fine to read", () => {
-  expect(new Set(CLUB_NAMES).size).toBe(CLUB_NAMES.length);
-  expect(CLUB_NAMES.filter((name) => problemIn(name))).toEqual([]);
+it("lets people call a club anything that fits on one line", () => {
+  const nameOf = (name: unknown) => { const read = readRequest({ do: "start", name, show: 1, endsAt: new Date(NOW + 86_400_000).toISOString(), days: 7 }, NOW); return read?.do === "start" ? read.name : null; };
+  expect(nameOf("  Theo’s\n 3 a.m.\u202E club 🍜 ")).toBe("Theo’s 3 a.m. club 🍜");
+  expect(nameOf("夜ふかしクラブ")).toBe("夜ふかしクラブ");
+  expect(nameOf("x".repeat(40))).toHaveLength(40);
+  for (const wrong of ["", " \u0007 ", "x".repeat(41), 7, undefined]) expect(nameOf(wrong)).toBeNull();
 });
 
 it("makes keys that can't be guessed", () => {

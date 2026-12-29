@@ -32,7 +32,7 @@ export const ClubCards = ({ clubs }: { clubs: (ClubCard | ClubStatus)[] }) => <u
 /** The anime clubs someone is in, and the way to start one. Nobody else gets to see that they're in one. */
 export const Clubs = ({ clubs }: { clubs: ClubCard[] }) => (
   <section aria-labelledby="clubs">
-    <h2 id="clubs">{clubs.length > 1 ? "Your anime clubs" : clubs.length === 1 ? "Your anime club" : "Start an anime club"}</h2>
+    <h2 id="clubs">{clubs.length > 1 ? "Your anime clubs" : clubs.length === 1 ? "Your anime club" : "Start an anime watch club"}</h2>
     {clubs.length === 0 && <p>Watch the same show as your friends or family, then see what everyone thought. Only people you say yes to can join.</p>}
     {clubs.length > 0 && <ClubCards clubs={clubs} />}
     <p>{clubs.length > 0 ? <Link href="/club/new">Start another one</Link> : <Link className="go" href="/club/new">Start a club</Link>}</p>

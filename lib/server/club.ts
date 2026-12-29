@@ -256,7 +256,7 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
   const standing = await standingOf(userId);
   if (standing === "held") return no("held");
   if (standing === "nameless") return no("no-name");
-  const problem = ask.do === "take" ? problemIn(ask.text) : null;
+  const problem = ask.do === "take" ? problemIn(ask.text) : ask.do === "start" ? problemIn(ask.name) : null;
   if (problem) return no(problem);
   // The catalog can take a while, so it's asked before anything is locked. What it says is all that's kept of a show.
   const show = ask.do === "start" || ask.do === "wish" || ask.do === "pick" || ask.do === "swap" ? await findShow(ask.show) : null;

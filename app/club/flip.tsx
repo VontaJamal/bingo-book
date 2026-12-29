@@ -27,7 +27,7 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <main className="flip">
       <div className="say">
-        <h1>Start an anime club</h1>
+        <h1>Start an anime watch club</h1>
         <p className="lead">Watch the same show as your friends or family. Grade it, then see what everyone else said. Only people you let in can see it.</p>
         <p className="sign">{isSignedIn ? <Link className="go" href="/club/new">Start a club</Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
       </div>

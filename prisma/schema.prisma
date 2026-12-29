@@ -144,7 +144,7 @@ model Blocked {
 /// A few people who watch the same shows. Nobody can find it: someone needs the invite link, and then a yes from the one who runs it.
 model Club {
   id           String    @id
-  /// One of `CLUB_NAMES` in lib/club.ts.
+  /// What the one who started it typed, checked by lib/words.ts. Anyone with the invite link sees it.
   name         String
   /// The end of the invite link. Null after someone is taken out, until there's a new one, so the old link doesn't work for them.
   invite       String?   @unique
