@@ -13,7 +13,7 @@
 .club .boxes { display: flex; flex-wrap: wrap; gap: 18px 24px; }
 .club .boxes label { flex: 1 1 260px; max-width: 380px; }
 .club :is(.boxes input, .invite input, textarea) { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 0 14px; background: #fff; color: #0b0b0d; color-scheme: light; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
-.club .take textarea { min-height: 8rem; padding-block: 10px; resize: vertical; field-sizing: content; }
+.club .take textarea { min-height: 8rem; padding-block: 10px; resize: vertical; field-sizing: content; max-height: 70svh; }
 .club ::placeholder { color: #6b6b72; opacity: 1; }
 .club fieldset { display: flex; flex: 1 1 380px; flex-wrap: wrap; gap: 8px 10px; align-items: end; max-width: 560px; margin: 0; padding: 0; border: 0; }
 .club legend { padding: 0; }
@@ -82,7 +82,7 @@
 .club .invite p { flex-basis: 100%; }
 .club .invite input { max-width: 480px; margin: 0; }
 
-.club .takes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 22px 28px; margin-top: 18px; }
+.club .takes { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 22px 28px; margin-top: 18px; }
 .club .takes:empty { display: none; }
 .club .takes li { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 20px 18px; border: 3px solid var(--line); }
 .club .takes .who { justify-content: space-between; width: 100%; }
@@ -132,6 +132,14 @@
 .club .plans { display: grid; gap: 18px; justify-items: start; }
 .club .plans .pick-show { width: 100%; margin: 0; }
 .club .plans .quiet { margin: 0; }
+.club h3 { margin-top: 26px; font: 700 1.625rem/1.2 "Barlow Condensed", sans-serif; }
+.club .next .choose { margin-top: 34px; }
+.club .choose .boxes { margin-top: 12px; }
+.club .next > .quiet { margin-top: 14px; }
+.club .takes li:has([aria-expanded="true"]) { grid-column: 1 / -1; }
+.club blockquote[data-short] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; }
+.club .more { min-height: 48px; cursor: pointer; }
+.who-is ul { margin-top: 10px; }
 .club .ready { margin-top: 44px; }
 .club .switcher ul { --gap: 10px; display: flex; gap: var(--gap); margin: 8px -4px 0; padding: 14px 4px 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
 .club .switcher li { flex: none; }

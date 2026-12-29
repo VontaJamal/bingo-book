@@ -1,7 +1,8 @@
 import { readRequest } from "../../../lib/club";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 
-const MOST_BYTES = 10_000;
+/** Room for the longest take, also in Japanese. */
+const MOST_BYTES = 40_000;
 const CHANGES_PER_MINUTE = 40;
 
 const no = (status: number) => new Response(null, { status });

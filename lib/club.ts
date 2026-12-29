@@ -122,7 +122,7 @@ export const CLUB_NAMES = [
 export type ClubName = (typeof CLUB_NAMES)[number];
 
 export const MOST_DAYS = 365;
-export const MOST_TAKE = 1000;
+export const MOST_TAKE = 5000;
 /** Nobody has to think about this one. It keeps a club from becoming a crowd. */
 export const MOST_MEMBERS = 50;
 /** How long an invite link works. */

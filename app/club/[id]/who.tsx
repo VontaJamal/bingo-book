@@ -20,7 +20,12 @@ export function Who({ who: { name, handle, four }, isMe, onClose, children }: Pr
     <dialog ref={dialog} closedby="any" className="swap who-is" aria-labelledby="who-is" onClose={onClose}>
       <h2 id="who-is">{name}</h2>
       {children}
-      {four && four.length > 0 && <ul aria-label="Mt. Rushmore">{four.map((show) => <li key={show.name}><span className="art"><Poster show={show} /></span><span className="name">{show.label}</span></li>)}</ul>}
+      {four && four.length > 0 && (
+        <>
+          <h3 id="who-four">{isMe ? "Your" : `${name}’s`} Mt. Rushmore</h3>
+          <ul aria-labelledby="who-four">{four.map((show) => <li key={show.name}><span className="art"><Poster show={show} /></span><span className="name">{show.label}</span></li>)}</ul>
+        </>
+      )}
       {!four && !isMe && <p className="note">Their profile isn’t open to other people.</p>}
       <p className="do">
         {isMe ? <Link className="all" href="/me">Your profile</Link> : four && <Link className="all" href={profileHref(handle)}>See their whole profile</Link>}

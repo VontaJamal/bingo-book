@@ -39,7 +39,7 @@ describe("what a browser can ask for", () => {
   });
   it("keeps the lines of a take, without hidden characters", () => {
     expect(readRequest({ do: "take", club, round: club, text: " One\r\ntwo\u202E\u0007 " }, NOW)).toEqual({ do: "take", club, round: club, text: "One\ntwo" });
-    expect(readRequest({ do: "take", club, round: club, text: "x".repeat(1001) }, NOW)).toBeNull();
+    expect(readRequest({ do: "take", club, round: club, text: "x".repeat(5001) }, NOW)).toBeNull();
   });
   it("refuses everything else", () => {
     for (const wrong of [null, "start", {}, { do: "leave" }, { do: "leave", club: "' OR 1=1" }, { do: "erase", club }, { do: "ask", invite: "../x" }, { do: "take down", club, round: club }]) expect(readRequest(wrong, NOW)).toBeNull();
