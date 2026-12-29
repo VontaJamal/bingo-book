@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { clubPlace } from "../../../lib/club";
 import { GRADES } from "../../../lib/rankings";
 import { Poster } from "../../board/poster";
@@ -18,7 +18,7 @@ export function Select({ children }: { children: ReactNode }) {
           const all = clubPlace(club.said.map(({ grade }) => GRADES.indexOf(grade) + 1));
           return (
             <li key={club.club} data-open={i === open || undefined} onPointerEnter={(event) => { if (event.pointerType === "mouse") setOpen(i); }}>
-              <div className="pic"><Poster show={coverOf(club)} big /></div>
+              <div className="pic" style={{ "--at": club.at ?? "50% 22%" } as CSSProperties}><Poster show={coverOf(club)} big /></div>
               <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}><span className="club-name">{club.club}</span></button>
               <div className="more" inert={i !== open}>
                 <p className="show-name">{club.show} {all && <Place place={all} />}</p>
