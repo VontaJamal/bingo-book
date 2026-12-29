@@ -61,6 +61,7 @@ export interface Wish extends ClubShow {
 export interface Round {
   id: string;
   show: ClubShow;
+  startedAt: string;
   endsAt: string;
 }
 
@@ -262,6 +263,23 @@ export const toBox = (date: Date): string => `${date.getFullYear()}-${two(date.g
 export function fromBox(value: string): Date {
   const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
   return new Date(year, month - 1, day, 23, 59);
+}
+
+const dayOf = (at: Date, more = 0) => new Date(at.getFullYear(), at.getMonth(), at.getDate() + more);
+
+/** How many more days there are, by the calendar where someone is. 0 on the last day itself. */
+export const daysLeft = (endsAt: Date, now = new Date()): number => Math.round((dayOf(endsAt).getTime() - dayOf(now).getTime()) / 86_400_000);
+
+const MOST_IN_STRIP = 7;
+/** The days to draw above a countdown: what's just gone, today, and up to the last one. With more in between than fit, a null stands for the rest. */
+export function countdownDays(startedAt: Date, endsAt: Date, now = new Date()): ({ day: Date; is: "gone" | "today" | "ahead" | "last" } | null)[] {
+  const left = daysLeft(endsAt, now);
+  const been = daysLeft(now, startedAt);
+  const isLong = left >= MOST_IN_STRIP;
+  const before = Math.max(0, Math.min(been, isLong ? 1 : MOST_IN_STRIP - 1 - left));
+  const steps = Array.from({ length: isLong ? MOST_IN_STRIP - 2 : before + left + 1 }, (_, i) => i - before);
+  const days = steps.map((step) => ({ day: dayOf(now, step), is: step === left ? "last" as const : step < 0 ? "gone" as const : step === 0 ? "today" as const : "ahead" as const }));
+  return isLong ? [...days, null, { day: dayOf(endsAt), is: "last" }] : days;
 }
 
 /** "2 weeks", "10 days" or "1 day". */

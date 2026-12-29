@@ -75,6 +75,7 @@ export default function Page() {
             <li><strong>Your rankings and lists,</strong> so pages open right away. Signing out clears them.</li>
             <li><strong>A cookie that keeps you signed in.</strong> It runs out after 60 days without a visit. Others last a few minutes while you sign in.</li>
             <li><strong>The last email address</strong> you asked for a sign-in link with, so the link works in one click, and the club invite you came from.</li>
+            <li><strong>How many days were left</strong> when you last looked at each of your clubs, so the countdown can show what changed.</li>
             <li><strong>That you’re too young for a profile,</strong> for a day, if that’s what your answer says.</li>
             <li><strong>A mark on a browser that a blocked person used,</strong> for up to a year, if a new profile is made there.</li>
           </ul>

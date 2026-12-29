@@ -26,10 +26,10 @@ const withMe = (userId: string) => ({ endedAt: null, members: { some: { userId, 
 const FIRST_IN = [{ joinedAt: "asc" as const }, { userId: "asc" as const }];
 const LATEST = [{ startedAt: "desc" as const }, { id: "asc" as const }];
 
-interface RoundRow { id: string; anime: number; title: string; cover: string; color: string | null; episodes: number | null; endsAt: Date }
+interface RoundRow { id: string; anime: number; title: string; cover: string; color: string | null; episodes: number | null; startedAt: Date; endsAt: Date }
 
-const toShow = ({ anime, title, cover, color, episodes }: Omit<RoundRow, "id" | "endsAt">): ClubShow => ({ id: anime, title, cover, color, episodes });
-const toRound = (round: RoundRow): Round => ({ id: round.id, show: toShow(round), endsAt: round.endsAt.toISOString() });
+const toShow = ({ anime, title, cover, color, episodes }: Omit<RoundRow, "id" | "startedAt" | "endsAt">): ClubShow => ({ id: anime, title, cover, color, episodes });
+const toRound = (round: RoundRow): Round => ({ id: round.id, show: toShow(round), startedAt: round.startedAt.toISOString(), endsAt: round.endsAt.toISOString() });
 const toColumns = ({ id, ...show }: ClubShow) => ({ anime: id, title: show.title, cover: show.cover, color: show.color, episodes: show.episodes });
 
 /** The clubs someone is in, the next one to finish first and the ones whose time is up last. */

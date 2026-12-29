@@ -48,8 +48,9 @@ export function Past({ club: { id, name, at, hasEnded, shows } }: { club: PastCl
       <SiteNav />
       <main>
         <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
+        <p className="kicker">Your past anime club</p>
         <h1 data-long={name.length > 18 || undefined}>{name}</h1>
-        <p className="lead">{hasEnded ? "This club ended " : "You were in this club until "}<Day at={at} />.{!hasEnded && " Your own grades and reviews are still here."}</p>
+        <p className="lead">{hasEnded ? "It ended " : "You were in this club until "}<Day at={at} />.{!hasEnded && " Your own grades and reviews are still here."}</p>
         <ol className="past-shows">{shows.map((show) => <Show key={show.id} show={show} hasEnded={hasEnded} />)}</ol>
         <p className="problem" role="alert">{problem}</p>
         <Sure ask="This takes the club off your page and deletes what you wrote in it. Your grades stay in your rankings." yes="Delete it" onYes={() => void drop()}>Delete this from your past clubs</Sure>

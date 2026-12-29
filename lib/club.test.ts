@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clubPlace, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
+import { clubPlace, countdownDays, daysLeft, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
 
 const NOW = Date.parse("2026-12-27T17:00:00Z");
 const club = "BCDFGHJKMNPQRSTV";
@@ -98,4 +98,19 @@ it("averages the club's grades, with Mt. Rushmore as an S+", () => {
   expect(clubPlace([])).toBeNull();
   expect(clubPlace([0, 1])).toBe(1);
   expect(clubPlace([0, 4, 8])).toBe(4);
+});
+
+it("counts down by the calendar, not by the hour", () => {
+  const last = new Date(2027, 2, 15, 23, 59);
+  expect(daysLeft(last, new Date(2027, 2, 15, 0, 1))).toBe(0);
+  expect(daysLeft(last, new Date(2027, 2, 14, 23, 58))).toBe(1);
+  expect(daysLeft(last, new Date(2027, 2, 13, 12))).toBe(2); // Clocks change on March 14 in the US.
+});
+
+it("draws up to seven days, with today and the last one always in it", () => {
+  const strip = (start: number, now: number, end: number) => countdownDays(new Date(2027, 0, start, 15), new Date(2027, 0, end, 23, 59), new Date(2027, 0, now, 9)).map((one) => (one ? `${one.day.getDate()} ${one.is}` : "more"));
+  expect(strip(1, 3, 21)).toEqual(["2 gone", "3 today", "4 ahead", "5 ahead", "6 ahead", "more", "21 last"]);
+  expect(strip(3, 3, 9)).toEqual(["3 today", "4 ahead", "5 ahead", "6 ahead", "7 ahead", "8 ahead", "9 last"]);
+  expect(strip(1, 9, 10)).toEqual(["4 gone", "5 gone", "6 gone", "7 gone", "8 gone", "9 today", "10 last"]);
+  expect(strip(8, 9, 9)).toEqual(["8 gone", "9 last"]);
 });

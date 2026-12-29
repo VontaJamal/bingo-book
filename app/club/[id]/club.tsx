@@ -19,6 +19,7 @@ import { Sure } from "../sure";
 import { useChange } from "../use-change";
 import { When } from "../when";
 import { Rounds } from "./rounds";
+import { Countdown } from "./countdown";
 import { useMine, useReveal } from "./use-live";
 import { Take } from "./take";
 import { Watching } from "./watching";
@@ -317,7 +318,7 @@ const MOST_SHOWN = 6;
 export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
   const router = useRouter();
   const { change, isBusy, problem } = useChange();
-  const { round: { show, endsAt }, isOver, isLatest, isHost } = club;
+  const { round: { show, startedAt, endsAt }, isOver, isLatest, isHost } = club;
   const host = club.members.find((member) => member.isHost);
   useReveal(club);
 
@@ -344,7 +345,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
             <p className="kicker">{!isLatest ? "You watched" : isOver ? "Time’s up for" : "Now watching"}</p>
             <p className="title">{show.title}</p>
-            <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>
+            {isLatest && !isOver ? <Countdown club={club.id} startedAt={startedAt} endsAt={endsAt} /> : <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>}
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} />
             <Average club={club} />
             <p><Link className="all" href={gradesHref(club.id, isLatest ? undefined : club.round.id)}>See the club’s grades</Link></p>
