@@ -15,7 +15,7 @@ import { useCollection } from "../collection";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
 import { Sideways } from "../browse/sideways";
-import { FinishFour, Held, ListedSwitch, Teen } from "../profile/switches";
+import { FinishFour, Held, Teen, VillageSwitch, WhileOff } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
@@ -67,12 +67,12 @@ function You({ listed, start, onPickFour }: { listed: Show[]; start: Board; onPi
   if (isTeen) return <p className="you"><Teen /></p>;
   if (!profile) return <div className="you"><PickName /></div>;
   if (profile.isHeld) return <p className="you"><Held /></p>;
-  if (profile.isPrivate) return <p className="you">Your profile is private, so you’re not here. <Link href="/me">Change that on your profile</Link></p>;
   return (
     <div className="you">
       <p>{profile.isListed ? board.four.length < SPOTS ? <FinishFour four={board.four} onPick={onPickFour} /> : "People can find you here." : "You’re not here yet. If you turn this on, anyone online can see your name, rankings and watch list."}</p>
-      <ListedSwitch isListed={profile.isListed} />
-      <YourId code={profile.code} />
+      <VillageSwitch profile={profile} />
+      {!profile.isListed && <p><WhileOff profile={profile} /></p>}
+      {!profile.isPrivate && <YourId code={profile.code} />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
 import { AccentPicker } from "./accent";
 import { useAccount } from "./account";
-import { PrivateSwitch } from "./profile/switches";
+import { VillageSwitch } from "./profile/switches";
 import { useHere } from "./use-here";
 import { STUCK, useSignOut } from "./use-sign-out";
 
@@ -35,13 +35,13 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
-      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>Account{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}</span></button>
+      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}</span></button>
       <div ref={panel} id={PANEL} className="account" popover="auto" role="group" aria-label="Your account">
         <p><strong>{profile?.name ?? name}</strong>{email}</p>
         {asks > 0 && <Link href="/me#villagers" onClick={close}>{asks === 1 ? "Someone wants" : `${asks} villagers want`} to connect</Link>}
         <Link href="/me" onClick={close}>Your profile</Link>
         {profile && !isTeen && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
-        {profile && !isTeen && <div><PrivateSwitch isPrivate={profile.isPrivate} /></div>}
+        {profile && !isTeen && <div><VillageSwitch profile={profile} /></div>}
         {isOwner && <Link href="/blocked" onClick={close}>Blocked people{waiting > 0 && ` (${waiting} waiting)`}</Link>}
         <AccentPicker />
         <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
