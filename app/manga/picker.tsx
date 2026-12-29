@@ -14,7 +14,7 @@ import type { useMangaCollection } from "./collection";
 import { GROUPS, QUICK, ROW, Row, ROWS } from "./discover/discover";
 
 /** Covers to tap until there are four on Mt. Rushmore. What they've read already comes first. */
-export function Picker({ collection, onArrive }: { collection: ReturnType<typeof useMangaCollection>; onArrive: (name: string, label: string, at: Point) => void }) {
+export function Picker({ collection, onArrive }: { collection: ReturnType<typeof useMangaCollection>; onArrive: (name: string, label: string, at: Point, undo: () => void) => void }) {
   const { board, putUp, shows } = collection;
   const [tab, setTab] = useState<MangaCategoryId | "all">("all");
   const [typed, setTyped] = useState("");
@@ -27,8 +27,7 @@ export function Picker({ collection, onArrive }: { collection: ReturnType<typeof
 
   const pick = (manga: Anime, tile: Element) => {
     const { left, top, width, height } = (tile.querySelector(".cover-box") ?? tile).getBoundingClientRect();
-    onArrive(mangaName(manga.id), manga.title, { x: left + width / 2, y: top + height / 2 });
-    putUp(manga);
+    onArrive(mangaName(manga.id), manga.title, { x: left + width / 2, y: top + height / 2 }, putUp(manga));
   };
 
   const tile = (one: Anime) => !isUp(one) && (

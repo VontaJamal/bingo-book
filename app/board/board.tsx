@@ -68,7 +68,7 @@ interface Props {
   /** Shows that may come back after they were taken out. */
   listed?: Show[];
   /** Something to pick from, for as long as there's room on Mt. Rushmore. `onArrive` says what's going up, and from where on the screen. */
-  picker?: (onArrive: (name: string, label: string, at: Point) => void) => ReactNode;
+  picker?: (onArrive: (name: string, label: string, at: Point, undo: () => void) => void) => ReactNode;
   /** What goes under the grades. */
   next?: (onLast: (last: Undoable | null) => void) => ReactNode;
 }
@@ -135,10 +135,10 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   };
 
   /** One that was picked from the page below flies up. That can be out of sight from further down, so the bar says it too. */
-  const arrive = (name: string, label: string, at: Point) => {
+  const arrive = (name: string, label: string, at: Point, putBack: () => void) => {
     moved.current = { name, at };
     const left = SPOTS - board.four.length - 1;
-    setLast({ text: `${label} is up. ${left > 0 ? `${left} to go.` : "Your Mt. Rushmore is set!"}`, undo: () => undo(board) });
+    setLast({ text: `${label} is up. ${left > 0 ? `${left} to go.` : "Your Mt. Rushmore is set!"}`, undo: putBack });
   };
 
   const covers = () => [...(root.current?.querySelectorAll<HTMLElement>("[data-show]") ?? [])];

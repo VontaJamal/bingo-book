@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { type Anime, whenFree } from "../../../lib/catalog";
 import { fetchMangaDetails, type MangaDetails } from "../../../lib/manga";
-import { mangaHref } from "../../../lib/shelf";
+import { mangaHref, toMangaShow } from "../../../lib/shelf";
 import { toLarge } from "../../../lib/shows";
 import { recall, remember } from "../../anime/known";
 import { RushmoreDialog } from "../../board/rushmore-dialog";
@@ -122,9 +122,8 @@ function Yours({ id, manga, collection }: { id: number; manga: Anime | undefined
   const show = find(id);
   const isUp = show && board.four.includes(show.name);
 
-  const goUp = () => {
-    if (board.four.length === 4) return setAsking(true);
-    if (manga) say({ text: `${manga.title} is on your manga Mt. Rushmore.`, undo: putUp(manga), link: { href: "/manga", text: "See it" } });
+  const goUp = (spot?: number) => {
+    if (manga) say({ text: `${manga.title} is on your manga Mt. Rushmore.`, undo: putUp(manga, spot), link: { href: "/manga", text: "See it" } });
   };
   return (
     <>
@@ -133,19 +132,15 @@ function Yours({ id, manga, collection }: { id: number; manga: Anime | undefined
         : manga && <div className="keep"><button type="button" className="seen lead" onClick={() => say({ text: `${manga.title} is marked as read.`, undo: addRead(manga) })}>I’ve read it</button></div>}
       {!isUp && manga && (
         <p className="where">
-          <button type="button" className="quiet" onClick={goUp}>Put it on Mt. Rushmore</button>
+          <button type="button" className="quiet" onClick={() => (board.four.length === 4 ? setAsking(true) : goUp())}>Put it on Mt. Rushmore</button>
           {show && ranked(id) && <button type="button" className="quiet" onClick={() => takeOut(show)}>Take it out of my rankings</button>}
         </p>
       )}
       {asking && manga && (
         <RushmoreDialog
-          show={show ?? shows[0]!}
+          show={toMangaShow(manga)}
           four={board.four.flatMap((name) => shows.find((other) => other.name === name) ?? [])}
-          onSwap={(four) => {
-            if (!show) addRead(manga);
-            place(`manga-${id}`, { four });
-            say({ text: `${manga.title} is on your manga Mt. Rushmore.`, link: { href: "/manga", text: "See it" } });
-          }}
+          onSwap={goUp}
           onClose={() => setAsking(false)}
         />
       )}

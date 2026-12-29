@@ -32,8 +32,8 @@ export function useMangaCollection() {
     find: (id: number) => byId.get(id),
     ranked: (id: number) => (isRanked(mangaName(id)) ? byId.get(id) : undefined),
     place: (name: string, to: Drop) => void change(move(board, name, to)),
-    /** Puts a manga on the next free spot of Mt. Rushmore. */
-    putUp: (manga: Anime) => change(move(board, mangaName(manga.id), { four: board.four.length }), withOne(manga)),
+    /** Puts a manga on Mt. Rushmore, on the next free spot unless it takes the place of another one. */
+    putUp: (manga: Anime, spot = board.four.length) => change(move(board, mangaName(manga.id), { four: spot }), withOne(manga)),
     /** Marks a manga as read. */
     addRead: (manga: Anime) => change(board, withOne(manga)),
     firstGrade(name: string, grade: Grade) {
