@@ -13,7 +13,7 @@ import type { ProfileReply } from "../api/profile/types";
 import { type Villagers, YourVillagers } from "../connect/villagers";
 import { ParentLink, YourKids } from "../family/family";
 import { useFavorite } from "../favorite/use-favorite";
-import { MyMusic } from "../music/my-music";
+import { Player } from "../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { NameForm } from "../profile/name-form";
 import { Share } from "../profile/share";
@@ -26,6 +26,7 @@ import { STUCK, useSignOut } from "../use-sign-out";
 import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
 import { type Connection, Connections } from "./connect";
+import { ProfileEditor } from "./editor";
 
 const NEXT = 6;
 
@@ -79,8 +80,8 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
   // The page comes with it, so the name is there before the account is.
   const profile = profileNow ?? savedProfile;
   const email = emailNow || copy?.email;
-  const [isAddingMusic, setIsAddingMusic] = useState(false);
-  const hasMusic = !!board.music || isAddingMusic;
+  /** "music" when they came to add that. */
+  const [editing, setEditing] = useState<"all" | "music" | null>(null);
   const [isNaming, setIsNaming] = useState(false);
   /** Still setting up: no name yet, or nothing picked. How they sign in can wait until after that, and the menu can always sign them out. */
   const isNew = !profile || (shows.length === 0 && watchList.length === 0);
@@ -100,6 +101,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
+              {!isNew && <button type="button" className="quiet" onClick={() => setEditing("all")}>Edit profile</button>}
               {email && (
                 <p className="signed-in">
                   Signed in as {email}
@@ -120,13 +122,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
         {favorite && (
           <section aria-labelledby="favorite">
             <h2 id="favorite">All-time favorite</h2>
-            <AllTimeFavorite favorite={favorite}>
-              <div className="actions">
-                <button type="button" className="quiet" onClick={() => ask(favorite.show)}>{favorite.why ? "Change why" : "Say why it’s the best"}</button>
-                <button type="button" className="quiet" onClick={() => ask()}>Pick another</button>
-                <button type="button" className="quiet" onClick={remove}>Take it off</button>
-              </div>
-            </AllTimeFavorite>
+            <AllTimeFavorite favorite={favorite} />
           </section>
         )}
 
@@ -141,18 +137,18 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
         </section>
 
         {/* What isn't there yet is one small button each, so an empty profile asks for one thing: the four. */}
-        {(!favorite || !hasMusic || upNext.length === 0) && (
+        {(!favorite || !board.music || upNext.length === 0) && (
           <div className="adds" role="group" aria-label="Add to your profile">
             {!favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
-            {!hasMusic && <button type="button" onClick={() => setIsAddingMusic(true)}><Plus />Music</button>}
+            {!board.music && <button type="button" onClick={() => setEditing("music")}><Plus />Music</button>}
             {upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
           </div>
         )}
 
-        {hasMusic && (
+        {board.music && (
           <section aria-labelledby="music">
             <h2 id="music">Music</h2>
-            <MyMusic collection={collection} say={setLast} onClose={() => setIsAddingMusic(false)} />
+            <Player url={board.music} />
           </section>
         )}
 
@@ -192,7 +188,13 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
           {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
         </footer>
       </main>
-      <UndoBar last={last} onDone={() => setLast(null)} />
+      {/* What's behind an open editor can't be reached, so then the way back is in there. */}
+      {!editing && <UndoBar last={last} onDone={() => setLast(null)} />}
+      {editing && (
+        <ProfileEditor collection={collection} favorite={{ favorite, ask, remove }} onPick={four.ask} say={setLast} isForMusic={editing === "music"} onClose={() => setEditing(null)}>
+          <UndoBar last={last} onDone={() => setLast(null)} />
+        </ProfileEditor>
+      )}
       {dialog}
       {four.dialog}
       {isAdding && (

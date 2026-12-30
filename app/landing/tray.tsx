@@ -26,8 +26,6 @@ interface Props {
   first: Anime[];
   picked: Anime[];
   isFull: boolean;
-  /** The one that was tapped, until it's known whether it has a franchise. */
-  asking: number | undefined;
   onPick: (anime: Anime, tile: Element) => void;
 }
 
@@ -97,7 +95,7 @@ function Found({ search, ...list }: ListProps & { search: string }) {
   );
 }
 
-function Covers({ anime, isWaiting = false, picked, isFull, asking, onPick, row }: ListProps & { anime: Anime[]; isWaiting?: boolean }) {
+function Covers({ anime, isWaiting = false, picked, isFull, onPick, row }: ListProps & { anime: Anime[]; isWaiting?: boolean }) {
   return (
     <ul ref={row} className="sideways" data-full={isFull || undefined}>
       {anime.map((one) => {
@@ -108,7 +106,6 @@ function Covers({ anime, isWaiting = false, picked, isFull, asking, onPick, row 
               type="button"
               aria-disabled={isPicked || isFull}
               data-picked={isPicked || undefined}
-              data-asking={one.id === asking || undefined}
               onClick={(event) => { if (!isPicked && !isFull) onPick(one, event.currentTarget); }}
             >
               <span className="art"><Poster show={toShow(one)} /></span>

@@ -1,0 +1,97 @@
+import "./editor.css";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { SPOTS } from "../../lib/board";
+import type { Show } from "../../lib/shows";
+import { AccentPicker } from "../accent";
+import { Poster } from "../board/poster";
+import { RushmoreDialog } from "../board/rushmore-dialog";
+import type { useCollection } from "../collection";
+import type { FavoritePick } from "../favorite/use-favorite";
+import { MyMusic } from "../music/my-music";
+import { FindHere } from "../search/find-here";
+import type { Undoable } from "../undo-bar";
+
+interface Props {
+  collection: ReturnType<typeof useCollection>;
+  favorite: Pick<FavoritePick, "favorite" | "ask" | "remove">;
+  /** Fills a free spot on Mt. Rushmore. */
+  onPick: () => void;
+  say: (what: Undoable) => void;
+  /** They came to add music, so it opens there. */
+  isForMusic: boolean;
+  onClose: () => void;
+  /** Says what just changed. */
+  children: ReactNode;
+}
+
+/** Everything about how someone's profile looks, in one place. Each change is saved right away. */
+export function ProfileEditor({ collection, favorite: { favorite, ask, remove }, onPick, say, isForMusic, onClose, children }: Props) {
+  const { board, shows, stand, undo } = collection;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [changing, setChanging] = useState<Show | null>(null);
+  const four = board.four.flatMap((name) => shows.find((show) => show.name === name) ?? []);
+  const left = SPOTS - board.four.length;
+  useEffect(() => dialog.current?.showModal(), []);
+
+  return (
+    <>
+      <dialog ref={dialog} closedby="any" className="swap editor" aria-labelledby="editor" onClose={onClose}>
+        <h2 id="editor">Edit profile</h2>
+
+        <section aria-labelledby="edit-four">
+          <h3 id="edit-four">Mt. Rushmore</h3>
+          {four.length > 0 && <p>Tap one to change its cover.</p>}
+          {four.length > 0 && (
+            <ul>
+              {four.map((show) => (
+                <li key={show.name}>
+                  <button type="button" aria-label={`Change ${show.label}`} onClick={() => setChanging(show)}>
+                    <span className="art"><Poster show={show} big /></span>
+                    <span className="name">{show.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {left > 0 && <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={onPick} />}
+        </section>
+
+        <section aria-labelledby="edit-favorite">
+          <h3 id="edit-favorite">All-time favorite</h3>
+          {favorite && <p>{favorite.show.label}</p>}
+          <div className="links">
+            {favorite && <button type="button" className="quiet" onClick={() => ask(favorite.show)}>{favorite.why ? "Change why" : "Say why it’s the best"}</button>}
+            <button type="button" className="quiet" onClick={() => ask()}>{favorite ? "Pick another" : "Pick one"}</button>
+            {favorite && <button type="button" className="quiet" onClick={remove}>Take it off</button>}
+          </div>
+        </section>
+
+        <section aria-labelledby="edit-music">
+          <h3 id="edit-music">Music</h3>
+          <MyMusic collection={collection} say={say} isFirst={isForMusic} />
+        </section>
+
+        <section aria-labelledby="edit-color">
+          <h3 id="edit-color">Theme color</h3>
+          <AccentPicker />
+        </section>
+
+        <div className="actions"><button type="button" className="go" onClick={() => dialog.current?.close()}>Done</button></div>
+        {children}
+      </dialog>
+      {/* Next to the editor and not in it, because React would tell the editor that it closed too. */}
+      {changing && (
+        <RushmoreDialog
+          show={changing}
+          four={[]}
+          whole={board.whole?.[changing.name]}
+          onStand={(as) => {
+            stand(changing.name, as);
+            say({ text: `${as?.label ?? changing.label} is changed.`, undo: () => undo(board) });
+          }}
+          onClose={() => setChanging(null)}
+        />
+      )}
+    </>
+  );
+}

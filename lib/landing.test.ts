@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import catalog from "../data/catalog.json";
 import { EMPTY } from "./board";
 import type { Anime, SavedCategory } from "./catalog";
-import { forLanding, picksOf, savePicks, toGrade } from "./landing";
+import { forLanding, picksOf, savePicks, toGrade, withWhole } from "./landing";
 import { NOTHING } from "./saved-data";
 import { collect, toLarge } from "./shows";
 
@@ -29,6 +29,13 @@ test("one that stands for its franchise carries that name into the rankings", ()
   const whole = { "anime-2": { label: "Shows", ids: [2, 22], cover: null } };
   const { shows } = collect([], EMPTY, savePicks(NOTHING, { four, graded: [], whole }));
   expect(shows.map(({ label, isFranchise }) => [label, isFranchise])).toEqual([["Show 1", false], ["Shows", true], ["Show 3", false], ["Show 4", false]]);
+});
+
+test("a pick gets its franchise once that's found, unless it was taken off by then", () => {
+  const saga = { label: "Shows", ids: [2, 22], cover: null };
+  const picks = { four: [null, anime(2)], graded: [], whole: {} };
+  expect(withWhole(picks, 2, saga)).toEqual({ ...picks, whole: { "anime-2": saga } });
+  expect(withWhole(picks, 3, saga)).toBe(picks);
 });
 
 test("taking something off removes it, and leaves the rest of the list alone", () => {
