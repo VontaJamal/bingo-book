@@ -34,7 +34,7 @@ export const GROUPS: { name: string; ids: readonly MangaCategoryId[] }[] = [
 export const QUICK: readonly MangaCategoryId[] = ["running", "shonen", "seinen", "shojo", "horror", "romance"];
 /** The rows the page opens with. Each is a question to the catalog, which only takes so many a minute. */
 export const ROWS: readonly MangaCategoryId[] = ["running", "seinen", "shojo"];
-export const ROW = "suggested -mx-(--gutter) mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-2 pb-3 sm:auto-cols-[200px]";
+export const ROW = "suggested -mx-(--gutter) -mt-2 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-5 pb-3 sm:auto-cols-[200px]";
 
 const nameOf = (id: MangaCategoryId) => MANGA_CATEGORIES.find((one) => one.id === id)!.name;
 
@@ -117,7 +117,7 @@ export function Row({ id, tile }: { id: MangaCategoryId; tile: (manga: Anime) =>
 export function MangaTile({ manga, status, onChoose, when, children }: { manga: Anime; status?: Status | undefined; onChoose?: (to: Status | null) => void; when?: string; children?: React.ReactNode }) {
   const peek = usePeek(manga, true);
   return (
-    <div data-tile className="relative min-w-0">
+    <div data-tile data-lively className="relative min-w-0">
       <Link href={mangaHref(manga.id)} {...peek.trigger} onClick={() => { peek.close(); remember(manga, mangaHref(manga.id)); }} className="flex flex-col">
         <Cover anime={manga} isMarked={status === "seen"} {...peek.cover} />
         <span className={TITLE}>{keepNumber(manga.title)}</span>
