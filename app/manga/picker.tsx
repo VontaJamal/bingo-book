@@ -31,7 +31,7 @@ export function Picker({ collection, onArrive }: { collection: ReturnType<typeof
   };
 
   const tile = (one: Anime) => !isUp(one) && (
-    <button key={one.id} type="button" data-tile className="flex min-w-0 cursor-pointer flex-col text-left" aria-label={`Put ${one.title} on Mt. Rushmore`} onClick={({ currentTarget }) => pick(one, currentTarget)}>
+    <button key={one.id} type="button" data-tile data-lively className="flex min-w-0 cursor-pointer flex-col text-left" aria-label={`Put ${one.title} on Mt. Rushmore`} onClick={({ currentTarget }) => pick(one, currentTarget)}>
       <Cover anime={one} />
       <span className={TITLE}>{keepNumber(one.title)}</span>
     </button>
