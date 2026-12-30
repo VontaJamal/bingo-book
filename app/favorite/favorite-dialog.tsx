@@ -60,6 +60,7 @@ export function FavoriteDialog({ shows, board, show, onSave, onClose }: Props) {
       <RushmoreDialog
         show={picked}
         four={[]}
+        asks
         onSwap={(_, whole) => {
           isAnswered.current = true;
           setAs(whole);
