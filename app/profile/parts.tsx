@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
-import type { ReactNode } from "react";
 import type { Did } from "../../lib/saved-data";
 import type { Show } from "../../lib/shows";
 import { favoriteOf, nameOf } from "../../lib/shows";
@@ -62,8 +61,8 @@ export function Shows({ names, shows, big = false }: { names: string[]; shows: S
 
 export const Rushmore = ({ shows, board }: { shows: Show[]; board: Board }) => <Shows names={board.four} shows={shows} big />;
 
-/** The one anime they put above every other, and why. Whoever's page it is gets buttons under it. */
-export function AllTimeFavorite({ favorite: { show, why }, children }: { favorite: NonNullable<ReturnType<typeof favoriteOf>>; children?: ReactNode }) {
+/** The one anime they put above every other, and why. */
+export function AllTimeFavorite({ favorite: { show, why } }: { favorite: NonNullable<ReturnType<typeof favoriteOf>> }) {
   return (
     <div className="favorite">
       <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
@@ -71,7 +70,6 @@ export function AllTimeFavorite({ favorite: { show, why }, children }: { favorit
         <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
         {show.isFranchise && <p><Mark /></p>}
         {why && <p className="why">{why}</p>}
-        {children}
       </div>
     </div>
   );

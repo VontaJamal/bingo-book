@@ -7,7 +7,7 @@ import type { useCollection } from "../collection";
 import { Finder } from "../search/find-here";
 import type { Undoable } from "../undo-bar";
 
-/** Fills Mt. Rushmore from a search, one show at a time, with the same question about the franchise as everywhere else. */
+/** Fills Mt. Rushmore from a search, one show at a time. Each goes up as its whole franchise. */
 export function usePickFour({ shows, board, putUp }: ReturnType<typeof useCollection>, say: (what: Undoable) => void) {
   const [isSearching, setIsSearching] = useState(false);
   const [found, setFound] = useState<{ show: Show; anime: Anime | null } | null>(null);

@@ -78,7 +78,7 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
           <p className="lead"><Held /></p>
         ) : (
           <>
-            <Tray popular={popular} first={NONE} picked={show ? [show] : NONE} isFull={false} asking={undefined} onPick={pick} />
+            <Tray popular={popular} first={NONE} picked={show ? [show] : NONE} isFull={false} onPick={pick} />
             <p className="sr-only" role="status">{show && `${show.title} is your club’s show.`}</p>
             {show && (
               <form className="starting-club" onSubmit={(event) => void start(event)}>

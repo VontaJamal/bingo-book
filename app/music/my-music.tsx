@@ -3,7 +3,6 @@ import { type Music, readMusic, toLookUp, whyNot } from "../../lib/music";
 import { useBusy } from "../click-feedback";
 import type { useCollection } from "../collection";
 import type { Undoable } from "../undo-bar";
-import { Player } from "./player";
 
 type Collection = Pick<ReturnType<typeof useCollection>, "board" | "setMusic">;
 
@@ -20,10 +19,10 @@ async function find(pasted: string): Promise<Music | null> {
   }
 }
 
-/** The song or playlist on someone's own profile, and the box to paste one into. `onClose` is for when that box isn't needed anymore. */
-export function MyMusic({ collection: { board, setMusic }, say, onClose }: { collection: Collection; say: (what: Undoable) => void; onClose: () => void }) {
+/** Which song or playlist is on someone's profile, and the box to paste another into. */
+export function MyMusic({ collection: { board, setMusic }, say, isFirst = false }: { collection: Collection; say: (what: Undoable) => void; /** They came for this, so the box is ready to type in. */ isFirst?: boolean }) {
   const { music } = board;
-  const [isChanging, setIsChanging] = useState(!music);
+  const [isChanging, setIsChanging] = useState(false);
   const [problem, setProblem] = useState("");
   const [isLooking, setIsLooking] = useState(false);
   useBusy(isLooking);
@@ -32,7 +31,6 @@ export function MyMusic({ collection: { board, setMusic }, say, onClose }: { col
   const close = () => {
     setIsChanging(false);
     setProblem("");
-    onClose();
   };
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,7 +51,7 @@ export function MyMusic({ collection: { board, setMusic }, say, onClose }: { col
   if (music && !isChanging) {
     return (
       <>
-        <Player url={music} />
+        <p><a href={music} target="_blank" rel="noreferrer">{readMusic(music)?.from ?? "Your music"}</a> is on your profile.</p>
         <div className="music-actions">
           <button type="button" className="quiet" onClick={() => setIsChanging(true)}>Change it</button>
           <button type="button" className="quiet" onClick={() => say({ text: "Your music is off your profile.", undo: setMusic(null) })}>Take it off</button>
@@ -65,7 +63,7 @@ export function MyMusic({ collection: { board, setMusic }, say, onClose }: { col
     <form className="naming" onSubmit={save} noValidate>
       <label>
         Paste a link to a song, album or playlist
-        <input ref={input} type="url" inputMode="url" placeholder="Spotify, YouTube, SoundCloud…" autoComplete="off" autoFocus={isChanging} aria-invalid={!!problem} aria-describedby="music-problem" onChange={() => setProblem("")} />
+        <input ref={input} type="url" inputMode="url" placeholder="Spotify, YouTube, SoundCloud…" autoComplete="off" autoFocus={isChanging || isFirst} aria-invalid={!!problem} aria-describedby="music-problem" onChange={() => setProblem("")} />
       </label>
       <button type="submit" aria-disabled={isLooking}>{isLooking ? "Saving…" : "Save"}</button>
       {isChanging && <button type="button" className="quiet" onClick={close}>Cancel</button>}

@@ -3,14 +3,14 @@
 import { animate, spring } from "animejs";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Whole } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
-import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade } from "../../lib/landing";
-import { nameOf } from "../../lib/shows";
+import { bestFirst, type Genre, hasTaste, type Kinds, type Picks, picksOf, savePicks, toGrade, withWhole } from "../../lib/landing";
+import { nameOf, toShow } from "../../lib/shows";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { startOver, useAccount } from "../account";
 import { AccountMenu } from "../account-menu";
 import { calm } from "../board/calm";
+import { findWhole } from "../board/find-franchise";
 import { Brand } from "../brand";
 import { readSaved, save, useSaved } from "../saved";
 import { type Undoable, UndoBar } from "../undo-bar";
@@ -28,6 +28,8 @@ interface Props {
   kinds: Kinds;
 }
 
+/** Nobody waits for the franchise of what they picked, so it can take its time. */
+const PATIENCE_MS = 30_000;
 const NONE: Anime[] = [];
 const NOTHING_YET: Omit<Picks, "four"> & { four: (Anime | null)[] } = { four: [null, null, null, null], graded: [], whole: {} };
 /** Tells two sets of picks apart, whatever gaps they have. */
@@ -93,12 +95,19 @@ export function Landing({ popular, genres, kinds }: Props) {
     if (isVisitor) save(savePicks(readSaved(), { ...next, four: next.four.flatMap((anime) => anime ?? []) }));
   };
 
-  const pick = (anime: Anime, as: Whole | null) => {
+  /** A pick is there for its whole franchise. It goes up right away, and gets the franchise's name once that's found. */
+  const pick = (anime: Anime) => {
     const free = four.indexOf(null);
     if (free < 0) return;
     hasJustPicked.current = true;
     const { [nameOf(anime.id)]: _, ...others } = whole;
-    change({ four: four.with(free, anime), graded: graded.filter((one) => one.anime.id !== anime.id), whole: as ? { ...others, [nameOf(anime.id)]: as } : others });
+    change({ four: four.with(free, anime), graded: graded.filter((one) => one.anime.id !== anime.id), whole: others });
+    void findWhole(toShow(anime), PATIENCE_MS).then((as) => {
+      if (!as) return;
+      setPicks((now) => withWhole(now, anime.id, as));
+      // They may be on another page by now, so it goes with what's saved then.
+      if (isVisitor) save(savePicks(readSaved(), withWhole(picksOf(readSaved()), anime.id, as)));
+    });
   };
 
   const clear = () => {
