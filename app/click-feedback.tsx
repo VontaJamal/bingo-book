@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLivelyCovers } from "./browse/lively";
 
 /** Long enough that a page that opens right away isn't announced. */
 const SAY_MS = 700;
@@ -42,6 +43,7 @@ function finishSlash() {
 export function ClickFeedback() {
   const address = `${usePathname()}?${useSearchParams()}`;
   const stop = useRef(() => {});
+  useLivelyCovers();
   const words = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => () => stop.current(), [address]);
