@@ -4,11 +4,12 @@ import type { Metadata } from "next";
 import catalog from "../../data/catalog.json";
 import type { SavedCategory } from "../../lib/catalog";
 import { forLanding } from "../../lib/landing";
+import { DESCRIPTION } from "../../lib/site";
 import { Landing } from "../landing/landing";
 
 export const metadata: Metadata = {
   title: "Pick your four",
-  description: "Put your best four anime on Mt. Rushmore, grade everything you’ve seen from S+ to F, and find what to watch next.",
+  description: DESCRIPTION,
 };
 
 /** The landing page at an address of its own, so people with rankings can open it too. */
