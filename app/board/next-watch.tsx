@@ -10,7 +10,7 @@ import { rowsToCome, useSuggestions } from "../discover/use-suggestions";
 import type { Undoable } from "../undo-bar";
 
 const MOST_ROWS = 3;
-const ROW = "suggested mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto pt-2 pb-3 pl-2 sm:auto-cols-[200px]";
+const ROW = "suggested -mt-2 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto pt-5 pb-3 pl-2 sm:auto-cols-[200px]";
 
 interface Props {
   collection: ReturnType<typeof useCollection>;
