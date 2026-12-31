@@ -26,7 +26,6 @@ html:has(.paper) { background: #f3f1ea; }
 .paper .undo p { box-shadow: 0 8px 30px #0006; }
 .paper .swap::backdrop { background: #0b0b0db3; }
 .paper .show .save:disabled { --rim: inset 0 0 0 2px #a5a196; color: var(--soft-ink); }
-.paper .scale { background: linear-gradient(90deg, var(--page) 78%, #f3f1ea00); }
 .paper.run progress, .paper.run progress::-webkit-progress-bar { background: var(--well); }
 .paper .strips [data-fresh] .art { --edge: #e0a800; }
 

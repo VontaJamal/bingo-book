@@ -1,10 +1,8 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
+import { clearOf, GHOST, type Pad, type Point } from "../../lib/grade-pad";
 import type { Show } from "../../lib/shows";
 import { calm } from "./calm";
 import { Poster } from "./poster";
-import type { Point } from "./use-drag";
-
-export const GHOST = { width: 104, height: 156 };
 
 /** Stiffness and damping per second. It trails the pointer a little and settles without wobbling. */
 const PULL = 620;
@@ -12,25 +10,20 @@ const DRAG = 40;
 const DEGREES_PER_SPEED = 0.012;
 const MOST_DEGREES = 16;
 const REST_DEGREES = 3;
-/** Between the cover and the scale it stays clear of. */
-const GAP = 14;
 
-/** The cover being dragged. It hangs from the pointer, and swings with the speed it's moved at. Over the scale it waits next to it, so the grade can be read. */
-export function Ghost({ show, from, pointer }: { show: Show; from: Point; pointer: RefObject<Point> }) {
+/** The cover being dragged. It hangs from the pointer, and swings with the speed it's moved at. Over the grades it waits next to them, so they can be read. */
+export function Ghost({ show, from, pad, pointer }: { show: Show; from: Point; pad: Pad; pointer: RefObject<Point> }) {
   const element = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const isCalm = calm();
     const at = { ...from };
-    // Its width, because it is still sliding in.
-    const scale = document.querySelector<HTMLElement>(".scale")?.offsetWidth ?? 0;
-    const target = () => ({ x: Math.max(pointer.current.x, scale + GAP + GHOST.width / 2), y: pointer.current.y });
     const speed = { x: 0, y: 0 };
     let tilt = REST_DEGREES;
     let frame = 0;
     let before = performance.now();
     const step = (now: number) => {
-      const to = target();
+      const to = clearOf(pad, pointer.current);
       // Small steps, so a slow frame can't throw it off the screen.
       for (let left = Math.min(0.05, (now - before) / 1000); left > 0; left -= 0.004) {
         const time = Math.min(0.004, left);

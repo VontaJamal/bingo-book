@@ -1,11 +1,7 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import type { Drop } from "../../lib/board";
+import type { Point } from "../../lib/grade-pad";
 import type { Grade } from "../../lib/rankings";
-
-export interface Point {
-  x: number;
-  y: number;
-}
 
 export interface Drag {
   name: string;
@@ -19,7 +15,7 @@ export interface Drag {
 const EDGE = 110;
 const PIXELS_PER_MS = 1.4;
 
-/** The scale shows up right where some covers are picked up. Letting go this close to there isn't choosing a grade. */
+/** In a small window the grades can open right where a cover is picked up. Letting go this close to there isn't choosing one. */
 const NEAR_START = 48;
 
 const isOnScale = ({ x, y }: Point): boolean => !!document.elementFromPoint(x, y)?.closest(".scale");
@@ -32,10 +28,21 @@ const dropAt = (at: Point, from: Point): string => {
 const parse = (value: string): Drop =>
   value.startsWith("four:") ? { four: Number(value.slice(5)) } : { grade: value as Grade };
 
+/** How much closer to the edge than where it was picked up a cover has to go before the page scrolls. */
+const FURTHER = 0.25;
+
 /** -1 at the top edge, 1 at the bottom edge, and 0 anywhere that isn't near one. */
 const pull = (y: number): number => {
   if (y < EDGE) return Math.max(-1, (y - EDGE) / EDGE);
   return Math.min(1, Math.max(0, (y - (innerHeight - EDGE)) / EDGE));
+};
+
+/** A cover picked up near an edge isn't asking to scroll. Pushing it further that way is. */
+const scrollSpeed = (y: number, from: number): number => {
+  const speed = pull(y);
+  const start = pull(from);
+  const isAsking = speed * start <= 0 || Math.abs(speed) >= Math.min(0.95, Math.abs(start) + FURTHER);
+  return isAsking ? speed * PIXELS_PER_MS : 0;
 };
 
 /**
@@ -61,14 +68,15 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
   };
 
   const isDragging = drag !== null;
+  const fromY = drag?.from.y ?? 0;
   useEffect(() => {
     if (!isDragging) return;
     // The page keeps scrolling while the pointer rests near an edge.
     let frame = 0;
     let before = performance.now();
     const scroll = (now: number) => {
-      const speed = pull(pointer.current.y) * PIXELS_PER_MS;
-      // The scale is all in view, so nothing has to move under someone who's choosing from it.
+      const speed = scrollSpeed(pointer.current.y, fromY);
+      // The grades are all in view, so nothing has to move under someone who's choosing from it.
       if (speed !== 0 && !isOnScale(pointer.current)) {
         scrollBy(0, speed * Math.min(50, now - before));
         look();
@@ -83,7 +91,7 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
       cancelAnimationFrame(frame);
       removeEventListener("keydown", onKey);
     };
-  }, [isDragging]);
+  }, [isDragging, fromY]);
 
   const area = {
     onPointerDown(event: PointerEvent) {

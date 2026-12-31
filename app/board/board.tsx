@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, SPOTS, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
+import { GHOST, padFor, type Point } from "../../lib/grade-pad";
 import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { HAS_ACCOUNTS } from "../../lib/site";
@@ -18,13 +19,13 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
-import { Ghost, GHOST } from "./ghost";
+import { Ghost } from "./ghost";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { NextWatch } from "./next-watch";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
 import { Scale } from "./scale";
-import { type Point, useDrag } from "./use-drag";
+import { useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
 function useColumns() {
@@ -178,6 +179,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
+  const pad = drag && padFor(drag.from, { width: innerWidth, height: innerHeight }, board.four.includes(drag.name));
   const changes = changesSince(start, board);
   const hasGrades = Object.keys(board.grades).length > 0;
   const rows = toRows(board).filter(({ names }) => names.length > 0);
@@ -355,10 +357,10 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
 
       <UndoBar last={last} onDone={() => setLast(null)} />
 
-      {drag && dragged && (
+      {drag && dragged && pad && (
         <>
-          <Scale over={drag.over} />
-          <Ghost show={dragged} from={drag.from} pointer={pointer} />
+          <Scale over={drag.over} pad={pad} />
+          <Ghost show={dragged} from={drag.from} pad={pad} pointer={pointer} />
         </>
       )}
       {asking && (

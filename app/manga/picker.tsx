@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Anime } from "../../lib/catalog";
 import { MANGA_CATEGORIES, type MangaCategoryId } from "../../lib/manga";
 import { mangaName } from "../../lib/shelf";
-import type { Point } from "../board/use-drag";
+import type { Point } from "../../lib/grade-pad";
 import { Blanks, GRID } from "../browse/blanks";
 import { LIGHT, Loading, useDebounced } from "../browse/browser";
 import { Categories } from "../browse/categories";
