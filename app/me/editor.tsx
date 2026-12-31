@@ -26,11 +26,13 @@ interface Props {
 
 /** Everything about how someone's profile looks, in one place. Each change is saved right away. */
 export function ProfileEditor({ collection, favorite: { favorite, ask, remove }, onPick, say, isForMusic, onClose, children }: Props) {
-  const { board, shows, stand, undo } = collection;
+  const { board, shows, stand, setFavorite, undo } = collection;
   const dialog = useRef<HTMLDialogElement>(null);
   const [changing, setChanging] = useState<Show | null>(null);
   const four = board.four.flatMap((name) => shows.find((show) => show.name === name) ?? []);
   const left = SPOTS - board.four.length;
+  /** For the favorite, what it stands for on Mt. Rushmore counts when it's up there. */
+  const isUp = ({ name }: Show) => board.four.includes(name);
   useEffect(() => dialog.current?.showModal(), []);
 
   return (
@@ -60,6 +62,7 @@ export function ProfileEditor({ collection, favorite: { favorite, ask, remove },
           <h3 id="edit-favorite">All-time favorite</h3>
           {favorite && <p>{favorite.show.label}</p>}
           <div className="links">
+            {favorite && <button type="button" className="quiet" onClick={() => setChanging(favorite.show)}>Change the cover</button>}
             {favorite && <button type="button" className="quiet" onClick={() => ask(favorite.show)}>{favorite.why ? "Change why" : "Say why it’s the best"}</button>}
             <button type="button" className="quiet" onClick={() => ask()}>{favorite ? "Pick another" : "Pick one"}</button>
             {favorite && <button type="button" className="quiet" onClick={remove}>Take it off</button>}
@@ -84,9 +87,11 @@ export function ProfileEditor({ collection, favorite: { favorite, ask, remove },
         <RushmoreDialog
           show={changing}
           four={[]}
-          whole={board.whole?.[changing.name]}
+          whole={isUp(changing) ? board.whole?.[changing.name] : board.favorite?.whole}
           onStand={(as) => {
-            stand(changing.name, as);
+            const before = board.favorite;
+            if (isUp(changing)) stand(changing.name, as);
+            else if (before) setFavorite({ name: before.name, ...(as && { whole: as }), ...(before.why && { why: before.why }) });
             say({ text: `${as?.label ?? changing.label} is changed.`, undo: () => undo(board) });
           }}
           onClose={() => setChanging(null)}

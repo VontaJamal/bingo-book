@@ -21,9 +21,7 @@ interface Props {
   whole?: Whole | undefined;
   /** For a show that's going up. `as` is null when it's just this anime. */
   onSwap?: (spot: number, as: Whole | null) => void;
-  /** Asks what a show stands for before `onSwap`. Without this, one that goes up is there for its whole franchise. */
-  asks?: boolean;
-  /** For a show that's up there already. It asks too. */
+  /** For a show that's there already, on Mt. Rushmore or as the favorite. Only this asks what it stands for. */
   onStand?: (as: Whole | null) => void;
   onClose: () => void;
 }
@@ -46,18 +44,17 @@ function useFranchise(show: Show): Franchise | null | undefined {
  * show comes down when there's no room. Changing what one stands for asks one question at a time:
  * the whole franchise or just this one, and which cover. A question with only one answer is skipped.
  */
-export function RushmoreDialog({ show, four, spot, whole, onSwap, asks = false, onStand, onClose }: Props) {
+export function RushmoreDialog({ show, four, spot, whole, onSwap, onStand, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const franchise = useFranchise(show);
   const [chosen, setChosen] = useState<Step | null>(null);
-  const [isWhole, setIsWhole] = useState(!!whole || show.id === null || !(asks || onStand));
+  const [isWhole, setIsWhole] = useState(!!whole || show.id === null || !onStand);
   const [cover, setCover] = useState<Cover | null>(whole?.cover ?? show.cover);
   const [picked, setPicked] = useState(spot ?? -1);
   const leaving = four[picked];
 
-  const isAsking = asks || !!onStand;
   // Only the cover is a question for a franchise from the list, which is always whole, and for one that's whole already.
-  const first: Step = franchise === undefined ? "looking" : franchise === null ? (onStand ? "alone" : "spot") : !isAsking ? "spot" : show.id === null || whole ? "cover" : "scope";
+  const first: Step = franchise === undefined ? "looking" : franchise === null ? (onStand ? "alone" : "spot") : !onStand ? "spot" : show.id === null || whole ? "cover" : "scope";
   const step = chosen ?? first;
   const as = isWhole && franchise ? toWhole(franchise, cover) : null;
 
