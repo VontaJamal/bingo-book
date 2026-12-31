@@ -182,7 +182,9 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .folk em { position: relative; z-index: 0; display: inline-block; padding: 0 0.14em; color: #fff; font-style: normal; }
 .folk em::before { position: absolute; z-index: -1; inset: -0.03em 0 0; background: var(--red); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
 .folk ul { --cut: 4.4vw; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 44px; }
-.folk li + li { margin-left: calc(20px - var(--cut)); }
+/* They overlap by their slant, all three alike, so they come out equally wide. */
+.folk ul { margin-left: calc(var(--cut) - 20px); }
+.folk li { margin-left: calc(20px - var(--cut)); }
 .folk li > a { display: block; }
 .folk .panel, .folk .inside { display: block; clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 .folk .panel { height: clamp(300px, 30vw, 480px); padding: 6px; background: var(--color-page-dark); transition: translate var(--snap), background-color 0.1s; }
@@ -205,7 +207,7 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 @media (hover: hover) { .folk li > a:hover .panel { background: var(--red); translate: 0 -6px; } }
 @media (max-width: 900px) {
   .folk ul { --cut: 34px; grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 560px; }
-  .folk li + li { margin-left: 0; }
+  .folk :is(ul, li) { margin-left: 0; }
   .folk .panel { height: clamp(250px, 74vw, 380px); }
   .folk .due { font-size: 1.625rem; }
 }
