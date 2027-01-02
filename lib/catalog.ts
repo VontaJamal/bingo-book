@@ -559,15 +559,15 @@ export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<
   return new Map(Page.media.map((media) => [media.id, toTitle(media)]));
 }
 
-/** One anime for a club, with how many episodes it has. Null when there isn't one, or when it's only for adults. */
-export async function fetchForClub(id: number, signal?: AbortSignal): Promise<(Pick<Anime, "id" | "title" | "cover" | "color"> & { episodes: number | null }) | null> {
-  const { Page } = await ask<{ Page: { media: (AniListMedia & { episodes: number | null })[] } }>(
-    `query ($ids: [Int]) { Page(perPage: 1) { media(id_in: $ids, type: ANIME, isAdult: false) { id title { english romaji } coverImage { large color } startDate { year } episodes } } }`,
+/** One anime for a club with how many episodes it has, or one manga with how many chapters. Null when there isn't one, or when it's only for adults. */
+export async function fetchForClub(id: number, isManga: boolean, signal?: AbortSignal): Promise<(Pick<Anime, "id" | "title" | "cover" | "color"> & { episodes: number | null }) | null> {
+  const { Page } = await ask<{ Page: { media: (AniListMedia & { episodes?: number | null; chapters?: number | null })[] } }>(
+    `query ($ids: [Int]) { Page(perPage: 1) { media(id_in: $ids, ${isManga ? "type: MANGA, format_in: [MANGA, ONE_SHOT]" : "type: ANIME"}, isAdult: false) { id title { english romaji } coverImage { large color } startDate { year } ${isManga ? "chapters" : "episodes"} } } }`,
     { ids: [id] },
     signal,
   );
   const [media] = Page.media;
-  return media ? { id: media.id, title: toTitle(media), cover: media.coverImage.large, color: media.coverImage.color, episodes: media.episodes } : null;
+  return media ? { id: media.id, title: toTitle(media), cover: media.coverImage.large, color: media.coverImage.color, episodes: (isManga ? media.chapters : media.episodes) ?? null } : null;
 }
 
 /** These anime, most popular first. */

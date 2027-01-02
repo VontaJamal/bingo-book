@@ -6,6 +6,7 @@ import { type CSSProperties, useState } from "react";
 import { clubPlace } from "../../lib/club";
 import { type Grade, GRADES } from "../../lib/rankings";
 import { Poster } from "../board/poster";
+import { ByInto } from "../side";
 import { Place } from "../village/place";
 
 const pic = (size: "medium" | "large") => `https://s4.anilist.co/file/anilistcdn/media/anime/cover/${size}/bx1535-kUgkcrfOrkUM.jpg`;
@@ -27,9 +28,9 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <main className="flip">
       <div className="say">
-        <h1>Start an anime watch club</h1>
-        <p className="lead">Watch the same show as your friends or family. Grade it, then see what everyone else said. Only people you let in can see it.</p>
-        <p className="sign">{isSignedIn ? <Link className="go" href="/club/new">Start Watch Club</Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
+        <h1><ByInto anime="Start an anime watch club" manga="Start a manga club" both="Start an anime or manga club" /></h1>
+        <p className="lead"><ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both="Watch or read the same thing as your friends or family" />. Grade it, then see what everyone else said. Only people you let in can see it.</p>
+        <p className="sign">{isSignedIn ? <Link className="go" href="/club/new"><ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" /></Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
       </div>
       <div className="table">
         <div className="art cover"><Poster show={COVER} big /></div>

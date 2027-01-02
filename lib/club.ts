@@ -3,11 +3,15 @@ import type { Person } from "./village";
 
 /** A show the way a club keeps it. */
 export interface ClubShow extends Pick<Anime, "id" | "title" | "cover" | "color"> {
-  /** Null when the catalog doesn't know. */
+  /** A manga, from a manga club. Then its episodes are chapters. */
+  isManga: boolean;
+  /** How many the club watches or reads. Null when the catalog doesn't know. */
   episodes: number | null;
+  /** The last chapter the club reads. Null for all of it, and for every anime. */
+  upTo: number | null;
   /** Every season of the show. Its id is the first one's then, which is the show's own entry in the rankings. */
   isWhole: boolean;
-  /** What it's called with the season: "One-Punch Man, Season 1". The same as the title when it has only one. */
+  /** What it's called with the season or the chapters: "One-Punch Man, Season 1" or "Berserk, up to chapter 20". The same as the title when there's nothing to add. */
   says: string;
 }
 
@@ -72,6 +76,7 @@ export interface Round {
 export interface ClubPage {
   id: string;
   name: string;
+  isManga: boolean;
   /** The link to ask with, until it runs out. Only for the one who runs the club. */
   invite: { key: string; endsAt: string } | null;
   asks: Asker[];
@@ -129,9 +134,19 @@ export interface PastShow {
 }
 export interface PastClub { id: string; name: string; at: string; hasEnded: boolean; shows: PastShow[] }
 
+/** What a club calls what it does. */
+export const CLUB_WORDS = {
+  anime: { club: "anime club", one: "show", many: "shows", do: "watch", doing: "watching", done: "watched", part: "episode" },
+  manga: { club: "manga club", one: "manga", many: "manga", do: "read", doing: "reading", done: "read", part: "chapter" },
+} as const;
+export const wordsFor = (isManga: boolean) => CLUB_WORDS[isManga ? "manga" : "anime"];
+
+/** "Berserk, up to chapter 20", or only the title for all of it. */
+export const sayChapters = (title: string, upTo: number | null): string => (upTo === null ? title : `${title}, up to chapter ${upTo}`);
+
 /** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
-  | { do: "start"; name: string; show: number; isWhole: boolean; endsAt: string; days: number }
+  | { do: "start"; name: string; isManga: boolean; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
   | { do: "invite" | "leave" | "end" | "forget"; club: string }
@@ -139,8 +154,8 @@ export type ClubRequest =
   | { do: "edit"; club: string; name?: string; endsAt?: string }
   | { do: "picking"; club: string; isOn: boolean }
   | { do: "wish" | "unwish"; club: string; show: number }
-  | { do: "swap"; club: string; show: number; isWhole: boolean }
-  | { do: "pick"; club: string; show: number; isWhole: boolean; endsAt: string; days: number }
+  | { do: "swap"; club: string; show: number; isWhole: boolean; upTo: number | null }
+  | { do: "pick"; club: string; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number }
   | { do: "take"; club: string; round: string; text: string }
   | { do: "take down"; club: string; round: string; handle: string };
 
@@ -148,6 +163,9 @@ export type ClubRequest =
 export const MOST_NAME = 40;
 export const MOST_DAYS = 365;
 export const MOST_TAKE = 5000;
+export const MOST_CHAPTERS = 9999;
+/** Where a new manga club stops, unless they say something else, and how much further each next part goes. */
+export const FIRST_CHAPTERS = 20;
 /** Nobody has to think about this one. It keeps a club from becoming a crowd. */
 export const MOST_MEMBERS = 50;
 /** How long an invite link works. */
@@ -215,11 +233,14 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
 
   const show = isId(body.show) ? body.show : null;
   const isWhole = body.isWhole === true;
+  const upTo = isId(body.upTo) && body.upTo <= MOST_CHAPTERS ? body.upTo : null;
+  // Without this check, a number that can't be right would turn into all of it.
+  if (body.upTo !== undefined && body.upTo !== null && upTo === null) return null;
   const endsAt = readEnd(body.endsAt, now);
   const days = isId(body.days) && body.days <= MOST_DAYS ? body.days : null;
   if (body.do === "start") {
     const name = readName(body.name);
-    return name && show && endsAt && days ? { do: "start", name, show, isWhole, endsAt, days } : null;
+    return name && show && endsAt && days ? { do: "start", name, isManga: body.isManga === true, show, isWhole, upTo, endsAt, days } : null;
   }
 
   const { club } = body;
@@ -237,8 +258,8 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
     }
     case "picking": return typeof body.isOn === "boolean" ? { do: "picking", club, isOn: body.isOn } : null;
     case "wish": case "unwish": return show ? { do: body.do, club, show } : null;
-    case "swap": return show ? { do: "swap", club, show, isWhole } : null;
-    case "pick": return show && endsAt && days ? { do: "pick", club, show, isWhole, endsAt, days } : null;
+    case "swap": return show ? { do: "swap", club, show, isWhole, upTo } : null;
+    case "pick": return show && endsAt && days ? { do: "pick", club, show, isWhole, upTo, endsAt, days } : null;
     case "take": {
       const text = readTake(body.text);
       return isKey(body.round) && text !== null ? { do: "take", club, round: body.round, text } : null;
@@ -250,12 +271,13 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
 
 const DAY_MS = 86_400_000;
 
-/** How much there is to watch each day to be done in time, or null when that isn't known or it's too late. */
-export function sayPace(episodes: number | null, watched: number, endsAt: Date, now = new Date()): string | null {
+/** How much there is to watch or read each day to be done in time, or null when that isn't known or it's too late. */
+export function sayPace(episodes: number | null, watched: number, endsAt: Date, now = new Date(), isManga = false): string | null {
+  const words = wordsFor(isManga);
   const left = (episodes ?? 0) - watched;
   const ms = endsAt.getTime() - now.getTime();
   if (episodes === 1 || left <= 0 || ms <= 0) return null;
-  const count = `${left} episode${left === 1 ? "" : "s"} ${watched > 0 ? "left" : "to watch"}`;
+  const count = `${left} ${words.part}${left === 1 ? "" : "s"} ${watched > 0 ? "left" : `to ${words.do}`}`;
   const days = Math.max(1, Math.floor(ms / DAY_MS));
   return days === 1 || left === 1 ? count : `${count}, ${Math.ceil(left / days)} a day`;
 }

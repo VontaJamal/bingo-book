@@ -27,11 +27,13 @@ interface Props {
   first: Anime[];
   picked: Anime[];
   isFull: boolean;
+  /** Covers of manga instead. Then `popular` and `first` aren't needed. */
+  isManga?: boolean;
   onPick: (anime: Anime, tile: Element) => void;
 }
 
 /** A row of covers to pick from that goes on for as long as someone does, or whatever someone searches for. */
-export function Tray({ popular, first, ...rest }: Props) {
+export function Tray({ popular, first, isManga = false, ...rest }: Props) {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
   const row = useRef<HTMLUListElement>(null);
@@ -49,15 +51,15 @@ export function Tray({ popular, first, ...rest }: Props) {
     <div className="tray">
       <div className="tools">
         <label>
-          <span className="sr-only">Search for an anime</span>
-          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={rest.isFull ? "Take one off to swap it" : "Search any anime"} disabled={rest.isFull} />
+          <span className="sr-only">Search for {isManga ? "a manga" : "an anime"}</span>
+          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={rest.isFull ? "Take one off to swap it" : `Search any ${isManga ? "manga" : "anime"}`} disabled={rest.isFull} />
         </label>
         <div className="steps">
           <Step row={row} way={-1} label="Earlier covers" />
           <Step row={row} way={1} label="More covers" />
         </div>
       </div>
-      {search ? <Found key={search} search={search} {...list} /> : <Everything first={first} popular={popular} {...list} />}
+      {isManga ? <Manga key={search} search={search} {...list} /> : search ? <Found key={search} search={search} {...list} /> : <Everything first={first} popular={popular} {...list} />}
     </div>
   );
 }
@@ -80,7 +82,7 @@ function Everything({ first, popular, ...list }: ListProps & Pick<Props, "first"
   return <Covers anime={[...first, ...all.filter(({ id }) => !first.some((one) => one.id === id))]} isWaiting={hasMore && !hasFailed} {...list} />;
 }
 
-type ListProps = Omit<Props, "popular" | "first"> & { row: RefObject<HTMLUListElement | null> };
+type ListProps = Omit<Props, "popular" | "first" | "isManga"> & { row: RefObject<HTMLUListElement | null> };
 
 function Found({ search, ...list }: ListProps & { search: string }) {
   const { anime, status, loadMore } = useCatalog({ search });
@@ -92,6 +94,20 @@ function Found({ search, ...list }: ListProps & { search: string }) {
       {(status === "loading" || (status === "ready" && !hasSaved)) && "Looking…"}
       {status === "error" && <>The search didn’t work. <button type="button" className="quiet" onClick={loadMore}>Try again</button></>}
       {status === "ready" && hasSaved && "Nothing yet. Try the whole name, in Japanese or English."}
+    </div>
+  );
+}
+
+/** The popular manga, as far as someone goes, or the ones that fit what they typed. */
+function Manga({ search, ...list }: ListProps & { search: string }) {
+  const { anime, status, hasMore, loadMore } = useCatalog(search ? { manga: "search", text: search } : { manga: "popular" });
+  useRoom(list.row, () => { if (status === "ready" && hasMore) loadMore(); });
+  if (anime.length > 0 || (status === "loading" && !search)) return <Covers anime={anime} isWaiting={status === "loading" || (status === "ready" && hasMore)} {...list} />;
+  return (
+    <div className="nothing" role="status">
+      {status === "loading" && "Looking…"}
+      {status === "error" && <>The manga didn’t load. <button type="button" className="quiet" onClick={loadMore}>Try again</button></>}
+      {status === "ready" && "Nothing yet. Try the whole name, in Japanese or English."}
     </div>
   );
 }

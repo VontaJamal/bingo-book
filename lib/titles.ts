@@ -14,7 +14,7 @@ export type TitleOf = (id: number) => string | undefined;
 export const UNTITLED = "Untitled";
 
 /** AniList also has pictures that people uploaded themselves. Those are in other folders. */
-const COVER = /^https:\/\/s4\.anilist\.co\/file\/anilistcdn\/media\/anime\/cover\/[a-z]+\/[\w.-]+$/i;
+const COVER = /^https:\/\/s4\.anilist\.co\/file\/anilistcdn\/media\/(?:anime|manga)\/cover\/[a-z]+\/[\w.-]+$/i;
 export const toCover = (address: unknown): string => (typeof address === "string" && COVER.test(address) ? address : "");
 const toColor = (color: unknown): string | null => (typeof color === "string" && /^#[\da-f]{3,8}$/i.test(color) ? color : null);
 const toNumber = (value: unknown): number | null => (Number.isSafeInteger(value) ? (value as number) : null);

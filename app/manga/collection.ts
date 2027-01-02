@@ -45,6 +45,12 @@ export function useMangaCollection() {
       const { [name]: _, ...grades } = board.grades;
       change(move({ ...board, grades }, name, { grade }));
     },
+    /** Grades a manga, which may not be on the shelf yet. With `isAll` they're done with it. Otherwise it stays on the list, at the chapter they're on. */
+    gradeRead(manga: Anime, grade: Grade, isAll: boolean) {
+      const name = mangaName(manga.id);
+      const { [name]: _, ...grades } = board.grades;
+      return change(move({ ...board, grades }, name, { grade }), withOne(manga), isAll ? without(list, [manga.id]) : started(manga.id));
+    },
     /** Takes a manga off the shelf, grade and all. */
     takeOut: (name: string) => change(takeOut(board, name, false), shelf.seen.filter(({ id }) => mangaName(id) !== name)),
     forget: (id: number) => change(takeOut(board, mangaName(id), false), without(shelf.seen, [id])),
