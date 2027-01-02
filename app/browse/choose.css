@@ -2,7 +2,8 @@
 /* What slides in here starts past the edge of the screen, and a phone would make the whole page wider for it. */
 .stands .corner, .choices { overflow: clip; }
 .stands .corner { position: absolute; z-index: 2; top: 0; right: 0; display: grid; min-width: 44px; height: 44px; justify-items: end; cursor: pointer; }
-.stands .plus { display: flex; gap: 6px; align-items: center; justify-content: center; height: 36px; padding: 0 10px 1px 16px; background: var(--color-paper); color: var(--color-page-dark); clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); font: 700 1.25rem/1 "Barlow Condensed", sans-serif; transition: background-color 0.1s, color 0.1s; }
+/* The dark line along its slant and its bottom keeps it apart from a pale cover. It's drawn in the background, because a border would be cut off at the slant. */
+.stands .plus { display: flex; gap: 6px; align-items: center; justify-content: center; height: 38px; padding: 0 10px 3px 18px; background: linear-gradient(var(--color-page-dark), var(--color-page-dark)) 0 100% / 100% 2px no-repeat, linear-gradient(103.3deg, var(--color-page-dark) 10.6px, #0000 11.1px) var(--color-paper); color: var(--color-page-dark); clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); font: 700 1.25rem/1 "Barlow Condensed", sans-serif; transition: background-color 0.1s, color 0.1s; }
 .stands .plus::before { flex: none; width: 15px; height: 15px; background: linear-gradient(currentColor, currentColor) 50% / 100% 4px no-repeat, linear-gradient(currentColor, currentColor) 50% / 4px 100% no-repeat; content: ""; transition: rotate var(--snap); }
 .stands[data-open] .plus { width: 44px; height: 44px; padding: 0; background: none; color: #f3f1ea; }
 .stands[data-open] .plus::before { width: 22px; height: 22px; rotate: 135deg; }
@@ -24,7 +25,7 @@
 @keyframes choices { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
 @keyframes choice { from { translate: 60px 0; } }
 @media (hover: hover) {
-  .stands .corner:hover .plus, .choices :is(button, a):hover { background: var(--accent); color: var(--on-accent); }
+  .stands .corner:hover .plus, .choices :is(button, a):hover { background-color: var(--accent); color: var(--on-accent); }
   .stands .corner:hover .status { background: var(--color-paper); }
 }
 /* With a mouse, "Add" comes with pointing at the show, or with getting to it by keyboard. Fingers can't point, so on a phone it's always there. */
