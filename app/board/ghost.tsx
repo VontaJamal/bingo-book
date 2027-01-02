@@ -1,18 +1,21 @@
-import { type RefObject, useLayoutEffect, useRef } from "react";
-import { clearOf, GHOST, type Pad, type Point } from "../../lib/grade-pad";
+import { type CSSProperties, type RefObject, useLayoutEffect, useRef } from "react";
+import { COLORS } from "../../lib/colors";
+import { GHOST, type Point } from "../../lib/drag";
+import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { calm } from "./calm";
+import { GradeMark } from "./grade-mark";
 import { Poster } from "./poster";
 
 /** Stiffness and damping per second. It trails the pointer a little and settles without wobbling. */
-const PULL = 620;
-const DRAG = 40;
+const PULL = 900;
+const DRAG = 52;
 const DEGREES_PER_SPEED = 0.012;
 const MOST_DEGREES = 16;
 const REST_DEGREES = 3;
 
-/** The cover being dragged. It hangs from the pointer, and swings with the speed it's moved at. Over the grades it waits next to them, so they can be read. */
-export function Ghost({ show, from, pad, pointer }: { show: Show; from: Point; pad: Pad; pointer: RefObject<Point> }) {
+/** The cover being dragged. It hangs from the pointer, swings with the speed it's moved at, and wears the grade it would get. */
+export function Ghost({ show, from, over, pointer }: { show: Show; from: Point; over: string; pointer: RefObject<Point> }) {
   const element = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -23,7 +26,7 @@ export function Ghost({ show, from, pad, pointer }: { show: Show; from: Point; p
     let frame = 0;
     let before = performance.now();
     const step = (now: number) => {
-      const to = clearOf(pad, pointer.current);
+      const to = pointer.current;
       // Small steps, so a slow frame can't throw it off the screen.
       for (let left = Math.min(0.05, (now - before) / 1000); left > 0; left -= 0.004) {
         const time = Math.min(0.004, left);
@@ -43,5 +46,11 @@ export function Ghost({ show, from, pad, pointer }: { show: Show; from: Point; p
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  return <div ref={element} className="ghost" aria-hidden="true"><Poster show={show} /></div>;
+  const grade = GRADES.find((one) => one === over);
+  return (
+    <div ref={element} className="ghost" style={GHOST} aria-hidden="true">
+      <Poster show={show} />
+      {grade && <b key={grade} style={{ background: COLORS[grade][0], color: COLORS[grade][1] } as CSSProperties}><GradeMark grade={grade} /></b>}
+    </div>
+  );
 }
