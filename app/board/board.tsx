@@ -24,6 +24,7 @@ import { Ghost } from "./ghost";
 import { FranchiseTag } from "../franchise-tag";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { NextWatch } from "./next-watch";
+import { opening } from "./opening";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
 import { useDrag } from "./use-drag";
@@ -116,7 +117,9 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
       setTimeout(() => setAsking({ show, spot: to.four }));
       return;
     }
-    drop(name, to, true);
+    // The page is still there behind the board, so the others make room.
+    if (opening() === "slide") slide(() => drop(name, to, true));
+    else drop(name, to, true);
   });
 
   const { profile } = useAccount();
@@ -259,7 +262,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   );
 
   return (
-    <div ref={root} data-board={side} className={`manga board ${side === "manga" ? "paper" : ""} ${drag || ended ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
+    <div ref={root} data-board={side} className={`manga board ${side === "manga" ? "paper" : ""} ${drag || ended ? "dragging" : ""} ${(drag || ended) && opening() !== "slide" ? "gliding" : ""}`} {...area} onClickCapture={onClickCapture}>
       <SiteNav />
       <main>
         <section className="four" aria-labelledby="four" data-full={board.four.length === 4 || undefined}>
@@ -360,7 +363,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
 
       {/* First, so that it finds its cover before the others start to move. */}
       {drag && dragged && <Ghost show={dragged} from={drag.from} over={drag.over} pointer={pointer} />}
-      {(drag || ended) && <Fold board={board} find={find} lifted={(drag ?? ended)?.name ?? ""} over={drag?.over ?? ""} letGo={drag ? null : (ended?.at ?? null)} onUnfolded={onUnfolded} />}
+      {(drag || ended) && <Fold board={board} find={find} lifted={(drag ?? ended)?.name ?? ""} over={drag?.over ?? ""} letGo={drag ? null : (ended?.at ?? null)} from={(drag ?? ended)?.from ?? { x: 0, y: 0 }} pointer={pointer} onUnfolded={onUnfolded} />}
       {asking && (
         <RushmoreDialog
           show={asking.show}

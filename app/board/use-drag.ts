@@ -2,6 +2,7 @@ import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 
 import type { Drop } from "../../lib/board";
 import type { Point } from "../../lib/drag";
 import type { Grade } from "../../lib/rankings";
+import { opening } from "./opening";
 
 export interface Drag {
   name: string;
@@ -12,7 +13,7 @@ export interface Drag {
 }
 
 /** The board folds up under the pointer, so letting go this close to where a cover was picked up isn't choosing a place. */
-const NEAR_START = 40;
+const NEAR_START = (): number => (opening() === "hand" ? 130 : 40);
 
 const dropAt = ({ x, y }: Point): string => document.elementFromPoint(x, y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
 
@@ -31,16 +32,16 @@ export function useDrag(onDrop: (name: string, to: Drop) => void) {
   const pointer = useRef<Point>({ x: 0, y: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The last drag, until the board has unfolded again. */
-  const [ended, setEnded] = useState<{ name: string; at: Point } | null>(null);
+  const [ended, setEnded] = useState<{ name: string; from: Point; at: Point } | null>(null);
 
   const stop = () => {
     pressed.current = null;
-    if (drag) setEnded({ name: drag.name, at: { ...pointer.current } });
+    if (drag) setEnded({ name: drag.name, from: drag.from, at: { ...pointer.current } });
     setDrag(null);
   };
   /** What's under the pointer, once it has left the place where the cover was picked up. From then on, going back there counts. */
   const look = (at: Point, from: Point): string => {
-    hasLeft.current ||= Math.hypot(at.x - from.x, at.y - from.y) >= NEAR_START;
+    hasLeft.current ||= Math.hypot(at.x - from.x, at.y - from.y) >= NEAR_START();
     return hasLeft.current ? dropAt(at) : "";
   };
 

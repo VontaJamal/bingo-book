@@ -1,4 +1,4 @@
-import { type CSSProperties, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, type RefObject, useLayoutEffect, useRef } from "react";
 import { type Board, SPOTS, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import { GHOST, type Point } from "../../lib/drag";
@@ -8,6 +8,7 @@ import { useSide } from "../side";
 import { calm } from "./calm";
 import { GradeMark } from "./grade-mark";
 import { coversOf, lettersOf } from "./on-page";
+import { opening } from "./opening";
 import { Poster } from "./poster";
 
 /** Long enough to follow where everything goes, and every place can be dropped on from the start. */
@@ -33,6 +34,9 @@ interface Props {
   over: string;
   /** Where the cover was let go. From then on the board unfolds. */
   letGo: Point | null;
+  /** Where the cover was picked up, and where the pointer is. */
+  from: Point;
+  pointer: RefObject<Point>;
   onUnfolded: () => void;
 }
 
@@ -40,6 +44,13 @@ const boxOf = (element: Element): Box => element.getBoundingClientRect();
 
 /** Whether any of it can be seen on the page. */
 const isInView = ({ y, height }: Box): boolean => height > 0 && y < innerHeight && y + height > 0;
+
+const SLIDE_MS = 440;
+const LAND_MS = 200;
+const SLIDE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+/** How far to drag until the board is all there, when it follows the hand. */
+const PULL_FROM = 12;
+const PULL_TO = 210;
 
 /** What makes something at `home` look like it's at `at`. */
 const looksAt = (at: Box, home: Box): string => {
@@ -56,7 +67,7 @@ const STRAIGHT = "polygon(0 0, 100% 0, 100% 100%, 0 100%)";
  * what's in it. Each grade is always in the same place, and nothing has to scroll. Every cover and letter glides there
  * from the page, and back again after the drop.
  */
-export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
+export function Fold({ board, find, lifted, over, letGo, from: start, pointer, onUnfolded }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const moves = useRef<Animation[]>([]);
   /** Where each part was before the drop, which makes room for the cover. */
@@ -71,9 +82,44 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
       if (isUnfolding) onUnfolded();
       return;
     }
+    if (opening() === "slide") {
+      const sheet = element.querySelector(".sheet");
+      const veil = element.querySelector(".veil");
+      if (!sheet || !veil) return;
+      // From where it is, when it turns around on the way.
+      const now = { transform: getComputedStyle(sheet).transform, opacity: Number(getComputedStyle(veil).opacity) };
+      const isFirst = moves.current.length === 0;
+      for (const move of moves.current) move.cancel();
+      const timing: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: "cubic-bezier(0.4, 0, 0.15, 1)", fill: "both" };
+      const away = "translateY(102%)";
+      if (!letGo) {
+        moves.current = [
+          sheet.animate({ transform: [isFirst ? away : now.transform, "none"] }, timing),
+          veil.animate({ opacity: [isFirst ? 0 : now.opacity, 1] }, timing),
+        ];
+        return;
+      }
+      const landed = [...element.querySelectorAll<HTMLElement>("[data-mini]")].find((one) => one.dataset.mini === lifted);
+      const home = landed && boxOf(landed);
+      // It lands first when it was dropped on the board. Otherwise the board just goes.
+      const isLanding = home && letGo.y > boxOf(sheet).y && home.height > 0;
+      const delay = isLanding ? LAND_MS : 0;
+      moves.current = [
+        sheet.animate({ transform: [now.transform, away] }, { ...timing, delay, easing: "cubic-bezier(0.45, 0, 0.6, 1)", duration: 340 }),
+        veil.animate({ opacity: [now.opacity, 0] }, { ...timing, delay, easing: "linear", duration: 340 }),
+      ];
+      if (isLanding) {
+        const drop = { x: letGo.x - GHOST.width / 2, y: letGo.y - GHOST.height / 2, ...GHOST };
+        landed.style.zIndex = "1";
+        moves.current.push(landed.animate({ transform: [looksAt(drop, home), "none"] }, { duration: LAND_MS, easing: SLIDE }));
+      }
+      Promise.all(moves.current.map((move) => move.finished)).then(onUnfolded, () => {});
+      return;
+    }
+    const isByHand = opening() === "hand" && !isUnfolding;
     const covers = coversOf(side);
     const letters = lettersOf(side);
-    const isMoving = moves.current.some((move) => move.playState === "running");
+    const isMoving = moves.current.some((move) => move.playState === "running" || move.playState === "paused");
     const parts = [...element.querySelectorAll<HTMLElement>("[data-mini], .letter")].map((part) => {
       const { mini } = part.dataset;
       const grade = part.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
@@ -84,7 +130,7 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
     const wasHome = homes.current;
     homes.current = new Map(parts.map(({ part, key }) => [key, boxOf(part)]));
 
-    const timing: KeyframeAnimationOptions = { duration: isUnfolding ? UNFOLD_MS : FOLD_MS, easing: GLIDE, fill: "both" };
+    const timing: KeyframeAnimationOptions = { duration: isUnfolding ? UNFOLD_MS : FOLD_MS, easing: isByHand ? "linear" : GLIDE, fill: "both" };
     const show = (part: Element) => part.animate({ opacity: isUnfolding ? [1, 0] : [0, 1] }, timing);
     // What can't be seen on the page comes once the rest is nearly there, and goes first.
     const arrive = (part: Element, away: Keyframe, rest: Keyframe) =>
@@ -116,8 +162,26 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
     });
     moves.current.push(...[...element.querySelectorAll(".back, b")].map(show));
     if (isUnfolding) Promise.all(moves.current.map((move) => move.finished)).then(onUnfolded, () => {});
+    if (!isByHand) return;
+    // As far as the cover has been pulled, until it's all there. From then on it stays.
+    let done = 0;
+    let frame = 0;
+    let before = performance.now();
+    const step = (now: number) => {
+      const far = Math.hypot(pointer.current.x - start.x, pointer.current.y - start.y);
+      const to = Math.max(0, Math.min(1, (far - PULL_FROM) / (PULL_TO - PULL_FROM)));
+      done += (to - done) * (1 - Math.exp(-(now - before) / 55));
+      before = now;
+      if (to === 1 && done > 0.985) done = 1;
+      for (const move of moves.current) move.currentTime = done * FOLD_MS;
+      if (done < 1) frame = requestAnimationFrame(step);
+    };
+    for (const move of moves.current) move.pause();
+    step(before);
+    return () => cancelAnimationFrame(frame);
     // A cover that's picked up again on the way starts this over.
   }, [isUnfolding, side]);
+
   useLayoutEffect(() => () => moves.current.forEach((move) => move.cancel()), []);
 
   const four = find(board.four);
@@ -127,7 +191,9 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
   );
 
   return (
-    <div ref={root} className="fold" data-unfolding={isUnfolding || undefined} aria-hidden="true">
+    <div ref={root} className="fold" data-opening={opening()} data-unfolding={isUnfolding || undefined} aria-hidden="true">
+      <div className="veil" />
+      <div className="sheet">
       <div className="back" />
       <ol>
         {Array.from({ length: SPOTS }, (_, i) => {
@@ -153,6 +219,7 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
           </li>
         ))}
       </ul>
+      </div>
     </div>
   );
 }
