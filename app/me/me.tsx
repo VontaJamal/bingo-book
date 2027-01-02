@@ -119,12 +119,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
 
         {family.kids.length > 0 && <YourKids kids={family.kids} />}
 
-        {favorite && (
-          <section aria-labelledby="favorite">
-            <h2 id="favorite">All-time favorite</h2>
-            <AllTimeFavorite favorite={favorite} />
-          </section>
-        )}
+        {favorite && <AllTimeFavorite favorite={favorite} />}
 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>

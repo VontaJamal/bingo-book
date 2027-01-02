@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { useLayoutEffect, useRef } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Did } from "../../lib/saved-data";
@@ -61,36 +60,19 @@ export function Shows({ names, shows, big = false }: { names: string[]; shows: S
 
 export const Rushmore = ({ shows, board }: { shows: Show[]; board: Board }) => <Shows names={board.four} shows={shows} big />;
 
-/** The one anime they put above every other, and why. */
+/** The one anime they put above every other, and why. The heading says when it's a whole franchise. */
 export function AllTimeFavorite({ favorite: { show, why } }: { favorite: NonNullable<ReturnType<typeof favoriteOf>> }) {
-  const name = useRef<HTMLHeadingElement>(null);
-
-  // The tag goes on the corner of the name. A long name wraps before the end of its box, so where its first line ends is measured.
-  useLayoutEffect(() => {
-    const heading = name.current;
-    if (!heading) return;
-    const measure = () => {
-      const words = document.createRange();
-      words.selectNodeContents(heading);
-      const [line] = words.getClientRects();
-      if (line) heading.parentElement?.style.setProperty("--end", `${line.right - heading.getBoundingClientRect().left}px`);
-    };
-    const sized = new ResizeObserver(measure);
-    sized.observe(heading);
-    return () => sized.disconnect();
-  }, [show.label]);
-
   return (
-    <div className="favorite">
-      <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
-      <div>
-        <div className="title">
-          <h3 ref={name} data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
-          {show.isFranchise && <FranchiseTag />}
+    <section aria-labelledby="favorite">
+      <h2 id="favorite">All-time favorite{show.isFranchise && " franchise"}</h2>
+      <div className="favorite">
+        <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
+        <div>
+          <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
+          {why && <p className="why">{why}</p>}
         </div>
-        {why && <p className="why">{why}</p>}
       </div>
-    </div>
+    </section>
   );
 }
 
