@@ -108,7 +108,8 @@ html[data-folded] #village-list { display: none; }
 .me .villagers ul { max-width: 1100px; }
 .me .villagers .ways-on { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .me .villagers li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 10px 0; border-top: 2px solid #2b2b31; }
-.me .villagers li > a { display: flex; flex: 1 1 260px; align-items: center; gap: 20px; min-width: 0; min-height: 48px; }
+/* Only as wide as the covers and the name, so the empty room next to them does nothing. */
+.me .villagers li > a { display: flex; align-items: center; gap: 20px; min-width: 0; min-height: 48px; margin-right: auto; }
 .me .villagers .small-four { --slant: 9px; --rule: 2px; display: flex; flex: none; width: 176px; }
 .me .villagers .small-four .art { width: 50px; aspect-ratio: 2 / 3; }
 .me .villagers .small-four .art + .art { margin-left: -8px; }

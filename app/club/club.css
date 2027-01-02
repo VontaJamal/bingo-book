@@ -145,7 +145,7 @@
 .club .rounds .name { display: block; margin-top: 6px; padding-right: 10px; font-size: 1.1875rem; font-weight: 700; line-height: 1.1; }
 @media (hover: hover) { .club .rounds a:hover .art { --edge: var(--accent); translate: 0 -5px; } }
 .club .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 24px 36px; margin-top: 28px; }
-.club .history a { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; }
+.club .history a { display: grid; width: fit-content; max-width: 100%; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; }
 .club .history .art { --slant: 14px; aspect-ratio: 2 / 3; transition: translate var(--snap); }
 .club .history .words { display: grid; gap: 4px; }
 .club .history .name { font-size: 1.5rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
