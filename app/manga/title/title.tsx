@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
+import { SPOTS } from "../../../lib/board";
 import { type Anime, whenFree } from "../../../lib/catalog";
 import { fetchMangaDetails, type MangaDetails } from "../../../lib/manga";
 import { mangaHref, toMangaShow } from "../../../lib/shelf";
@@ -11,7 +12,7 @@ import { recall, remember } from "../../anime/known";
 import { RushmoreDialog } from "../../board/rushmore-dialog";
 import { Poster } from "../../board/poster";
 import { useBusy } from "../../click-feedback";
-import { GradeControl } from "../../show/grade-control";
+import { GradeControl, PutUpButton } from "../../show/grade-control";
 import { EpisodeCounter } from "../../watch/episode-counter";
 import { useTakeOff } from "../../show/use-take-off";
 import { useInto } from "../../side";
@@ -136,6 +137,7 @@ function Yours({ id, chapters, manga, collection }: { id: number; chapters: numb
   const goUp = (spot?: number) => {
     if (manga) say({ text: `${manga.title} is on your manga Mt. Rushmore.`, undo: putUp(manga, spot), link: { href: "/manga", text: "See it" } });
   };
+  const putUpButton = <PutUpButton hasRoom={!!show && board.four.length < SPOTS} onClick={() => (board.four.length === SPOTS ? setAsking(true) : goUp())} />;
   return (
     <>
       {show
@@ -157,9 +159,10 @@ function Yours({ id, chapters, manga, collection }: { id: number; chapters: numb
           <button type="button" className="quiet" onClick={takeOffAgain}>Take it off my list</button>
         </div>
       )}
+      {manga && show && !isUp && <div className="keep put-up">{putUpButton}</div>}
       {manga && (!isUp || !isReading) && (
         <p className="where">
-          {!isUp && <button type="button" className="quiet" onClick={() => (board.four.length === 4 ? setAsking(true) : goUp())}>Put it on Mt. Rushmore</button>}
+          {!show && putUpButton}
           {show && !isReading && <button type="button" className="quiet" onClick={() => begin()}>I’m still reading it</button>}
           {show && ranked(id) && <button type="button" className="quiet" onClick={() => takeOut(show)}>Take it out of my rankings</button>}
         </p>

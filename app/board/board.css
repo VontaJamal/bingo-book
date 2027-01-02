@@ -62,10 +62,22 @@
 .four .if-four .art { --edge: #55555c; --rule: 3px; }
 .four .if-four .poster { display: block; height: 100%; }
 .four .room { display: grid; align-content: center; padding: 24px 32px 24px calc(var(--slant) + 20px); background: #17171b; clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); font: 700 clamp(1.375rem, 2.1vw, 2rem)/1.2 "Barlow Condensed", sans-serif; text-wrap: balance; }
+/* All of it is one button, in a frame of the site's color. */
+.four .room:has(button) { align-content: stretch; padding: 5px !important; background: var(--accent); }
+.room button { display: grid; align-content: center; justify-items: start; gap: 6px; width: 100%; padding: 24px 32px 24px calc(var(--slant) + 20px); background: #17171b; clip-path: inherit; font: inherit; text-align: left; cursor: pointer; }
+.room .plus { font: 400 clamp(4rem, 7vw, 6.5rem)/0.8 Anton, Impact, sans-serif; }
+.room strong { font: 400 clamp(1.5rem, 2.3vw, 2.25rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
+.room .by-mouse { color: #b3b1aa; font-size: 1.25rem; }
+.four .room button:focus-visible, .four .room[data-over] button { background: #ffd84a; color: #0b0b0d; }
+.room button:focus-visible .by-mouse, .room[data-over] .by-mouse { color: inherit; }
+@media (hover: hover) {
+  .board:not(.dragging) .room button:hover { background: #ffd84a; color: #0b0b0d; }
+  .board:not(.dragging) .room button:hover .by-mouse { color: inherit; }
+}
 .room p { display: grid; justify-items: start; gap: 16px; max-width: 17em; }
 .four .room a { display: inline-flex; height: auto; font-size: 1.3125rem; }
-.dragging .four .room { background: #26262d; }
-.four .room[data-over] { background: #ffd84a; color: var(--page); }
+.dragging .four .room, .dragging .four .room button { background: #26262d; }
+.four .room[data-over], .dragging .four .room[data-over] button { background: #ffd84a; color: var(--page); }
 .four ol:is([data-none], html:not([data-four]) [data-waiting]) { height: 300px; }
 .four ol:is([data-none], html:not([data-four]) [data-waiting]) .room { margin-left: 0; padding-left: 32px; clip-path: none; }
 /* With none of the four, it has a place kept in the room for them, so nothing moves when it shows up. */
@@ -87,7 +99,6 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .strips .off { top: 7px; right: 7px; height: 28px; padding: 0 7px; }
 .rows .clear { display: none; }
 @media (hover: hover) {
-  .room .by-touch { display: none; }
   .board .off { opacity: 0; pointer-events: none; }
   .board:not(.dragging) li:is(:hover, :has(:focus-visible)) > .off { opacity: 1; pointer-events: auto; }
 }
@@ -239,7 +250,11 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .four .signed-out h2 { font-size: 1.625rem; }
   .four .room { min-height: 154px; padding: 18px 16px 18px calc(var(--slant) + 12px); font-size: 1.375rem; }
   .four .room a { padding: 8px 14px; }
-  .four .room:nth-child(odd):not(html:is([data-four="1"], [data-four="3"]) [data-waiting] *) { grid-column: 1 / -1; padding-left: 20px; clip-path: none; }
+  .four .room:has(button) { padding: 4px !important; }
+  /* Signing in is in the lower part of it. */
+  html:not([data-member]) .four [data-none] .room button { padding-bottom: 264px; }
+  .room button { padding: 18px 12px 18px calc(var(--slant) + 12px); }
+  .four .room:nth-child(odd):not(html:is([data-four="1"], [data-four="3"]) [data-waiting] *) { grid-column: 1 / -1; clip-path: none; }
   html:is([data-four="1"], [data-four="3"]) .four [data-waiting] .room { margin-left: calc(12px - var(--slant)); }
   .four ol:is([data-none], html:not([data-four]) [data-waiting]) { height: auto; }
   .four ol:is([data-none], html:not([data-four]) [data-waiting]) .room { grid-column: 1 / -1; padding-left: 20px; }

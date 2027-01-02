@@ -55,8 +55,8 @@ html[data-into="manga"] .for-anime { display: none; }
 .paper .four .spot .art > span { display: grid; height: 100%; place-items: center; background: var(--well); clip-path: inherit; color: #a5a196; font: 400 clamp(2.5rem, 7vw, 6rem)/1 Anton, Impact, sans-serif; }
 .paper .four li:first-child .spot .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .paper .four .spot[data-next] .art { --edge: var(--accent); --rule: 5px; }
-.paper .four .spot[data-next] .art > span { color: var(--accent-on-paper); }
-.paper .four .spot[data-over] .art > span { background: #ffd84a; }
+.paper .four .spot[data-next] .art > span { color: var(--accent-on-paper); font-size: clamp(4.5rem, 10vw, 8rem); }
+.paper .four .spot:is([data-over], :has(:is(a, button):is(:hover, :focus-visible))) .art > span { background: #ffd84a; }
 /* All four are equal here, so none of them grows, and nothing slides away under the pointer. */
 .paper.board:not(.dragging) .four li:not(.room):hover { flex-grow: 1; }
 

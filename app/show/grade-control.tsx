@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Board, Drop, Whole } from "../../lib/board";
+import { type Board, type Drop, SPOTS, type Whole } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
+import type { Undoable } from "../undo-bar";
 import type { FavoritePick } from "../favorite/use-favorite";
 import { RushmoreDialog } from "../board/rushmore-dialog";
 import { SIDES, useSide } from "../side";
@@ -105,10 +106,41 @@ function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "bo
   );
 }
 
-/** What hardly ever gets used, as small links at the end of the page. */
-export function RareActions({ show, shows, board, place, onForget, pick }: Omit<Props, "stand" | "onTakeDown"> & { shows: Show[]; pick: FavoritePick }) {
+/** A real button while there's room on Mt. Rushmore. Once it's full, a swap is rare, so then it's only a link. */
+export const PutUpButton = ({ hasRoom, onClick }: { hasRoom: boolean; onClick: () => void }) => (
+  <button type="button" className={hasRoom ? "seen" : "quiet"} onClick={onClick}>Put it on Mt. Rushmore</button>
+);
+
+interface PutUpProps extends Pick<Props, "show" | "board" | "place"> {
+  shows: Show[];
+  undo: (before: Board) => void;
+  say: (what: Undoable) => void;
+}
+
+/** Puts a show they've seen on Mt. Rushmore, right under its grade. */
+export function PutUp({ show, shows, board, place, undo, say }: PutUpProps) {
   const [asking, setAsking] = useState(false);
-  const [justUp, setJustUp] = useState(false);
+  if (board.four.includes(show.name)) return null;
+  return (
+    <div className="keep put-up">
+      <PutUpButton hasRoom={board.four.length < SPOTS} onClick={() => setAsking(true)} />
+      {asking && (
+        <RushmoreDialog
+          show={show}
+          four={board.four.flatMap((name) => shows.find((other) => other.name === name) ?? [])}
+          onSwap={(four, as) => {
+            place(show.name, { four, as });
+            say({ text: `${show.label} is on your Mt. Rushmore.`, undo: () => undo(board), link: { href: "/rankings", text: "See it" } });
+          }}
+          onClose={() => setAsking(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** What hardly ever gets used, as small links at the end of the page. */
+export function RareActions({ show, board, onForget, pick }: Pick<Props, "show" | "board" | "onForget"> & { pick: FavoritePick }) {
   const isUp = board.four.includes(show.name);
   if (!isUp && !board.grades[show.name]) return null;
   const favorite = pick.favorite?.show.name === show.name ? (
@@ -119,32 +151,10 @@ export function RareActions({ show, shows, board, place, onForget, pick }: Omit<
   ) : (
     <button type="button" className="quiet" onClick={() => pick.ask(show)}>Make it my all-time favorite</button>
   );
-  if (isUp) {
-    return (
-      <div className="foot">
-        {justUp && <p className="where" role="status">It’s on Mt. Rushmore now. <Link href="/rankings">See it there</Link></p>}
-        {favorite}
-      </div>
-    );
-  }
   return (
-    <>
-      <div className="foot">
-        {favorite}
-        <button type="button" className="quiet" onClick={() => setAsking(true)}>Put it on Mt. Rushmore</button>
-        {onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
-      </div>
-      {asking && (
-        <RushmoreDialog
-          show={show}
-          four={board.four.flatMap((name) => shows.find((other) => other.name === name) ?? [])}
-          onSwap={(four, as) => {
-            place(show.name, { four, as });
-            setJustUp(true);
-          }}
-          onClose={() => setAsking(false)}
-        />
-      )}
-    </>
+    <div className="foot">
+      {favorite}
+      {!isUp && onForget && <button type="button" className="quiet" onClick={onForget}>Take it out of my rankings</button>}
+    </div>
   );
 }

@@ -71,7 +71,7 @@ export function EverFour({ shows, ask, takeOff }: Ever) {
         ))}
         {Array.from({ length: SPOTS - shows.length }, (_, i) => (
           <li key={`spot ${i}`} className="spot" data-next={i === 0 || undefined}>
-            <button type="button" className="art" aria-label={`Pick number ${shows.length + i + 1}`} onClick={ask}><span>{shows.length + i + 1}</span></button>
+            <button type="button" className="art" aria-label={`Pick number ${shows.length + i + 1}`} onClick={ask}><span>{i === 0 ? "+" : shows.length + i + 1}</span></button>
           </li>
         ))}
       </ol>
