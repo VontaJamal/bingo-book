@@ -169,6 +169,8 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 
 @media (hover: hover) {
   .board:not(.dragging) .four li:not(.room):hover { flex-grow: 1.4; }
+  /* A cover that grows takes its tag to the left, and down when the name needs fewer lines, out from under the mouse. So the tag reaches back to where it was. */
+  .four .franchise:hover .reach { top: -5vw; right: -11vw; }
   .board:not(.dragging) .strips li:not(.gap):hover { z-index: 5; flex-grow: 1.3; }
   .board:not(.dragging) .strips li:hover .art { height: 312px; margin-top: -100px; }
   .board:not(.dragging) .strips li:hover .off { top: -93px; }
