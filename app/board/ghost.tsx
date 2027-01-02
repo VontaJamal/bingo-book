@@ -3,8 +3,10 @@ import { COLORS } from "../../lib/colors";
 import { GHOST, type Point } from "../../lib/drag";
 import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
+import { useSide } from "../side";
 import { calm } from "./calm";
 import { GradeMark } from "./grade-mark";
+import { coversOf } from "./on-page";
 import { Poster } from "./poster";
 
 /** Stiffness and damping per second. It trails the pointer a little and settles without wobbling. */
@@ -18,11 +20,12 @@ const SHRINK_MS = 90;
 /** The cover being dragged. It hangs from the pointer, swings with the speed it's moved at, and wears the grade it would get. */
 export function Ghost({ show, from, over, pointer }: { show: Show; from: Point; over: string; pointer: RefObject<Point> }) {
   const element = useRef<HTMLDivElement>(null);
+  const side = useSide();
 
   useLayoutEffect(() => {
     const isCalm = calm();
     // It lifts off from where it was, as big as it was there.
-    const cover = [...document.querySelectorAll<HTMLElement>(".board main [data-show]")].find((one) => one.dataset.show === show.name)?.querySelector(".art")?.getBoundingClientRect();
+    const cover = coversOf(side).get(show.name)?.getBoundingClientRect();
     const at = cover ? { x: cover.x + cover.width / 2, y: cover.y + cover.height / 2 } : { ...from };
     let size = cover ? cover.height / GHOST.height : 1;
     const speed = { x: 0, y: 0 };

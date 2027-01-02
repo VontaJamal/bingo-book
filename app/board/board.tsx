@@ -259,7 +259,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   );
 
   return (
-    <div ref={root} className={`manga board ${side === "manga" ? "paper" : ""} ${drag || ended ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
+    <div ref={root} data-board={side} className={`manga board ${side === "manga" ? "paper" : ""} ${drag || ended ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
       <SiteNav />
       <main>
         <section className="four" aria-labelledby="four" data-full={board.four.length === 4 || undefined}>

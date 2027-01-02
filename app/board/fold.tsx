@@ -4,8 +4,10 @@ import { COLORS } from "../../lib/colors";
 import { GHOST, type Point } from "../../lib/drag";
 import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
+import { useSide } from "../side";
 import { calm } from "./calm";
 import { GradeMark } from "./grade-mark";
+import { coversOf, lettersOf } from "./on-page";
 import { Poster } from "./poster";
 
 /** Long enough to follow where everything goes, and every place can be dropped on from the start. */
@@ -60,6 +62,7 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
   /** Where each part was before the drop, which makes room for the cover. */
   const homes = useRef(new Map<string, Box>());
   const isUnfolding = letGo !== null;
+  const side = useSide();
 
   useLayoutEffect(() => {
     const element = root.current;
@@ -68,12 +71,13 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
       if (isUnfolding) onUnfolded();
       return;
     }
-    const covers = new Map([...document.querySelectorAll<HTMLElement>(".board main [data-show]")].map((show) => [show.dataset.show, show]));
+    const covers = coversOf(side);
+    const letters = lettersOf(side);
     const isMoving = moves.current.some((move) => move.playState === "running");
     const parts = [...element.querySelectorAll<HTMLElement>("[data-mini], .letter")].map((part) => {
       const { mini } = part.dataset;
       const grade = part.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
-      const page = mini ? covers.get(mini)?.querySelector(".art") : document.querySelector(`.board .row[data-grade="${grade}"] > .tag h2`);
+      const page = mini ? covers.get(mini) : letters.get(grade);
       return { part, mini, key: mini ?? `grade ${grade}`, page: page ? boxOf(page) : null, now: isMoving ? boxOf(part) : null };
     });
     for (const move of moves.current) move.cancel();
@@ -113,7 +117,7 @@ export function Fold({ board, find, lifted, over, letGo, onUnfolded }: Props) {
     moves.current.push(...[...element.querySelectorAll(".back, b")].map(show));
     if (isUnfolding) Promise.all(moves.current.map((move) => move.finished)).then(onUnfolded, () => {});
     // A cover that's picked up again on the way starts this over.
-  }, [isUnfolding]);
+  }, [isUnfolding, side]);
   useLayoutEffect(() => () => moves.current.forEach((move) => move.cancel()), []);
 
   const four = find(board.four);

@@ -57,6 +57,8 @@ export function useDrag(onDrop: (name: string, to: Drop) => void) {
     onPointerDown(event: PointerEvent) {
       justDragged.current = false;
       const show = (event.target as Element).closest("[data-show]");
+      // The other side's board can be on the same page, and its covers are its own.
+      if (show?.closest("[data-board]") !== event.currentTarget.closest("[data-board]")) return;
       if (!show || event.button !== 0 || event.pointerType === "touch") return;
       pressed.current = { name: show.getAttribute("data-show") ?? "", x: event.clientX, y: event.clientY };
     },

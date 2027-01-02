@@ -121,7 +121,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .fold > .back { background: var(--page); }
 .fold > ol, .fold > ul { position: relative; }
 /* They're on their way between here and there. */
-.dragging :is(.four, .row[data-grade]) [data-show] .art, .dragging .row[data-grade] > .tag { visibility: hidden; }
+.dragging :is(.four, .row[data-grade]) [data-show] .art:not(.dragging [data-board] *), .dragging .row[data-grade] > .tag:not(.dragging [data-board] *) { visibility: hidden; }
 .fold > ol { --slant: 26px; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .fold > ol li { position: relative; display: flex; min-height: 0; align-items: center; gap: 16px; margin: 0 2px; padding: 8px 40px 8px 36px; }
 .fold > ol .back { background: #26262c; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
