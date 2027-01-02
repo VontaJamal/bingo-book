@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Anime } from "../../../lib/catalog";
-import { MANGA_CATEGORIES, type MangaCategoryId } from "../../../lib/manga";
+import { MANGA_CATEGORIES, ONE_OF, type MangaCategoryId } from "../../../lib/manga";
 import { mangaHref, mangaName } from "../../../lib/shelf";
 import type { Status } from "../../../lib/status";
 import { UP_NEXT } from "../../../lib/watching";
 import { remember } from "../../anime/known";
 import { Blanks, GRID } from "../../browse/blanks";
-import { LIGHT, Loading, useDebounced } from "../../browse/browser";
+import { LIGHT, Loading, NONE, useDebounced, useSettled } from "../../browse/browser";
 import { Categories } from "../../browse/categories";
 import { Choose } from "../../browse/choose";
 import { PageSearch } from "../../browse/page-search";
@@ -24,8 +24,6 @@ import { SiteNav } from "../../site-nav";
 import { type Undoable, UndoBar } from "../../undo-bar";
 import { useMangaCollection } from "../collection";
 
-type Tab = MangaCategoryId | "all";
-
 export const GROUPS: { name: string; ids: readonly MangaCategoryId[] }[] = [
   { name: "Made for", ids: ["shonen", "seinen", "shojo"] },
   { name: "Genres", ids: ["action", "fantasy", "mind-games", "sci-fi", "horror", "sports", "romance", "slice-of-life", "comedy"] },
@@ -39,21 +37,22 @@ export const ROW = "suggested -mx-(--gutter) -mt-2 grid auto-cols-[31%] grid-flo
 const nameOf = (id: MangaCategoryId) => MANGA_CATEGORIES.find((one) => one.id === id)!.name;
 
 /** What was open, so coming back from a manga continues there. */
-let opened: { tab: Tab; typed: string } = { tab: "all", typed: "" };
+let opened: { picked: readonly MangaCategoryId[]; typed: string } = { picked: [], typed: "" };
 
 /** Every manga in the catalog, to read about or to mark as read. */
 export function MangaDiscover() {
   const collection = useMangaCollection();
   const { board, ranked, statusOf, addRead, readTo, want, takeOffList, forget } = collection;
   const list = useInto() === "both" ? "list" : "reading list";
-  const [tab, setTab] = useState<Tab>(opened.tab);
+  const [picked, setPicked] = useState(opened.picked);
   const [typed, setTyped] = useState(opened.typed);
   const [last, setLast] = useState<Undoable | null>(null);
   const search = useDebounced(typed.trim(), 350);
-  const { anime, status, hasMore, loadMore } = useCatalog(search ? { manga: "search", text: search } : { manga: tab === "all" ? "popular" : tab });
+  const asked = useSettled(picked);
+  const { anime, status, hasMore, loadMore } = useCatalog(search ? { manga: "search", text: search } : { manga: asked.length > 1 ? asked : asked[0] ?? "popular" });
   const place = usePlace("Discover manga");
 
-  useEffect(() => void (opened = { tab, typed }), [tab, typed]);
+  useEffect(() => void (opened = { picked, typed }), [picked, typed]);
   // The search button of the menu leads here.
   useEffect(() => {
     if (new URLSearchParams(location.search).has("find")) document.querySelector<HTMLElement>("[data-page-search]")?.focus();
@@ -80,9 +79,9 @@ export function MangaDiscover() {
           <div className="top-line flex-[1_1_300px]"><h1 className="page-title">Discover</h1><OtherSide /></div>
           <PageSearch label="Search manga" placeholder="Berserk, One Piece, Nana…" value={typed} onChange={(event) => setTyped(event.target.value)} />
         </div>
-        <Categories categories={MANGA_CATEGORIES} groups={GROUPS} quick={QUICK} open={search ? null : tab} onOpen={(id) => { setTab(id); setTyped(""); }} />
+        <Categories categories={MANGA_CATEGORIES} groups={GROUPS} quick={QUICK} oneOf={ONE_OF} picked={search ? null : picked} onPick={(next) => { setPicked(next); setTyped(""); }} />
 
-        {!search && tab === "all" && (
+        {!search && asked.length === 0 && (
           <>
             {ROWS.map((id) => <Row key={id} id={id} tile={tile} />)}
             <h2 className="heading mt-7">Popular</h2>
@@ -95,7 +94,7 @@ export function MangaDiscover() {
         </div>
         <div aria-live="polite" className="mt-6 text-xl font-bold">
           {status === "loading" && <Loading />}
-          {status === "ready" && anime.length === 0 && <p>Nothing yet. Try the whole name, in Japanese or English.</p>}
+          {status === "ready" && anime.length === 0 && <p>{search ? "Nothing yet. Try the whole name, in Japanese or English." : NONE}</p>}
           {status === "error" && <p>The manga didn’t load. Check your connection.</p>}
         </div>
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}

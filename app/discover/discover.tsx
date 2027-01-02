@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId, isHiddenWith, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
+import { sayCategories } from "../../lib/pick-categories";
 import { ROWS } from "../../lib/rows";
 import type { Show } from "../../lib/shows";
 import { Blanks } from "../browse/blanks";
-import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
+import { Browser, DARK, LIGHT } from "../browse/browser";
 import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
 import { useCollection } from "../collection";
@@ -77,8 +78,8 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
   const { rows: suggestions, coming, grow } = useSuggestions(shows, board, (anime) => isKnown(anime) || rankedShows.some((show) => sharesTitle(anime, show)));
 
   // A new season of something they know is news. An old one isn't.
-  const isLeftOut = (anime: Anime, category: CategoryId) =>
-    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show) || (show.id !== null && isSameShow(show.id, anime.id))));
+  const isLeftOut = (anime: Anime, categories: readonly CategoryId[]) =>
+    isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => categories.includes(id)) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show) || (show.id !== null && isSameShow(show.id, anime.id))));
 
   const toGrade = ungraded.length;
   const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
@@ -92,20 +93,22 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
   };
 
   /** What isn't out yet. Nobody has seen that, so it would be in the way of marking. */
-  const comingSoon = (category: CategoryId, title: string) => !isMarking && (
-    <ComingSoon key={category} category={category} title={title} className={ROW} isKnown={isKnown} tile={(anime, when) => tile(anime, false, when)} />
+  const comingSoon = (categories: readonly CategoryId[], title: string) => !isMarking && (
+    <ComingSoon key={categories.join()} categories={categories} title={title} className={ROW} isKnown={isKnown} tile={(anime, when) => tile(anime, false, when)} />
   );
 
-  const above = (tab: Tab) => {
-    if (tab !== "all") {
-      if (NOT_A_KIND.includes(tab)) return null;
-      const name = ALL.find(({ id }) => id === tab)?.name;
-      const rows = ROWS[tab] ?? [];
+  const above = (picked: readonly CategoryId[]) => {
+    const [tab] = picked;
+    if (tab) {
+      if (picked.some((one) => NOT_A_KIND.includes(one))) return null;
+      const name = sayCategories(picked, ALL);
+      // Two categories are about as narrow as a type of show in one.
+      const rows = (picked.length === 1 && ROWS[tab]) || [];
       return (
         <>
-          {comingSoon(tab, `Coming soon in ${name}`)}
+          {comingSoon(picked, `Coming soon in ${name}`)}
           {rows.map((row) => (
-            <TypeRow key={`${tab}/${row.id}`} category={tab} row={row} className={ROW} isLeftOut={(anime) => isLeftOut(anime, tab)} tile={(anime) => tile(anime, isMarking)} />
+            <TypeRow key={`${tab}/${row.id}`} category={tab} row={row} className={ROW} isLeftOut={(anime) => isLeftOut(anime, picked)} tile={(anime) => tile(anime, isMarking)} />
           ))}
           <h2 className={HEADING}>{rows.length > 0 ? `Everything in ${name}` : `Out now in ${name}`}</h2>
         </>
@@ -121,7 +124,7 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
             {hasMore && <Blanks count={3} />}
           </Sideways>
         ))}
-        {comingSoon("popular", "Coming soon")}
+        {comingSoon(["popular"], "Coming soon")}
         <Studios rankedShows={rankedShows} />
         <h2 className={HEADING}>Airing now</h2>
       </>
@@ -134,7 +137,7 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
       title="Discover"
       categories={ALL}
       // Someone who came to add what they've seen gets the covers first.
-      first={startsMarking ? "popular" : "all"}
+      first={startsMarking ? ["popular"] : []}
       last="airing"
       above={above}
       isLeftOut={isLeftOut}
