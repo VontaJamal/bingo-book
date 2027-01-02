@@ -102,9 +102,9 @@ Profiles are for people who are 13 or older. Someone new is asked which month th
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
-Each copy of the site on a computer has its own test database, so trying things out never changes what's on the live site. An online test database, like a branch in Neon, needs `application_name=kageville-test` at the end of its address. Without it, nothing that needs the database works on `localhost`, sign-in included. Never add it to the live address.
+On `localhost`, the site only opens a Postgres database on the same computer, so trying things out never changes what's on the live site. Two copies that run different versions each need their own, because an older version can drop what a newer one saved.
 
-What's in a test database stays there. `npm run db:migrate` changes the one in `.env.local`, so before a version goes live, the live database needs the same migrations: run it once with the live `DATABASE_URL` in front.
+`npm run db:migrate` changes the database in `.env.local`. Before a version goes live, the live database needs the same migrations: run it once with the live `DATABASE_URL` in front.
 
 To look at the Village before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. It only works on a database on your own computer.
 
