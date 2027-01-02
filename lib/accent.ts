@@ -8,16 +8,17 @@
 /** The brand's own color, which is also what everyone starts with. globals.css has it as --brand. */
 export const BRAND = "#e8160c";
 
+/** Every color is named after something in anime. What people save is the color, so a name can change. */
 export const ACCENTS = [
-  { name: "Kageville red", color: BRAND },
-  { name: "Orange", color: "#ff7a1a" },
-  { name: "Yellow", color: "#ffcf24" },
-  { name: "Green", color: "#2fc46b" },
-  { name: "Teal", color: "#14b8b0" },
-  { name: "Blue", color: "#1f62f0" },
-  { name: "Violet", color: "#8a45f7" },
-  { name: "Pink", color: "#f0489f" },
-  { name: "Silver", color: "#b4bac4" },
+  { name: "Kageville Red", color: BRAND },
+  { name: "Hidden Leaf Orange", color: "#ff7a1a" },
+  { name: "Super Saiyan Yellow", color: "#ffcf24" },
+  { name: "Zoro Green", color: "#2fc46b" },
+  { name: "Water Breathing Teal", color: "#14b8b0" },
+  { name: "Rasengan Blue", color: "#1f62f0" },
+  { name: "Hollow Purple", color: "#8a45f7" },
+  { name: "Nezuko Pink", color: "#f0489f" },
+  { name: "Fullmetal Silver", color: "#b4bac4" },
 ] as const;
 
 /** Whether it's a color the way it's kept: six small digits, so nothing else ever gets into the page's styles. */
