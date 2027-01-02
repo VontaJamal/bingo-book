@@ -23,16 +23,19 @@ const parse = (value: string): Drop =>
  * Mouse and pen dragging. Touch is left alone so that phones can scroll, and every show's
  * page changes its grade without dragging. Escape puts the show back.
  */
-export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
+export function useDrag(onDrop: (name: string, to: Drop) => void) {
   const pressed = useRef<(Point & { name: string }) | null>(null);
   const justDragged = useRef(false);
   const hasLeft = useRef(false);
   /** Where the pointer is. It changes too often to be state. */
   const pointer = useRef<Point>({ x: 0, y: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** The last drag, until the board has unfolded again. */
+  const [ended, setEnded] = useState<{ name: string; at: Point } | null>(null);
 
   const stop = () => {
     pressed.current = null;
+    if (drag) setEnded({ name: drag.name, at: { ...pointer.current } });
     setDrag(null);
   };
   /** What's under the pointer, once it has left the place where the cover was picked up. From then on, going back there counts. */
@@ -47,6 +50,7 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && stop();
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
+    // `stop` only needs the name, which stays the same for the whole drag.
   }, [isDragging]);
 
   const area = {
@@ -70,12 +74,13 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
       hasLeft.current = false;
       // So that letting go outside the window still counts.
       event.currentTarget.setPointerCapture(event.pointerId);
+      setEnded(null);
       setDrag({ name: start.name, from: pointer.current, over: "" });
     },
     onPointerUp(event: PointerEvent) {
-      const at = { x: event.clientX, y: event.clientY };
-      const over = drag ? look(at, drag.from) : "";
-      if (drag && over) onDrop(drag.name, parse(over), at);
+      pointer.current = { x: event.clientX, y: event.clientY };
+      const over = drag ? look(pointer.current, drag.from) : "";
+      if (drag && over) onDrop(drag.name, parse(over));
       stop();
     },
     onPointerCancel: stop,
@@ -88,5 +93,5 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
     onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(),
   };
 
-  return { drag, pointer, area };
+  return { drag, ended, onUnfolded: () => setEnded(null), pointer, area };
 }
