@@ -19,7 +19,6 @@ import { FinishFour, Held, TeenJoin, VillageSwitch, WhileOff } from "../profile/
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
-import { type Undoable, UndoBar } from "../undo-bar";
 import { Alike, Few } from "./alike";
 import { Cards } from "./cards";
 import { PickName } from "./pick-name";
@@ -126,10 +125,9 @@ interface Props {
 
 /** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
 export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
-  const [last, setLast] = useState<Undoable | null>(null);
-  const four = usePickFour(useCollection(listed, start), setLast);
+  const four = usePickFour(useCollection(listed, start));
   /** Picking the four happens on this page, whichever way it looks. */
-  const picking = <>{four.dialog}<UndoBar last={last} onDone={() => setLast(null)} /></>;
+  const picking = four.dialog;
   const others = people.filter(({ isMe }) => !isMe);
   const isSmall = page === 1 && !hasMore && others.length <= FEW;
   const search = <IdSearch typed={typed} problem={problem} />;

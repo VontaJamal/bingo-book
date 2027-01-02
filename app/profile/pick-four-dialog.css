@@ -1,0 +1,64 @@
+/* Picking the four: the spots stay on top, and a wall of covers scrolls under them. */
+.wall { width: min(1120px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 18px 28px 0; overflow: hidden; background: var(--page); color: var(--line); font: 600 1.25rem/1.25 "Barlow Condensed", sans-serif; }
+.wall { flex-direction: column; }
+.wall[open] { display: flex; }
+.wall::backdrop { background: #0b0b0df2; }
+.wall, .wall::backdrop, .wall .rack { overscroll-behavior: contain; }
+.wall > * { flex: none; }
+.wall header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wall h2 { font: var(--heading); text-transform: uppercase; }
+.wall h2:focus-visible { outline: none; }
+.wall header p { margin-top: 2px; color: #c9c7c0; }
+.wall .go { cursor: pointer; }
+.wall .go:not([data-ready], :hover) { background: #2a2a31; color: var(--line); }
+.wall .go[data-ready]:not(:hover) { background: #ffd84a; }
+
+.wall ol { --slant: 20px; --rule: 4px; display: grid; grid-template-columns: repeat(4, 124px); gap: 4px; margin: 12px 0 14px; }
+.wall ol li { position: relative; }
+.wall ol button { position: relative; display: block; width: 100%; cursor: pointer; }
+.wall .art { aspect-ratio: 2 / 3; }
+.wall .empty { display: grid; height: 100%; place-items: center; background: #1c1c21; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); color: #8b8982; font: 400 2.25rem/1 Anton, Impact, sans-serif; }
+.wall ol li[aria-hidden] .art { --edge: #55555c; }
+.wall .cross { position: absolute; top: 8px; right: 8px; display: grid; width: 30px; height: 30px; place-items: center; transform: skewX(-9deg); background: var(--page); }
+.wall .cross svg { width: 14px; height: 14px; }
+.wall ol button:is(:hover, :focus-visible) .cross { background: var(--accent); color: var(--on-accent); }
+
+.wall input { width: 100%; height: 48px; padding: 0 16px; background: #fff; color: var(--page); font-size: 1.25rem; }
+.wall input::placeholder { color: #5c5a55; }
+
+.wall .rack { --slant: 20px; flex: 1; min-height: 0; margin: 12px -28px 0; padding: 10px 28px max(28px, env(safe-area-inset-bottom)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
+.wall .rack[hidden] { display: none; }
+.wall h3 { margin: 4px 0 10px; color: #c9c7c0; font-size: 1.25rem; font-weight: 700; }
+.wall ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px 4px; }
+.wall ul + h3 { margin-top: 24px; }
+.wall ul button { position: relative; display: block; width: 100%; text-align: left; cursor: pointer; transition: translate var(--snap), opacity 0.15s; }
+.wall ul .name { display: -webkit-box; overflow: hidden; margin-top: 6px; padding-right: 10px; font-size: 1.125rem; line-height: 1.12; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.wall ul [aria-pressed="true"] .art { --edge: #ffd84a; --rule: 6px; }
+.wall ul [aria-pressed="true"] .poster { filter: brightness(0.45); }
+.wall ul [aria-pressed="true"]::after { position: absolute; top: 34%; left: 50%; width: 22px; height: 40px; border: solid #ffd84a; border-width: 0 8px 8px 0; translate: -50% -50%; rotate: 42deg; content: ""; }
+.wall ul [aria-disabled="true"] { opacity: 0.32; cursor: default; }
+.wall ul button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
+@media (hover: hover) {
+  .wall ul button:hover:not([aria-disabled="true"]) { translate: 0 -6px; }
+  .wall ul button:hover:not([aria-disabled="true"], [aria-pressed="true"]) .art { --edge: var(--accent); --rule: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) { .wall[open] { animation: wall var(--soft); } }
+@media (prefers-reduced-motion: reduce) { .wall ul button { transition: none; } }
+@keyframes wall { from { opacity: 0; translate: 0 40px; } }
+
+@media (max-width: 720px) {
+  .wall { padding: 12px 14px 0; font-size: 1.1875rem; }
+  .wall ol { --slant: 12px; --rule: 3px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 10px 0; }
+  .wall ol .art { aspect-ratio: 3 / 4; }
+  .wall .rack { --slant: 14px; margin: 8px -14px 0; padding-inline: 14px; }
+  .wall ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 2px; }
+  .wall ul .name { font-size: 1.0625rem; }
+}
+/* On a phone on its side, the covers need the room more than the spots do. */
+@media (max-height: 520px) {
+  .wall { padding-top: 8px; }
+  .wall header p { display: none; }
+  .wall ol { grid-template-columns: repeat(4, 56px); margin: 6px 0; }
+  .wall .empty { font-size: 1.25rem; }
+  .wall input { height: 44px; }
+}

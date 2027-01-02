@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, setMusic, standFor, takeOut, type Whole } from "../lib/board";
+import { type Board, type Drop, EMPTY, type Favorite, move, setFavorite, setMusic, standFor, takeDown, takeOut, type Whole } from "../lib/board";
 import { type Anime, isHiddenWith } from "../lib/catalog";
 import type { Grade } from "../lib/rankings";
 import { withoutEpisode } from "../lib/watching";
@@ -13,6 +13,12 @@ import { AccountCopyContext } from "./account-copy";
 import { readSaved, save, useSaved } from "./saved";
 
 const NO_SHOWS: Show[] = [];
+
+/** Says what a show on Mt. Rushmore stands for once that's found, which can be after other changes or on another page. */
+export function standOnceFound(name: string, as: Whole) {
+  const board = readSaved().board as Board | null;
+  if (board?.four.includes(name) && !board.whole?.[name]) save({ board: standFor(board, name, as) });
+}
 
 /**
  * Everything someone keeps: the shows on the list, the ones they've added as seen,
@@ -121,8 +127,20 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
       save({ board: setMusic(board, music) });
       return () => save({ board });
     },
-    /** Puts a show on the next free spot of Mt. Rushmore. `anime` is for one that isn't on their list yet. What it returns takes it off again. */
-    putUp: (name: string, as: Whole | null, anime: Anime | null = null) => saveWith(move(board, name, { four: board.four.length, as }), anime),
+    /**
+     * Puts a show on the next free spot of Mt. Rushmore. `anime` is for one that isn't on their list yet. What it returns
+     * takes only that show off again, and puts it back where it was.
+     */
+    putUp(name: string, anime: Anime | null = null): () => void {
+      const grade = board.grades[name];
+      const isNew = anime !== null && !byId.has(anime.id);
+      saveWith(move(board, name, { four: board.four.length }), anime);
+      return () => {
+        const now = readSaved();
+        if (!now.board) return;
+        save({ board: takeDown(now.board as Board, name, grade), ...(isNew && putBack(now, { seen, watch, hidden }, [anime.id])) });
+      };
+    },
     /** A first grade, or a correction to it, so there's no older grade to go back to. */
     firstGrade(name: string, grade: Grade) {
       const { [name]: _, ...grades } = board.grades;

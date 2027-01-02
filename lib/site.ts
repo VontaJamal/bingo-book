@@ -5,7 +5,7 @@ export const SITE_NAME = "Kageville";
 export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next. Then find your village, and connect with people who love the same shows.";
 
 /** Where people can write to. It's on the privacy page, so it has to work before that page goes up. */
-export const CONTACT_EMAIL = "hello@kageville.com";
+export const CONTACT_EMAIL = "thekage@kageville.com";
 
 /** What the browser tab says on a page. app/layout.tsx does this for every page that has a title of its own. */
 export const tabTitle = (page: string) => `${page} · ${SITE_NAME}`;
