@@ -26,9 +26,7 @@
 .site-footer .animedoro:is(:hover, :focus-visible) { background: var(--color-paper); color: var(--color-page-dark); }
 @media (hover: hover) { .site-footer .animedoro:hover { translate: 0 -4px; } }
 
-.site-footer .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 56px; padding-top: 18px; border-top: 2px solid #2b2b31; color: #b3b1aa; font-size: 1.125rem; }
-.site-footer .base a { text-decoration: underline; text-underline-offset: 4px; }
-.site-footer .base a:hover { color: var(--color-paper); }
+.site-footer .base { margin-top: 56px; padding-top: 18px; border-top: 2px solid #2b2b31; color: #b3b1aa; font-size: 1.125rem; }
 
 @media (max-width: 40rem) {
   .site-footer { padding-top: 56px; }

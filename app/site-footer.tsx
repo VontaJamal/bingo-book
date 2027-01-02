@@ -12,7 +12,7 @@ import { useHere } from "./use-here";
 export function SiteFooter() {
   const here = useHere();
   const { isMember } = useAccount();
-  const { links, isManga, home } = usePages();
+  const { links, home } = usePages();
   if (here === "/grade" || here === "/manga/grade") return null;
 
   return (
@@ -43,10 +43,7 @@ export function SiteFooter() {
           </a>
         </section>
       </div>
-      <div className="base">
-        <p>© 2027 {SITE_NAME}</p>
-        <p>Covers and {isManga ? "manga" : "show"} details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
-      </div>
+      <p className="base">© 2027 {SITE_NAME}</p>
     </footer>
   );
 }
