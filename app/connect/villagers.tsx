@@ -83,7 +83,7 @@ export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
           <ul>{connected.map((who) => <Row key={who.handle} who={who} />)}</ul>
         </>}
         {asked.length > 0 && <>
-          <h3>Waiting for their answer</h3>
+          <h3>Waiting to connect</h3>
           <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
         </>}
         {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}

@@ -178,7 +178,7 @@ export function YourVillage({ asks, asked, people, groups, front }: Props) {
 
         {asked.length > 0 && !editing && (
           <section aria-labelledby="asked" className="villagers">
-            <h2 id="asked">Waiting for their answer</h2>
+            <h2 id="asked">Waiting to connect</h2>
             <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
           </section>
         )}
