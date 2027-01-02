@@ -28,10 +28,10 @@ export function Home({ listed, start, landing, isVisitor }: Props): ReactNode {
     else if (status === "out") setIsLanding(true);
   }, [status, isMember]);
 
-  // Their rankings are on the other side.
+  // Their rankings are on the other side. That also takes them there when they pick manga in the account menu.
   const isElsewhere = isMember && into === "manga";
   useLayoutEffect(() => {
-    if (isElsewhere) router.replace("/manga");
+    if (isElsewhere) router.replace("/manga", { transitionTypes: ["to-manga"] });
   }, [isElsewhere, router]);
 
   if (isElsewhere) return <div className="manga paper" />;

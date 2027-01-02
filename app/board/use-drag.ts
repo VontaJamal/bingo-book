@@ -2,6 +2,7 @@ import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 
 import type { Drop } from "../../lib/board";
 import type { Point } from "../../lib/grade-pad";
 import type { Grade } from "../../lib/rankings";
+import type { Side } from "../../lib/shelf";
 
 export interface Drag {
   name: string;
@@ -20,9 +21,12 @@ const NEAR_START = 48;
 
 const isOnScale = ({ x, y }: Point): boolean => !!document.elementFromPoint(x, y)?.closest(".scale");
 
-const dropAt = (at: Point, from: Point): string => {
+/** The other side's board can be on the same page, and it isn't a place for this one's covers. */
+const dropAt = (side: Side, at: Point, from: Point): string => {
   if (Math.hypot(at.x - from.x, at.y - from.y) < NEAR_START && isOnScale(at)) return "";
-  return document.elementFromPoint(at.x, at.y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
+  const under = document.elementFromPoint(at.x, at.y);
+  if (under?.closest("[data-board]")?.getAttribute("data-board") !== side) return "";
+  return under.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
 };
 
 const parse = (value: string): Drop =>
@@ -49,7 +53,7 @@ const scrollSpeed = (y: number, from: number): number => {
  * Mouse and pen dragging. Touch is left alone so that phones can scroll, and every show's
  * page changes its grade without dragging. Escape puts the show back.
  */
-export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
+export function useDrag(side: Side, onDrop: (name: string, to: Drop, at: Point) => void) {
   const pressed = useRef<(Point & { name: string }) | null>(null);
   const justDragged = useRef(false);
   /** Where the pointer is. It changes too often to be state. */
@@ -62,7 +66,7 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
   };
   const look = () => {
     setDrag((now) => {
-      const over = now && dropAt(pointer.current, now.from);
+      const over = now && dropAt(side, pointer.current, now.from);
       return now && over !== null && now.over !== over ? { ...now, over } : now;
     });
   };
@@ -109,11 +113,11 @@ export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
       justDragged.current = true;
       // So that letting go outside the window still counts.
       event.currentTarget.setPointerCapture(event.pointerId);
-      setDrag({ name: start.name, from: pointer.current, over: dropAt(pointer.current, pointer.current) });
+      setDrag({ name: start.name, from: pointer.current, over: dropAt(side, pointer.current, pointer.current) });
     },
     onPointerUp(event: PointerEvent) {
       const at = { x: event.clientX, y: event.clientY };
-      const over = drag ? dropAt(at, drag.from) : "";
+      const over = drag ? dropAt(side, at, drag.from) : "";
       if (drag && over) onDrop(drag.name, parse(over), at);
       stop();
     },

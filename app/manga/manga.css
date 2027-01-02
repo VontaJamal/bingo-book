@@ -12,6 +12,11 @@ html:has(.paper) { background: #f3f1ea; }
 .manga .paper, .paper .paper { background: none; }
 .paper :focus-visible { outline-color: #1d5bff; }
 .paper.paper :is(.quiet, .hint, .changes), .paper .show :is(.genres, .studio, .where, .whose, .letters, .when), .paper .account p, .paper .categories .every h2 { color: var(--soft-ink); }
+.paper.me :is(.signed-in, main > footer, .villagers h3), .paper.me div.sharing > p, .paper.me .naming fieldset p { color: var(--soft-ink); }
+.paper.me :is(.villagers, .family) li { border-color: #c9c5b8; }
+.paper.me .adds button { background: var(--well); color: var(--line); }
+.paper.me .adds button:is(:hover, :focus-visible) { background: var(--line); color: var(--page); }
+.me .pick { margin-top: 18px; }
 .paper.paper .quiet:hover { color: var(--line); }
 .paper .strips .name { color: var(--line); }
 .paper .blank { background: var(--well); animation-name: blank-paper; }
@@ -30,8 +35,8 @@ html:has(.paper) { background: #f3f1ea; }
 .paper .strips [data-fresh] .art { --edge: #e0a800; }
 
 /* Drawn in ink until you point at it. A finger can't, so there it's in color once it's pressed. */
-.paper .cover-box img, .paper .art img.poster, .paper .face img.poster { filter: grayscale(1) contrast(1.3); transition: filter 0.3s; }
-.paper :is([data-tile], a, button):is(:hover, :focus-visible, :active) :is(.cover-box img, .art img.poster), .paper .volume:is(:hover, :active) img.poster, .paper.run .now img.poster { filter: none; }
+.paper .cover-box img, :is(.paper, .ink) .art img.poster, .paper .face img.poster { filter: grayscale(1) contrast(1.3); transition: filter 0.3s; }
+.ink a:is(:hover, :focus-visible, :active) .art img.poster, .paper :is([data-tile], a, button):is(:hover, :focus-visible, :active) :is(.cover-box img, .art img.poster), .paper .volume:is(:hover, :active) img.poster, .paper.run .now img.poster { filter: none; }
 .paper .show .banner { background-color: var(--well); }
 .paper .show .banner[data-plain] { filter: none; }
 .paper .show .banner:not([data-plain])::after { background: linear-gradient(#f3f1ea99, #f3f1eae6); }
@@ -72,6 +77,23 @@ html[data-into="manga"] .for-anime { display: none; }
 /* "Watch list" and "Reading list" are both "My list" for someone into both. */
 .if-both, html[data-into="both"] .unless-both { display: none; }
 html[data-into="both"] .if-both { display: inline; }
+
+/*
+ * Rankings for someone into both: two boards on one page, each on its own paper. The page is made before it's known who's
+ * looking, so these are always in it. Both Mt. Rushmores fit in the window together.
+ */
+html:not([data-into="both"]) .if-both-part { display: none; }
+.manga .part.paper { min-height: 0; margin-top: 34px; padding-bottom: 34px; background: radial-gradient(#0b0b0d12 1.2px, #0000 1.6px) 0 0 / 9px 9px var(--page); color: var(--line); }
+.two { padding-bottom: 70px; user-select: none; }
+.two .part { padding-bottom: 0; }
+html:has(.two) { background: #0b0b0d; }
+.four .top-line > h2 { font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.rows .whose { margin: 0 var(--gutter) 14px; font: var(--heading); text-transform: uppercase; }
+.part.paper .rows { margin-top: 0; padding-top: 30px; }
+.rows.more { margin-top: 34px; }
+.four .top-line:has(.pick-at) { align-items: center; }
+.two:has(.dragging) .undo { visibility: hidden; }
+@media (min-width: 721px) { html[data-into="both"] .two .four ol { height: max(240px, 35vh); } }
 
 /* A volume, with its spine on the right */
 .paper .volume { perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; }

@@ -20,7 +20,8 @@ import { Share } from "../profile/share";
 import { Held, Teen, VillageSwitch, WhileOff } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { FindHere, Finder } from "../search/find-here";
-import { useListName } from "../side";
+import { useMangaCollection } from "../manga/collection";
+import { useInto, useListName } from "../side";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { STUCK, useSignOut } from "../use-sign-out";
@@ -28,6 +29,7 @@ import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
 import { type Connection, Connections } from "./connect";
 import { ProfileEditor } from "./editor";
+import { MyMangaFour, MyReading } from "./my-manga";
 
 const NEXT = 6;
 
@@ -71,6 +73,11 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const list = useListName();
+  const manga = useMangaCollection();
+  /** The switch in the account menu decides what's on here. */
+  const into = useInto() ?? "anime";
+  const isBoth = into === "both";
+  const hasAnime = into !== "manga";
   const [last, setLast] = useState<Undoable | null>(null);
   const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
   const four = usePickFour(collection, setLast);
@@ -86,11 +93,11 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
   const [editing, setEditing] = useState<"all" | "music" | null>(null);
   const [isNaming, setIsNaming] = useState(false);
   /** Still setting up: no name yet, or nothing picked. How they sign in can wait until after that, and the menu can always sign them out. */
-  const isNew = !profile || (shows.length === 0 && watchList.length === 0);
+  const isNew = !profile || (shows.length + watchList.length + manga.shows.length + manga.reading.length + manga.wanted.length === 0);
   const { leave, isLeaving, isStuck } = useSignOut();
 
   return (
-    <div className="manga me">
+    <div className={`manga me ${hasAnime ? "" : "paper"}`}>
       <SiteNav />
       <main>
         <header>
@@ -121,24 +128,25 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
 
         {family.kids.length > 0 && <YourKids kids={family.kids} />}
 
-        {favorite && <AllTimeFavorite favorite={favorite} />}
+        {hasAnime && favorite && <AllTimeFavorite favorite={favorite} />}
 
-        <section aria-labelledby="four">
-          <h2 id="four">Mt. Rushmore</h2>
+        {hasAnime && <section aria-labelledby="four">
+          <h2 id="four">Mt. Rushmore{isBoth && ": anime"}</h2>
           {board.four.length > 0 && <Rushmore shows={shows} board={board} />}
           {left > 0 && <>
             <p>{profile?.isListed && !isTeen && !profile.isHeld ? "Pick your four favorite anime, and people can find you in the Village." : "Your four favorite anime."}</p>
             <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={four.ask} />
           </>}
           {!isNew && shows.length > 0 && <Link href="/rankings" className="all">All your rankings</Link>}
-        </section>
+        </section>}
+        {into !== "anime" && <MyMangaFour collection={manga} isBoth={isBoth} />}
 
         {/* What isn't there yet is one small button each, so an empty profile asks for one thing: the four. */}
-        {(!favorite || !board.music || upNext.length === 0) && (
+        {((hasAnime && !favorite) || !board.music || (hasAnime && upNext.length === 0)) && (
           <div className="adds" role="group" aria-label="Add to your profile">
-            {!favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
+            {hasAnime && !favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
             {!board.music && <button type="button" onClick={() => setEditing("music")}><Plus />Music</button>}
-            {upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
+            {hasAnime && upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
           </div>
         )}
 
@@ -149,7 +157,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
           </section>
         )}
 
-        {watching.length > 0 && (
+        {hasAnime && watching.length > 0 && (
           <section aria-labelledby="now">
             <h2 id="now">Watching now</h2>
             <Covers anime={watching.slice(0, NEXT)} isMine />
@@ -157,16 +165,16 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
           </section>
         )}
 
-        {upNext.length > 0 && (
+        {hasAnime && upNext.length > 0 && (
           <section aria-labelledby="next">
-            <h2 id="next">{UP_NEXT}</h2>
+            <h2 id="next">{UP_NEXT}{isBoth && ": anime"}</h2>
             <Covers anime={upNext.slice(0, NEXT)} isMine />
             <FindHere label="Add a show" onClick={() => setIsAdding(true)} />
             {upNext.length > NEXT && <Link href="/watch" className="all">Your whole {list}</Link>}
           </section>
         )}
 
-        {upcoming.length > 0 && (
+        {hasAnime && upcoming.length > 0 && (
           <section aria-labelledby="upcoming">
             <h2 id="upcoming">Upcoming</h2>
             <Covers anime={upcoming.slice(0, NEXT).map(({ anime }) => anime)} isMine />
@@ -174,7 +182,9 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
           </section>
         )}
 
-        <News lately={lately} shows={shows} board={board} watch={watchList} isMine />
+        {into !== "anime" && <MyReading collection={manga} isBoth={isBoth} most={NEXT} />}
+
+        {hasAnime && <News lately={lately} shows={shows} board={board} watch={watchList} isMine />}
 
         {ways.length > 0 && (!isNew || error) && <Connections ways={ways} error={error} />}
 
@@ -188,7 +198,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
       {/* What's behind an open editor can't be reached, so then the way back is in there. */}
       {!editing && <UndoBar last={last} onDone={() => setLast(null)} />}
       {editing && (
-        <ProfileEditor collection={collection} favorite={{ favorite, ask, remove }} onPick={four.ask} say={setLast} isForMusic={editing === "music"} onClose={() => setEditing(null)}>
+        <ProfileEditor collection={collection} favorite={{ favorite, ask, remove }} onPick={four.ask} say={setLast} isForMusic={editing === "music"} hasAnime={hasAnime} onClose={() => setEditing(null)}>
           <UndoBar last={last} onDone={() => setLast(null)} />
         </ProfileEditor>
       )}

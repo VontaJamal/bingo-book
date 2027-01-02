@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { placeFor } from "../lib/place";
 import type { Into } from "../lib/shelf";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
 import { AccentPicker } from "./accent";
@@ -36,11 +37,9 @@ export function AccountMenu({ isForMembers = false }: Props) {
     );
   }
 
-  /** To the side they picked, unless they're on it or it's a page about neither. */
   const go = (into: Into) => {
-    const isOnManga = here.startsWith("/manga");
-    if (into === "manga" && !isOnManga && here !== "/me") router.push("/manga", { transitionTypes: ["to-manga"] });
-    if (into === "anime" && isOnManga) router.push("/", { transitionTypes: ["to-anime"] });
+    const to = placeFor(into, here);
+    if (to) router.push(to.href, { transitionTypes: [`to-${to.side}`] });
   };
   const close = () => panel.current?.hidePopover();
   return (
