@@ -8,6 +8,7 @@ import { wordsOf } from "../search";
 import { type Problem, problemIn } from "../words";
 import { canBeWhole, chaptersIn, findShow, type Found, type Named, seasonIds, withChapters, withPart } from "./club-shows";
 import { db } from "./db";
+import { friendIdsOf } from "./friends";
 import { report } from "./reports";
 import { fourFor } from "./village";
 
@@ -107,7 +108,7 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
   const rows = await membersOf(id, round, club.isManga);
   const isHost = rows[0]?.id === viewerId;
   // Who has an open profile is up to `fourFor`: nobody private, blocked or under 18.
-  const open = await fourFor([...rows.map((row) => row.id), ...(isHost ? club.asks.map(({ user }) => user.id) : [])]);
+  const [open, friends] = await Promise.all([fourFor([...rows.map((row) => row.id), ...(isHost ? club.asks.map(({ user }) => user.id) : [])]), friendIdsOf(viewerId)]);
   const fourOf = (handle: string | null) => open.get(handle ?? "")?.four ?? null;
   const hasGraded = rows.some((row) => row.id === viewerId && placeOf(row.isFour, row.grade) !== null);
   const isChecking = isHost && wantsCheck && !hasGraded;
@@ -119,6 +120,7 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
       name: row.name,
       handle: row.handle ?? "",
       four: fourOf(row.handle),
+      isFriend: friends.has(row.id),
       isMe,
       isHost: i === 0,
       hasTake: take !== null,
@@ -140,7 +142,7 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
     name: club.name,
     isManga: club.isManga,
     invite: isHost && club.invite && club.inviteEndsAt && club.inviteEndsAt.getTime() > Date.now() ? { key: club.invite, endsAt: club.inviteEndsAt.toISOString() } : null,
-    asks: isHost ? club.asks.map(({ user: { name, handle } }) => ({ name, handle: handle ?? "", four: fourOf(handle) })) : [],
+    asks: isHost ? club.asks.map(({ user: { id, name, handle } }) => ({ name, handle: handle ?? "", four: fourOf(handle), isFriend: friends.has(id) })) : [],
     days: club.days,
     most: club.isPublic ? club.most : null,
     isGrown: club.most !== null,

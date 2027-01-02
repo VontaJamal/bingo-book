@@ -30,3 +30,11 @@
 /* The numbers on the parent's screen, big enough to read out */
 .sign-in .numbers { margin: 8px 0 24px; font: 400 clamp(4rem, 22vw, 6.5rem)/1 Anton, Impact, sans-serif; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sign-in .numbers span + span { margin-left: 0.28em; }
+
+/* Friends of someone under 18 */
+.friends > p { max-width: 44em; }
+.friends > .go { margin-top: 14px; }
+.kids-friends { flex-basis: 100%; padding: 0 0 10px 20px; }
+.kids-friends h3 { color: #c9c7c0; }
+.kids-friends ul > li { min-height: 52px; padding: 2px 0; }
+.kids-friends ul > li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
