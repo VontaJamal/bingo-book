@@ -42,7 +42,7 @@ function Card({ person: { name, handle, isMe, four, favorite, graded, watching, 
         <Covers four={four} />
         {favorite && (
           <div className="favorite">
-            <p>All-time favorite{favorite.isFranchise && " franchise"}: <strong>{favorite.label}</strong></p>
+            <p>Favorite: <strong>{favorite.label}</strong>{favorite.isFranchise && <> <FranchiseTag isPart /></>}</p>
             {favorite.why && <p>{favorite.why}</p>}
           </div>
         )}

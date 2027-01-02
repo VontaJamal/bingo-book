@@ -67,6 +67,7 @@
 
 .village article .favorite { margin-top: 8px; line-height: 1.2; overflow-wrap: anywhere; }
 .village article .favorite strong { color: #ffd84a; font-weight: 700; }
+.village article .favorite .franchise { position: relative; z-index: 2; inset: auto; display: inline-block; margin-left: 4px; vertical-align: 0.2em; }
 .village article .favorite p + p { display: -webkit-box; overflow: hidden; margin-top: 2px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .village article .why { margin-top: 8px; font-weight: 700; line-height: 1.2; text-wrap: pretty; }
 .village article .why + p { margin-top: 2px !important; }
