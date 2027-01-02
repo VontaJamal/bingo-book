@@ -20,6 +20,7 @@
     "seasons": "node --experimental-strip-types scripts/save-seasons.ts",
     "emails": "node --experimental-strip-types scripts/save-throwaway-emails.ts",
     "people:sample": "node --experimental-strip-types scripts/sample-people.ts",
+    "villagers:sample": "node --experimental-strip-types scripts/sample-villagers.ts",
     "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {

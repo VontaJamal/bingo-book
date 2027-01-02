@@ -126,7 +126,7 @@ On `localhost`, the site only opens a Postgres database on the same computer, so
 
 `npm run db:migrate` changes the database in `.env.local`. Before a version goes live, the live database needs the same migrations: run it once with the live `DATABASE_URL` in front.
 
-To look at the Village before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. It only works on a database on your own computer.
+To look at the Village before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. `npm run villagers:sample -- K7M2Q 300` connects 300 made-up people to whoever has that ID, to try `/village/yours` with a full village, and `npm run villagers:sample -- --remove` takes those out. Both only work on a database on your own computer.
 
 To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
 
