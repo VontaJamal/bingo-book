@@ -101,8 +101,8 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
       <SiteNav />
       <main>
         <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
-        <h1>{isManga ? "Start a manga club" : "Start an anime watch club"}</h1>
-        <p className="lead">{isManga ? "Read the same manga" : "Watch the same show"} as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>
+        <h1>{standing === "out" ? "Start an anime or manga club" : isManga ? "Start a manga club" : "Start an anime watch club"}</h1>
+        <p className="lead">{standing === "out" ? "Watch or read the same thing" : isManga ? "Read the same manga" : "Watch the same show"} as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>
         {standing === "out" ? (
           <p className="sign"><Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link></p>
         ) : standing === "held" ? (

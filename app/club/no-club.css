@@ -1,0 +1,36 @@
+/* The clubs page for anyone without a club: what it is on the left, and an example on a big slanted panel. */
+.club main.no-club { --lean: clamp(40px, 7vw, 130px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: stretch; max-width: none; min-height: min(calc(100svh - 4.125rem), 1100px); margin-top: -0.5rem; padding: 0 0 0 var(--gutter); }
+.no-club .say { align-self: center; max-width: 780px; padding-block: 48px; }
+.no-club h1 { font-size: clamp(3rem, 5.4vw, 6.5rem); line-height: 1; }
+.no-club .lead { max-width: 24em; }
+
+/* The cover and the cards are as tall as each other. */
+.no-club .example { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); grid-template-rows: auto auto auto; gap: 18px clamp(20px, 2.6vw, 48px); align-content: center; padding: 48px calc(var(--gutter) + 12px) 48px calc(var(--lean) + 12px); background: repeating-conic-gradient(from 3deg at 30% 46%, var(--accent) 0 5deg, color-mix(in srgb, var(--accent) 84%, #000) 5deg 10deg); color: var(--on-accent); clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%); }
+.no-club .cover { --slant: 38px; --rule: 5px; grid-row: 1 / -1; align-self: center; justify-self: end; width: 100%; max-width: 400px; aspect-ratio: 2 / 3; }
+.no-club .example-tag { width: max-content; padding: 3px 18px 5px 14px; background: var(--color-paper); color: var(--color-page-dark); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font: 400 1.375rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
+.no-club .title { margin-top: 10px; font: italic 700 clamp(2.25rem, 3.6vw, 3.75rem)/1.05 "Archivo Variable", Archivo, sans-serif; }
+.no-club .gives { display: flex; align-items: center; gap: 14px; width: max-content; max-width: 100%; margin-top: 12px; padding: 7px 20px 7px 14px; background: var(--color-page-dark); color: var(--color-paper); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font: 700 1.625rem/1.1 "Barlow Condensed", sans-serif; }
+.no-club .made-up { max-width: 34em; }
+
+.no-club .example ul { display: grid; gap: 14px; }
+.no-club li { max-width: 620px; min-height: 118px; padding: 12px 18px 14px; background: var(--color-paper); color: var(--color-page-dark); rotate: calc((var(--i) - 1) * 0.8deg); }
+.no-club li .who { flex-wrap: wrap; gap: 4px 10px; }
+.no-club li b { font: 400 1.625rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.no-club li em { color: var(--accent-on-paper); font-style: normal; font-weight: 700; }
+.no-club li .place { margin-left: auto; font-size: 1.5rem; }
+.no-club li blockquote { max-width: none; margin-top: 6px; font-size: 1.375rem; font-weight: 600; line-height: 1.2; white-space: normal; }
+
+@media (max-width: 1100px) {
+  .club main.no-club { --lean: 26px; grid-template-columns: minmax(0, 1fr); min-height: 0; padding-left: 0; }
+  .no-club .say { padding: 40px var(--gutter) 36px; }
+  .no-club .example { padding: calc(var(--lean) + 30px) calc(var(--gutter) + 6px) 48px; clip-path: polygon(0 var(--lean), 100% 0, 100% 100%, 0 100%); }
+  .no-club li { max-width: none; }
+}
+@media (max-width: 620px) {
+  .no-club .example { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; gap: 18px 16px; align-items: center; }
+  .no-club .cover { --slant: 14px; --rule: 3px; grid-row: auto; }
+  .no-club .gives { gap: 8px; padding-inline: 10px 14px; font-size: 1.1875rem; }
+  .no-club .gives .place { min-width: 0; font-size: 1.375rem; }
+  .no-club .example :is(ul, .made-up) { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) { .no-club .example { border: 2px solid; } }

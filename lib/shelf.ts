@@ -26,6 +26,8 @@ export interface Shelf extends Pick<Board, "four" | "grades" | "was"> {
   list?: Reading[];
   /** Their four favorites ever, anime and manga together, by name. Only someone who's into both has them. */
   ever?: string[];
+  /** The chapter they were on when they last gave or kept a grade, by name, while they're still reading. A club asks again once they're past it. */
+  asOf?: Record<string, number>;
 }
 
 /** "Chapter 12 of 108", for one they've started. */
@@ -42,6 +44,10 @@ export function withListed(list: Reading[], manga: Reading): Reading[] {
 }
 
 export const EMPTY_SHELF: Shelf = { four: [], grades: {}, was: {}, seen: [] };
+
+/** Whether to ask if a grade still fits. They had it at chapter `asOf`, and now they're at the `end` of more, or done with all of it, which takes it off their list and leaves no `chapter`. */
+export const isDue = (asOf: number | undefined, chapter: number | undefined, end: number | null): boolean =>
+  asOf !== undefined && (end === null ? chapter === undefined : asOf < end && (chapter === undefined || chapter >= end));
 
 /** What a manga is called on its board. */
 export const mangaName = (id: number): string => `manga-${id}`;

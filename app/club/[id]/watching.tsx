@@ -3,7 +3,7 @@ import { type CSSProperties, useState } from "react";
 import { type ClubShow, sayPace, wordsFor } from "../../../lib/club";
 import { COLORS } from "../../../lib/colors";
 import { type Grade, GRADES } from "../../../lib/rankings";
-import { GradeMark, sayGrade } from "../../board/grade-mark";
+import { GradeMark, print, sayGrade } from "../../board/grade-mark";
 import { SideContext } from "../../side";
 import { type Undoable, UndoBar } from "../../undo-bar";
 import { Place } from "../../village/place";
@@ -12,11 +12,27 @@ import { useMine } from "./use-live";
 
 const LETTERS = [...new Set(GRADES.map((grade) => grade.charAt(0)))];
 
+/** "a B", or "an A". */
+const withA = (grade: Grade) => `${/^[ASF]/.test(grade) ? "an" : "a"} ${print(grade)}`;
+/** What they said about it before, for asking if that still fits. */
+const sayPlace = (place: number) => (GRADES[place - 1] ? withA(GRADES[place - 1]!) : "on your Mt. Rushmore");
+
+interface PadProps {
+  show: ClubShow;
+  /** The grade it had before this part. One tap keeps it. */
+  before: number | null;
+  onKeep: () => void;
+  onGrade: (grade: Grade) => void;
+  onBack: (() => void) | null;
+}
+
 /** The whole scale. One tap is the grade. */
-function GradePad({ show: { title, isManga, isWhole, upTo }, onGrade, onBack }: { show: ClubShow; onGrade: (grade: Grade) => void; onBack: (() => void) | null }) {
+function GradePad({ show: { title, isManga, isWhole, upTo }, before, onKeep, onGrade, onBack }: PadProps) {
+  const ask = before !== null ? `Still ${sayPlace(before)}?` : `What grade does it get${upTo === null ? "" : " so far"}?`;
   return (
     <div className="grade-pad" role="group" aria-label={`Grade ${title}`}>
-      <p className="ask-grade">{upTo === null ? "You finished it. What grade does it get?" : `You read up to chapter ${upTo}. What grade does it get so far?`}</p>
+      <p className="ask-grade">{upTo === null ? "You finished it." : `You read up to chapter ${upTo}.`} <span className="inline-block">{ask}</span></p>
+      {before !== null && <p className="keep-grade"><button type="button" className="go" onClick={onKeep}>Still {sayPlace(before)}</button><span>Or pick a new grade:</span></p>}
       <div>
         {LETTERS.map((letter) => (
           <div key={letter}>
@@ -26,7 +42,7 @@ function GradePad({ show: { title, isManga, isWhole, upTo }, onGrade, onBack }: 
           </div>
         ))}
       </div>
-      <p className="note">It goes in your {isManga && "manga "}rankings{isWhole && ` as ${title}`}. Then you see what everyone else gave it.</p>
+      <p className="note">{before !== null ? "A new grade changes it in your manga rankings and in the parts you already read. Then you see what everyone else said." : <>It goes in your {isManga && "manga "}rankings{isWhole && ` as ${title}`}. Then you see what everyone else gave it.</>}</p>
       {onBack && <button type="button" className="quiet" onClick={onBack}>I’m not done yet</button>}
     </div>
   );
@@ -34,7 +50,7 @@ function GradePad({ show: { title, isManga, isWhole, upTo }, onGrade, onBack }: 
 
 /** The next thing to do with the show: start it, count an episode, and at the end grade it, right here. Every tap can be undone. Only they see which episode they're on. The page with the grades already says the grade. */
 export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: ClubShow; endsAt: string; hasGraded: boolean; saysGrade?: boolean }) {
-  const { place, steps, chapters, isAgain, giveGrade, isDone, isReady } = useMine(show);
+  const { place, steps, chapters, isAgain, isDue, giveGrade, keepGrade, isDone, isReady } = useMine(show);
   const words = wordsFor(show.isManga);
   const [last, setLast] = useState<Undoable | null>(null);
   const [unfinish, setUnfinish] = useState<(() => void) | null>(null);
@@ -46,6 +62,7 @@ export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: 
     setUnfinish(() => () => { putBack(); setUnfinish(null); });
   };
   const grade = (to: Grade) => setLast({ text: `${show.title} is in your rankings`, undo: giveGrade(to), link: { href: show.isManga ? "/manga" : "/rankings", text: "See it" } });
+  const keep = () => setLast({ text: `Still ${sayPlace(place!)}`, undo: keepGrade() });
   /** Chapters go by many at a time, so the number can be typed. At the last one the way back is under the grades. */
   const readTo = (chapter: number) => {
     const putBack = chapters?.to(chapter);
@@ -55,11 +72,11 @@ export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: 
   };
 
   // With a grade there's nothing left to do, so it doesn't need the room.
-  const isShort = isReady ? place !== null && !isAgain : hasGraded;
+  const isShort = isReady ? place !== null && !isAgain && !isDue : hasGraded;
 
   const next = () => {
-    if (place !== null && !isAgain) return saysGrade && <p className="mine">You gave it <Place place={place} /></p>;
-    if (isDone && !isAgain) return <GradePad show={show} onGrade={grade} onBack={unfinish} />;
+    if (place !== null && !isAgain && !isDue) return saysGrade && <p className="mine">You gave it <Place place={place} /></p>;
+    if (isDone && !isAgain) return <GradePad show={show} before={place} onKeep={keep} onGrade={grade} onBack={unfinish} />;
     const pace = sayPace(show.episodes, steps.watched, new Date(endsAt), undefined, show.isManga);
     return (
       <>

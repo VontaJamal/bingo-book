@@ -97,7 +97,8 @@ main:focus { outline: none; }
 @media (hover: hover) { .brand:hover svg { translate: 0 -2px; } }
 .brand .edge { fill: var(--ink); }
 .brand .slab { fill: var(--brand); }
-.brand .letters { fill: var(--color-paper); stroke: var(--ink); stroke-width: 10; stroke-miterlimit: 3; paint-order: stroke; }
+/* Written out, because the manga side swaps --color-paper and --ink. The letters stay white with a black line there too. */
+.brand .letters { fill: #f3f1ea; stroke: #0b0b0d; stroke-width: 10; stroke-miterlimit: 3; paint-order: stroke; }
 /* Someone's name, as wide as the menu has room for. The box it opens has all of it. The padding keeps the lean from being cut off. */
 .site-nav .mine-name { display: block; transform: none; max-width: 5.75rem; margin-inline: -4px; padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Room for a longer name. Search keeps its place whoever is signed in, so it doesn't move when the name arrives. */

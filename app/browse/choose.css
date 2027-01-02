@@ -27,6 +27,10 @@
   .stands .corner:hover .plus, .choices :is(button, a):hover { background: var(--accent); color: var(--on-accent); }
   .stands .corner:hover .status { background: var(--color-paper); }
 }
+/* With a mouse, "Add" comes with pointing at the show, or with getting to it by keyboard. Fingers can't point, so on a phone it's always there. */
+@media (hover: hover) and (forced-colors: none) {
+  [data-tile]:not(:hover, :has(:focus-visible)) .stands:not([data-open]) .plus { opacity: 0; }
+}
 .stands .corner:focus-visible, .choices :focus-visible { outline-offset: -4px; }
 .choices :focus-visible { outline-color: var(--accent-on-paper); }
 
