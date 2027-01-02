@@ -1,8 +1,8 @@
 "use client";
 
-import "./flip.css";
+import "./no-club.css";
 import Link from "next/link";
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { clubPlace } from "../../lib/club";
 import { type Grade, GRADES } from "../../lib/rankings";
 import { Poster } from "../board/poster";
@@ -25,11 +25,10 @@ const CLUB_GIVES = clubPlace(SAID.map(({ grade }) => placeOf(grade)));
 const TITLE = "Start an anime or manga club";
 const LEAD = "Watch or read the same thing as your friends or family";
 
-/** For anyone without a club: the best moment of one, where you turn over a card and see what someone thought. The first is face up already. Someone who isn’t signed in hasn’t said what they’re into, so they hear about both. */
-export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
-  const [open, setOpen] = useState(["Juno"]);
+/** For anyone without a club: what one is like once everybody has graded the show. Someone who isn’t signed in hasn’t said what they’re into, so they hear about both. */
+export function NoClub({ isSignedIn }: { isSignedIn: boolean }) {
   return (
-    <main className="flip">
+    <main className="no-club">
       <div className="say">
         <h1>{isSignedIn ? <ByInto anime="Start an anime watch club" manga="Start a manga club" both={TITLE} /> : TITLE}</h1>
         <p className="lead">{isSignedIn ? <ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both={LEAD} /> : LEAD}. Grade it, then see what everyone else said. Only people you let in can see it.</p>
@@ -43,23 +42,14 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
           {CLUB_GIVES && <p className="gives">The club gives it <Place place={CLUB_GIVES} /></p>}
         </div>
         <ul>
-          {SAID.map(({ name, grade, take, isKage }, i) => {
-            const isOpen = open.includes(name);
-            return (
-              <li key={name} style={{ "--i": i } as CSSProperties}>
-                <button type="button" aria-expanded={isOpen} aria-label={`${name}’s card`} onClick={() => setOpen(isOpen ? open.filter((other) => other !== name) : [...open, name])} />
-                <div className="card">
-                  <div className="back" aria-hidden><span>{name}</span></div>
-                  <div className="face" aria-hidden={!isOpen}>
-                    <p className="who"><b>{name}</b>{isKage && <em>Club Kage</em>}<Place place={placeOf(grade)} /></p>
-                    <blockquote>{take}</blockquote>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {SAID.map(({ name, grade, take, isKage }, i) => (
+            <li key={name} style={{ "--i": i } as CSSProperties}>
+              <p className="who"><b>{name}</b>{isKage && <em>Club Kage</em>}<Place place={placeOf(grade)} /></p>
+              <blockquote>{take}</blockquote>
+            </li>
+          ))}
         </ul>
-        <p className="made-up">{new Intl.ListFormat("en").format(SAID.map(({ name }) => name))} are made up. Flip a card to see what they’d say.</p>
+        <p className="made-up">{new Intl.ListFormat("en").format(SAID.map(({ name }) => name))} are made up.</p>
       </div>
     </main>
   );

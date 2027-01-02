@@ -6,7 +6,7 @@ import { Poster } from "../board/poster";
 import { ByInto } from "../side";
 import { SiteNav } from "../site-nav";
 import { ClubCards } from "../village/clubs";
-import { Flip } from "./flip";
+import { NoClub } from "./no-club";
 import { posterOf } from "./pick-show";
 import { Day } from "./when";
 
@@ -40,7 +40,7 @@ const Past = ({ past }: { past: PastCard[] }) => past.length > 0 && (
 
 /** All of someone's clubs in one place, the ones they run first. `clubs` is null without an account. */
 export function AllClubs({ clubs, past }: { clubs: ClubStatus[] | null; past: PastCard[] }) {
-  if (!clubs || (clubs.length === 0 && past.length === 0)) return <div className="manga village club"><SiteNav /><Flip isSignedIn={clubs !== null} /></div>;
+  if (!clubs || (clubs.length === 0 && past.length === 0)) return <div className="manga village club"><SiteNav /><NoClub isSignedIn={clubs !== null} /></div>;
   const [run, joined] = [clubs.filter(({ isHost }) => isHost), clubs.filter(({ isHost }) => !isHost)];
   return (
     <div className="manga village club">
