@@ -68,9 +68,9 @@ export function AllTimeFavorite({ favorite: { show, why } }: { favorite: NonNull
       <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
       <div>
         <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
-        {show.isFranchise && <p><Mark /></p>}
         {why && <p className="why">{why}</p>}
       </div>
+      {show.isFranchise && <Mark />}
     </div>
   );
 }
