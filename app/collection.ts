@@ -146,6 +146,8 @@ export function useCollection(ownersList: Show[], ownersBoard: Board) {
       const { [name]: _, ...grades } = board.grades;
       save({ board: move({ ...board, grades }, name, { grade }) });
     },
+    /** Grades an anime that isn't on their list yet. From then on it's one they've seen. */
+    gradeSeen: (anime: Anime, grade: Grade) => saveWith(move(board, byId.get(anime.id)?.name ?? nameOf(anime.id), { grade }), anime),
     /** Takes a show out of the rankings, grade and all. What it returns puts it back. */
     takeOut(name: string): () => void {
       const isListed = listed.some((show) => show.name === name);

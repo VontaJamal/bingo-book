@@ -117,17 +117,6 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 .ask h3 { display: grid; align-content: end; min-height: calc(clamp(5.25rem, 9.24vw, 8.925rem) + 2.25rem); font-size: clamp(2.25rem, 4.4vw, 4.25rem); line-height: 1.04; text-wrap: balance; }
 .ask h3[data-long] { font-size: clamp(1.75rem, 3vw, 2.9375rem); line-height: 1.08; }
 .ask h3 small { font: 700 clamp(1.5rem, 2.2vw, 2rem)/1.12 "Barlow Condensed", sans-serif; text-transform: none; }
-.ends { display: flex; justify-content: space-between; margin-top: 18px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
-.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
-.pad > div { display: grid; gap: 4px; align-content: start; }
-.pad button { min-height: 58px; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 1.75rem/1 Anton, Impact, sans-serif; transition: translate var(--snap); }
-.pad .mark { display: inline-block; transform: skewX(9deg); }
-/* F stands alone, so it takes the whole column. Three times the height needs a third of the slant to stay off D−. */
-.pad > div:has(> :only-child) { align-content: stretch; }
-.pad button:only-child { transform: skewX(-3deg); font-size: 2.75rem; }
-.pad button:only-child .mark { transform: skewX(3deg); }
-.pad button:active { translate: 2px 3px; transition-duration: 0.05s; }
-@media (hover: hover) { .pad button:hover { translate: 0 -5px; box-shadow: 5px 6px 0 var(--color-page-dark); } }
 .honest:focus { outline: none; }
 .honest :focus-visible { outline-color: #0b0b0d; }
 .honest .quiet { color: #45433e; }
@@ -288,9 +277,6 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .ask h3, .ask h3[data-long] { height: calc(2.2em + 1.375rem); min-height: 0; align-content: end; font-size: 1.75rem; }
   .ask h3[data-long] { height: calc(2.57em + 1.375rem); font-size: 1.5rem; }
   .ask h3 small { font-size: 1.25rem; }
-  .ends { margin-top: 8px; font-size: 1.0625rem; }
-  .pad { gap: 3px; margin-top: 3px; }
-  .pad button { min-height: 52px; font-size: 1.375rem; }
   .after { min-height: 5rem; align-content: start; justify-content: center; margin-top: 8px; text-align: center; }
   .landing .shelf { margin-top: 14px; }
   .find { padding: 80px 14px; }
@@ -320,5 +306,5 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .landing .sliced::after { display: none; }
 }
 @media (forced-colors: active) {
-  .pad button, .genres .names [aria-pressed="true"] { border: 2px solid; }
+  .genres .names [aria-pressed="true"] { border: 2px solid; }
 }
