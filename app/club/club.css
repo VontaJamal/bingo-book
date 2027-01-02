@@ -15,8 +15,9 @@
 .club :is(.boxes input, .invite input, textarea) { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 0 14px; background: #fff; color: #0b0b0d; color-scheme: light; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
 .club .take textarea { min-height: 8rem; padding-block: 10px; resize: vertical; field-sizing: content; max-height: 70svh; }
 .club ::placeholder { color: #6b6b72; opacity: 1; }
-.club fieldset { display: flex; flex: 1 1 380px; flex-wrap: wrap; gap: 8px 10px; align-items: end; max-width: 560px; margin: 0; padding: 0; border: 0; }
-.club legend { padding: 0; }
+/* The menu is inside .club too, and its account box has fieldsets, a .mine and a .who of its own. These four leave it alone. */
+.club fieldset:where(:not(.site-nav *)) { display: flex; flex: 1 1 380px; flex-wrap: wrap; gap: 8px 10px; align-items: end; max-width: 560px; margin: 0; padding: 0; border: 0; }
+.club legend:where(:not(.site-nav *)) { padding: 0; }
 .club .length > input { width: 84px; }
 .club select { min-height: 52px; margin-top: 6px; padding: 0 12px; background: #fff; color: #0b0b0d; color-scheme: light; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; }
 .club .length p { flex-basis: 100%; min-height: 1.3em; color: var(--color-sun); }
@@ -88,7 +89,7 @@
 .club .watching[data-done] { min-height: 0; }
 .club .watching[data-done="says"] { min-height: 38px; }
 .club .watching .go { min-height: 58px; padding: 0 28px; font-size: 1.5rem; }
-.club .mine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.club .mine:where(:not(.site-nav *)) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .club .ask-grade { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
 .club .grade-pad > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 560px; margin-top: 14px; }
 .club .grade-pad > div > div { display: grid; gap: 4px; align-content: start; }
@@ -100,7 +101,7 @@
 /* Everyone */
 .club .crew { margin-top: 14px; }
 .club .crew li { display: grid; grid-template-columns: minmax(0, 420px) minmax(210px, 1fr) auto; gap: 4px 26px; align-items: center; min-height: 60px; }
-.club .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.club .who:where(:not(.site-nav *)) { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .club .who .name { overflow: hidden; font: 400 1.625rem/1.3 Anton, Impact, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .club .tag { flex: none; color: var(--accent-text); font-weight: 700; font-size: 1.125rem; }
 .club .crew .who { flex-wrap: wrap; row-gap: 0; }
