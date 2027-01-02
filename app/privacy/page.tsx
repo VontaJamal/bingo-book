@@ -30,9 +30,10 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
-            <li><strong>When you were born,</strong> only the month and year. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
+            <li><strong>When you were born,</strong> the full date. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
+            <li><strong>Your family link,</strong> if you make or open one. Who made it, who opened it, when, and whether that’s their mom, dad, stepparent or guardian.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
           </ul>
@@ -43,7 +44,8 @@ export default function Page() {
           <ul>
             <li><strong>People with your ID or link</strong> can see your name, favorite, Mt. Rushmore, grades, watch list, music and what you did lately.</li>
             <li><strong>Everyone online</strong> can find that page if you join the Village, and search engines can list it. When you leave, your page is private.</li>
-            <li><strong>If you’re under {VILLAGE_AGE},</strong> only you can see your page. You aren’t in the Village, and nobody can ask to connect with you.</li>
+            <li><strong>If you’re under {VILLAGE_AGE},</strong> only you can see your page, and a parent or guardian you let in. You aren’t in the Village, and nobody can ask to connect with you. This ends by itself on your {VILLAGE_AGE}th birthday, or the month after it if we only know the month.</li>
+            <li><strong>A parent or guardian</strong> can only see that page after you send them a family link and type in the numbers on their screen. They see what’s on it and can’t change it or write to you. We take their word that they’re your parent, so only send it to yours. Either of you can end it at any time, and it stops when you’re {VILLAGE_AGE}.</li>
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
             <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
           </ul>
@@ -89,6 +91,7 @@ export default function Page() {
           <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
           <p>We ask when you were born right after you first sign in. If you’re younger, we don’t save your answer, and we delete the account that signing in made, with your email address and name. You can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
           <p>If you’re younger and had a profile before we started asking, you keep it, with the same limits as everyone under {VILLAGE_AGE}. We save your answer then, because the limits depend on it.</p>
+          <p>If you picked the wrong date, write to <Write /> from the address you sign in with, and we’ll ask you again.</p>
           <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
         </section>
 

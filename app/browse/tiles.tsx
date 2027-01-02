@@ -26,7 +26,7 @@ function Cover({ anime, isMarked = false, children, ...pointer }: { anime: Anime
   const hasBoth = large !== anime.cover && !broken;
   return (
     <span className="cover-box" {...pointer}>
-      <span className={`relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
+      <span className={`frame relative block aspect-[2/3] w-full overflow-hidden ${isMarked ? "outline-6 outline-sun" : ""}`} style={{ backgroundColor: toTint(anime.color) }}>
         {isPicture(anime.cover) && broken !== "both"
           ? (
             <img
@@ -76,7 +76,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
   const peek = usePeek(anime, hasPeek && !onMark);
   const isSeen = status === "seen";
   return (
-    <div data-tile data-hidden-show={status === "hidden" || undefined} className="relative min-w-0">
+    <div data-tile data-lively={!onMark || undefined} data-hidden-show={status === "hidden" || undefined} className="relative min-w-0">
       <Link href={`/anime?id=${anime.id}&from=${encodeURIComponent(from)}`} inert={!!onMark} {...peek.trigger} onClick={() => { peek.close(); remember(anime); }} className="flex flex-col">
         <Cover anime={anime} isMarked={isSeen} {...peek.cover} />
         <span className={TITLE}>{keepNumber(anime.title)}</span>
@@ -110,7 +110,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
 export function KnownTile({ anime, href, grade }: { anime: Anime; href: string; grade: Grade | "four" | undefined }) {
   const [background, color] = grade && grade !== "four" ? COLORS[grade] : ["var(--color-paper)", "var(--color-page-dark)"];
   return (
-    <div data-tile className="relative min-w-0">
+    <div data-tile data-lively className="relative min-w-0">
       <Link href={href} onClick={() => remember(anime, href)} className="flex flex-col">
         <Cover anime={anime}>
           <span

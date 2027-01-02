@@ -10,8 +10,8 @@ const no = (status: number) => new Response(null, { status });
 
 function parse(text: string | null): Born | null {
   try {
-    const { month, year } = JSON.parse(text ?? "null") as Partial<BornRequest>;
-    return readBorn(`${month}`, `${year}`);
+    const { month, day, year } = JSON.parse(text ?? "null") as Partial<BornRequest>;
+    return readBorn(`${month}`, `${day}`, `${year}`);
   } catch {
     return null;
   }

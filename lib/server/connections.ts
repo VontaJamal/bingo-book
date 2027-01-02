@@ -1,5 +1,5 @@
 import type { Villagers } from "../../app/connect/villagers";
-import { bornBefore, isTeen } from "../age";
+import { grownUp, isTeen } from "../age";
 import { type Offer, pairOf, type Tie, tieOf } from "../connection";
 import { db } from "./db";
 import { fourFor } from "./village";
@@ -59,7 +59,10 @@ export async function disconnect(me: string, handle: string): Promise<"none" | n
 }
 
 /** Someone who's private, blocked, not approved yet or too young isn't in anyone's list until that's over. */
-const seen = () => ({ isPrivate: false, handle: { not: null }, blocked: null, OR: [{ born: null }, { born: { lt: bornBefore() } }] });
+const seen = () => {
+  const { full, day, month } = grownUp();
+  return { isPrivate: false, handle: { not: null }, blocked: null, OR: [{ born: null }, { born: { lt: month } }, { born: { gte: full, lte: day } }] };
+};
 
 /** How many people wait for an answer. */
 export const countAsks = (me: string): Promise<number> =>

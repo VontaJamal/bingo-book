@@ -1,5 +1,5 @@
 import { Prisma } from "../../generated/prisma/client";
-import { bornBefore, isTeen } from "../age";
+import { grownUp, isTeen } from "../age";
 import { type Asked, compare, LAST_LIKED, type Ranked } from "../alike";
 import { EMPTY, SPOTS } from "../board";
 import { fromRow } from "../saved-data";
@@ -17,8 +17,11 @@ const MOST_COMPARED = 60;
 const MOST_TOP = 30;
 
 /** People whose profile others can open: not private, not blocked, and old enough. It's made for each question, because people get older. */
-const canBeSeen = () => Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL AND (u.born IS NULL OR u.born < ${bornBefore()})
+const canBeSeen = () => {
+  const { full, day, month } = grownUp();
+  return Prisma.sql`NOT u."isPrivate" AND u.handle IS NOT NULL AND (u.born IS NULL OR u.born < ${month} OR u.born BETWEEN ${full} AND ${day})
   AND NOT EXISTS (SELECT 1 FROM blocked WHERE blocked."userId" = u.id)`;
+};
 
 /**
  * People who said yes to being found and have a whole Mt. Rushmore, which keeps empty and spam profiles out. Every list of

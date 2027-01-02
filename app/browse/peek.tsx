@@ -1,6 +1,7 @@
 import "./peek.css";
 import { type FocusEvent, type PointerEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
+import { calm } from "../board/calm";
 import { blurbOf, loadBlurb } from "./blurbs";
 
 /** Passing over a cover on the way to another one doesn't open anything. */
@@ -10,6 +11,8 @@ const WARM_MS = 400;
 const NEXT_MS = 120;
 /** How far the card reaches over the edge of its cover, so the two are one thing. The + stays in sight. */
 const OVERLAP = 10;
+/** How far a cover rises under the pointer, as in globals.css. The card goes along. */
+const RISE = 12;
 const EDGE = 12;
 /** Room for the point at the side of the card, away from its corners. */
 const POINT = 36;
@@ -29,7 +32,8 @@ function put(card: HTMLElement, link: Element) {
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const cover = (link.querySelector(".cover-box") ?? link).getBoundingClientRect();
   const { offsetWidth, offsetHeight } = card;
-  const isAbove = cover.top + OVERLAP - offsetHeight >= EDGE;
+  const edge = cover.top - (link.closest("[data-lively]") && !calm() ? RISE : 0) + OVERLAP;
+  const isAbove = edge - offsetHeight >= EDGE;
   const isBelow = !isAbove && cover.bottom - OVERLAP + offsetHeight <= height - EDGE;
   const isRight = cover.right - OVERLAP + offsetWidth <= width - EDGE;
   const side = isAbove ? "top" : isBelow ? "bottom" : isRight ? "right" : "left";
@@ -41,7 +45,7 @@ function put(card: HTMLElement, link: Element) {
   card.style.left = `${left}px`;
   // Held at the cover's edge, so it stays on it when the text turns out shorter.
   card.style.top = isAbove ? "auto" : `${top}px`;
-  card.style.bottom = isAbove ? `${height - cover.top - OVERLAP}px` : "auto";
+  card.style.bottom = isAbove ? `${height - edge}px` : "auto";
   const point = isAbove || isBelow
     ? between(POINT, cover.left + cover.width * 0.35 - left, offsetWidth - POINT)
     : between(POINT, cover.top + cover.height * 0.35 - top, offsetHeight - POINT);
@@ -95,6 +99,11 @@ function Card({ id, anime, as, link, onClose }: CardProps) {
     };
     // `onClose` is new on every render, and does the same each time.
   }, [link]);
+
+  // A long name, more genres or a long text make it taller, and then it may not fit where it was.
+  useLayoutEffect(() => {
+    if (card.current) put(card.current, link);
+  }, [link, blurb, hasFailed]);
 
   const isLoading = blurb === undefined && !hasFailed;
   const facts = as ? [as] : [anime.year ?? blurb?.year, blurb?.format].filter(Boolean);
