@@ -122,6 +122,10 @@ describe("on a site for invited people", () => {
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
     vi.stubEnv("FACEBOOK_CLIENT_ID", "app");
     vi.stubEnv("FACEBOOK_CLIENT_SECRET", "secret");
+    for (const name of ["DISCORD", "TWITCH"]) {
+      vi.stubEnv(`${name}_CLIENT_ID`, "app");
+      vi.stubEnv(`${name}_CLIENT_SECRET`, "secret");
+    }
     vi.resetModules();
     invited = await import("./auth");
   });
@@ -180,6 +184,37 @@ describe("on a site for invited people", () => {
 
   it("doesn't let Facebook into an account that's already there", async () => {
     expect(await fromFacebook("4", "sam@example.com")).toContain("error=account_not_linked");
+  });
+
+  /** Comes back from Discord or Twitch with this address, confirmed there or not. */
+  async function from(provider: "discord" | "twitch", id: string, email: string | null, isConfirmed: boolean) {
+    const start = await invited.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/social", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
+      body: JSON.stringify({ provider, callbackURL: "/me", errorCallbackURL: "/sign-in" }),
+    }));
+    const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state");
+    const claims = { sub: id, email, email_verified: isConfirmed, preferred_username: "someone", picture: "https://example.com/a.jpg" };
+    const idToken = ["{\"alg\":\"none\"}", JSON.stringify(claims), "x"].map((part) => Buffer.from(part).toString("base64url")).join(".");
+    vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/users/")) return Response.json({ id, username: "someone", discriminator: "0", avatar: null, email, verified: isConfirmed });
+      return Response.json({ access_token: "token", token_type: "bearer", ...(provider === "twitch" && { id_token: idToken }) });
+    });
+    const cookie = start.headers.getSetCookie().map((line) => line.split(";")[0]).join("; ");
+    const back = await invited.auth.handler(new Request(`http://localhost:3000/api/auth/callback/${provider}?code=x&state=${state}`, { headers: { cookie } }));
+    vi.unstubAllGlobals();
+    return back.headers.get("location");
+  }
+
+  it.each(["discord", "twitch"] as const)("takes only a confirmed address from %s", async (provider) => {
+    const people = tables.user?.length;
+    // Anyone can type somebody else’s address there, and it must not open that account or start one.
+    expect(await from(provider, "5", "sam@example.com", false)).toContain("error=email_not_found");
+    expect(await from(provider, "5", null, false)).toContain("error=email_not_found");
+    expect(await from(provider, "6", "max@example.com", true)).toContain("error=not_invited");
+    expect(await from(provider, "7", "sam@example.com", true)).toMatch(/\/me$/);
+    expect(tables.user?.length).toBe(people);
   });
 
   it("connects Google with another address to the account someone is in", async () => {

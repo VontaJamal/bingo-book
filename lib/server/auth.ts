@@ -56,6 +56,17 @@ const facebook = env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET
   ? { clientId: env.FACEBOOK_CLIENT_ID, clientSecret: env.FACEBOOK_CLIENT_SECRET }
   : null;
 
+/** Discord and Twitch say whether someone confirmed their address. One that isn't confirmed could be anybody's, so it counts as none. */
+const onlyConfirmed = (isConfirmed: boolean | undefined) => (isConfirmed ? {} : { email: null });
+
+const discord = env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
+  ? { clientId: env.DISCORD_CLIENT_ID, clientSecret: env.DISCORD_CLIENT_SECRET, mapProfileToUser: ({ verified }: { verified?: boolean }) => onlyConfirmed(verified) }
+  : null;
+
+const twitch = env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET
+  ? { clientId: env.TWITCH_CLIENT_ID, clientSecret: env.TWITCH_CLIENT_SECRET, mapProfileToUser: ({ email_verified }: { email_verified?: boolean }) => onlyConfirmed(email_verified) }
+  : null;
+
 const addresses = (list: string | undefined) => (list ?? "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
 export const owners = addresses(env.OWNER_EMAIL);
 const testers = addresses(env.TESTERS);
@@ -76,17 +87,17 @@ async function refuseThrowaway(email: string) {
 const refuse = () => new APIError("FORBIDDEN", { code: "blocked", message: "This account is blocked" });
 
 /** The ways to sign in that are set up. The sign-in page shows these and no others. */
-export const WAYS = { google: !!google, apple: !!apple, facebook: !!facebook, email: hasCodes };
+export const WAYS = { google: !!google, apple: !!apple, discord: !!discord, twitch: !!twitch, facebook: !!facebook, email: hasCodes };
 
 /**
  * The ones someone can connect to the account they're in. Facebook doesn't say whether an address
  * was checked, and trusting it here would also let it into any account with the same address.
  */
-export const CONNECTABLE = (["google", "apple"] as const).filter((way) => WAYS[way]);
+export const CONNECTABLE = (["google", "apple", "discord", "twitch"] as const).filter((way) => WAYS[way]);
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
-  socialProviders: { ...(google && { google }), ...(apple && { apple }), ...(facebook && { facebook }) },
+  socialProviders: { ...(google && { google }), ...(apple && { apple }), ...(discord && { discord }), ...(twitch && { twitch }), ...(facebook && { facebook }) },
   // Apple answers with a form sent from its own site.
   trustedOrigins: apple ? ["https://appleid.apple.com"] : [],
   advanced: {
@@ -145,9 +156,9 @@ export const auth = betterAuth({
     session: { create: { before: async ({ userId }) => { if (await isBlocked(userId)) throw refuse(); } } },
   },
   account: {
-    // Google, Apple and Facebook hand these out, and nothing here uses them.
+    // Every one of them hands these out, and nothing here uses them.
     encryptOAuthTokens: true,
-    // Someone who's signed in can connect a Google or Apple account with another address, like one Apple hides.
+    // Someone who's signed in can connect another sign-in with another address, like one Apple hides.
     accountLinking: { allowDifferentEmails: true },
   },
   onAPIError: { errorURL: "/sign-in" },

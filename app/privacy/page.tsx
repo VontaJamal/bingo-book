@@ -29,7 +29,7 @@ export default function Page() {
           <p><strong>Without a profile,</strong> your rankings and lists stay in your browser. The Village uses your rankings to find people who like the same anime, but we don’t save them.</p>
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
-            <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
+            <li><strong>How you sign in.</strong> Your email address. If you use Google, Apple, Discord, Twitch or Facebook, also the name they give us and their ID for you, and from all but Apple a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
             <li><strong>When you were born,</strong> the full date. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village, Connect and public clubs.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color. Also whether you’re into anime, manga or both, your four favorites ever, and your manga: a Mt. Rushmore, grades, what you’ve read, and your reading list with the chapter you’re on.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no. Also the groups you put them in and what you call those, which only you see.</li>
@@ -65,7 +65,7 @@ export default function Page() {
             <li><strong>Cloudflare</strong> runs the site and counts visits, without cookies. Its logs have the pages you open, your internet address and your browser, for up to 7 days. It also tells us which country you’re in, so we can show the services that have a show there. We don’t save that.</li>
             <li><strong>Neon</strong> stores the profiles, in the United States.</li>
             <li><strong>Resend</strong> sends the sign-in emails, and keeps a copy for up to 30 days.</li>
-            <li><strong>Google and Apple</strong> tell us it’s you, if you sign in with them. We use what they send for your profile here and nothing else.</li>
+            <li><strong>Google, Apple, Discord, Twitch and Facebook</strong> tell us it’s you, if you sign in with them. We use what they send for your profile here and nothing else.</li>
           </ul>
           <p>Your browser also gets some things straight from others, who then see your internet address:</p>
           <ul>
@@ -92,7 +92,7 @@ export default function Page() {
           <h2 id="delete">Getting it deleted</h2>
           <p>We keep your data for as long as you have a profile. To delete it, write to <Write /> from the address you sign in with. Within 30 days we delete your profile, your email address and everything you saved.</p>
           <p>You can also write to ask what we have about you, or to fix something.</p>
-          <p>If we block someone, we keep the name they used and scrambled copies of their email address, their Google or Apple ID and their sign-ins until we unblock them, also after their profile is deleted. That’s how we keep them from coming back. We also keep a scrambled copy of their internet address and kind of browser, and use it for one day.</p>
+          <p>If we block someone, we keep the name they used and scrambled copies of their email address, their ID from Google, Apple, Discord, Twitch or Facebook and their sign-ins until we unblock them, also after their profile is deleted. That’s how we keep them from coming back. We also keep a scrambled copy of their internet address and kind of browser, and use it for one day.</p>
         </section>
 
         <section aria-labelledby="age">
@@ -105,7 +105,7 @@ export default function Page() {
 
         <section aria-labelledby="safe">
           <h2 id="safe">Keeping it safe</h2>
-          <p>Everything between you and the site is encrypted. Sign-in codes are stored scrambled and stop working after 10 minutes. The keys that Google and Apple give us are stored encrypted.</p>
+          <p>Everything between you and the site is encrypted. Sign-in codes are stored scrambled and stop working after 10 minutes. The keys that they give us when you sign in with Google, Apple, Discord, Twitch or Facebook are stored encrypted.</p>
         </section>
 
         <section aria-labelledby="changes">
