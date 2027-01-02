@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { AGE_COOKIE, UNDER } from "../../lib/age";
-import { readReturn } from "../../lib/club";
+import { readReturn } from "../../lib/return";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { SignIn } from "./sign-in";
 

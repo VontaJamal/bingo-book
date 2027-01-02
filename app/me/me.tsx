@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useContext, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
+import type { Family } from "../../lib/family";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
@@ -10,6 +11,7 @@ import { type AccountCopy, AccountCopyContext } from "../account-copy";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { type Villagers, YourVillagers } from "../connect/villagers";
+import { ParentLink, YourKids } from "../family/family";
 import { useFavorite } from "../favorite/use-favorite";
 import { Player } from "../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
@@ -30,8 +32,8 @@ import { ProfileEditor } from "./editor";
 const NEXT = 6;
 
 /** Who can see them, and a way to show someone. */
-function Sharing({ profile, isTeen }: { profile: ProfileReply; isTeen: boolean }) {
-  if (isTeen) return <p className="sharing"><Teen /></p>;
+function Sharing({ profile, isTeen, family }: { profile: ProfileReply; isTeen: boolean; family: Family }) {
+  if (isTeen) return <><p className="sharing"><Teen parents={family.parents.map(({ role }) => role)} /></p>{!profile.isHeld && <ParentLink family={family} />}</>;
   if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
@@ -52,6 +54,7 @@ interface Props {
   suggested: string;
   lately: Lately[];
   villagers: Villagers;
+  family: Family;
   /** Too young for the Village and Connect. */
   isTeen: boolean;
   listed: Show[];
@@ -64,7 +67,7 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
 
-function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
+function Mine({ profile: savedProfile, suggested, lately, villagers, family, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const list = useListName();
@@ -109,12 +112,14 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
                   {isNew && <span role="status">{isStuck && STUCK}</span>}
                 </p>
               )}
-              <Sharing profile={profile} isTeen={isTeen} />
+              <Sharing profile={profile} isTeen={isTeen} family={family} />
             </>
           )}
         </header>
 
         {!isTeen && (!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
+
+        {family.kids.length > 0 && <YourKids kids={family.kids} />}
 
         {favorite && <AllTimeFavorite favorite={favorite} />}
 

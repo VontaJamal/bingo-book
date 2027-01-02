@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { VILLAGE_AGE } from "../../lib/age";
 import { SPOTS } from "../../lib/board";
+import { type Role, sayParents } from "../../lib/family";
 import { changeProfile } from "../account";
 import type { ProfileReply, ProfileRequest } from "../api/profile/types";
 import { useBusy } from "../click-feedback";
@@ -48,10 +49,10 @@ export function WhileOff({ profile: { isListed, isPrivate } }: { profile: Profil
 export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
 
 /** On the page of someone who's too young for the Village. They may have just signed up, so it doesn't name what they haven't seen. */
-export const Teen = () => <>Only you can see your profile until you’re {VILLAGE_AGE}. You can still rank anime, keep a watch list and be in an anime club with people you know.</>;
+export const Teen = ({ parents }: { parents: Role[] }) => <>Only {parents.length > 0 ? `you and ${sayParents(parents)}` : "you"} can see your profile until you’re {VILLAGE_AGE}. You can still rank anime, keep a watch list and be in an anime club with people you know.</>;
 
 /** In the Village itself, for someone who's too young to join. */
-export const TeenJoin = () => <>You can join the Village when you’re {VILLAGE_AGE}. Until then, only you can see your profile.</>;
+export const TeenJoin = () => <>You can join the Village when you’re {VILLAGE_AGE}. Until then, nobody here can see your profile.</>;
 
 /** What's left to pick for a whole Mt. Rushmore. */
 export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);

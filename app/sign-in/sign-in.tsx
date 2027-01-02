@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { YOUNGEST } from "../../lib/age";
-import { readReturn } from "../../lib/club";
+import { readReturn } from "../../lib/return";
 import { type LinkedCode, readLink } from "../../lib/sign-in-link";
 import { authClient } from "../auth-client";
 import { useBusy } from "../click-feedback";
@@ -34,7 +34,7 @@ interface Props {
   /** This copy of the site can't send email, so codes are in its log. */
   logsCodes: boolean;
   error?: string | undefined;
-  /** The club they came from, to go back to. */
+  /** The page they came from, to go back to. */
   home: string | null;
   /** Someone new was too young here, less than a day ago. */
   isUnder: boolean;

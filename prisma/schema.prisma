@@ -44,6 +44,9 @@ model User {
   clubs      ClubMember[]
   clubAsks   ClubAsk[]
   clubTakes  ClubTake[]
+  /// Who can see their profile while they're under 18, and whose profiles they can see that way.
+  parents      Family[]     @relation("kid")
+  kids         Family[]     @relation("parent")
 
   @@map("user")
 }
@@ -117,6 +120,32 @@ model Connection {
   @@id([a, b])
   @@index([b])
   @@map("connection")
+}
+
+/// A link someone under 18 made so a parent can see their profile, and what came of it. Only the kid can start one.
+/// It does nothing once they're 18. See lib/server/family.ts.
+model Family {
+  id         String    @id @default(uuid())
+  kidId      String
+  kid        User      @relation("kid", fields: [kidId], references: [id], onDelete: Cascade)
+  /// Null until a grown-up opens the link. From then on nobody else can.
+  parentId   String?
+  parent     User?     @relation("parent", fields: [parentId], references: [id], onDelete: Cascade)
+  /// "mom", "dad", "stepparent" or "guardian", picked by the kid.
+  role       String
+  /// The end of the link's address, hashed.
+  key        String    @unique
+  /// The numbers on the parent's screen, until the kid has typed them.
+  code       String?
+  createdAt  DateTime  @default(now())
+  /// When the link stops working, if it isn't finished.
+  endsAt     DateTime
+  /// Null until the kid typed the numbers. Before that, the parent doesn't see anything.
+  acceptedAt DateTime?
+
+  @@unique([kidId, parentId])
+  @@index([parentId])
+  @@map("family")
 }
 
 /// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.
