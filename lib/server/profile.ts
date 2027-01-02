@@ -8,6 +8,7 @@ import { collect, nameOf, SHOWS, START } from "../shows";
 import { isOwner } from "./auth";
 import { offerFor } from "./connections";
 import { db } from "./db";
+import { isFamily, rolesOf } from "./family";
 import { syncTaste } from "./taste";
 import { forOthers } from "./titles";
 import { isWatching } from "../watching";
@@ -53,7 +54,10 @@ export async function latelyOf(userId: string): Promise<Lately[]> {
 export async function profileFor(handle: string, viewerId: string | undefined, canModerate = false) {
   const user = await db.user.findUnique({ where: { handle }, include: { collection: true, ...HELD } });
   if (!user || (user.blocked && !canModerate && user.id !== viewerId)) return null;
-  if ((user.isPrivate || isTeen(user.born)) && user.id !== viewerId) return "private" as const;
+  const isMine = user.id === viewerId;
+  const isYoung = isTeen(user.born);
+  // Under 18, the family they let in is all that counts.
+  if (!isMine && (isYoung ? !(await isFamily(user.id, viewerId)) : user.isPrivate)) return "private" as const;
 
   const [saved = NOTHING] = user.collection ? await forOthers([fromRow(user.collection)]) : [];
   const { shows, board } = isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved);
@@ -63,12 +67,13 @@ export async function profileFor(handle: string, viewerId: string | undefined, c
   return {
     name: user.name,
     handle,
-    offer: user.id === viewerId ? null : await offerFor(user.id, viewerId),
-    isMine: user.id === viewerId,
+    offer: isMine || isYoung ? null : await offerFor(user.id, viewerId),
+    isMine,
     isListed: user.isListed,
     isHeld: !!user.blocked,
-    // Nobody else gets this far with a teen's.
-    isTeen: isTeen(user.born),
+    isTeen: isYoung,
+    // Who else can see it is only for themselves.
+    parents: isMine && isYoung ? await rolesOf(user.id) : [],
     shows,
     board: inPublic,
     // Field by field, so nothing that's added for its owner ends up in public.

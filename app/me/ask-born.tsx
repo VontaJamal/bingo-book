@@ -19,9 +19,9 @@ export function AskBorn({ isNew }: { isNew: boolean }) {
   const isBusy = isSending || isLoading;
   useBusy(isBusy);
 
-  const save = async (month: string, year: string) => {
+  const save = async (month: string, day: string, year: string) => {
     setIsSending(true);
-    const body: BornRequest = { month, year };
+    const body: BornRequest = { month, day, year };
     const reply = await fetch("/api/born", { method: "POST", body: JSON.stringify(body) })
       .then((response) => (response.ok ? (response.json() as Promise<BornReply>) : null)).catch(() => null);
     // The sign-in page tells someone who's too young what they can do here.
@@ -46,7 +46,7 @@ export function AskBorn({ isNew }: { isNew: boolean }) {
       <SiteNav />
       <main className="sign-in">
         <h1>When were you born?</h1>
-        <BornForm hint="We ask everyone once. Other people never see it." isBusy={isBusy} onAnswer={(month, year) => void save(month, year)} onProblem={setProblem}>
+        <BornForm hint="We ask everyone once. Other people never see it." isBusy={isBusy} onAnswer={(month, day, year) => void save(month, day, year)} onProblem={setProblem}>
           {isNew && <div className="others"><button type="button" className="quiet" disabled={isBusy} onClick={() => void leave()}>Sign out</button></div>}
         </BornForm>
         <p className="problem" role="alert" id="sign-in-problem">{problem}</p>

@@ -6,6 +6,7 @@ import { type Board, toRows } from "../../../lib/board";
 import type { Anime } from "../../../lib/catalog";
 import { COLORS } from "../../../lib/colors";
 import type { Offer } from "../../../lib/connection";
+import type { Role } from "../../../lib/family";
 import { favoriteOf, type Show } from "../../../lib/shows";
 import { THEIRS } from "../../../lib/watching";
 import { GradeMark, sayGrade } from "../../board/grade-mark";
@@ -28,6 +29,8 @@ interface Props {
   isMine: boolean;
   isHeld: boolean;
   isTeen: boolean;
+  /** Who a kid lets see this. Only there for themselves. */
+  parents: Role[];
   shows: Show[];
   board: Board;
   watch: (Anime & { isStarted: boolean })[];
@@ -36,7 +39,7 @@ interface Props {
   controls: ReactNode;
 }
 
-export function Profile({ name, handle, offer, isMine, isHeld, isTeen, shows, board, watch, lately, controls }: Props) {
+export function Profile({ name, handle, offer, isMine, isHeld, isTeen, parents, shows, board, watch, lately, controls }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
@@ -49,7 +52,8 @@ export function Profile({ name, handle, offer, isMine, isHeld, isTeen, shows, bo
       <main>
         <header>
           <h1>{name}</h1>
-          {isMine && <p>{isTeen ? <Teen /> : isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
+          {isMine && <p>{isTeen ? <Teen parents={parents} /> : isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
+          {!isMine && isTeen && <p>{name} lets you see this. <Link href="/me" className="all">Go to your profile</Link></p>}
           {offer && <Connect name={name} handle={handle} offer={offer} />}
         </header>
         {controls}

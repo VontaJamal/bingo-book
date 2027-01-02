@@ -13,7 +13,7 @@ import { Poster } from "../board/poster";
 import { usePeek } from "../browse/peek";
 import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
-import { Held, pickSays, seenBy, Teen, VillageSwitch } from "../profile/switches";
+import { Held, pickSays, seenBy, TeenJoin, VillageSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { Covers } from "./cards";
 import { sayAsks } from "./clubs";
@@ -82,7 +82,7 @@ export function Start({ clubs, people, popular, listed, start, search, onPickFou
   const next = () => {
     if (status === "loading") return null;
     if (status === "out") return <Link className="go" href="/sign-in">Sign in to join</Link>;
-    if (isTeen) return <p><Teen /></p>;
+    if (isTeen) return <p><TeenJoin /></p>;
     if (!profile) return <PickName />;
     if (!isWhole) return <button type="button" className="go" onClick={onPickFour}>{pickSays(board.four)}</button>;
     if (profile.isHeld) return <p><Held /></p>;

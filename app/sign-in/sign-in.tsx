@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { YOUNGEST } from "../../lib/age";
-import { readReturn } from "../../lib/club";
+import { readReturn } from "../../lib/return";
 import { type LinkedCode, readLink } from "../../lib/sign-in-link";
 import { authClient } from "../auth-client";
 import { useBusy } from "../click-feedback";
@@ -34,7 +34,7 @@ interface Props {
   /** This copy of the site can't send email, so codes are in its log. */
   logsCodes: boolean;
   error?: string | undefined;
-  /** The club they came from, to go back to. */
+  /** The page they came from, to go back to. */
   home: string | null;
   /** Someone new was too young here, less than a day ago. */
   isUnder: boolean;
@@ -188,7 +188,7 @@ export function SignIn({ ways, logsCodes, error, home, isUnder }: Props) {
           </form>
         ) : (
           <>
-            <p>New here? This makes your profile too. Your rankings and watch list come with you, on every device.</p>
+            <p>New here? This makes your profile too.</p>
             {providers.map(({ way, name, mark }) => (
               <button key={way} type="button" className="provider site-button" disabled={isBusy} onClick={() => void goTo(way)}>{mark}Continue with {name}</button>
             ))}
@@ -205,7 +205,6 @@ export function SignIn({ ways, logsCodes, error, home, isUnder }: Props) {
           </>
         )}
         <p className="problem" role="alert" id="sign-in-problem">{problem}</p>
-        <Link href="/privacy" className="quiet">What we keep, and who can see it</Link>
       </main>
     </div>
   );

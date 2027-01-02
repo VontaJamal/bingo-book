@@ -44,7 +44,7 @@ export function Discover(props: Props) {
   return studio ? <StudioPage key={studio} studio={studio} {...props} /> : <Find key={String(isMarking)} startsMarking={isMarking} {...props} />;
 }
 
-const ROW = "suggested -mx-(--gutter) mt-1 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-2 pb-3 sm:auto-cols-[200px]";
+const ROW = "suggested -mx-(--gutter) -mt-2 grid auto-cols-[31%] grid-flow-col gap-3 overflow-x-auto px-(--gutter) pt-5 pb-3 sm:auto-cols-[200px]";
 
 const ALL = [...NEW_CATEGORIES, ...CATEGORIES];
 /** These aren't about what a show is, so what's coming isn't split up by them. */
