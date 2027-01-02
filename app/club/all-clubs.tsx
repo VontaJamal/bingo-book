@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ClubStatus, type PastCard, pastHref } from "../../lib/club";
 import { Poster } from "../board/poster";
+import { ByInto } from "../side";
 import { SiteNav } from "../site-nav";
 import { ClubCards } from "../village/clubs";
 import { Flip } from "./flip";
@@ -22,7 +23,7 @@ const Past = ({ past }: { past: PastCard[] }) => past.length > 0 && (
     <h2 id="past">Past clubs</h2>
     <ul className="history">
       {past.map(({ id, name, show, count, at, hasEnded }) => (
-        <li key={id}>
+        <li key={id} className={show.isManga ? "ink" : undefined}>
           <Link href={pastHref(id)}>
             <span className="art"><Poster show={posterOf(show)} /></span>
             <span className="words">
@@ -45,8 +46,8 @@ export function AllClubs({ clubs, past }: { clubs: ClubStatus[] | null; past: Pa
     <div className="manga village club">
       <SiteNav />
       <main>
-        <h1>Your anime clubs</h1>
-        <p className="sign"><Link className="go" href="/club/new">{clubs.length > 0 ? "Start another watch club" : "Start Watch Club"}</Link></p>
+        <h1>Your clubs</h1>
+        <p className="sign"><Link className="go" href="/club/new">{clubs.length > 0 ? <ByInto anime="Start another watch club" manga="Start another manga club" both="Start another club" /> : <ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" />}</Link></p>
         <Part id="run" title={run.length === 1 ? "The club you run" : "Clubs you run"} clubs={run} />
         <Part id="in" title="Clubs you’re in" clubs={joined} />
         <Past past={past} />

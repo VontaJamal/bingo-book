@@ -178,6 +178,8 @@ model Club {
   /// The end of the invite link. Null after someone is taken out, until there's a new one, so the old link doesn't work for them.
   invite       String?   @unique
   inviteEndsAt DateTime?
+  /// What the club is for: manga, or anime, which every club was before there were manga clubs.
+  isManga      Boolean   @default(false)
   /// How many days they get for each show.
   days         Int
   /// The one who runs it is ready for the next show, so everyone can put shows up and vote.
@@ -231,15 +233,17 @@ model ClubRound {
   id       String   @id
   clubId   String
   club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  /// Its catalog id. The rest is what the catalog says about it, never what a browser sent.
+  /// Its catalog id, a manga's in a manga club. The rest is what the catalog says about it, never what a browser sent.
   anime    Int
   title    String
   cover    String
   color    String?
-  /// Null when the catalog doesn't know.
+  /// Null when the catalog doesn't know. Chapters, in a manga club.
   episodes Int?
   /// Every season of the show. `anime` is the first one then, which is the show's own entry in the rankings.
   isWhole  Boolean  @default(false)
+  /// The last chapter they read, in a manga club. Null for all of it.
+  upTo     Int?
   startedAt DateTime @default(now())
   endsAt   DateTime
 

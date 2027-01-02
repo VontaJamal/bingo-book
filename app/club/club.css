@@ -238,6 +238,23 @@
 .club .plans .boxes { width: 100%; }
 .club .ending { display: grid; gap: 4px; justify-items: start; width: 100%; padding-top: 14px; border-top: 3px solid #2f2f36; }
 
+.club .up-to { display: flex; flex: none; align-items: center; gap: 10px; align-self: center; margin-left: 8px; font-weight: 700; }
+.club .which-season .up-to input { position: static; width: 104px; height: 52px; padding: 0 12px; background: #fff; color: #0b0b0d; color-scheme: light; font: 600 1.375rem/1.3 "Barlow Condensed", sans-serif; opacity: 1; cursor: text; }
+.club .kind-of-club { margin-top: 24px; }
+html:not([data-into="manga"], [data-into="both"]) .kind-of-club { display: none; }
+.club .watching .counter { margin: 12px 0 4px; }
+
+/* A manga club is on paper, like the rest of the manga side. */
+.paper.club :is(.note, small, .kicker, dt, .count, section > p), .paper.club .switcher li a:not([aria-current]) > span { color: var(--soft-ink); }
+.paper.club .which-season input:checked + span small { color: inherit; }
+.paper.club .switcher li [aria-current] > span { color: #c9c7c0; }
+.paper.club :is(.boxes input, .boxes select, .length input, .length select, .up-to input, .invite input, textarea, .pick-show .box, .calendar) { border: 3px solid var(--line); }
+.paper.club .tray input { border: 3px solid var(--line); color: #0b0b0d; }
+.paper.club .ending { border-color: #c9c5b8; }
+.paper.club .countdown li:not(.today, .last, .gone, .more) { background: var(--well); }
+.paper.club .countdown li.gone { box-shadow: inset 0 0 0 2px #b3afa2; color: var(--soft-ink); }
+.paper.club .problem { color: #a3180a; }
+
 @media (max-width: 860px) {
   .club .crew li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
 }

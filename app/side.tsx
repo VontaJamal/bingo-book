@@ -21,6 +21,9 @@ export const SIDES = {
 /** A name for either side, and one for people into both. globals.css picks, so nothing changes once the page is up. */
 export const ListName = ({ side }: { side: Side }) => <><span className="unless-both">{side === "manga" ? "Reading list" : "Watch list"}</span><span className="if-both">My list</span></>;
 
+/** Words that depend on what someone is into. manga.css picks, so nothing changes once the page is up. */
+export const ByInto = (words: Record<Into, string>) => <span className="by-into">{INTO.map((into) => <span key={into} data-for={into}>{words[into]}</span>)}</span>;
+
 /** What they're into, or undefined when they never said. */
 export const useInto = (): Into | undefined => useSaved().manga?.into;
 export const setInto = (into: Into) => save({ manga: { ...(readSaved().manga ?? EMPTY_SHELF), into } });
