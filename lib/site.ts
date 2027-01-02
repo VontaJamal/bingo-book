@@ -4,6 +4,10 @@ export const SITE_NAME = "Kageville";
 /** What it does. Search engines get it, and it's at the bottom of every page. */
 export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next. Then find your village, connect with people who love the same shows, and start an anime watch club.";
 
+/** The big words at the bottom of every page, and the plain line under them. */
+export const MOTTO = ["Rank it.", "Argue about it.", "Find your village."];
+export const FOOTER_LINE = "Grade anime and manga, connect with people who like the same ones, and start a watch club.";
+
 /** The same, at the bottom of the manga pages. */
 export const MANGA_DESCRIPTION = "Grade every manga you’ve read, put four on your Mt. Rushmore, and find what to read next.";
 

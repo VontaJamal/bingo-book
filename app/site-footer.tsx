@@ -2,7 +2,7 @@
 
 import "./site-footer.css";
 import Link from "next/link";
-import { CONTACT_EMAIL, DESCRIPTION, HAS_ACCOUNTS, MANGA_DESCRIPTION, SITE_NAME } from "../lib/site";
+import { CONTACT_EMAIL, FOOTER_LINE, HAS_ACCOUNTS, MOTTO, SITE_NAME } from "../lib/site";
 import { useAccount } from "./account";
 import { Brand } from "./brand";
 import { usePages } from "./site-nav";
@@ -20,7 +20,8 @@ export function SiteFooter() {
       <div className="columns">
         <div className="pitch-line">
           <Brand {...home} />
-          <p>{isManga ? MANGA_DESCRIPTION : DESCRIPTION}</p>
+          <p className="motto">{MOTTO.map((line) => <span key={line}>{line} </span>)}</p>
+          <p className="what">{FOOTER_LINE}</p>
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
@@ -43,7 +44,7 @@ export function SiteFooter() {
         </section>
       </div>
       <div className="base">
-        <p>© 2026 {SITE_NAME}</p>
+        <p>© 2027 {SITE_NAME}</p>
         <p>Covers and {isManga ? "manga" : "show"} details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
       </div>
     </footer>
