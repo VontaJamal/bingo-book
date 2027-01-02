@@ -5,11 +5,8 @@ export const SITE_NAME = "Kageville";
 export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next. Connect with people who love the same shows. There are clubs too, if that’s your thing.";
 
 /** The big words at the bottom of every page, and the plain line under them. */
-export const MOTTO = ["Your anime.", "Your manga.", "Your village."];
-export const FOOTER_LINE = "Grade what you’ve seen and read, and find people with your taste.";
-
-/** The same, at the bottom of the manga pages. */
-export const MANGA_DESCRIPTION = "Grade every manga you’ve read, put four on your Mt. Rushmore, and find what to read next.";
+export const MOTTO = ["Your anime.", "Your rankings.", "Your village."];
+export const FOOTER_LINE = "Grade the anime and manga you love, and find people with your taste.";
 
 /** Where people can write to. It's on the privacy page, so it has to work before that page goes up. */
 export const CONTACT_EMAIL = "thekage@kageville.com";

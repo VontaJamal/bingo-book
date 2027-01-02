@@ -21,7 +21,7 @@ export function SiteFooter() {
         <div className="pitch-line">
           <Brand {...home} />
           <p className="motto">{MOTTO.map((line) => <span key={line}>{line} </span>)}</p>
-          <p className="what">{FOOTER_LINE}</p>
+          <p className="says">{FOOTER_LINE}</p>
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
