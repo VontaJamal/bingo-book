@@ -14,6 +14,7 @@
  * - `data-into`: "anime", "manga" or "both", when they've said. app/side.tsx keeps it right after that.
  * - `data-ever`: how many of their four favorites ever they've picked. app/side.tsx keeps that right too.
  * - `data-elsewhere`: Discover is about to show a studio, what they've hidden, or shows to mark as seen.
+ * - `data-folded`: they keep Your Village folded on their own page. app/connect/use-fold.ts changes it.
  *
  * It also puts the color they picked on the page: app/accent.tsx keeps its shades ready under "shades".
  */
@@ -38,5 +39,6 @@ export const firstLook = (hasAccounts: boolean): string => `(() => {
   note("rows", Math.min(4, ranked));
   note("into", read("manga")?.into);
   note("ever", (read("manga")?.ever ?? []).length);
+  note("folded", read("village-folded") === true);
   note("elsewhere", asked.has("studio") || asked.get("show") === "hidden" || asked.get("mark") === "seen");
 })()`;

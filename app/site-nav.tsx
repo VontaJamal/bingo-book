@@ -32,8 +32,8 @@ export function usePages() {
   const { status, isMember } = useAccount();
   const into = useInto();
   const isManga = here.startsWith("/manga") || (into === "manga" && !ANIME_PAGES.has(here));
-  // Visitors don't get this menu on the main address, and "/me" sends them away.
-  const isForMembers = here === "/" || here === "/me";
+  // Visitors don't get this menu on the main address, and "/me" and "/settings" send them away.
+  const isForMembers = here === "/" || here === "/me" || here === "/settings";
   // Until it's known who this is, it's the menu for visitors.
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
