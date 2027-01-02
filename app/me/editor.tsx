@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SPOTS } from "../../lib/board";
 import type { Show } from "../../lib/shows";
 import { AccentPicker } from "../accent";
+import type { Ever } from "../board/ever";
 import { Poster } from "../board/poster";
 import { RushmoreDialog } from "../board/rushmore-dialog";
 import type { useCollection } from "../collection";
@@ -21,13 +22,15 @@ interface Props {
   isForMusic: boolean;
   /** Their profile shows anime. Someone only into manga changes their four on the rankings. */
   hasAnime: boolean;
+  /** For someone into both. */
+  ever?: Ever;
   onClose: () => void;
   /** Says what just changed. */
   children: ReactNode;
 }
 
 /** Everything about how someone's profile looks, in one place. Each change is saved right away. */
-export function ProfileEditor({ collection, favorite: { favorite, ask, remove }, onPick, say, isForMusic, hasAnime, onClose, children }: Props) {
+export function ProfileEditor({ collection, favorite: { favorite, ask, remove }, onPick, say, isForMusic, hasAnime, ever, onClose, children }: Props) {
   const { board, shows, stand, setFavorite, undo } = collection;
   const dialog = useRef<HTMLDialogElement>(null);
   const [changing, setChanging] = useState<Show | null>(null);
@@ -69,6 +72,12 @@ export function ProfileEditor({ collection, favorite: { favorite, ask, remove },
             <button type="button" className="quiet" onClick={() => ask()}>{favorite ? "Pick another" : "Pick one"}</button>
             {favorite && <button type="button" className="quiet" onClick={remove}>Take it off</button>}
           </div>
+        </section>}
+
+        {ever && <section aria-labelledby="edit-ever">
+          <h3 id="edit-ever">Four favorites ever</h3>
+          <p>{ever.shows.length > 0 ? ever.shows.map(({ label }) => label).join(", ") : "Only if you want them: your anime and manga together."}</p>
+          <div className="links"><button type="button" className="quiet" onClick={ever.ask}>{ever.shows.length > 0 ? "Change them" : "Add them"}</button></div>
         </section>}
 
         <section aria-labelledby="edit-music">

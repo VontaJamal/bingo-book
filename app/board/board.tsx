@@ -93,7 +93,7 @@ const useLast = () => useState<Last | null>(() => {
   return fresh.length > 0 ? { text: `${fresh.length === 1 ? `1 ${words.one} is` : `${fresh.length} ${words.many} are`} in your rankings now, marked in yellow.` } : null;
 });
 
-/** The anime rankings, and for someone into both, their manga with them: their four favorites ever, both of their Mt. Rushmores, then the grades. */
+/** The anime rankings, and for someone into both, their manga with them: their four favorites ever if they want those, both of their Mt. Rushmores, then the grades. */
 export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const collection = useCollection(listed, start);
   const shelf = useMangaCollection();
@@ -109,11 +109,13 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
     <div className="manga two">
       <SiteNav />
       <main>
-        {hasManga && <div className="part board ever if-both-part"><EverFour {...ever} /></div>}
+        {hasManga && (!isHere || ever.shows.length > 0) && <div className="part board ever if-both-part"><EverFour {...ever} /></div>}
         <div className="duo">
           <div className={`part board ${anime.dragging}`} {...anime.area}>{anime.four}</div>
           {hasManga && <SideContext value="manga"><div className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.four}</div></SideContext>}
         </div>
+        {hasManga && ever.shows.length === 0 && <p className="add-ever if-both-part"><button type="button" className="quiet" onClick={ever.ask}>Add four favorites ever, anime and manga together</button></p>}
+        {ever.dialog}
         <div ref={anime.root} className={`part board ${anime.dragging}`} {...anime.area}>{anime.rows}{anime.over}</div>
         {hasManga && <SideContext value="manga"><div ref={manga.root} className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.rows}{manga.over}</div></SideContext>}
         <div className="part board" {...anime.area}>{anime.more}</div>

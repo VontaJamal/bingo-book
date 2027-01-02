@@ -1,6 +1,8 @@
 /* Four favorites ever, for someone into both. They're on top, and the Mt. Rushmores of each side are next to each other under them. */
 html[data-into="both"] .two .ever .four ol { height: max(260px, 42vh); }
-html[data-into="both"]:not([data-ever]) .two .ever .four ol { height: 170px; }
+/* Before it's known who's looking, lib/first-look.ts says whether they have them. */
+html:not([data-ever]) .two .ever, html[data-ever] .add-ever { display: none; }
+.two .add-ever { padding: 10px var(--gutter) 0; text-align: right; }
 .four h3 { font: 400 clamp(1.1875rem, 2.2vw, 2.125rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
 .four .spot button { width: 100%; cursor: pointer; }
 .ever .spot .art { --edge: #55555c; --rule: 3px; }
@@ -16,22 +18,21 @@ html[data-into="both"]:not([data-ever]) .two .ever .four ol { height: 170px; }
 .me .covers.best .kind { top: 12px; right: 40px; }
 
 @media (min-width: 1000px) {
-  html[data-into="both"] .two .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; }
-  html[data-into="both"] .two .duo .four ol { --slant: 2.6vw; --rule: 4px; height: max(210px, 26vh); }
-  .two .duo .part.paper { margin-top: 0; }
-  html[data-into="both"] .duo .four .top-line { min-height: 48px; align-items: center; }
-  html[data-into="both"] .duo .four li h2 { font-size: clamp(0.9375rem, 1.2vw, 1.25rem); }
-  html[data-into="both"] .duo .plate { bottom: 12px; left: 10px; max-width: calc(100% - var(--slant) - 14px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); }
-  html[data-into="both"] .duo .off > span { display: none; }
-  html[data-into="both"] .duo .room { font-size: 1.25rem; }
+  html[data-ever][data-into="both"] .two .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; }
+  html[data-ever][data-into="both"] .two .duo .four ol { --slant: 2.6vw; --rule: 4px; height: max(210px, 26vh); }
+  html[data-ever] .two .duo .part.paper { margin-top: 0; }
+  html[data-ever][data-into="both"] .duo .four .top-line { min-height: 48px; align-items: center; }
+  html[data-ever][data-into="both"] .duo .four li h2 { font-size: clamp(0.9375rem, 1.2vw, 1.25rem); }
+  html[data-ever][data-into="both"] .duo .plate { bottom: 12px; left: 10px; max-width: calc(100% - var(--slant) - 14px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); }
+  html[data-ever][data-into="both"] .duo .off > span { display: none; }
+  html[data-ever][data-into="both"] .duo .room { font-size: 1.25rem; }
   .me .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; max-width: 1100px; }
   .me .duo .covers.best { --slant: 20px; --rule: 3px; }
   .me .duo .covers.best .name { padding-right: 10px; font-size: 1.125rem; }
 }
 @media (max-width: 720px) {
-  html[data-into="both"] .two .ever .four ol, html[data-into="both"]:not([data-ever]) .two .ever .four ol { height: auto; }
-  html:not([data-ever]) .ever .four .art { height: 22vw; }
-  html[data-into="both"] .two .duo .four :is(li a, .art) { height: 46vw; }
+  html[data-into="both"] .two .ever .four ol { height: auto; }
+  html[data-ever][data-into="both"] .two .duo .four :is(li a, .art) { height: 46vw; }
   .four h3 { font-size: 1.0625rem; }
   .kind { top: 10px; right: 12px; padding: 2px 8px 3px; font-size: 0.9375rem; }
   .ever .spot:nth-child(odd) .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }

@@ -134,7 +134,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
 
         {isBoth && ever.shows.length > 0 && <MyEverFour {...ever} />}
 
-        <div className={isBoth ? "duo" : undefined}>
+        <div className={isBoth && ever.shows.length > 0 ? "duo" : undefined}>
         {hasAnime && <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore{isBoth && ": anime"}</h2>
           {board.four.length > 0 && <Rushmore shows={shows} board={board} />}
@@ -148,9 +148,8 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
         </div>
 
         {/* What isn't there yet is one small button each, so an empty profile asks for one thing: the four. */}
-        {((isBoth && ever.shows.length === 0) || (hasAnime && !favorite) || !board.music || (hasAnime && upNext.length === 0)) && (
+        {((hasAnime && !favorite) || !board.music || (hasAnime && upNext.length === 0)) && (
           <div className="adds" role="group" aria-label="Add to your profile">
-            {isBoth && ever.shows.length === 0 && <button type="button" onClick={ever.ask}><Plus />Four favorites ever</button>}
             {hasAnime && !favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
             {!board.music && <button type="button" onClick={() => setEditing("music")}><Plus />Music</button>}
             {hasAnime && upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
@@ -205,7 +204,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
       {/* What's behind an open editor can't be reached, so then the way back is in there. */}
       {!editing && <UndoBar last={last} onDone={() => setLast(null)} />}
       {editing && (
-        <ProfileEditor collection={collection} favorite={{ favorite, ask, remove }} onPick={four.ask} say={setLast} isForMusic={editing === "music"} hasAnime={hasAnime} onClose={() => setEditing(null)}>
+        <ProfileEditor collection={collection} favorite={{ favorite, ask, remove }} onPick={four.ask} say={setLast} isForMusic={editing === "music"} hasAnime={hasAnime} {...(isBoth && { ever })} onClose={() => setEditing(null)}>
           <UndoBar last={last} onDone={() => setLast(null)} />
         </ProfileEditor>
       )}

@@ -6,6 +6,7 @@ import { EMPTY_SHELF, isManga, showsOf } from "../../lib/shelf";
 import type { Show } from "../../lib/shows";
 import { readSaved, save, useSaved } from "../saved";
 import type { Undoable } from "../undo-bar";
+import { calm } from "./calm";
 import { TakeOff } from "./cross";
 import { Poster } from "./poster";
 
@@ -14,7 +15,7 @@ const setEver = (names: string[]) => {
   save({ manga: { ...shelf, ...(names.length > 0 && { ever: names }) } });
 };
 
-/** The four favorites of someone who's into both: any mix of what's in their anime and their manga rankings. */
+/** The four favorites ever of someone who's into both, if they want them. Many keep the two sides apart, so nothing asks for them: any mix of what's in their anime and their manga rankings. */
 export function useEver(anime: Show[], manga: Show[], say: (what: Undoable) => void) {
   const saved = useSaved().manga?.ever;
   const shows = showsOf(saved, [...anime, ...manga]);
@@ -38,21 +39,23 @@ export function useEver(anime: Show[], manga: Show[], say: (what: Undoable) => v
           const now = readSaved().manga?.ever ?? [];
           if (now.join() === before.join()) return;
           const left = SPOTS - now.length;
-          say({ text: left === 0 ? "Your four favorites ever are set!" : `Saved. ${left} to go.`, undo: () => setEver(before) });
+          // They go on top, and the way to add them is further down.
+          if (before.length === 0) requestAnimationFrame(() => document.getElementById("ever")?.scrollIntoView({ block: "center", behavior: calm() ? "instant" : "smooth" }));
+          say({ text: left === 0 ? "Your four favorites ever are set!" : left === SPOTS ? "Your four favorites ever are off." : `Saved. ${left} to go.`, undo: () => setEver(before) });
         }}
       />
     ),
   };
 }
 
-type Ever = ReturnType<typeof useEver>;
+export type Ever = ReturnType<typeof useEver>;
 
 const Kind = ({ show }: { show: Show }) => <span className="kind">{isManga(show.name) ? "Manga" : "Anime"}</span>;
 const inkOf = (show: Show) => (isManga(show.name) ? "ink" : undefined);
 
-/** On the rankings, above the two Mt. Rushmores. */
-export function EverFour({ shows, ask, takeOff, dialog }: Ever) {
-  return (<>
+/** On the rankings, above the two Mt. Rushmores, once they've picked one. */
+export function EverFour({ shows, ask, takeOff }: Ever) {
+  return (
     <section className="four" aria-labelledby="ever">
       <div className="top-line"><h2 id="ever">Your four favorites ever</h2></div>
       <ol>
@@ -73,11 +76,10 @@ export function EverFour({ shows, ask, takeOff, dialog }: Ever) {
         ))}
       </ol>
     </section>
-    {dialog}
-  </>);
+  );
 }
 
-/** On their own profile. Until there's one, a small button there asks for it. */
+/** On their own profile, once they've picked one. */
 export function MyEverFour({ shows, ask }: Ever) {
   const left = SPOTS - shows.length;
   return (
@@ -94,7 +96,7 @@ export function MyEverFour({ shows, ask }: Ever) {
           </li>
         ))}
       </ul>
-      <p className="pick">{left > 0 ? <button type="button" className="go" onClick={ask}>Pick {left} more</button> : <button type="button" className="quiet" onClick={ask}>Change them</button>}</p>
+      <p className="pick">{left > 0 ? <button type="button" className="quiet" onClick={ask}>Pick {left} more, or take them off</button> : <button type="button" className="quiet" onClick={ask}>Change them</button>}</p>
     </section>
   );
 }
@@ -147,6 +149,7 @@ function EverDialog({ anime, manga, names, onClose }: { anime: Show[]; manga: Sh
       {list("Manga", manga, <p><Link href="/manga/discover">Mark manga you’ve read</Link> to pick from them here.</p>)}
       <div className="actions">
         <button type="button" className="go" onClick={() => dialog.current?.close()}>Done</button>
+        {names.length > 0 && <button type="button" onClick={() => { setEver([]); dialog.current?.close(); }}>Take them all off</button>}
         <span role="status">{names.length} of {SPOTS} picked{isFull && ". Tap one again to swap it."}</span>
       </div>
     </dialog>
