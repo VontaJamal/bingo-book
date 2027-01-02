@@ -26,6 +26,7 @@ const NAMES: Record<string, string | undefined> = {
   "/manga/discover": "Discover",
   "/manga/list": "your reading list",
   "/me": "your profile",
+  "/settings": "your settings",
 };
 
 /**
