@@ -1,4 +1,5 @@
 import type { Anime } from "./catalog";
+import { isWhy, type Reported, type Why } from "./report";
 import type { Person } from "./village";
 
 /** A show the way a club keeps it. */
@@ -178,7 +179,8 @@ export type ClubRequest =
   | { do: "swap"; club: string; show: number; isWhole: boolean; upTo: number | null }
   | { do: "pick"; club: string; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number }
   | { do: "take"; club: string; round: string; text: string }
-  | { do: "take down"; club: string; round: string; handle: string };
+  | { do: "take down"; club: string; round: string; handle: string }
+  | { do: "report"; club: string; why: Why; what: Reported };
 
 /** How long the names people type can be: a club's, and their own. */
 export const MOST_NAME = 40;
@@ -262,6 +264,16 @@ function readEnd(value: unknown, now: number): string | null {
   return at > now && at < now + YEAR_MS ? new Date(at).toISOString() : null;
 }
 
+const readHandle = (value: unknown): string | null => (typeof value === "string" && value !== "" && value.length <= 60 ? value : null);
+
+function readReported(value: unknown): Reported | null {
+  const { kind, round, handle: sent } = (value ?? {}) as Record<string, unknown>;
+  if (kind === "club") return { kind };
+  const handle = readHandle(sent);
+  if (!handle) return null;
+  return kind === "person" ? { kind, handle } : kind === "take" && isKey(round) ? { kind, round, handle } : null;
+}
+
 /** Reads what a browser sent, or null when it isn't something the pages would send. */
 export function readRequest(value: unknown, now = Date.now()): ClubRequest | null {
   if (typeof value !== "object" || value === null) return null;
@@ -284,7 +296,7 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
 
   const { club } = body;
   if (!isKey(club)) return null;
-  const handle = typeof body.handle === "string" && body.handle !== "" && body.handle.length <= 60 ? body.handle : null;
+  const handle = readHandle(body.handle);
   switch (body.do) {
     case "ask publicly": case "invite": case "leave": case "end": case "forget": return { do: body.do, club };
     case "answer": return handle && typeof body.isYes === "boolean" ? { do: "answer", club, handle, isYes: body.isYes } : null;
@@ -302,6 +314,10 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
     case "take": {
       const text = readTake(body.text);
       return isKey(body.round) && text !== null ? { do: "take", club, round: body.round, text } : null;
+    }
+    case "report": {
+      const what = readReported(body.what);
+      return what && isWhy(body.why) ? { do: "report", club, why: body.why, what } : null;
     }
     case "take down": return isKey(body.round) && handle ? { do: "take down", club, round: body.round, handle } : null;
     default: return null;

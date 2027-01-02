@@ -7,6 +7,8 @@ export interface AccountReply {
   isOwner: boolean;
   /** For the owner of the site: how many new accounts wait for a yes. */
   waiting: number;
+  /** For the owner of the site: how many reports there are to look at. */
+  reports: number;
   profile: ProfileReply | null;
   /** Too young for the Village. Their month never leaves the server. */
   isTeen: boolean;

@@ -4,6 +4,7 @@ import "./blocked.css";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { ModerateRequest } from "../api/moderate/types";
+import { syncNow } from "../account";
 import { useBusy } from "../click-feedback";
 
 export interface Standing {
@@ -22,7 +23,7 @@ const WHY = {
 };
 
 /** Sends it, then shows the page as it is now. */
-function useModerate() {
+export function useModerate() {
   const router = useRouter();
   const [isSending, setIsSending] = useState(false);
   const [isLoading, startLoading] = useTransition();
@@ -37,6 +38,7 @@ function useModerate() {
     const isDone = await fetch("/api/moderate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) }).then(({ ok }) => ok, () => false);
     setIsSending(false);
     setHasFailed(!isDone);
+    if (isDone) void syncNow(); // The numbers in the menu depend on it.
     if (isDone) startLoading(() => (next ? router.push(next) : router.refresh()));
   };
   return { send, isBusy, problem: <span role="status">{hasFailed && "That didn’t work. Try again."}</span> };

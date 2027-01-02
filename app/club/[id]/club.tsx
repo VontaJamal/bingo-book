@@ -19,6 +19,7 @@ import { pageOf, PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
 import { PublicBoxes, readMost } from "../public-boxes";
 import { type Choice, nameIn } from "../season-boxes";
+import { ReportButton } from "../report-button";
 import { Sure } from "../sure";
 import { useChange } from "../use-change";
 import { When } from "../when";
@@ -83,7 +84,7 @@ function Asks({ club: { id, asks, most }, change, isBusy }: { club: ClubPage; ch
           </li>
         ))}
       </ul>
-      {who && <Who key={who.handle} who={who} isMe={false} onClose={() => setOpen(null)}><p>Wants to join your club.</p>{buttons(who)}</Who>}
+      {who && <Who key={who.handle} who={who} isMe={false} onClose={() => setOpen(null)}><p>Wants to join your club.</p>{buttons(who)}<ReportButton club={id} what={{ kind: "person", handle: who.handle }} says={`Report ${who.name}`} isSaid /></Who>}
     </section>
   );
 }
@@ -126,6 +127,7 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
           <p className="far">{show.says}: {gradeOf(who)}</p>
           {who.take && <Take name={who.name} text={who.take} />}
           {!who.isMe && who.hasGrade && mine === null && <p className="note">Grade it too and you’ll see what they gave it.</p>}
+          {!who.isMe && <ReportButton club={club.id} what={{ kind: "person", handle: who.handle }} says={`Report ${who.name}`} isSaid />}
           {canRemove(who) && <div className="remove"><Remove who={who} isBusy={isBusy} onYes={remove} /></div>}
         </Who>
       )}
@@ -170,7 +172,7 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
       {!isOpen && !isBehind && !isDue && <p>{graded === 0 ? `Grade the ${words.one} when you’re done, then write what you thought.` : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
       {!isOpen && isHost && !isChecking && graded > 0 && <p><Link href={`${clubHref(club.id)}?round=${round.id}&check=yes`} scroll={false}>Check what they wrote first (spoilers)</Link></p>}
       {isOpen && (me?.isTakenDown ? (
-        <p>The Club Kage took your take down.</p>
+        <p>Your take was taken down.</p>
       ) : isWriting && (
         <form className="take" onSubmit={(event) => void save(event)}>
           {club.isGrown && <p className="note">Anyone in the club can read this, and you may not know all of them.</p>}
@@ -189,6 +191,7 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
             <p className="who"><span className="name">{member.name}</span>{member.place !== null && <Place place={member.place} />}</p>
             {member.take !== null && <Take name={member.name} text={member.take} />}
             {member.isMe && <button type="button" className="quiet" onClick={() => { setText(mine); setIsWriting(true); }}>Change it</button>}
+            {!member.isMe && member.take !== null && <ReportButton club={club.id} what={{ kind: "take", round: round.id, handle: member.handle }} says={`Report what ${member.name} wrote`} />}
             {isHost && !member.isMe && member.take !== null && (
               <Sure ask={`Delete what ${member.name} wrote?`} yes="Delete it" onYes={() => void change({ do: "take down", club: club.id, round: round.id, handle: member.handle })}>Delete</Sure>
             )}
@@ -392,6 +395,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
             {isLatest && (isHost
               ? <Edit club={club} change={change} isBusy={isBusy} onGone={(how) => void go(how)} />
               : <p className="manage"><Sure ask="You’ll need a new invite to come back. Your grades and reviews stay in your past clubs." yes="Leave" onYes={() => void go("leave")}>Leave the club</Sure></p>)}
+            {isLatest && !isHost && <ReportButton club={club.id} what={{ kind: "club" }} says="Report this club" isSaid />}
           </div>
         </div>
         <p className="problem" role="alert">{problem}</p>
