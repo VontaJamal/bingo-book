@@ -52,7 +52,7 @@ body:has(.onboarding > main:not(.ready)) .site-footer { display: none; }
 .top-four button:is(:hover, :focus-visible) .art { --edge: var(--accent); }
 /* Someone else's taste in red ink, until they pick their own */
 .top-four .teaser { --edge: #7a7871; position: relative; }
-.top-four .teaser::after { position: absolute; inset: var(--rule); background: linear-gradient(#e8160c, #9c0d05); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); mix-blend-mode: multiply; content: ""; }
+.top-four .teaser::after { position: absolute; inset: var(--rule); background: linear-gradient(var(--brand), #9c0d05); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); mix-blend-mode: multiply; content: ""; }
 .onboarding .top-four .teaser img.poster { filter: grayscale(1) contrast(1.1) brightness(1.5); }
 .graded-rows { display: grid; gap: 7px; }
 .graded-rows > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
