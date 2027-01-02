@@ -11,7 +11,7 @@ export const BRAND = "#e8160c";
 /** Every color is named after something in anime. What people save is the color, so a name can change. */
 export const ACCENTS = [
   { name: "Kageville Red", color: BRAND },
-  { name: "Fire Fist Orange", color: "#ff7a1a" },
+  { name: "Turtle School Orange", color: "#ff7a1a" },
   { name: "Super Saiyan Yellow", color: "#ffcf24" },
   { name: "Survey Corps Green", color: "#2fc46b" },
   { name: "Water Breathing Teal", color: "#14b8b0" },
