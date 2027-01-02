@@ -188,7 +188,6 @@ export function SignIn({ ways, logsCodes, error, isUnder }: Props) {
           </>
         )}
         <p className="problem" role="alert" id="sign-in-problem">{problem}</p>
-        <Link href="/privacy" className="quiet">What we keep, and who can see it</Link>
       </main>
     </div>
   );
