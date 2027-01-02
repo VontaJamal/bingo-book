@@ -59,7 +59,7 @@ export function chaptersIn(show: ClubShow, { find, onList, readTo, addRead }: Pi
     episode, watched: episode ?? 0, to, isAtEnd,
     isSeen: isAtEnd || (episode === null && !!find(show.id)),
     start: () => to(0),
-    finish: () => (show.upTo === null ? addRead(manga) : to(show.upTo)),
+    finish: () => (show.upTo === null ? addRead(manga) : to(Math.max(show.upTo, episode ?? 0))),
   };
 }
 
@@ -80,6 +80,8 @@ export function useMine(show: ClubShow, isChecking = false) {
   const isDone = steps.isSeen || place !== null;
   /** They graded it before, and now they're going through it again, or through the next part of it. */
   const isAgain = place !== null && steps.episode !== null && !chapters?.isAtEnd;
+  /** They're at the end of a later part, and haven't said yet if the grade still fits. */
+  const isDue = isManga && manga.isDue(show.id, show.episodes);
   /** Grades it. What this returns takes that back. */
   const giveGrade = (to: Grade): (() => void) => {
     if (isManga) return manga.gradeRead(toAnime(show), to, show.upTo === null);
@@ -87,13 +89,14 @@ export function useMine(show: ClubShow, isChecking = false) {
     anime.firstGrade(name, to);
     return () => { anime.undo(board); putBack(); };
   };
+  const keepGrade = () => manga.keepGrade(toAnime(show), show.upTo === null);
   const isReady = isHere && status === "in";
   /** A member the way things are right now. Taking their own grade back hides everyone else's grades and takes again. */
   const live = (member: Member): Member =>
     !isReady ? member : member.isMe ? { ...member, place, hasGrade: place !== null } : place === null ? { ...member, place: null, take: isChecking ? member.take : null }
     // A grade from an earlier part doesn't open what the others say about this one.
-    : isManga && isAgain && !isChecking ? { ...member, take: null } : member;
-  return { place, steps, chapters, isAgain, giveGrade, isDone, isReady, live };
+    : isManga && (isAgain || isDue) && !isChecking ? { ...member, take: null } : member;
+  return { place, steps, chapters, isAgain, isDue, giveGrade, keepGrade, isDone, isReady, live };
 }
 
 /** The server only hands out everyone's grades after someone's own is there. So once they grade, that's sent first and then the page asks again. */

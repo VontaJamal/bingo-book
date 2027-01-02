@@ -110,7 +110,7 @@ function Card({ id, anime, as, link, onClose }: CardProps) {
   const genres = blurb?.genres.slice(0, GENRES) ?? [];
   return (
     // The pointer goes through it, to whatever is under it.
-    <div ref={card} id={id} role="tooltip" popover="manual" className="about">
+    <div ref={card} id={id} role="tooltip" popover="manual" className="peek-about">
       <div>
         <p className="name">{anime.title}</p>
         <p className="facts">{facts.join("  ·  ")}</p>

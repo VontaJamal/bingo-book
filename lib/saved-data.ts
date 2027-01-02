@@ -132,12 +132,17 @@ const isWatchList = (value: unknown): value is Listed[] =>
   isAnimeList(value) &&
   (value as Listed[]).every(({ episode }) => episode === undefined || (Number.isSafeInteger(episode) && episode >= 0 && episode <= MOST_EPISODES));
 
+const isChapters = (value: unknown) =>
+  isObject(value) && Object.keys(value).length <= MOST_ANIME &&
+  Object.entries(value).every(([name, chapter]) => isShort(name) && Number.isSafeInteger(chapter) && (chapter as number) >= 0 && (chapter as number) <= MOST_EPISODES);
+
 const isShelf = (value: unknown): value is Shelf =>
   isObject(value) &&
   (value.into === undefined || (INTO as readonly unknown[]).includes(value.into)) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
   isGrades(value.grades) && isGrades(value.was) && isAnimeList(value.seen) && (value.list === undefined || isWatchList(value.list)) &&
-  (value.ever === undefined || (Array.isArray(value.ever) && value.ever.length <= 4 && value.ever.every(isShort)));
+  (value.ever === undefined || (Array.isArray(value.ever) && value.ever.length <= 4 && value.ever.every(isShort))) &&
+  (value.asOf === undefined || isChapters(value.asOf));
 
 /** Whether a browser sent something about manga. A page that was opened before there was any doesn't know about it, and shouldn't wipe it. */
 export const knowsManga = (value: unknown): boolean => isObject(value) && "manga" in value;
