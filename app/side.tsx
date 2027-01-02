@@ -32,9 +32,11 @@ export const useListName = (): string => (useInto() === "both" ? "list" : "watch
 export function IntoLook() {
   useEffect(() => {
     const look = () => {
-      const into = readSaved().manga?.into;
+      const { into, ever } = readSaved().manga ?? {};
       if (into) document.documentElement.dataset.into = into;
       else delete document.documentElement.dataset.into;
+      if (ever) document.documentElement.dataset.ever = String(ever.length);
+      else delete document.documentElement.dataset.ever;
     };
     look();
     return subscribe(look);
