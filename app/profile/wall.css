@@ -1,0 +1,21 @@
+/* A wall of covers to tap */
+.rack .art { aspect-ratio: 2 / 3; }
+.rack h3 { margin: 4px 0 10px; color: #c9c7c0; font-size: 1.25rem; font-weight: 700; }
+.rack ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px 4px; }
+.rack ul + h3 { margin-top: 24px; }
+.rack ul button { position: relative; display: block; width: 100%; text-align: left; cursor: pointer; transition: translate var(--snap), opacity 0.15s; }
+.rack ul .name { display: -webkit-box; overflow: hidden; margin-top: 6px; padding-right: 10px; font-size: 1.125rem; line-height: 1.12; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rack ul [aria-pressed="true"] .art { --edge: #ffd84a; --rule: 6px; }
+.rack ul [aria-pressed="true"] .poster { filter: brightness(0.45); }
+.rack ul [aria-pressed="true"]::after { position: absolute; top: 34%; left: 50%; width: 22px; height: 40px; border: solid #ffd84a; border-width: 0 8px 8px 0; translate: -50% -50%; rotate: 42deg; content: ""; }
+.rack ul [aria-disabled="true"] { opacity: 0.32; cursor: default; }
+.rack ul button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
+@media (hover: hover) {
+  .rack ul button:hover:not([aria-disabled="true"]) { translate: 0 -6px; }
+  .rack ul button:hover:not([aria-disabled="true"], [aria-pressed="true"]) .art { --edge: var(--accent); --rule: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .rack ul button { transition: none; } }
+@media (max-width: 720px) {
+  .rack ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 2px; }
+  .rack ul .name { font-size: 1.0625rem; }
+}

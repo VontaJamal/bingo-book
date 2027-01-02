@@ -119,33 +119,6 @@ html:has(.two) { background: #0b0b0d; }
 .into label:has(:checked) { background: var(--accent) !important; color: var(--on-accent); }
 .into label:has(:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 2px; }
 
-/* The question for someone new: a book that's open at both */
-.ask-into { display: grid; justify-items: center; gap: min(3.4vh, 28px); padding: 24px var(--gutter) 40px; text-align: center; }
-.ask-into h1 { font: var(--title); text-transform: uppercase; }
-.ask-into p { color: #b3b1aa; font: 600 1.1875rem/1.3 "Barlow Condensed", sans-serif; }
-.open-book { --w: min(42vw, 34vh, 380px); width: calc(var(--w) * 2); height: calc(var(--w) * 1.36); perspective: 1700px; }
-.open-book .tilt { position: relative; width: 100%; height: 100%; transform: rotateX(14deg); transform-style: preserve-3d; }
-.open-book .pages { position: absolute; inset: 5px -7px -9px; background: repeating-linear-gradient(90deg, #efeadb 0 2px, #bdb6a4 2px 4px); transform: translateZ(-9px); }
-.leaf { position: absolute; top: 0; width: 50%; height: 100%; padding: 14px; background: #1d1d22; cursor: pointer; }
-.leaf.manga { right: 0; min-height: 0; background: #f3f1ea; }
-.leaf.anime { left: 0; }
-.leaf .picture { display: block; height: 100%; }
-.leaf img.poster { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
-/* The manga page is drawn in ink, and colors in when you point at it. */
-.leaf.manga img.poster { filter: grayscale(1) contrast(1.3); }
-.leaf.manga:is(:hover, :focus-visible) img.poster { filter: none; }
-.leaf b { position: absolute; white-space: nowrap; bottom: 30px; left: 50%; translate: -50% 0; padding: 6px 18px 10px; background: #0b0b0d; box-shadow: 0 0 0 4px #f3f1ea; color: #f3f1ea; font: 400 clamp(1.5rem, 4vw, 3rem)/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-.leaf::after { position: absolute; inset: 0; border: 0 solid #ffd84a; content: ""; }
-.leaf[aria-pressed="true"]::after, [data-pick="both"] .leaf::after { border-width: 12px; }
-.leaf[aria-pressed="true"] b, [data-pick="both"] .leaf b, .ask-into .go[aria-pressed="true"] { background: #ffd84a; color: #0b0b0d; }
-.leaf[aria-pressed="true"] b::before, [data-pick="both"] .leaf b::before { content: "✓ " / ""; font-family: sans-serif; }
-[data-pick="anime"] .leaf.manga img.poster { filter: grayscale(1) brightness(0.35); }
-[data-pick="manga"] .leaf.anime img.poster { filter: brightness(0.35); }
-.manga .ask-into .start { min-width: min(400px, 80vw); min-height: 60px; justify-content: center; background: var(--brand); color: #fff; font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
-/* Its shadow stays another color than the button, so it still lifts off. */
-.manga .ask-into .start:hover { --pop: #f3f1ea; background: var(--brand); color: #fff; }
-.manga .ask-into .start:disabled { background: #2a2a31; color: #b3b1aa; }
-
 /* From one side to the other, the page turns. In a manga it turns the other way. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-quick]):active-view-transition-type(to-manga, to-anime)::view-transition-group(slash) { display: none; }
@@ -157,7 +130,5 @@ html:has(.two) { background: #0b0b0d; }
 @media (max-width: 720px) {
   .paper .four:not([data-full]) ol { height: auto; }
   .paper .four:not([data-full]) :is(li a, .art) { height: 44vw; }
-  .leaf { padding: 7px; }
-  .leaf b { bottom: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .paper img, .leaf img { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .paper img { transition: none !important; } }

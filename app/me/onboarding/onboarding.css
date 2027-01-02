@@ -1,0 +1,172 @@
+/* What someone new goes through: the question on the left, and the page it builds on the right. */
+.onboarding { --bar: 4.625rem; font: 600 1.25rem/1.25 "Barlow Condensed", "Arial Narrow", sans-serif; }
+.onboarding button { cursor: pointer; }
+.onboarding main:not(.ready) { min-height: calc(100dvh - var(--bar)); }
+.onboarding h1, .onboarding h2, .onboarding h3 { font: 400 1em/1.06 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; }
+.onboarding h1 { transform: skewX(-9deg); transform-origin: 0 100%; font-size: clamp(2.5rem, 5vw, 4.75rem); }
+.onboarding h1:focus { outline: none; }
+.onboarding h1 em { position: relative; z-index: 0; display: inline-block; padding: 0 0.14em; color: var(--on-accent); font-style: normal; }
+.onboarding h1 em::before { position: absolute; z-index: -1; inset: 0.02em 0 0; background: var(--accent); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
+.onboarding .line { max-width: 32em; font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); text-wrap: pretty; }
+.onboarding .small-print { max-width: 40em; color: #b3b1aa; font-size: 1.1875rem; }
+.onboarding .problem { min-height: 1.3em; color: #ffd84a; }
+.onboarding .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.onboarding .go.big { min-height: 60px; padding: 0 32px 3px; background: var(--accent); color: var(--on-accent); font: 400 1.5rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.onboarding .go.dark { background: #2a2a31; color: var(--line); }
+.onboarding .go:is(:hover, :focus-visible) { background: #ffd84a; color: #0b0b0d; }
+/* Nothing else is on the page until they're through. */
+body:has(.onboarding > main:not(.ready)) .site-footer { display: none; }
+
+/* Manga is drawn in ink, and colors in when you point at it. */
+.onboarding[data-ink] img.poster, .onboarding .inked img.poster, .intos [data-into="manga"] img.poster { filter: grayscale(1) contrast(1.25); transition: filter 0.3s; }
+.onboarding[data-ink] :is(button, a):is(:hover, :focus-visible) img.poster, .onboarding .inked :is(a):is(:hover, :focus-visible) img.poster, .intos [data-into="manga"]:is(:hover, :focus-visible) img.poster { filter: none; }
+
+/* Anime, manga or both */
+.onboarding .alone { display: flex; flex-direction: column; gap: 12px; padding: 22px var(--gutter) 28px; }
+.intos { --slant: 5vw; --rule: 5px; display: flex; flex: 1; min-height: 300px; max-height: 620px; }
+.intos button { position: relative; flex: 1 1 0; margin-left: calc(12px - var(--slant)); transition: translate var(--snap), flex-grow var(--soft); }
+.intos button:first-child { margin-left: 0; }
+.intos .art { position: absolute; inset: 0; }
+.intos .inside { position: relative; display: block; height: 100%; }
+.intos .inside .inked { position: absolute; inset: 0; clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.intos b { position: absolute; bottom: 24px; left: 22px; padding: 4px 18px 9px; background: var(--page); box-shadow: 0 0 0 4px var(--line); font: 400 clamp(1.5rem, 3.4vw, 3rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.intos button:is(:hover, :focus-visible) { z-index: 1; translate: 0 -6px; }
+.intos button:is(:hover, :focus-visible) .art { --edge: #ffd84a; }
+.intos button:is(:hover, :focus-visible) b { background: #ffd84a; color: #0b0b0d; }
+
+.onboarding .split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.onboarding .asking { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px var(--gutter) 24px; }
+.onboarding .asking.middle { justify-content: center; align-items: start; gap: 18px; padding-bottom: 12vh; }
+.onboarding .beside { display: grid; place-items: center; min-width: 0; padding: 20px 44px 40px 12px; perspective: 1400px; }
+
+/* Their page so far */
+.so-far { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: min(560px, 100%); padding: 24px 24px 28px; rotate: 1.4deg; background: var(--page); box-shadow: 0 0 0 4px var(--line), 14px 16px 0 var(--accent); }
+.so-far .who { font: 400 2.625rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
+.so-far .who:empty { display: none; }
+.so-far h2 { font-size: 1.375rem; }
+.top-four { --slant: 20px; --rule: 4px; display: flex; }
+.top-four li { position: relative; flex: 1 1 0; margin-left: calc(6px - var(--slant)); }
+.top-four li:first-child { margin-left: 0; }
+.top-four button { display: block; width: 100%; }
+.top-four .art { height: clamp(140px, 26vh, 250px); }
+.top-four button:is(:hover, :focus-visible) .art { --edge: var(--accent); }
+/* Someone else's taste in red ink, until they pick their own */
+.top-four .teaser { --edge: #7a7871; position: relative; }
+.top-four .teaser::after { position: absolute; inset: var(--rule); background: linear-gradient(var(--brand), #9c0d05); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); mix-blend-mode: multiply; content: ""; }
+.onboarding .top-four .teaser img.poster { filter: grayscale(1) contrast(1.1) brightness(1.5); }
+.graded-rows { display: grid; gap: 7px; }
+.graded-rows > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+.mark-tag { display: grid; place-items: center; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 1.625rem/1 Anton, Impact, sans-serif; }
+.graded-rows ul { --slant: 8px; --rule: 2px; display: flex; gap: 2px; }
+.graded-rows li { flex: 0 1 48px; }
+.graded-rows .art { height: 60px; }
+
+/* Picking: the covers scroll by themselves, so their page stays in sight. */
+.onboarding .picking { height: calc(100dvh - var(--bar)); min-height: 0 !important; }
+.picking .asking { min-height: 0; padding-bottom: 0; }
+.picking .asking > * { flex: none; }
+.picking .tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.picking .tools label { flex: 0 1 440px; }
+.onboarding input { width: 100%; height: 52px; padding: 0 16px; background: #fff; color: #0b0b0d; color-scheme: light; font-size: 1.25rem; }
+.picking input::placeholder { color: #5c5a55; }
+.picking .asking > .rack { --slant: 18px; flex: 1; min-height: 0; margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter) max(24px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #55555c transparent; }
+.picking .asking > .rack[hidden] { display: none; }
+.onboarding .rack h3 { font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
+
+/* Grading */
+@media (min-width: 861px) { .grading .asking { justify-content: center; } }
+.one-by-one { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 40px; align-items: center; }
+.stack { --slant: 26px; --rule: 5px; position: relative; isolation: isolate; height: 372px; }
+.stack > * { position: absolute; top: 0; left: 0; height: 100%; aspect-ratio: 2 / 3; }
+.stack .art { height: 100%; }
+.stack .behind { translate: 34px 0; scale: 0.88; opacity: 0.45; }
+.stack .behind + .behind { z-index: -1; translate: 64px 0; scale: 0.77; opacity: 0.22; }
+.stack .current { z-index: 1; }
+/* The same room for any title, so the grades stay under the pointer. */
+.one-by-one h2 { display: grid; align-content: end; height: 2.15em; overflow: hidden; font-size: clamp(1.75rem, 3vw, 2.625rem); }
+.one-by-one h2[data-long] { height: 3.2em; font-size: clamp(1.25rem, 2vw, 1.76rem); }
+.grading .after-grade { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 44px; }
+
+/* Their name */
+.onboarding #your-name { max-width: 520px; height: 76px; font: 400 2.25rem/1 Anton, Impact, sans-serif; }
+.onboarding #your-name[aria-invalid] { outline: 4px solid #ffd84a; outline-offset: 3px; }
+
+/* The end: their page, full size */
+.onboarding .ready { padding: 26px var(--gutter) 80px; }
+.ready h1 { font-size: clamp(3.5rem, 11vw, 9.5rem); overflow-wrap: anywhere; }
+.ready h1 + .small-print { margin: 10px 0 20px; }
+.ready .top-four { --slant: 5vw; --rule: 5px; }
+.ready .top-four .art { height: min(52vh, 520px); }
+.ready .acts { margin-top: 22px; }
+.ready h2 { margin: 46px 0 16px; font-size: 2.125rem; }
+.nexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px 20px; }
+.nexts a { display: block; }
+.nexts .strip { --slant: 18px; --rule: 4px; display: flex; }
+.nexts .art { flex: 1 1 0; height: 190px; margin-left: -12px; }
+.nexts .art:first-child { margin-left: 0; }
+.nexts h3 { margin-top: 12px; font-size: 1.75rem; }
+.nexts p { max-width: 24em; margin-top: 4px; color: #c9c7c0; text-wrap: pretty; }
+.nexts a:is(:hover, :focus-visible) .art { --edge: #ffd84a; }
+.nexts a:is(:hover, :focus-visible) h3 { color: #ffd84a; }
+.ready .graded-rows > div { grid-template-columns: 104px minmax(0, 1fr); }
+.ready .mark-tag { font-size: 2.875rem; }
+.ready .graded-rows ul { --slant: 14px; --rule: 3px; }
+.ready .graded-rows li { flex-basis: 88px; }
+.ready .graded-rows .art { height: 116px; }
+
+.onboarding-air { position: fixed; z-index: 30; inset: 0; overflow: clip; pointer-events: none; }
+.onboarding-air i { position: absolute; }
+
+@media (max-width: 860px) {
+  .onboarding .split { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .onboarding .asking { gap: 10px; padding-top: 12px; }
+  .onboarding .asking.middle { justify-content: start; gap: 14px; padding-top: 5vh; padding-bottom: 24px; }
+  .onboarding h1 { font-size: min(11vw, 4rem); }
+  .onboarding .grading h1 { font-size: min(8.4vw, 3.5rem); white-space: nowrap; }
+  /* Their page is a strip at the bottom of the screen. */
+  .onboarding .beside { position: sticky; z-index: 3; bottom: 0; display: block; padding: 0; }
+  .so-far { gap: 6px; width: 100%; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); rotate: none; box-shadow: 0 -4px 0 var(--line); }
+  .so-far h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .so-far .who { overflow: hidden; font-size: 1.5rem; text-overflow: ellipsis; white-space: nowrap; }
+  .so-far .top-four { --slant: 12px; --rule: 3px; }
+  .so-far .top-four .art { height: clamp(64px, 11vh, 96px); }
+  .so-far .graded-rows { display: flex; gap: 4px; }
+  .so-far .graded-rows > div { display: flex; flex: 0 1 auto; gap: 2px; min-width: 0; }
+  .so-far .mark-tag { flex: none; width: 28px; height: 40px; font-size: 1.0625rem; }
+  .so-far .graded-rows ul { min-width: 0; }
+  .so-far .graded-rows li { flex-basis: 30px; }
+  .so-far .graded-rows .art { height: 40px; }
+
+  .intos { --slant: 24px; flex-direction: column; gap: 8px; max-height: none; }
+  .intos button { min-height: 130px; margin-left: 0; }
+  .intos b { bottom: 14px; left: 30px; font-size: 1.625rem; }
+  .picking .tools { gap: 12px; }
+  .picking .tools label { flex: 1; }
+  .picking .tools .go.big { min-height: 52px; padding: 0 18px 2px; font-size: 1.1875rem; white-space: nowrap; }
+  .picking .asking > .rack { --slant: 14px; }
+
+  .one-by-one { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .stack { --slant: 14px; --rule: 4px; height: 21dvh; min-height: 110px; }
+  .stack > * { left: 50%; margin-left: -7dvh; }
+  .stack .behind { display: none; }
+  .one-by-one h2 { height: 2.2em; font-size: 1.375rem; text-align: center; }
+  .one-by-one h2[data-long] { height: 2.75em; font-size: 1.1rem; }
+  .onboarding .pad button { min-height: 46px; }
+  .one-by-one .acts { justify-content: center; }
+  .grading .acts .go { min-height: 48px; }
+
+  .ready .top-four { --slant: 20px; flex-wrap: wrap; gap: 6px 0; }
+  .ready .top-four li { flex: 0 0 50%; margin: 0; }
+  .ready .top-four .art { height: 30vh; }
+  .ready .graded-rows > div { grid-template-columns: 62px minmax(0, 1fr); }
+  .ready .mark-tag { font-size: 2rem; }
+  .ready .graded-rows li { flex-basis: 62px; }
+  .ready .graded-rows .art { height: 84px; }
+}
+@media (max-height: 520px) {
+  .onboarding h1 { font-size: 1.75rem; }
+  .onboarding .picking { height: auto; }
+  .picking .asking > .rack { height: 70dvh; flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .intos button, .onboarding img.poster { transition: none !important; } }
+@media (forced-colors: active) { .intos button, .so-far { border: 2px solid; } }

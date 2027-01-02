@@ -63,7 +63,7 @@ export const hasTaste = (four: Anime[], kinds: Kinds): boolean => four.some(({ i
  * A category few popular shows are in says more than one that most of them are in. The
  * divisive ones win a tie, and lead when there's nothing to go by.
  */
-export function toGrade(popular: Anime[], four: Anime[], kinds: Kinds): Anime[] {
+export function toGrade(popular: Anime[], four: Pick<Anime, "id">[], kinds: Kinds, most = TO_GRADE): Anime[] {
   const taken = new Set(four.map(({ id }) => id));
   const kindsOf = (id: number) => kinds[id] ?? [];
   const weight = (kind: string) => Math.log(popular.length / popular.filter(({ id }) => kindsOf(id).includes(kind)).length);
@@ -75,7 +75,7 @@ export function toGrade(popular: Anime[], four: Anime[], kinds: Kinds): Anime[] 
   return popular
     .filter(({ id }) => !taken.has(id))
     .sort((a, b) => closeness(b.id) - closeness(a.id) || rank(a.id) - rank(b.id))
-    .slice(0, TO_GRADE);
+    .slice(0, most);
 }
 
 /** What someone has on Mt. Rushmore and graded, as the landing page shows it. */
