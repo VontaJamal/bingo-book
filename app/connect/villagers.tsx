@@ -70,7 +70,7 @@ export function YourVillagers({ asks, connected, asked }: Villagers) {
         <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
       </>}
       {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}
-      <Link href="/village" className="all">Find villagers</Link>
+      <Link href="/village" className="all">Find other villagers</Link>
     </section>
   );
 }
