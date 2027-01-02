@@ -56,7 +56,7 @@ function Asked({ who }: { who: Villager }) {
 export function YourVillagers({ asks, connected, asked }: Villagers) {
   return (
     <section aria-labelledby="villagers" className="villagers">
-      <h2 id="villagers">Your villagers</h2>
+      <h2 id="villagers">Your Village</h2>
       {asks.length > 0 && <>
         <h3>{asks.length === 1 ? "Wants to connect with you" : `${asks.length} want to connect with you`}</h3>
         <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
