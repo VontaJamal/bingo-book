@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
-import { profileHref } from "../../lib/site";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
@@ -15,9 +14,9 @@ import { useFavorite } from "../favorite/use-favorite";
 import { MyMusic } from "../music/my-music";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
 import { NameForm } from "../profile/name-form";
-import { FinishFour, Held, ListedSwitch, PrivateSwitch, Teen } from "../profile/switches";
+import { Share } from "../profile/share";
+import { Held, Teen, VillageSwitch, WhileOff } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
-import { YourId } from "../profile/your-id";
 import { FindHere, Finder } from "../search/find-here";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
@@ -28,38 +27,20 @@ import { type Connection, Connections } from "./connect";
 
 const NEXT = 6;
 
-/** The link to someone's profile, and who can open it. */
-function Sharing({ profile, isTeen, four, onPickFour }: { profile: ProfileReply; isTeen: boolean; four: string[]; onPickFour: () => void }) {
-  const [said, setSaid] = useState("");
-  const href = profileHref(profile.handle);
-  const isWaiting = profile.isListed && four.length < SPOTS;
-
-  const copy = () =>
-    navigator.clipboard.writeText(location.origin + href).then(
-      () => setSaid("Copied."),
-      () => setSaid(`Copy it from here: ${location.origin}${href}`),
-    );
-
+/** Who can see them, and a way to show someone. */
+function Sharing({ profile, isTeen }: { profile: ProfileReply; isTeen: boolean }) {
   if (isTeen) return <p className="sharing"><Teen /></p>;
   if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
-      <p>
-        {profile.isPrivate ? "Only you can see your profile." : profile.isListed && !isWaiting ? "Anyone can find you in the Village and see your rankings, what you’re watching and what you want to watch." : "Anyone with your ID or link can see your rankings, what you’re watching and what you want to watch."}{" "}
-        <Link href={href}>See it</Link>
-      </p>
-      {!profile.isPrivate && <YourId code={profile.code} />}
-      {isWaiting && <p><FinishFour four={four} onPick={onPickFour} /></p>}
-      <div>
-        {!profile.isPrivate && <button type="button" className="go" onClick={() => void copy()}>Copy link</button>}
-        {!profile.isPrivate && <ListedSwitch isListed={profile.isListed} />}
-        <PrivateSwitch isPrivate={profile.isPrivate} />
-        <span role="status">{said}</span>
-      </div>
-      {!profile.isPrivate && !profile.isListed && <p className="hint"><Link href="/village">The Village</Link> is where people find others who like the same anime. Turn it on and anyone can find your profile there.</p>}
+      <VillageSwitch profile={profile} />
+      {!profile.isPrivate && <Share profile={profile} />}
+      {!profile.isListed && <p><WhileOff profile={profile} /></p>}
     </div>
   );
 }
+
+const Plus = () => <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="3" /></svg>;
 
 interface Props {
   copy: AccountCopy;
@@ -90,9 +71,13 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
   const left = SPOTS - board.four.length;
   const [isAdding, setIsAdding] = useState(false);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
-  const { status, email, isBehind, profile: profileNow } = useAccount();
+  const { email: emailNow, isBehind, profile: profileNow } = useAccount();
+  const copy = useContext(AccountCopyContext);
   // The page comes with it, so the name is there before the account is.
   const profile = profileNow ?? savedProfile;
+  const email = emailNow || copy?.email;
+  const [isAddingMusic, setIsAddingMusic] = useState(false);
+  const hasMusic = !!board.music || isAddingMusic;
   const [isNaming, setIsNaming] = useState(false);
   /** Still setting up: no name yet, or nothing picked. How they sign in can wait until after that, and the menu can always sign them out. */
   const isNew = !profile || (shows.length === 0 && watchList.length === 0);
@@ -106,22 +91,30 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
           {!profile || isNaming ? (
             <NameForm autoFocus asksListing={!profile && !isTeen} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
               {!profile && isTeen && <p>Use any name you want. Nobody else sees it for now.</p>}
-              {!profile && !isTeen && <p>Use any name you want, even one somebody else has. You also get an ID that’s only yours, to give your friends.</p>}
+              {!profile && !isTeen && <p>Use any name you want, even one somebody else has.</p>}
             </NameForm>
           ) : (
             <>
               <h1>{profile.name}</h1>
               <button type="button" className="quiet" onClick={() => setIsNaming(true)}>Change name</button>
-              <Sharing profile={profile} isTeen={isTeen} four={board.four} onPickFour={four.ask} />
+              {email && (
+                <p className="signed-in">
+                  Signed in as {email}
+                  {/* An empty profile is often the wrong one: another Google account makes another profile. */}
+                  {isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Use another account"}</button>}
+                  {isNew && <span role="status">{isStuck && STUCK}</span>}
+                </p>
+              )}
+              <Sharing profile={profile} isTeen={isTeen} />
             </>
           )}
         </header>
 
         {!isTeen && (!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
 
-        <section aria-labelledby="favorite">
-          <h2 id="favorite">All-time favorite</h2>
-          {favorite ? (
+        {favorite && (
+          <section aria-labelledby="favorite">
+            <h2 id="favorite">All-time favorite</h2>
             <AllTimeFavorite favorite={favorite}>
               <div className="actions">
                 <button type="button" className="quiet" onClick={() => ask(favorite.show)}>{favorite.why ? "Change why" : "Say why it’s the best"}</button>
@@ -129,25 +122,34 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
                 <button type="button" className="quiet" onClick={remove}>Take it off</button>
               </div>
             </AllTimeFavorite>
-          ) : (
-            <>
-              <p>The one anime you’d put above every other.</p>
-              <FindHere label="Search any anime" onClick={() => ask()} />
-            </>
-          )}
-        </section>
+          </section>
+        )}
 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>
-          {board.four.length === 0 ? <p>Your best four go here.</p> : <Rushmore shows={shows} board={board} />}
-          {left > 0 && <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={four.ask} />}
+          {board.four.length > 0 && <Rushmore shows={shows} board={board} />}
+          {left > 0 && <>
+            <p>{profile?.isListed && !isTeen && !profile.isHeld ? "Pick your four favorite anime, and people can find you in the Village." : "Your four favorite anime."}</p>
+            <FindHere label={left === SPOTS ? "Pick your four" : `Pick ${left} more`} onClick={four.ask} />
+          </>}
           {!isNew && shows.length > 0 && <Link href="/rankings" className="all">All your rankings</Link>}
         </section>
 
-        <section aria-labelledby="music">
-          <h2 id="music">Music</h2>
-          <MyMusic collection={collection} say={setLast} />
-        </section>
+        {/* What isn't there yet is one small button each, so an empty profile asks for one thing: the four. */}
+        {(!favorite || !hasMusic || upNext.length === 0) && (
+          <div className="adds" role="group" aria-label="Add to your profile">
+            {!favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
+            {!hasMusic && <button type="button" onClick={() => setIsAddingMusic(true)}><Plus />Music</button>}
+            {upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
+          </div>
+        )}
+
+        {hasMusic && (
+          <section aria-labelledby="music">
+            <h2 id="music">Music</h2>
+            <MyMusic collection={collection} say={setLast} onClose={() => setIsAddingMusic(false)} />
+          </section>
+        )}
 
         {watching.length > 0 && (
           <section aria-labelledby="now">
@@ -157,12 +159,14 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
           </section>
         )}
 
-        <section aria-labelledby="next">
-          <h2 id="next">{UP_NEXT}</h2>
-          {upNext.length === 0 ? <p>What do you want to watch?</p> : <Covers anime={upNext.slice(0, NEXT)} isMine />}
-          <FindHere label="Add a show" onClick={() => setIsAdding(true)} />
-          {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
-        </section>
+        {upNext.length > 0 && (
+          <section aria-labelledby="next">
+            <h2 id="next">{UP_NEXT}</h2>
+            <Covers anime={upNext.slice(0, NEXT)} isMine />
+            <FindHere label="Add a show" onClick={() => setIsAdding(true)} />
+            {upNext.length > NEXT && <Link href="/watch" className="all">Your whole watch list</Link>}
+          </section>
+        )}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming">
@@ -178,13 +182,9 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
 
         <footer>
           <p role="status">
-            {isStuck
-              ? STUCK
-              : isBehind ? "Your account can’t be reached right now. Your changes are safe here and will be sent later."
-              : !isNew && status === "in" && email && `Signed in as ${email}`}
+            {isStuck && !isNew ? STUCK : isBehind && "Your account can’t be reached right now. Your changes are safe here and will be sent later."}
           </p>
           {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
-          <Link href="/privacy" className="quiet">Privacy</Link>
         </footer>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />

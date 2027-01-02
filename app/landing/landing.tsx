@@ -123,8 +123,8 @@ export function Landing({ popular, genres, kinds }: Props) {
         <Brand />
         <nav aria-label="Site">
           <Link href="/discover"><span>Discover</span></Link>
-          <Link href="/news"><span>News</span></Link>
           {HAS_ACCOUNTS && <Link href="/village"><span>Village</span></Link>}
+          <Link href="/news"><span>News</span></Link>
         </nav>
         <AccountMenu />
       </header>
@@ -191,7 +191,6 @@ export function Landing({ popular, genres, kinds }: Props) {
           <YourPage popular={popular} four={picked} graded={graded} whole={whole} />
         </section>
       </main>
-      <footer className="end"><Link href="/privacy" className="quiet">Privacy</Link></footer>
       <UndoBar last={last} onDone={() => setLast(null)} />
     </div>
   );

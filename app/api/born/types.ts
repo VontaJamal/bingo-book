@@ -1,5 +1,10 @@
-/** The month from 1 to 12 and the year, as they were picked and typed. */
+/** The month from 1 to 12 and the year, as they were picked. */
 export interface BornRequest {
   month: string;
   year: string;
+}
+
+/** False for someone new who's too young. Their account is gone, and they're signed out. */
+export interface BornReply {
+  isIn: boolean;
 }

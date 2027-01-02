@@ -1,9 +1,10 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
-import { readBorn } from "../lib/age";
+import { bornYears, readBorn } from "../lib/age";
 
-const WRONG = "Pick a month, and type the year with 4 numbers, like 1998.";
+const MISSING = "Pick a month and a year.";
+const NOT_YET = "That month hasn’t come yet. Pick another one.";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 interface Props {
@@ -20,22 +21,23 @@ interface Props {
 export function BornForm({ hint, isBusy, onAnswer, onProblem, children }: Props) {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
-  const [isWrong, setIsWrong] = useState(false);
+  const [wrong, setWrong] = useState<"month" | "year" | null>(null);
   const monthBox = useRef<HTMLSelectElement>(null);
-  const yearBox = useRef<HTMLInputElement>(null);
+  const yearBox = useRef<HTMLSelectElement>(null);
 
   const change = (set: (value: string) => void) => (event: { target: { value: string } }) => {
     set(event.target.value);
-    setIsWrong(false);
+    setWrong(null);
     onProblem("");
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (readBorn(month, year)) return onAnswer(month, year);
-    setIsWrong(true);
-    onProblem(WRONG);
-    (month ? yearBox : monthBox).current?.focus();
+    const next = month && !year ? "year" : "month";
+    setWrong(next);
+    onProblem(month && year ? NOT_YET : MISSING);
+    (next === "year" ? yearBox : monthBox).current?.focus();
   };
 
   return (
@@ -43,14 +45,17 @@ export function BornForm({ hint, isBusy, onAnswer, onProblem, children }: Props)
       <div className="born">
         <label>
           Month
-          <select name="month" value={month} onChange={change(setMonth)} autoComplete="bday-month" required aria-invalid={(isWrong && !month) || undefined} aria-describedby="about-age sign-in-problem" ref={monthBox}>
+          <select name="month" value={month} onChange={change(setMonth)} autoComplete="bday-month" required aria-invalid={wrong === "month" || undefined} aria-describedby="about-age sign-in-problem" ref={monthBox}>
             <option value="" disabled>Pick one</option>
             {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
           </select>
         </label>
         <label>
           Year
-          <input name="year" value={year} onChange={change(setYear)} inputMode="numeric" autoComplete="bday-year" maxLength={4} enterKeyHint="next" required aria-invalid={(isWrong && !!month) || undefined} aria-describedby="about-age sign-in-problem" ref={yearBox} />
+          <select name="year" value={year} onChange={change(setYear)} autoComplete="bday-year" required aria-invalid={wrong === "year" || undefined} aria-describedby="about-age sign-in-problem" ref={yearBox}>
+            <option value="" disabled>Pick one</option>
+            {bornYears().map((one) => <option key={one}>{one}</option>)}
+          </select>
         </label>
       </div>
       <p id="about-age">{hint}</p>

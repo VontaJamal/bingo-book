@@ -15,9 +15,11 @@ const no = (status: number) => new Response(null, { status });
 
 async function open(request: Request) {
   if (!HAS_ACCOUNTS) return null;
-  const [{ auth, isOwner }, { db }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/db")]);
+  const [{ auth, isOwner }, { db }, { isWaiting }] = await Promise.all([import("../../../lib/server/auth"), import("../../../lib/server/db"), import("../../../lib/server/born")]);
   const session = await auth.api.getSession({ headers: request.headers });
-  return session && { user: session.user, isOwner: isOwner(session.user), db };
+  // Someone new hasn't said when they were born yet, so their list stays in the browser, like a visitor's.
+  if (!session || (await isWaiting(session.user.id))) return null;
+  return { user: session.user, isOwner: isOwner(session.user), db };
 }
 
 type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;

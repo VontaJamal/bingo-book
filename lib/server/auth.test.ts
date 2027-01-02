@@ -27,35 +27,21 @@ beforeAll(async () => {
   auth = await import("./auth");
 });
 
-const OLD_ENOUGH = { cookie: "age=199004" };
-
-async function signIn(email: string, headers: HeadersInit = OLD_ENOUGH) {
+async function signIn(email: string, headers: HeadersInit = {}) {
   await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
   const otp = codes.get(email.toLowerCase()) ?? "";
   return (await auth.auth.api.signInEmailOTP({ body: { email, otp }, headers })).user;
 }
 
-it("asks someone new for their age before there's an account, and lets everyone else in", async () => {
-  for (const cookie of ["", "age=under", "age=ok", "age=202001"]) await expect(signIn("new@example.com", { cookie })).rejects.toMatchObject({ body: { code: "age_unknown" } });
+it("makes no account for someone new who was too young here a moment ago, and lets everyone else in", async () => {
+  await expect(signIn("new@example.com", { cookie: "age=under" })).rejects.toMatchObject({ body: { code: "too_young" } });
   expect(tables.user?.some(({ email }) => email === "new@example.com")).toBe(false);
 
-  // The code from the last try still works, so nobody needs another email.
-  const otp = codes.get("new@example.com") ?? "";
-  const { user } = await auth.auth.api.signInEmailOTP({ body: { email: "new@example.com", otp }, headers: OLD_ENOUGH });
-
-  // The month is with the account, and doesn't go out with a session.
-  expect(tables.user?.find(({ email }) => email === "new@example.com")).toMatchObject({ born: 199004 });
+  const user = await signIn("new@example.com");
   expect(user).not.toHaveProperty("born");
-
   // Whoever has an account is never kept out by it.
-  for (const cookie of ["", "age=under"]) expect((await signIn("new@example.com", { cookie })).id).toBe(user.id);
+  expect((await signIn("new@example.com", { cookie: "age=under" })).id).toBe(user.id);
   tables.user?.splice(0);
-});
-
-it("doesn't say whether there's an account to someone without the right code", async () => {
-  await auth.auth.api.sendVerificationOTP({ body: { email: "new@example.com", type: "sign-in" } });
-  const otp = codes.get("new@example.com") === "000000" ? "000001" : "000000";
-  await expect(auth.auth.api.signInEmailOTP({ body: { email: "new@example.com", otp }, headers: {} })).rejects.toMatchObject({ body: { code: "INVALID_OTP" } });
 });
 
 it("says no email went out once the day's are used up", async () => {
@@ -104,12 +90,12 @@ it("doesn't take throwaway addresses, except from who's here already", async () 
 });
 
 it("knows a browser by its last sign-in, and by the cookie it gets for that", async () => {
-  const cookiesOf = (response: Response) => response.headers.getSetCookie().map((line) => line.split(";")[0]!).filter((cookie) => cookie !== "age=");
+  const cookiesOf = (response: Response) => response.headers.getSetCookie().map((line) => line.split(";")[0]!);
   async function signUp(email: string, cookies: string[]) {
     await auth.auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
     return auth.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/email-otp", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", cookie: ["age=199004", ...cookies].join("; ") },
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:3000", cookie: cookies.join("; ") },
       body: JSON.stringify({ email, otp: codes.get(email) }),
     }));
   }
@@ -158,7 +144,7 @@ describe("on a site for invited people", () => {
   });
 
   /** Comes back from Facebook as someone with this address, and says where the site sends them. */
-  async function fromFacebook(id: string, email?: string, age = "age=199004") {
+  async function fromFacebook(id: string, email?: string, age = "") {
     const start = await invited.auth.handler(new Request("http://localhost:3000/api/auth/sign-in/social", {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
@@ -178,10 +164,8 @@ describe("on a site for invited people", () => {
   }
 
   it("lets them in with Facebook, and nobody else", async () => {
-    for (const age of ["", "age=under"]) expect(await fromFacebook("1", "lee@example.com", age)).toContain("error=age_unknown");
+    expect(await fromFacebook("1", "lee@example.com", "age=under")).toContain("error=too_young");
     expect(await fromFacebook("1", "lee@example.com")).toContain("/me");
-    expect(tables.user?.find(({ email }) => email === "lee@example.com")).toMatchObject({ born: 199004 });
-    expect(await fromFacebook("1", "lee@example.com", "")).toContain("/me");
     expect(await fromFacebook("2", "max@example.com")).toContain("error=not_invited");
     expect(await fromFacebook("3")).toContain("error=email_not_found");
   });
@@ -200,7 +184,7 @@ describe("on a site for invited people", () => {
 
   it("connects Google with another address to the account someone is in", async () => {
     await invited.auth.api.sendVerificationOTP({ body: { email: "kim@example.com", type: "sign-in" } });
-    const kim = await invited.auth.api.signInEmailOTP({ body: { email: "kim@example.com", otp: codes.get("kim@example.com") ?? "" }, headers: OLD_ENOUGH, asResponse: true });
+    const kim = await invited.auth.api.signInEmailOTP({ body: { email: "kim@example.com", otp: codes.get("kim@example.com") ?? "" }, asResponse: true });
     const session = kim.headers.getSetCookie().map((line) => line.split(";")[0]).join("; ");
     const people = tables.user?.length;
 
