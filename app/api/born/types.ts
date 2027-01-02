@@ -1,6 +1,7 @@
-/** The month from 1 to 12 and the year, as they were picked. */
+/** The month from 1 to 12, the day and the year, as they were picked. */
 export interface BornRequest {
   month: string;
+  day: string;
   year: string;
 }
 
