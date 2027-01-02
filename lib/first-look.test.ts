@@ -37,6 +37,11 @@ describe("firstLook", () => {
 
   it("knows what someone's into", () => expect(look({ manga: { into: "both" } })).toEqual({ into: "both" }));
 
+  it("knows when Your Village is folded", () => {
+    expect(look({ "village-folded": "true" })).toEqual({ folded: "" });
+    expect(look({ "village-folded": "{" })).toEqual({});
+  });
+
   it("gives everyone the list without accounts", () => expect(look({}, { hasAccounts: false })).toEqual({ lists: "", four: "4", rows: "4" }));
 
   it("knows when Discover opens somewhere else", () => {

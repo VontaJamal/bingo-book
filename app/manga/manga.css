@@ -12,8 +12,10 @@ html:has(.paper) { background: #f3f1ea; }
 .manga .paper, .paper .paper { background: none; }
 .paper :focus-visible { outline-color: #1d5bff; }
 .paper.paper :is(.quiet, .hint, .changes), .paper .show :is(.genres, .studio, .where, .whose, .letters, .when), .paper .account p, .paper .categories .every h2 { color: var(--soft-ink); }
-.paper.me :is(.signed-in, main > footer, .villagers h3), .paper.me div.sharing > p, .paper.me .naming fieldset p { color: var(--soft-ink); }
+.paper.me :is(.signed-in, main > footer, .villagers :is(h3, .title p)), .paper.me div.sharing > p, .paper.me .naming fieldset p { color: var(--soft-ink); }
 .paper.me :is(.villagers, .family) li { border-color: #c9c5b8; }
+html[data-folded] .paper.me .villagers .title p[data-asks] { color: var(--line); }
+.paper.me .villagers .title button:hover { color: var(--line); }
 .paper.me .adds button { background: var(--well); color: var(--line); }
 .paper.me .adds button:is(:hover, :focus-visible) { background: var(--line); color: var(--page); }
 .me .pick { margin-top: 18px; }

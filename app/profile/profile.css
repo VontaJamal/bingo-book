@@ -92,6 +92,18 @@
 .me :is(.connect, .villagers) button:disabled { opacity: 0.5; cursor: default; }
 
 /* The people someone is connected with */
+.me .villagers .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-bottom: 14px; }
+.me section.villagers:not(.row) > .title h2 { font: var(--heading); text-transform: uppercase; }
+.me .villagers .title button { display: flex; align-items: center; gap: 14px; min-height: 48px; font: inherit; text-transform: inherit; cursor: pointer; }
+.me .villagers .title button:hover { color: #ffd84a; }
+.me .villagers .title svg { flex: none; transition: rotate var(--snap); }
+.me .villagers .title p { display: none; color: #c9c7c0; }
+html[data-folded] .me .villagers .title { margin-bottom: 0; }
+html[data-folded] .me .villagers .title svg { rotate: -90deg; }
+html[data-folded] .me .villagers .title p { display: block; }
+html[data-folded] .me .villagers .title p[data-asks] { color: #ffd84a; }
+html[data-folded] #village-list { display: none; }
+@media (prefers-reduced-motion: reduce) { .me .villagers .title svg { transition: none; } }
 .me .villagers h3 { margin: 18px 0 8px; color: #c9c7c0; font-weight: 700; }
 .me .villagers ul { max-width: 1100px; }
 .me .villagers li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 10px 0; border-top: 2px solid #2b2b31; }

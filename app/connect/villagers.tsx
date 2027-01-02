@@ -4,6 +4,7 @@ import { profileHref } from "../../lib/site";
 import type { Person } from "../../lib/village";
 import { Poster } from "../board/poster";
 import { useConnect } from "./use-connect";
+import { useFold } from "./use-fold";
 
 export type Villager = Pick<Person, "name" | "handle" | "four">;
 
@@ -52,25 +53,40 @@ function Asked({ who }: { who: Villager }) {
   );
 }
 
-/** Everyone someone is connected with, on their own page. Nobody else sees this. */
+/** What the heading says while the list is folded, so nobody who asked is missed. */
+const tally = ({ asks, connected }: Villagers) =>
+  asks.length > 0 ? (asks.length === 1 ? "1 wants to connect" : `${asks.length} want to connect`) : connected.length === 1 ? "1 villager" : connected.length > 1 && `${connected.length} villagers`;
+
+/** Everyone someone is connected with, on their own page. Nobody else sees this. The heading folds it away. */
 export function YourVillagers({ asks, connected, asked }: Villagers) {
+  const { isFolded, toggle } = useFold();
   return (
     <section aria-labelledby="villagers" className="villagers">
-      <h2 id="villagers">Your Village</h2>
-      {asks.length > 0 && <>
-        <h3>{asks.length === 1 ? "Wants to connect with you" : `${asks.length} want to connect with you`}</h3>
-        <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
-      </>}
-      {connected.length > 0 && <>
-        {(asks.length > 0 || asked.length > 0) && <h3>Connected</h3>}
-        <ul>{connected.map((who) => <Row key={who.handle} who={who} />)}</ul>
-      </>}
-      {asked.length > 0 && <>
-        <h3>Waiting for their answer</h3>
-        <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
-      </>}
-      {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}
-      <Link href="/village" className="all">Find other villagers</Link>
+      <div className="title">
+        <h2 id="villagers">
+          <button type="button" aria-expanded={!isFolded} aria-controls="village-list" onClick={toggle}>
+            Your Village
+            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" strokeWidth="4" /></svg>
+          </button>
+        </h2>
+        <p data-asks={asks.length > 0 || undefined}>{tally({ asks, connected, asked })}</p>
+      </div>
+      <div id="village-list">
+        {asks.length > 0 && <>
+          <h3>{asks.length === 1 ? "Wants to connect with you" : `${asks.length} want to connect with you`}</h3>
+          <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
+        </>}
+        {connected.length > 0 && <>
+          {(asks.length > 0 || asked.length > 0) && <h3>Connected</h3>}
+          <ul>{connected.map((who) => <Row key={who.handle} who={who} />)}</ul>
+        </>}
+        {asked.length > 0 && <>
+          <h3>Waiting for their answer</h3>
+          <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
+        </>}
+        {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}
+        <Link href="/village" className="all">Find other villagers</Link>
+      </div>
     </section>
   );
 }
