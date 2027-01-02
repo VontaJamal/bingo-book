@@ -10,7 +10,7 @@ import { HAS_ACCOUNTS } from "../../../../lib/site";
 import { askFirst } from "../../ask-first";
 import { Join } from "../../join";
 
-export const metadata: Metadata = { title: "Join an anime club", robots: { index: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Join a club", robots: { index: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
 
 /** An invite someone was sent. */

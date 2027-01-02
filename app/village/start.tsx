@@ -16,6 +16,7 @@ import { useCollection } from "../collection";
 import { Held, pickSays, seenBy, TeenJoin, VillageSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { Covers } from "./cards";
+import { ByInto } from "../side";
 import { sayAsks } from "./clubs";
 import { PickName } from "./pick-name";
 
@@ -99,7 +100,7 @@ export function Start({ clubs, people, popular, listed, start, search, onPickFou
         <div className="next">{next()}</div>
         <p className="clubs-line">
           {clubs.map(({ id, name, asks }) => <Link key={id} href={clubHref(id)}>{name}{asks > 0 && `: ${sayAsks(asks)}`}</Link>)}
-          <Link href="/club/new">{clubs.length > 0 ? "Start another anime watch club" : "Start an anime watch club"}</Link>
+          <Link href="/club/new">{clubs.length > 0 ? <ByInto anime="Start another anime watch club" manga="Start another manga club" both="Start another club" /> : <ByInto anime="Start an anime watch club" manga="Start a manga club" both="Start an anime or manga club" />}</Link>
         </p>
         {search}
       </div>

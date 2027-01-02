@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
-import { clubHref } from "../../../lib/club";
+import { clubHref, FIRST_CHAPTERS, wordsFor } from "../../../lib/club";
 import type { Anime } from "../../../lib/catalog";
 import { toShow } from "../../../lib/shows";
 import { changeProfile, useAccount } from "../../account";
@@ -12,11 +12,13 @@ import { Poster } from "../../board/poster";
 import { flyFrom } from "../../landing/fly";
 import { burst } from "../../landing/party";
 import { Tray } from "../../landing/tray";
+import { PartBoxes } from "../chapter-boxes";
 import { Held, seenBy } from "../../profile/switches";
+import { useInto } from "../../side";
 import { SiteNav } from "../../site-nav";
 import { ClubNameBox, NameBox } from "../name-box";
 import { LengthBoxes, readLength } from "../plan-boxes";
-import { type Choice, nameIn, SeasonBoxes } from "../season-boxes";
+import { type Choice, nameIn } from "../season-boxes";
 import type { Standing } from "../standing";
 import { useChange } from "../use-change";
 import { useSeasons } from "../../use-seasons";
@@ -25,14 +27,31 @@ const NONE: Anime[] = [];
 /** When the big cover is about in place, in ms. */
 const LANDED = 260;
 
-/** Starting a club: a show, a name and how long to watch. */
+/** Anime or manga, only for someone who has manga on their site. */
+const KindBoxes = ({ isManga, onChange }: { isManga: boolean; onChange: (isManga: boolean) => void }) => (
+  <fieldset className="which-season kind-of-club">
+    <legend>What’s the club for?</legend>
+    {[false, true].map((one) => (
+      <label key={`${one}`}>
+        <input type="radio" name="kind" checked={one === isManga} onChange={() => onChange(one)} />
+        <span><strong>{one ? "Manga" : "Anime"}</strong></span>
+      </label>
+    ))}
+  </fieldset>
+);
+
+/** Starting a club: a show or a manga, a name and how long to watch or read. */
 export function StartClub({ popular, standing }: { popular: Anime[]; standing: Standing }) {
   const router = useRouter();
   const { profile } = useAccount();
   const { change, isBusy, problem } = useChange();
   useSeasons();
+  const into = useInto();
+  const [kind, setKind] = useState<"anime" | "manga" | null>(null);
+  const isManga = (kind ?? into) === "manga";
+  const words = wordsFor(isManga);
   const [show, setShow] = useState<Anime | null>(null);
-  /** The season of it. Until they say, it's the one they picked. */
+  /** The season or the chapters of it. Until they say, it's the season they picked, or the first chapters. */
   const [choice, setChoice] = useState<Choice | null>(null);
   const [asksName] = useState(standing === "nameless");
   const [said, setSaid] = useState("");
@@ -44,8 +63,14 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
   const pick = (next: Anime, tile: Element) => {
     from.current = tile.getBoundingClientRect();
     setShow(next);
-    setChoice({ anime: next, isWhole: false });
+    setChoice({ anime: next, isWhole: false, upTo: isManga ? FIRST_CHAPTERS : null });
     setSaid("");
+  };
+
+  const changeKind = (toManga: boolean) => {
+    setKind(toManga ? "manga" : "anime");
+    setShow(null);
+    setChoice(null);
   };
 
   // The show they pick flies out of the row and lands big.
@@ -67,25 +92,26 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
     setSaid("");
     const data = new FormData(form);
     if (asksName && !profile && !(await changeProfile({ name: String(data.get("me")).trim(), ...seenBy(false) }))) return setSaid("Your name didn’t save. Try again.");
-    const id = await change({ do: "start", name: String(data.get("name")), show: choice.anime.id, isWhole: choice.isWhole, ...readLength(form) });
+    const id = await change({ do: "start", name: String(data.get("name")), isManga, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo, ...readLength(form) });
     if (id) router.push(clubHref(id));
   };
 
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${isManga ? "paper" : ""}`}>
       <SiteNav />
       <main>
         <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
-        <h1>Start an anime watch club</h1>
-        <p className="lead">Watch the same show as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>
+        <h1>{isManga ? "Start a manga club" : "Start an anime watch club"}</h1>
+        <p className="lead">{isManga ? "Read the same manga" : "Watch the same show"} as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>
         {standing === "out" ? (
           <p className="sign"><Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link></p>
         ) : standing === "held" ? (
           <p className="lead"><Held /></p>
         ) : (
           <>
-            <Tray popular={popular} first={NONE} picked={show ? [show] : NONE} isFull={false} onPick={pick} />
-            <p className="sr-only" role="status">{show && `${show.title} is your club’s show.`}</p>
+            <KindBoxes isManga={isManga} onChange={changeKind} />
+            <Tray key={words.one} isManga={isManga} popular={popular} first={NONE} picked={show ? [show] : NONE} isFull={false} onPick={pick} />
+            <p className="sr-only" role="status">{show && `${show.title} is your club’s ${words.one}.`}</p>
             {show && choice && (
               <form className="starting-club" onSubmit={(event) => void start(event)}>
                 <div className="drop" key={show.id}>
@@ -93,16 +119,16 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
                   <div className="air" ref={air} aria-hidden="true" />
                 </div>
                 <div className="words">
-                  <p className="kicker">Your club’s show</p>
+                  <p className="kicker">Your club’s {words.one}</p>
                   <h2 className="title" key={show.id}>{nameIn(show)}</h2>
                   <p className="note">Pick another one above to swap it.</p>
-                  <SeasonBoxes value={choice} onChange={setChoice} />
+                  <PartBoxes isManga={isManga} value={choice} onChange={setChoice} />
                   <div className="boxes">
                     {asksName && <NameBox />}
                     <ClubNameBox />
-                    <LengthBoxes label="How long do you get to watch?" days={7} />
+                    <LengthBoxes label={`How long do you get to ${words.do}?`} days={7} />
                   </div>
-                  <button type="submit" className="go" disabled={isBusy}>Start Watch Club</button>
+                  <button type="submit" className="go" disabled={isBusy}>{isManga ? "Start Manga Club" : "Start Watch Club"}</button>
                   <p className="problem" role="alert">{said || problem}</p>
                 </div>
               </form>

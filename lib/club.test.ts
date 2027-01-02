@@ -1,14 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { clubPlace, countdownDays, daysLeft, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayLength, sayPace, sayWhen, toBox } from "./club";
+import { clubPlace, countdownDays, daysLeft, endIn, fromBox, isKey, newKey, readRequest, readReturn, sayChapters, sayLength, sayPace, sayWhen, toBox } from "./club";
 
 const NOW = Date.parse("2026-12-27T17:00:00Z");
 const club = "BCDFGHJKMNPQRSTV";
 const soon = "2027-01-03T01:00:00.000Z";
 
 describe("what a browser can ask for", () => {
-  const whole = { do: "start", name: "The Night Owls", show: 21234, isWhole: false, endsAt: soon, days: 7 };
+  const whole = { do: "start", name: "The Night Owls", isManga: false, show: 21234, isWhole: false, upTo: null, endsAt: soon, days: 7 };
   it("starts a club", () => {
     expect(readRequest(whole, NOW)).toEqual(whole);
+  });
+  it("starts a manga club, up to a chapter or with all of it", () => {
+    const manga = { ...whole, isManga: true, show: 30002, upTo: 20 };
+    expect(readRequest(manga, NOW)).toEqual(manga);
+    expect(readRequest({ ...manga, upTo: null }, NOW)).toEqual({ ...manga, upTo: null });
+    for (const upTo of [0, -1, 1.5, "20", 10_000]) expect(readRequest({ ...manga, upTo }, NOW)).toBeNull();
+  });
+  it("takes a page from before there were manga clubs as anime", () => {
+    const { isManga: _, upTo: __, ...old } = whole;
+    expect(readRequest(old, NOW)).toEqual(whole);
   });
   it("needs a name, a show and a day that's still to come", () => {
     for (const wrong of [{ name: "" }, { name: null }, { show: null }, { show: 0 }, { show: "21234" }, { endsAt: "2026-12-27T16:00:00Z" }, { endsAt: "2036-01-01T00:00:00Z" }, { endsAt: "soon" }, { days: 0 }, { days: 366 }, { days: 1.5 }]) {
@@ -35,8 +45,8 @@ describe("what a browser can ask for", () => {
     for (const wrong of [{}, { endsAt: null }, { name: "Ours", endsAt: "soon" }, { name: "", endsAt: soon }]) expect(readRequest({ do: "edit", club, ...wrong }, NOW)).toBeNull();
     expect(readRequest({ do: "end", club }, NOW)).toEqual({ do: "end", club });
     expect(readRequest({ do: "forget", club }, NOW)).toEqual({ do: "forget", club });
-    expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: false });
-    expect(readRequest({ do: "swap", club, show: 21234, isWhole: true }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: true });
+    expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: false, upTo: null });
+    expect(readRequest({ do: "swap", club, show: 21234, isWhole: true }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: true, upTo: null });
     expect(readRequest({ do: "picking", club, isOn: true }, NOW)).toEqual({ do: "picking", club, isOn: true });
     expect(readRequest({ do: "picking", club }, NOW)).toBeNull();
   });
@@ -78,6 +88,9 @@ it("says how much to watch each day", () => {
   expect(sayPace(12, 7, inDays(3), now)).toBe("5 episodes left, 2 a day");
   expect(sayPace(12, 11, inDays(3), now)).toBe("1 episode left");
   expect(sayPace(12, 3, inDays(0.5), now)).toBe("9 episodes left");
+  expect(sayPace(20, 0, inDays(7), now, true)).toBe("20 chapters to read, 3 a day");
+  expect(sayPace(20, 15, inDays(1), now, true)).toBe("5 chapters left");
+  expect([sayChapters("Berserk", 20), sayChapters("Berserk", null)]).toEqual(["Berserk, up to chapter 20", "Berserk"]);
   for (const none of [sayPace(null, 0, inDays(7), now), sayPace(1, 0, inDays(7), now), sayPace(12, 12, inDays(7), now), sayPace(12, 0, inDays(-1), now)]) expect(none).toBeNull();
 });
 

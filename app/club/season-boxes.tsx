@@ -3,8 +3,8 @@ import { outIn, type Season, sumEpisodes, toAnime } from "../../lib/seasons";
 import { showOf, useSeasons } from "../use-seasons";
 import { sayEpisodes } from "./pick-show";
 
-/** What a club watches: an anime, which is one season, or every season of its show. */
-export interface Choice { anime: Anime; isWhole: boolean }
+/** What a club watches: an anime, which is one season, or every season of its show. Or what it reads: a manga, up to a chapter unless it's all of it. */
+export interface Choice { anime: Anime; isWhole: boolean; upTo: number | null }
 
 /** What the show is called without a season, once that's known. */
 export const nameIn = ({ id, title }: Pick<Anime, "id" | "title">): string => showOf(id)?.name ?? title;
@@ -25,12 +25,12 @@ export function SeasonBoxes({ value, isKept = false, onChange }: { value: Choice
       <span><strong>{label}</strong>{about.filter(Boolean).map((line) => <small key={line}>{line}</small>)}</span>
     </label>
   );
-  const ofSeason = (season: Season) => box(`${season.id}`, season.label, [season.subtitle, sayEpisodes(season.episodes)], !value.isWhole && season.id === value.anime.id, { anime: toAnime(season), isWhole: false });
+  const ofSeason = (season: Season) => box(`${season.id}`, season.label, [season.subtitle, sayEpisodes(season.episodes)], !value.isWhole && season.id === value.anime.id, { anime: toAnime(season), isWhole: false, upTo: null });
   return (
     <fieldset className="which-season">
       <legend>What are you watching?</legend>
       {seasons.map(ofSeason)}
-      {hasWhole && box("all", "Every season", [sayEpisodes(sumEpisodes(outIn(show)))], value.isWhole, { anime: toAnime(first), isWhole: true })}
+      {hasWhole && box("all", "Every season", [sayEpisodes(sumEpisodes(outIn(show)))], value.isWhole, { anime: toAnime(first), isWhole: true, upTo: null })}
     </fieldset>
   );
 }
