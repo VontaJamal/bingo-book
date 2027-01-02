@@ -5,8 +5,8 @@ export const SITE_NAME = "Kageville";
 export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next. Connect with people who love the same shows. There are clubs too, if that’s your thing.";
 
 /** The big words at the bottom of every page, and the plain line under them. */
-export const MOTTO = ["Rank it.", "Share it.", "Find your village."];
-export const FOOTER_LINE = "Grade your anime and manga, and find people with your taste. There are clubs too, if that’s your thing.";
+export const MOTTO = ["Your anime.", "Your manga.", "Your village."];
+export const FOOTER_LINE = "Grade what you’ve seen and read, and find people with your taste.";
 
 /** The same, at the bottom of the manga pages. */
 export const MANGA_DESCRIPTION = "Grade every manga you’ve read, put four on your Mt. Rushmore, and find what to read next.";

@@ -47,4 +47,4 @@
 .site-footer .motto span:nth-child(3){margin:-.04em 0 0 .15em;background:var(--accent);color:var(--on-accent);clip-path:polygon(2% 0,100% 5%,97% 100%,0 95%);rotate:-1.2deg}
 .site-footer .pitch-line .what{max-width:26em;margin-top:30px;color:var(--color-paper);font-size:1.5rem}
 @media(max-width:66.25rem){.site-footer .pitch-line,.site-footer section{grid-column:1/-1;grid-row:auto}.site-footer .columns{grid-template-columns:1fr 1fr}}
-@media(max-width:40rem){.site-footer .pitch-line .motto{font-size:min(11.2vw,48px)}.site-footer .pitch-line .what{font-size:1.375rem}}
+@media(max-width:40rem){.site-footer .pitch-line .motto{font-size:min(13.4vw,60px)}.site-footer .pitch-line .what{font-size:1.375rem}}
