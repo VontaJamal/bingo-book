@@ -25,11 +25,11 @@ let known: { email: string; clubs: ClubCard[] } | null = null;
 
 /** What someone's clubs are watching and reading, until they've graded it themselves. The next part of a manga comes back after a grade. */
 export function useClubPicks({ hasGrade }: Pick<Lists, "hasGrade">): ClubCard[] {
-  const { ranked, onList } = useMangaCollection();
-  const isDone = ({ show: { id, isManga, upTo } }: ClubCard) => {
+  const { ranked, onList, isDue } = useMangaCollection();
+  const isDone = ({ show: { id, isManga, upTo, episodes } }: ClubCard) => {
     if (!isManga) return hasGrade(id);
     const chapter = onList(id)?.episode;
-    return !!ranked(id) && (chapter === undefined || (upTo !== null && chapter >= upTo));
+    return !!ranked(id) && !isDue(id, episodes) && (chapter === undefined || (upTo !== null && chapter >= upTo));
   };
   const { status, email } = useAccount();
   const [, setAnswers] = useState(0);
@@ -100,7 +100,10 @@ function Pick({ club: { id, name, show, endsAt }, lists, episodesOf, small, onCh
 function MangaPick({ club: { id, name, show, endsAt }, small, onChange }: Pick<PickProps, "club" | "small" | "onChange">) {
   const router = useRouter();
   const list = useListName() === "list" ? "list" : "reading list";
-  const { episode, watched, to, isAtEnd, start, finish } = chaptersIn(show, useMangaCollection());
+  const manga = useMangaCollection();
+  const { episode, watched, to, isAtEnd, start, finish } = chaptersIn(show, manga);
+  /** They read it, and the club only wants to know if their grade still fits. */
+  const isDue = manga.isDue(show.id, show.episodes);
   const pace = sayPace(show.episodes, watched, new Date(endsAt), undefined, true);
   return (
     <SideContext value="manga">
@@ -113,8 +116,8 @@ function MangaPick({ club: { id, name, show, endsAt }, small, onChange }: Pick<P
           {pace && <p>{pace}</p>}
           {episode !== null && <EpisodeCounter title={show.title} episode={episode} total={show.episodes} name={undefined} inAll={null} next={null} onChange={to} />}
           <p className="flex flex-wrap gap-x-5">
-            {episode === null && <button type="button" className={small} onClick={() => onChange({ text: `Added to your ${list}`, undo: start() })}>Start reading</button>}
-            <button type="button" className={small} onClick={() => { finish(); router.push(clubHref(id)); }}>{isAtEnd ? "Finished. Grade it" : show.upTo === null ? "I finished it" : `I read up to chapter ${show.upTo}`}</button>
+            {episode === null && !isDue && <button type="button" className={small} onClick={() => onChange({ text: `Added to your ${list}`, undo: start() })}>Start reading</button>}
+            <button type="button" className={small} onClick={() => { if (!isDue) finish(); router.push(clubHref(id)); }}>{isDue ? "Finished. Check your grade" : isAtEnd ? "Finished. Grade it" : show.upTo === null ? "I finished it" : `I read up to chapter ${show.upTo}`}</button>
           </p>
         </div>
       </li>

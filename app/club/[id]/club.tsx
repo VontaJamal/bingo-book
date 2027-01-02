@@ -136,7 +136,7 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
 /** One take for each person, with no way to answer it. They open once someone has graded the show too, so nobody spoils it or copies anyone. The one who runs the club can take one down, and look before grading to do that. */
 function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const { isHost, isChecking, hasGraded, round } = club;
-  const { live, place, isAgain } = useMine(round.show, isChecking);
+  const { live, place, isAgain, isDue } = useMine(round.show, isChecking);
   const words = wordsFor(club.isManga);
   const members = club.members.map(live);
   const me = members.find(({ isMe }) => isMe);
@@ -147,7 +147,7 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
   const box = useRef<HTMLTextAreaElement>(null);
   /** Reading the next part of a manga, they see what the others say once they've read it too. */
   const isBehind = club.isManga && isAgain;
-  const isOpen = place !== null && !isBehind;
+  const isOpen = place !== null && !isBehind && !isDue;
   const graded = members.filter(({ isMe, hasGrade }) => !isMe && hasGrade).length;
 
   const save = async (event: FormEvent) => {
@@ -165,7 +165,8 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
     <section aria-labelledby="takes">
       <h2 id="takes">What everyone thought</h2>
       {isBehind && <p>{round.show.upTo === null ? "Finish it" : `Read up to chapter ${round.show.upTo}`} and you’ll see what everyone thought.</p>}
-      {!isOpen && !isBehind && <p>{graded === 0 ? `Grade the ${words.one} when you’re done, then write what you thought.` : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
+      {isDue && <p>Say if your grade still fits and you’ll see what everyone thought.</p>}
+      {!isOpen && !isBehind && !isDue && <p>{graded === 0 ? `Grade the ${words.one} when you’re done, then write what you thought.` : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
       {!isOpen && isHost && !isChecking && graded > 0 && <p><Link href={`${clubHref(club.id)}?round=${round.id}&check=yes`} scroll={false}>Check what they wrote first (spoilers)</Link></p>}
       {isOpen && (me?.isTakenDown ? (
         <p>The Club Kage took your take down.</p>
