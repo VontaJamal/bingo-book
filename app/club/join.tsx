@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
-import { inviteHref, sayLength } from "../../lib/club";
+import { inviteHref, sayLength, wordsFor } from "../../lib/club";
 import type { Invite } from "../../lib/server/club";
 import { changeProfile, useAccount } from "../account";
 import { Poster } from "../board/poster";
@@ -37,7 +37,7 @@ function Ask({ invite, club, standing }: { invite: string; club: About; standing
     <form onSubmit={(event) => void ask(event)}>
       {asksName && <div className="boxes"><NameBox /></div>}
       <button type="submit" className="go" disabled={isBusy}>Ask to join</button>
-      <p className="note">Only ask if you know {club.host}. Everyone in the club sees your name, your grades for its shows and what you write about them. Only you see which episode you’re on.</p>
+      <p className="note">Only ask if you know {club.host}. Everyone in the club sees your name, your grades for its {wordsFor(club.show.isManga).many} and what you write about them. Only you see which {wordsFor(club.show.isManga).part} you’re on.</p>
       <p className="problem" role="alert">{said || problem}</p>
     </form>
   );
@@ -46,20 +46,21 @@ function Ask({ invite, club, standing }: { invite: string; club: About; standing
 /** What an invite leads to. Without an account it doesn't say whose club it is. */
 export function Join({ invite, found, standing }: { invite: string; found: Invite | null; standing: Standing }) {
   const club = found?.about;
+  const words = wordsFor(!!found?.isManga);
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${found?.isManga ? "paper" : ""}`}>
       <SiteNav />
       {club ? (
         <main className="round">
           <div className="cover art"><Poster show={posterOf(club.show)} big /></div>
           <div className="words">
-            <p className="kicker">An anime club. {club.host} is the Club Kage.</p>
+            <p className="kicker">{found.isManga ? "A" : "An"} {words.club}. {club.host} is the Club Kage.</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
-            <p className="lead">Everyone watches the same show, then you see what the others thought.</p>
+            <p className="lead">Everyone {found.isManga ? "reads the same manga" : "watches the same show"}, then you see what the others thought.</p>
             <dl>
-              <div><dt>Watching</dt><dd>{[club.show.says, sayEpisodes(club.show.episodes)].filter(Boolean).join(", ")}</dd></div>
+              <div><dt>{found.isManga ? "Reading" : "Watching"}</dt><dd>{[club.show.says, club.show.upTo === null && sayEpisodes(club.show.episodes, found.isManga)].filter(Boolean).join(", ")}</dd></div>
               <div><dt>Finish by</dt><dd><When at={club.endsAt} /></dd></div>
-              <div><dt>Pace</dt><dd>{sayLength(club.days)} for each show</dd></div>
+              <div><dt>Pace</dt><dd>{sayLength(club.days)} for each {words.one}</dd></div>
               <div><dt>Members</dt><dd>{club.count}</dd></div>
             </dl>
             <Ask invite={invite} club={club} standing={standing} />
@@ -67,8 +68,8 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
         </main>
       ) : found ? (
         <main>
-          <h1 data-long>You’re invited to an anime club</h1>
-          <p className="lead">Everyone watches the same show, then you see what the others thought. Sign in to see whose club it is and what they’re watching.</p>
+          <h1 data-long>You’re invited to {found.isManga ? "a" : "an"} {words.club}</h1>
+          <p className="lead">Everyone {found.isManga ? "reads the same manga" : "watches the same show"}, then you see what the others thought. Sign in to see whose club it is and what they’re {words.doing}.</p>
           <p className="sign"><Link className="go" href={`/sign-in?to=${inviteHref(invite)}`}>Sign in</Link></p>
         </main>
       ) : (

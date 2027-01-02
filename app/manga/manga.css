@@ -78,6 +78,9 @@ html[data-into="manga"] .for-anime { display: none; }
 .if-both, html[data-into="both"] .unless-both { display: none; }
 html[data-into="both"] .if-both { display: inline; }
 
+.by-into > span { display: none; }
+html:is(:not([data-into]), [data-into="anime"]) .by-into > [data-for="anime"], html[data-into="manga"] .by-into > [data-for="manga"], html[data-into="both"] .by-into > [data-for="both"] { display: inline; }
+
 /*
  * Rankings for someone into both: two boards on one page, each on its own paper. The page is made before it's known who's
  * looking, so these are always in it. Both Mt. Rushmores fit in the window together.

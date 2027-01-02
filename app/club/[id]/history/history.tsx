@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { clubHref, type PastRound } from "../../../../lib/club";
+import { clubHref, type PastRound, wordsFor } from "../../../../lib/club";
 import { Poster } from "../../../board/poster";
 import { SiteNav } from "../../../site-nav";
 import { Place } from "../../../village/place";
@@ -9,14 +9,15 @@ import { posterOf } from "../../pick-show";
 import { Day } from "../../when";
 
 /** Every show the club is done with. Each one opens its grades and what everyone thought. */
-export function History({ id, name, rounds }: { id: string; name: string; rounds: PastRound[] }) {
+export function History({ id, name, isManga, rounds }: { id: string; name: string; isManga: boolean; rounds: PastRound[] }) {
+  const words = wordsFor(isManga);
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${isManga ? "paper" : ""}`}>
       <SiteNav />
       <main>
         <Link className="all" href={clubHref(id)} transitionTypes={["back"]}>Back to {name}</Link>
-        <h1 data-long>Everything you’ve watched</h1>
-        <p className="lead">{rounds.length === 0 ? "Shows go here once the club moves on to the next one." : `${rounds.length === 1 ? "1 show" : `${rounds.length} shows`} so far. Open one for its grades and what everyone thought.`}</p>
+        <h1 data-long>Everything you’ve {words.done}</h1>
+        <p className="lead">{rounds.length === 0 ? `${isManga ? "Manga" : "Shows"} go here once the club moves on to the next one.` : `${rounds.length} ${rounds.length === 1 ? words.one : words.many} so far. Open one for its grades and what everyone thought.`}</p>
         <ol className="history">
           {rounds.map(({ id: round, show, endsAt, graded, mine, all }) => (
             <li key={round}>

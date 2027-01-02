@@ -17,7 +17,7 @@ const pages = (rankings: string, isManga: boolean, isBoth: boolean) => [
   { href: isManga ? "/manga/discover" : "/discover", name: "Discover" },
   { href: rankings, name: "Rankings" },
   { href: isManga && !isBoth ? "/manga/list" : "/watch", name: "List" },
-  // The rest is about anime. manga.css hides `for-anime` from someone who's only into manga.
+  // Clubs are for both, and the rest is about anime. manga.css hides `for-anime` from someone who's only into manga.
   // Without accounts there's nobody to watch with, and nobody to find.
   ...(HAS_ACCOUNTS ? [{ href: "/club", name: "Clubs" }, { href: "/village", name: "Village" }] : []),
   { href: "/news", name: "News" },
@@ -40,7 +40,7 @@ export function usePages() {
   const rankings = isManga && into !== "both" ? "/manga" : isVisitor || here === "/rankings" ? "/rankings" : "/";
   const links = pages(rankings, isManga, into === "both").map(({ href, name }) => ({
     href, name,
-    className: name === "Rankings" || name === "Discover" || name === "List" ? undefined : "for-anime",
+    className: name === "Rankings" || name === "Discover" || name === "List" || name === "Clubs" ? undefined : "for-anime",
     says: name === "List" ? <ListName side={isManga ? "manga" : "anime"} /> : name,
   }));
   return { links, isManga, isForMembers, home: into === "manga" ? { href: "/manga" } : {} };

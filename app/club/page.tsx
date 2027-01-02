@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { AllClubs } from "./all-clubs";
 
-export const metadata: Metadata = { title: "Anime clubs", description: "Watch the same show as your friends or family, then see what everyone thought." };
+export const metadata: Metadata = { title: "Anime and manga clubs", description: "Watch the same show or read the same manga as your friends or family, then see what everyone thought." };
 export const dynamic = "force-dynamic";
 
 /** Every club someone runs, is in or was in. */

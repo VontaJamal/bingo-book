@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ClubPage, clubHref, clubPlace, gradesHref, historyHref } from "../../../../lib/club";
+import { type ClubPage, clubHref, clubPlace, gradesHref, historyHref, wordsFor } from "../../../../lib/club";
 import { Poster } from "../../../board/poster";
 import { SiteNav } from "../../../site-nav";
 import { Place } from "../../../village/place";
@@ -24,7 +24,7 @@ export function Grades({ club }: { club: ClubPage }) {
   const all = clubPlace(graded.map(({ place }) => place));
 
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${club.isManga ? "paper" : ""}`}>
       <SiteNav />
       <main>
         <Link className="all" href={club.isLatest ? clubHref(club.id) : `${clubHref(club.id)}?round=${club.round.id}`} transitionTypes={["back"]}>Back to {club.name}</Link>
@@ -53,7 +53,7 @@ export function Grades({ club }: { club: ClubPage }) {
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} saysGrade={false} />
           </div>
         </div>
-        {others.length > 0 && <Rounds title="Grades for other shows" rounds={others.slice(0, MOST_SHOWN)} hrefOf={(id) => gradesHref(club.id, id)} all={historyHref(club.id)} />}
+        {others.length > 0 && <Rounds title={`Grades for other ${wordsFor(club.isManga).many}`} rounds={others.slice(0, MOST_SHOWN)} hrefOf={(id) => gradesHref(club.id, id)} all={historyHref(club.id)} />}
       </main>
     </div>
   );

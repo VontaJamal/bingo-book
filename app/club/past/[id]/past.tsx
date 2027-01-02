@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { PastClub, PastShow } from "../../../../lib/club";
+import { type PastClub, type PastShow, wordsFor } from "../../../../lib/club";
 import { Poster } from "../../../board/poster";
 import { SiteNav } from "../../../site-nav";
 import { Place } from "../../../village/place";
 import { Take } from "../../[id]/take";
-import { posterOf } from "../../pick-show";
+import { pageOf, posterOf } from "../../pick-show";
 import { Sure } from "../../sure";
 import { useChange } from "../../use-change";
 import { Day } from "../../when";
@@ -15,7 +15,7 @@ import { Day } from "../../when";
 function Show({ show: { show, mine, all, takes }, hasEnded }: { show: PastShow; hasEnded: boolean }) {
   return (
     <li>
-      <Link href={`/anime?id=${show.id}&from=village`} className="art" aria-label={show.title}><Poster show={posterOf(show)} /></Link>
+      <Link href={pageOf(show)} className="art" aria-label={show.title}><Poster show={posterOf(show)} /></Link>
       <div>
         <h2 className="title">{show.says}</h2>
         {mine === null
@@ -43,12 +43,13 @@ export function Past({ club: { id, name, at, hasEnded, shows } }: { club: PastCl
   const drop = async () => {
     if ((await change({ do: "forget", club: id })) === null) router.push("/club");
   };
+  const isManga = !!shows[0]?.show.isManga;
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${isManga ? "paper" : ""}`}>
       <SiteNav />
       <main>
         <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
-        <p className="kicker">Your past anime club</p>
+        <p className="kicker">Your past {wordsFor(isManga).club}</p>
         <h1 data-long={name.length > 18 || undefined}>{name}</h1>
         <p className="lead">{hasEnded ? "It ended " : "You were in this club until "}<Day at={at} />.{!hasEnded && " Your own grades and reviews are still here."}</p>
         <ol className="past-shows">{shows.map((show) => <Show key={show.id} show={show} hasEnded={hasEnded} />)}</ol>

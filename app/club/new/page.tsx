@@ -12,7 +12,7 @@ import { HAS_ACCOUNTS } from "../../../lib/site";
 import { askFirst } from "../ask-first";
 import { StartClub } from "./start-club";
 
-export const metadata: Metadata = { title: "Start an anime watch club", description: "Watch the same show as your friends or family, then see what everyone thought." };
+export const metadata: Metadata = { title: "Start a club", description: "Watch the same show or read the same manga as your friends or family, then see what everyone thought." };
 export const dynamic = "force-dynamic";
 
 const popular = popularOf(catalog as unknown as Record<string, SavedCategory>);

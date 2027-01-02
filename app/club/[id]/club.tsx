@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { type Asker, type ClubCard, type ClubPage, type ClubShow, clubHref, clubPlace, gradesHref, historyHref, inviteHref, type Member, MOST_TAKE, type Wish } from "../../../lib/club";
+import { type Asker, type ClubCard, type ClubPage, type ClubShow, clubHref, clubPlace, gradesHref, historyHref, FIRST_CHAPTERS, inviteHref, type Member, MOST_TAKE, type Wish, wordsFor } from "../../../lib/club";
 import { ADVICE, problemIn } from "../../../lib/words";
 import { remember } from "../../anime/known";
 import { Poster } from "../../board/poster";
@@ -14,9 +14,10 @@ import { useIsHere } from "../../use-is-here";
 import { showOf, useSeasons } from "../../use-seasons";
 import { Place } from "../../village/place";
 import { ClubNameBox } from "../name-box";
-import { PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
+import { PartBoxes } from "../chapter-boxes";
+import { pageOf, PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
-import { type Choice, nameIn, SeasonBoxes } from "../season-boxes";
+import { type Choice, nameIn } from "../season-boxes";
 import { Sure } from "../sure";
 import { useChange } from "../use-change";
 import { When } from "../when";
@@ -29,13 +30,11 @@ import { Who } from "./who";
 
 type Change = ReturnType<typeof useChange>["change"];
 
-const animeHref = (id: number) => `/anime?id=${id}&from=village`;
-
 function ShowCover({ show }: { show: ClubShow }) {
   const peek = usePeek(toAnime(show), true);
   return (
     <>
-      <Link className="cover art" href={animeHref(show.id)} aria-label={show.title} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(toAnime(show)); }}>
+      <Link className="cover art" href={pageOf(show)} aria-label={show.title} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(toAnime(show), pageOf(show)); }}>
         <Poster show={posterOf(show)} big />
       </Link>
       {peek.card}
@@ -137,7 +136,8 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
 /** One take for each person, with no way to answer it. They open once someone has graded the show too, so nobody spoils it or copies anyone. The one who runs the club can take one down, and look before grading to do that. */
 function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const { isHost, isChecking, hasGraded, round } = club;
-  const { live, place } = useMine(round.show, isChecking);
+  const { live, place, isAgain } = useMine(round.show, isChecking);
+  const words = wordsFor(club.isManga);
   const members = club.members.map(live);
   const me = members.find(({ isMe }) => isMe);
   const mine = me?.take ?? "";
@@ -145,7 +145,9 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
   const [text, setText] = useState(mine);
   const [advice, setAdvice] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
-  const isOpen = place !== null;
+  /** Reading the next part of a manga, they see what the others say once they've read it too. */
+  const isBehind = club.isManga && isAgain;
+  const isOpen = place !== null && !isBehind;
   const graded = members.filter(({ isMe, hasGrade }) => !isMe && hasGrade).length;
 
   const save = async (event: FormEvent) => {
@@ -162,14 +164,15 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
   return (
     <section aria-labelledby="takes">
       <h2 id="takes">What everyone thought</h2>
-      {!isOpen && <p>{graded === 0 ? "Grade the show when you’re done, then write what you thought." : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
+      {isBehind && <p>{round.show.upTo === null ? "Finish it" : `Read up to chapter ${round.show.upTo}`} and you’ll see what everyone thought.</p>}
+      {!isOpen && !isBehind && <p>{graded === 0 ? `Grade the ${words.one} when you’re done, then write what you thought.` : `${graded === 1 ? "1 person has" : `${graded} people have`} graded it. Grade it too and you’ll see what they thought.`}</p>}
       {!isOpen && isHost && !isChecking && graded > 0 && <p><Link href={`${clubHref(club.id)}?round=${round.id}&check=yes`} scroll={false}>Check what they wrote first (spoilers)</Link></p>}
       {isOpen && (me?.isTakenDown ? (
         <p>The Club Kage took your take down.</p>
       ) : isWriting && (
         <form className="take" onSubmit={(event) => void save(event)}>
           <label>Your take
-            <textarea ref={box} value={text} onChange={(event) => { setText(event.target.value); setAdvice(""); }} maxLength={MOST_TAKE} rows={6} placeholder="Best episode? Worst decision? Was it peak? Say as much as you want." aria-invalid={advice !== ""} aria-describedby="take-problem" />
+            <textarea ref={box} value={text} onChange={(event) => { setText(event.target.value); setAdvice(""); }} maxLength={MOST_TAKE} rows={6} placeholder={`Best ${words.part}? Worst decision? Was it peak? Say as much as you want.`} aria-invalid={advice !== ""} aria-describedby="take-problem" />
           </label>
           {text.length > MOST_TAKE * 0.9 && <p className="count">{(MOST_TAKE - text.length).toLocaleString("en-US")} characters left</p>}
           <p id="take-problem" className="problem" role="alert">{advice}</p>
@@ -199,11 +202,11 @@ function WishRow({ wish, isBusy, onToggle }: { wish: Wish; isBusy: boolean; onTo
   const peek = usePeek(toAnime(wish), true);
   return (
     <li>
-      <Link className="art" href={animeHref(wish.id)} aria-label={wish.title} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(toAnime(wish)); }}><Poster show={posterOf(wish)} /></Link>
+      <Link className="art" href={pageOf(wish)} aria-label={wish.title} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(toAnime(wish), pageOf(wish)); }}><Poster show={posterOf(wish)} /></Link>
       {peek.card}
       <div>
         <p className="name">{wish.title}</p>
-        <p className="count">{[sayEpisodes(wish.episodes), sayVotes(wish.count)].filter(Boolean).join(", ")}</p>
+        <p className="count">{[sayEpisodes(wish.episodes, wish.isManga), sayVotes(wish.count)].filter(Boolean).join(", ")}</p>
         <button type="button" className="vote" aria-pressed={wish.isMine} aria-label={`Vote for ${wish.title}`} disabled={isBusy} onClick={onToggle}>{wish.isMine ? "You voted" : "Vote"}</button>
       </div>
     </li>
@@ -211,7 +214,7 @@ function WishRow({ wish, isBusy, onToggle }: { wish: Wish; isBusy: boolean; onTo
 }
 
 /** The last step, for the one who runs the club: which of the shows it is, and how long everyone gets. The one with the most votes is filled in. */
-function Choose({ club: { id, wishes, days }, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
+function Choose({ club: { id, isManga, wishes, days, round, others }, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const isHere = useIsHere();
   useSeasons();
   const [chosen, setChosen] = useState<number | null>(null);
@@ -219,24 +222,26 @@ function Choose({ club: { id, wishes, days }, change, isBusy }: { club: ClubPage
   const [season, setSeason] = useState<Choice | null>(null);
   const ids = show && (showOf(show.id)?.seasons.map(({ id }) => id) ?? [show.id]);
   // A season only counts for the show it's from.
-  const choice = show && (season && ids?.includes(season.anime.id) ? season : { anime: toAnime(show), isWhole: false });
+  // When they're in the middle of it, the next part comes after the last one.
+  const before = [round, ...others].find((one) => one.show.id === show?.id)?.show.upTo ?? 0;
+  const choice = show && (season && ids?.includes(season.anime.id) ? season : { anime: toAnime(show), isWhole: false, upTo: isManga ? before + FIRST_CHAPTERS : null });
   if (!isHere || !show || !choice) return null;
   const start = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void change({ do: "pick", club: id, show: choice.anime.id, isWhole: choice.isWhole, ...readLength(event.currentTarget) });
+    void change({ do: "pick", club: id, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo, ...readLength(event.currentTarget) });
   };
   return (
     <form className="choose" onSubmit={start}>
       <h3>2. You pick one</h3>
       <div className="boxes">
-        <label>The next show
+        <label>The next {wordsFor(isManga).one}
           <select value={show.id} onChange={(event) => { setChosen(Number(event.target.value)); setSeason(null); }}>
             {wishes.map((wish) => <option key={wish.id} value={wish.id}>{wish.title} ({sayVotes(wish.count)})</option>)}
           </select>
         </label>
       </div>
-      <SeasonBoxes value={choice} onChange={setSeason} />
-      <div className="boxes"><LengthBoxes label="How long do you get to watch it?" days={days} /></div>
+      <PartBoxes isManga={isManga} value={choice} onChange={setSeason} />
+      <div className="boxes"><LengthBoxes label={`How long do you get to ${wordsFor(isManga).do} it?`} days={days} /></div>
       <button type="submit" className="go" disabled={isBusy}>Start {nameIn(show)}</button>
     </form>
   );
@@ -244,13 +249,14 @@ function Choose({ club: { id, wishes, days }, change, isBusy }: { club: ClubPage
 
 /** What to watch next. It's only there once the one who runs the club is ready for it: then everyone suggests shows and votes, and they pick. */
 function Next({ club, host, change, isBusy }: { club: ClubPage; host: string; change: Change; isBusy: boolean }) {
-  const { id, isHost, isPicking, wishes } = club;
-  if (!isPicking) return isHost && <p className="ready"><button type="button" className="go" disabled={isBusy} onClick={() => void change({ do: "picking", club: id, isOn: true })}>Pick the next show</button></p>;
+  const { id, isManga, isHost, isPicking, wishes } = club;
+  const words = wordsFor(isManga);
+  if (!isPicking) return isHost && <p className="ready"><button type="button" className="go" disabled={isBusy} onClick={() => void change({ do: "picking", club: id, isOn: true })}>Pick the next {words.one}</button></p>;
   return (
     <section aria-labelledby="next" className="next">
-      <h2 id="next">{isHost ? "Pick the next show" : "What should the club watch next?"}</h2>
-      {isHost ? <h3>1. Everyone suggests shows and votes</h3> : <p>Suggest a show, or vote for the ones here. Then {host}, the Club Kage, picks one.</p>}
-      <PickShow label="Search for a show to suggest" isBusy={isBusy} onPick={(show) => void change({ do: "wish", club: id, show: show.id })} />
+      <h2 id="next">{isHost ? `Pick the next ${words.one}` : `What should the club ${words.do} next?`}</h2>
+      {isHost ? <h3>1. Everyone suggests {words.many} and votes</h3> : <p>Suggest a {words.one}, or vote for the ones here. Then {host}, the Club Kage, picks one.</p>}
+      <PickShow isManga={isManga} label={`Search for a ${words.one} to suggest`} isBusy={isBusy} onPick={(show) => void change({ do: "wish", club: id, show: show.id })} />
       {wishes.length > 0 && (
         <ul className="wishes">
           {wishes.map((wish) => <WishRow key={wish.id} wish={wish} isBusy={isBusy} onToggle={() => void change({ do: wish.isMine ? "unwish" : "wish", club: id, show: wish.id })} />)}
@@ -277,7 +283,8 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
   const [isEditing, setIsEditing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const { show } = club.round;
-  const now: Choice = { anime: toAnime(show), isWhole: show.isWhole };
+  const words = wordsFor(club.isManga);
+  const now: Choice = { anime: toAnime(show), isWhole: show.isWhole, upTo: show.upTo };
   /** What they changed it to, until it's saved. */
   const [next, setNext] = useState<Choice | null>(null);
   if (!isHere) return null;
@@ -290,25 +297,25 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
   const last = new Date(club.round.endsAt);
   const hasTakes = club.members.some(({ hasTake }) => hasTake);
   const choice = next ?? now;
-  const isSwapped = choice.anime.id !== show.id || choice.isWhole !== show.isWhole;
+  const isSwapped = choice.anime.id !== show.id || choice.isWhole !== show.isWhole || choice.upTo !== show.upTo;
   const heir = club.members.find(({ isMe }) => !isMe);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const name = String(new FormData(form).get("name")).trim();
     const endsAt = readEnd(form, last);
-    if (isSwapped && !(await change({ do: "swap", club: club.id, show: choice.anime.id, isWhole: choice.isWhole }))) return;
+    if (isSwapped && !(await change({ do: "swap", club: club.id, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo }))) return;
     if (name === club.name && !endsAt) return close();
     if (await change({ do: "edit", club: club.id, ...(name !== club.name && { name }), ...(endsAt && { endsAt }) })) close();
   };
   return (
     <form className="plans" aria-label="Edit club" onSubmit={(event) => void save(event)}>
       {nameIn(choice.anime) !== nameIn(show) && <p className="swapped">Changing to <strong>{nameIn(choice.anime)}</strong></p>}
-      <SeasonBoxes value={choice} isKept={hasTakes} onChange={setNext} />
+      <PartBoxes isManga={club.isManga} value={choice} isKept={hasTakes} onChange={setNext} />
       {hasTakes
-        ? <p className="note">Someone already wrote about {show.says}, so it stays. To watch something else, pick the next show.</p>
-        : <PickShow label="Swap the show" isBusy={isBusy} onPick={(anime) => setNext({ anime, isWhole: false })} />}
-      <div className="boxes"><ClubNameBox first={club.name} /><EndBox first={last} /></div>
+        ? <p className="note">Someone already wrote about {show.says}, so it stays. To {words.do} something else, pick the next {words.one}.</p>
+        : <PickShow isManga={club.isManga} label={`Swap the ${words.one}`} isBusy={isBusy} onPick={(anime) => setNext({ anime, isWhole: false, upTo: club.isManga ? FIRST_CHAPTERS : null })} />}
+      <div className="boxes"><ClubNameBox first={club.name} /><EndBox first={last} label={`Last day to ${words.do}`} /></div>
       <p className="do">
         <button type="submit" className="go" disabled={isBusy}>Save</button>
         <button type="button" className="quiet" onClick={close}>Cancel</button>
@@ -345,6 +352,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
   const { change, isBusy, problem } = useChange();
   const { round: { show, startedAt, endsAt }, isOver, isLatest, isHost } = club;
   const host = club.members.find((member) => member.isHost);
+  const words = wordsFor(club.isManga);
   useReveal(club);
 
   // Shows what the others did since this page was last looked at.
@@ -359,16 +367,16 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
   };
 
   return (
-    <div className="manga village club">
+    <div className={`manga village club ${club.isManga ? "paper" : ""}`}>
       <SiteNav />
       <main>
         {isLatest ? <Switcher here={club.id} clubs={clubs} /> : <Link className="all" href={clubHref(club.id)} transitionTypes={["back"]}>Back to {club.name}</Link>}
         <div className="round">
           <ShowCover show={show} />
           <div className="words">
-            <p className="kicker">{isHost ? "Your anime club. You’re the Club Kage." : `${host?.name}’s anime club`}</p>
+            <p className="kicker">{isHost ? `Your ${words.club}. You’re the Club Kage.` : `${host?.name}’s ${words.club}`}</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
-            <p className="kicker">{!isLatest ? "You watched" : isOver ? "Time’s up for" : "Now watching"}</p>
+            <p className="kicker">{!isLatest ? `You ${words.done}` : isOver ? "Time’s up for" : `Now ${words.doing}`}</p>
             <p className="title">{show.says}</p>
             {isLatest && !isOver ? <Countdown club={club.id} startedAt={startedAt} endsAt={endsAt} /> : <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>}
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} />
@@ -385,7 +393,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
         <Takes club={club} change={change} isBusy={isBusy} />
         <Crew club={club} change={change} isBusy={isBusy} />
         {isLatest && !club.isPicking && <Next club={club} host={host?.name ?? ""} change={change} isBusy={isBusy} />}
-        {club.others.length > 0 && isLatest && <Rounds title="What you’ve watched" rounds={club.others.slice(0, MOST_SHOWN)} hrefOf={(id) => `${clubHref(club.id)}?round=${id}`} all={historyHref(club.id)} />}
+        {club.others.length > 0 && isLatest && <Rounds title={`What you’ve ${words.done}`} rounds={club.others.slice(0, MOST_SHOWN)} hrefOf={(id) => `${clubHref(club.id)}?round=${id}`} all={historyHref(club.id)} />}
       </main>
     </div>
   );

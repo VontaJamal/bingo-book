@@ -49,7 +49,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const wanted = !hasSeasons ? [] : waiting.filter((anime) => isComing(anime) || !isStarted(anime));
   const nameOf = (anime: Anime): Anime => ({ ...anime, title: showOf(anime.id)?.name ?? anime.title });
   const progressOf = (anime: Listed) => [showOf(anime.id)?.seasons.find(({ id }) => id === anime.id)?.label, sayProgress(anime.episode ?? 0, episodesOf(anime.id))].filter(Boolean).join(" · ") || undefined;
-  const episodesOf = useEpisodes([...picks.map(({ show }) => show.id), ...[...watching, ...wanted].map(({ id }) => id)]);
+  const episodesOf = useEpisodes([...picks.flatMap(({ show }) => (show.isManga ? [] : [show.id])), ...[...watching, ...wanted].map(({ id }) => id)]);
   const { upNext: later, upcoming } = splitWanted(wanted, episodesOf);
   const upNext = oneEach(later, showOf, "earliest");
   /** The season on the list, and the ones it stands for. */
@@ -97,7 +97,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
-        {isBoth && <MangaReading onLast={setLast} />}
+        {isBoth && <MangaReading onLast={setLast} picks={picks} />}
 
         <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
           <h2 id="wanted" className="heading">{isBoth ? "Up next: anime" : UP_NEXT}</h2>
@@ -128,7 +128,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
-        {isBoth && <MangaWanted onLast={setLast} />}
+        {isBoth && <MangaWanted onLast={setLast} picks={picks} />}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming" className="mt-12">

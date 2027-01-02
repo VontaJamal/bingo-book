@@ -50,3 +50,11 @@ it("takes a name only when it's in a title letter for letter", () => {
   for (const wrong of ["Naru", "Naruto call me", "Naruto 🍆", "", " "]) expect(isIn("Naruto: Shippuden", wrong)).toBe(false);
   expect(labelFrom("call me", null, [20], titleOf)).toBe(UNTITLED);
 });
+
+it("keeps the covers of anime and manga, and no other picture", () => {
+  for (const kind of ["anime", "manga"]) {
+    const cover = `https://s4.anilist.co/file/anilistcdn/media/${kind}/cover/medium/bx30002-abc.jpg`;
+    expect(toCover(cover)).toBe(cover);
+  }
+  for (const wrong of ["https://s4.anilist.co/file/anilistcdn/user/avatar/large/b1-abc.png", "https://example.com/media/manga/cover/medium/a.jpg", null]) expect(toCover(wrong)).toBe("");
+});
