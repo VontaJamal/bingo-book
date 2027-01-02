@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { useLayoutEffect, useRef } from "react";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { Did } from "../../lib/saved-data";
 import type { Show } from "../../lib/shows";
 import { favoriteOf, nameOf } from "../../lib/shows";
+import { FranchiseTag } from "../franchise-tag";
 import { print } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { useIsHere } from "../use-is-here";
@@ -26,14 +28,12 @@ function when(at: string): string {
 /** The server has another clock, so the browser writes the day again. */
 const Day = ({ at }: { at: string }) => <time key={String(useIsHere())} dateTime={at} suppressHydrationWarning>{when(at)}</time>;
 
-const Mark = () => <span className="franchise">Franchise</span>;
-
 function Cover({ href, label, cover, isFranchise = false, big = false }: { href: string; label: string; isFranchise?: boolean; cover: Show["cover"] | { large: string; extraLarge: string }; big?: boolean }) {
   return (
     <li>
       <Link href={href}>
         <span className="art"><Poster show={{ label, cover }} big={big} /></span>
-        <span className="name">{label}{isFranchise && <> <Mark /></>}</span>
+        <span className="name">{label}{isFranchise && <> <FranchiseTag isPart /></>}</span>
       </Link>
     </li>
   );
@@ -63,12 +63,31 @@ export const Rushmore = ({ shows, board }: { shows: Show[]; board: Board }) => <
 
 /** The one anime they put above every other, and why. */
 export function AllTimeFavorite({ favorite: { show, why } }: { favorite: NonNullable<ReturnType<typeof favoriteOf>> }) {
+  const name = useRef<HTMLHeadingElement>(null);
+
+  // The tag goes on the corner of the name. A long name wraps before the end of its box, so where its first line ends is measured.
+  useLayoutEffect(() => {
+    const heading = name.current;
+    if (!heading) return;
+    const measure = () => {
+      const words = document.createRange();
+      words.selectNodeContents(heading);
+      const [line] = words.getClientRects();
+      if (line) heading.parentElement?.style.setProperty("--end", `${line.right - heading.getBoundingClientRect().left}px`);
+    };
+    const sized = new ResizeObserver(measure);
+    sized.observe(heading);
+    return () => sized.disconnect();
+  }, [show.label]);
+
   return (
     <div className="favorite">
       <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
       <div>
-        <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
-        {show.isFranchise && <p><Mark /></p>}
+        <div className="title">
+          <h3 ref={name} data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
+          {show.isFranchise && <FranchiseTag />}
+        </div>
         {why && <p className="why">{why}</p>}
       </div>
     </div>
@@ -101,7 +120,7 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
       <h2 id="lately">Lately</h2>
       <ul className="news">
         {news.map(({ id, href, label, isFranchise, text, at }) => (
-          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <Mark />}<span>{text}</span><Day at={at} /></li>
+          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <FranchiseTag />}<span>{text}</span><Day at={at} /></li>
         ))}
       </ul>
     </section>
