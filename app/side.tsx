@@ -2,7 +2,7 @@
 
 import "./manga/manga.css";
 import Link from "next/link";
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useId } from "react";
 import { EMPTY_SHELF, INTO, type Into, type Side } from "../lib/shelf";
 import { useAccount } from "./account";
 import { readSaved, save, subscribe, useSaved } from "./saved";
@@ -62,14 +62,16 @@ export function OtherSide() {
 
 const SAYS: Record<Into, string> = { anime: "Anime", manga: "Manga", both: "Both" };
 
-/** Changes what they're into, in the account box. */
+/** Changes what they're into, in the account box and the settings. */
 export function IntoPicker({ onPick }: { onPick: (into: Into) => void }) {
+  // Both can be on the page, and each is a group of its own.
+  const group = useId();
   const into = useInto() ?? "anime";
   return (
     <fieldset className="into">
       <legend>Show me</legend>
       {INTO.map((one) => (
-        <label key={one}><input type="radio" name="into" checked={one === into} onChange={() => { setInto(one); onPick(one); }} /><span>{SAYS[one]}</span></label>
+        <label key={one}><input type="radio" name={group} checked={one === into} onChange={() => { setInto(one); onPick(one); }} /><span>{SAYS[one]}</span></label>
       ))}
     </fieldset>
   );

@@ -23,7 +23,7 @@ export function Connections({ ways, error }: { ways: Connection[]; error: string
   const connect = async (provider: Way) => {
     setIsBusy(true);
     setProblem("");
-    const result = await authClient.linkSocial({ provider, callbackURL: "/me", errorCallbackURL: "/me" }).catch(() => null);
+    const result = await authClient.linkSocial({ provider, callbackURL: "/settings", errorCallbackURL: "/settings" }).catch(() => null);
     // When it works, the browser is already on its way to the other site.
     if (result && !result.error) return;
     setIsBusy(false);
