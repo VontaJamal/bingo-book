@@ -26,7 +26,7 @@ const opened = new Map<string, CategoryId | null>();
 /** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. Hidden ones don't. */
 export function StudioPage({ studio, listed, start }: { studio: string; listed: Show[]; start: Board }) {
   const collection = useCollection(listed, start);
-  const { tile, changed, bar } = useTiles(collection, `studio:${studio}`);
+  const { tile, changed, dialog, bar } = useTiles(collection, `studio:${studio}`);
   const hiddenBefore = collection.hidden.filter(({ id }) => !changed.has(id));
   const [genre, setGenre] = useState<CategoryId | null>(() => opened.get(studio) ?? null);
   const { anime, page, status, hasMore, loadMore } = useCatalog({ studio });
@@ -64,6 +64,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
         {status === "ready" && !isFilling && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
       </main>
+      {dialog}
       <UndoBar {...bar} />
     </div>
   );

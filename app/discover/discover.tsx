@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Board } from "../../lib/board";
 import { type Anime, CATEGORIES, type CategoryId, isHiddenWith, isPartOf, NEW_CATEGORIES, sharesTitle } from "../../lib/catalog";
 import { ROWS } from "../../lib/rows";
@@ -11,6 +11,7 @@ import { Blanks } from "../browse/blanks";
 import { Browser, DARK, LIGHT, type Tab } from "../browse/browser";
 import { Sideways } from "../browse/sideways";
 import { useTiles } from "../browse/use-tiles";
+import { readyRun } from "../grade/use-grader";
 import { useCollection } from "../collection";
 import { isSameShow } from "../use-seasons";
 import { UndoBar } from "../undo-bar";
@@ -62,9 +63,11 @@ const BlankRow = () => (
 /** Every anime they haven't graded, to read about, to put on the watch list or to mark as seen. */
 export function Find({ listed, start, startsMarking = false, isBlank = false }: FindProps) {
   const collection = useCollection(listed, start);
-  const { shows, board, find, ranked, rankedShows, ungraded, statusOf, hidden, watching } = collection;
-  const { tile, markAll, changed, setLast, bar } = useTiles(collection, "discover");
+  const { find, ranked, ungraded, statusOf, hidden, watching } = collection;
+  const { tile, markAll, changed, setLast, gradeAll, dialog, asOf, bar } = useTiles(collection, "discover");
+  const { shows, board, rankedShows } = asOf;
   const [isMarking, setIsMarking] = useState(startsMarking);
+  useEffect(() => void (isMarking && readyRun()), [isMarking]);
   // A studio and the hidden shows are at this address too, so coming from there has to change it back.
   useTabTitle(isBlank ? null : "Discover");
 
@@ -81,10 +84,10 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
     isKnown(anime) || (!NEW_CATEGORIES.some(({ id }) => id === category) && !changed.has(anime.id) && rankedShows.some((show) => isPartOf(anime, show) || (show.id !== null && isSameShow(show.id, anime.id))));
 
   const toGrade = ungraded.length;
-  const gradeThem = { href: "/grade", text: toGrade === 1 ? "Grade it" : "Grade them" };
+  const gradeThem = { text: toGrade === 1 ? "Grade it" : "Grade them", onClick: gradeAll };
   const stop = () => {
     setIsMarking(false);
-    setLast(toGrade > 0 ? { text: `${toGrade === 1 ? "1 show doesn’t" : `${toGrade} shows don’t`} have a grade yet.`, link: gradeThem } : null);
+    setLast(toGrade > 0 ? { text: `${toGrade === 1 ? "1 show doesn’t" : `${toGrade} shows don’t`} have a grade yet.`, next: gradeThem } : null);
   };
   const begin = () => {
     setIsMarking(true);
@@ -155,10 +158,11 @@ export function Find({ listed, start, startsMarking = false, isBlank = false }: 
     {isMarking && (
       <div className="marking font-pick">
         <p role="status">{toGrade === 0 ? "Tap every show you’ve seen." : `${toGrade} to grade`}</p>
-        {toGrade > 0 && <Link href={gradeThem.href} className={`${DARK} inline-flex items-center !bg-page-dark !text-paper`}>{gradeThem.text}</Link>}
+        {toGrade > 0 && <button type="button" className={`${DARK} !bg-page-dark !text-paper`} onClick={gradeAll}>{gradeThem.text}</button>}
         <button type="button" className={`${DARK} !bg-page-dark/12 !text-page-dark`} onClick={stop}>Done</button>
       </div>
     )}
+    {dialog}
     <UndoBar {...bar} />
     </>
   );

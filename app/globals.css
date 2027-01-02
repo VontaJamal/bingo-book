@@ -399,10 +399,10 @@ a[data-going] { cursor: progress; }
 .undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
 @keyframes arrive { from { opacity: 0; translate: -40px 0; } }
 .undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
-.undo a { --pop: var(--color-page-dark); background: var(--accent); color: var(--on-accent); }
-.undo a + button { margin-left: -8px; }
+.undo :is(a, .next) { --pop: var(--color-page-dark); background: var(--accent); color: var(--on-accent); }
+.undo :is(a, .next) + button { margin-left: -8px; }
 /* With two buttons, a phone has no width left for the words, so they get a line of their own. */
 @media (max-width: 720px) {
-  .undo p:has(a) { flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; padding-block: 10px 8px; }
-  .undo p:has(a) span { flex: 1 0 100%; }
+  .undo p:has(a, .next) { flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; padding-block: 10px 8px; }
+  .undo p:has(a, .next) span { flex: 1 0 100%; }
 }

@@ -1,11 +1,9 @@
 import "./choose.css";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Status } from "../../lib/status";
 import { UP_NEXT, WAITING } from "../../lib/watching";
 import { calm } from "../board/calm";
-import { SIDES, useSide } from "../side";
-import { setUpFirst } from "../grade/up-first";
+import { useSide } from "../side";
 
 const CHOICES: { status: Exclude<Status, "hidden">; choice: string; tag: string }[] = [
   { status: "seen", choice: "Seen it", tag: "Seen" },
@@ -29,18 +27,17 @@ export function StatusTag({ status, isComing = false }: { status: Status; isComi
 interface Props {
   title: string;
   status: Status | undefined;
-  /** The show's name on the board, to grade it first. */
-  name: string;
   /** Nobody can have seen it yet, or be watching it. */
   isComing: boolean;
   onChoose: (to: Status | null) => void;
+  /** Asks for a grade, for one they've seen. */
+  onGrade: () => void;
 }
 
 /** The corner of a cover, which asks where they are with the show. Nothing is saved until they say. */
-export function Choose({ title, status, name, isComing, onChoose }: Props) {
+export function Choose({ title, status, isComing, onChoose, onGrade }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const side = useSide();
-  const isManga = side === "manga";
+  const isManga = useSide() === "manga";
   const ask = isManga ? "Read it, reading it or up next?" : isComing ? "Waiting on it, or hide it?" : "Seen it, watching it, up next or hide it?";
   const root = useRef<HTMLDivElement>(null);
   const corner = useRef<HTMLButtonElement>(null);
@@ -78,10 +75,13 @@ export function Choose({ title, status, name, isComing, onChoose }: Props) {
     return () => tile?.removeEventListener("click", onClick, true);
   }, []);
 
-  const choose = (to: Status | null) => {
+  const close = () => {
     chosenAt.current = performance.now();
     setIsOpen(false);
     corner.current?.focus({ preventScroll: true });
+  };
+  const choose = (to: Status | null) => {
+    close();
     onChoose(to);
   };
 
@@ -111,7 +111,7 @@ export function Choose({ title, status, name, isComing, onChoose }: Props) {
         <div ref={choices} className="choices" data-one={(isComing && status !== "seen" && status !== "watching") || undefined} role="group" aria-label={title}>
           {status === "seen" ? (
             <>
-              <Link href={SIDES[side].grade} onClick={() => setUpFirst(name)}>Grade it</Link>
+              <button type="button" onClick={() => { close(); onGrade(); }}>Grade it</button>
               <button type="button" onClick={() => choose(null)}>{isManga ? "Not read" : "Not seen"}</button>
             </>
           ) : (
