@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addPage, type Anime } from "./catalog";
 import { type MangaDetailsMedia, toLength, toMakers, toMangaDetails, toMangaVariables } from "./manga";
-import { boardOf, sayChapter, withListed } from "./shelf";
+import { boardOf, isDue, sayChapter, withListed } from "./shelf";
 
 const media = (more: object = {}) => ({
   id: 1, format: "MANGA", status: "FINISHED", title: { english: "One", romaji: "Ichi" }, coverImage: { large: "l", extraLarge: "x", color: null }, startDate: { year: 1999 },
@@ -73,4 +73,19 @@ describe("the reading list", () => {
     expect(sayChapter(one(1, { episode: 12 }))).toBe("Chapter 12");
     expect(sayChapter(one(1, { episode: 0 }))).toBe("Not started yet");
   });
+});
+
+describe("asking about a grade again", () => {
+  it("waits for the end of the next part", () => {
+    expect(isDue(10, 12, 30)).toBe(false);
+    expect(isDue(10, 30, 30)).toBe(true);
+    expect(isDue(30, 30, 30)).toBe(false); // they answered
+    expect(isDue(30, 30, 10)).toBe(false); // the part before
+  });
+  it("asks once they're done with all of it", () => {
+    expect(isDue(30, undefined, 108)).toBe(true);
+    expect(isDue(30, undefined, null)).toBe(true);
+    expect(isDue(30, 40, null)).toBe(false);
+  });
+  it("leaves a grade from before alone", () => expect(isDue(undefined, 30, 30)).toBe(false));
 });
