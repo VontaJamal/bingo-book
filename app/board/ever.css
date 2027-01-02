@@ -1,0 +1,54 @@
+/* Four favorites ever, for someone into both. They're on top, and the Mt. Rushmores of each side are next to each other under them. */
+html[data-into="both"] .two .ever .four ol { height: max(260px, 42vh); }
+html[data-into="both"]:not([data-ever]) .two .ever .four ol { height: 170px; }
+.four h3 { font: 400 clamp(1.1875rem, 2.2vw, 2.125rem)/1.05 Anton, Impact, sans-serif; text-transform: uppercase; }
+.four .spot button { width: 100%; cursor: pointer; }
+.ever .spot .art { --edge: #55555c; --rule: 3px; }
+.ever .spot .art > span { display: grid; height: 100%; place-items: center; background: #17171b; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); color: #8b8a92; font: 400 clamp(2.5rem, 6vw, 5rem)/1 Anton, Impact, sans-serif; }
+.ever .spot:first-child .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+.ever .spot:last-child .art > span { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+.ever .spot[data-next] .art { --edge: var(--accent); --rule: 5px; }
+.ever .spot[data-next] .art > span { color: var(--line); }
+.ever .spot button:is(:hover, :focus-visible) > span { background: #ffd84a; color: #0b0b0d; }
+
+.kind { position: absolute; z-index: 1; top: 14px; right: 16px; padding: 3px 12px 5px; transform: skewX(-9deg); background: #0b0b0d; color: #f3f1ea; font: 700 1.0625rem/1.1 "Barlow Condensed", sans-serif; pointer-events: none; }
+.me .covers.best li { position: relative; }
+.me .covers.best .kind { top: 12px; right: 40px; }
+
+@media (min-width: 1000px) {
+  html[data-into="both"] .two .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 30px; }
+  html[data-into="both"] .two .duo .four ol { --slant: 2.6vw; --rule: 4px; height: max(210px, 26vh); }
+  .two .duo .part.paper { margin-top: 0; }
+  html[data-into="both"] .duo .four .top-line { min-height: 48px; align-items: center; }
+  html[data-into="both"] .duo .four li h2 { font-size: clamp(0.9375rem, 1.2vw, 1.25rem); }
+  html[data-into="both"] .duo .plate { bottom: 12px; left: 10px; max-width: calc(100% - var(--slant) - 14px); padding: 4px 8px 6px; box-shadow: 0 0 0 3px var(--line); }
+  html[data-into="both"] .duo .off > span { display: none; }
+  html[data-into="both"] .duo .room { font-size: 1.25rem; }
+  .me .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; max-width: 1100px; }
+  .me .duo .covers.best { --slant: 20px; --rule: 3px; }
+  .me .duo .covers.best .name { padding-right: 10px; font-size: 1.125rem; }
+}
+@media (max-width: 720px) {
+  html[data-into="both"] .two .ever .four ol, html[data-into="both"]:not([data-ever]) .two .ever .four ol { height: auto; }
+  html:not([data-ever]) .ever .four .art { height: 22vw; }
+  html[data-into="both"] .two .duo .four :is(li a, .art) { height: 46vw; }
+  .four h3 { font-size: 1.0625rem; }
+  .kind { top: 10px; right: 12px; padding: 2px 8px 3px; font-size: 0.9375rem; }
+  .ever .spot:nth-child(odd) .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+  .ever .spot:nth-child(even) .art > span { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+  .me .covers.best .kind { right: 24px; }
+}
+
+/* Picking them */
+.ever-picker { width: min(920px, calc(100vw - 24px)); padding-bottom: 0; }
+.ever-picker h2:focus { outline: none; }
+.ever-picker input { width: min(420px, 100%); min-height: 48px; margin-top: 16px; padding: 0 16px; border: 3px solid #0b0b0d; background: #fff; color: #0b0b0d; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
+.ever-picker h3 { margin-top: 22px; font: 400 1.5rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.ever-picker p a { text-decoration: underline; text-underline-offset: 4px; }
+.ever-picker .covers { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); max-height: none; margin-top: 10px; overflow: visible; }
+.ever-picker .covers button[aria-pressed="false"]:not(:disabled) { opacity: 1 !important; }
+.ever-picker .covers button:disabled { cursor: default; }
+.ever-picker .covers button:not(:disabled):is(:hover, :focus-visible) .art { --edge: var(--accent); }
+.ever-picker .actions { position: sticky; z-index: 2; bottom: 0; align-items: center; margin: 24px -28px 0; padding: 14px 28px 18px; background: var(--page); }
+.ever-picker .actions span { font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
+@media (max-width: 720px) { .ever-picker .covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ever-picker .art { aspect-ratio: 2 / 3; } .ever-picker .actions { margin-inline: -16px; padding-inline: 16px; } }
