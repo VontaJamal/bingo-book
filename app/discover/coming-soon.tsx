@@ -7,25 +7,26 @@ import { Sideways } from "../browse/sideways";
 import { showOf } from "../use-seasons";
 import { pagesOf } from "./pages-of";
 
-const useComing = pagesOf<Coming, CategoryId>(
-  async (page, signal, category) => {
-    const { coming, hasMore } = await fetchComing(category, page, signal);
+const useComing = pagesOf<Coming, string>(
+  async (page, signal, categories) => {
+    const { coming, hasMore } = await fetchComing(categories.split(",") as CategoryId[], page, signal);
     return { items: coming, hasMore };
   },
   ({ anime }) => anime.id,
 );
 
 interface Props {
-  category: CategoryId;
+  /** With more than one, only what's in all of them. A change needs a new `key`. */
+  categories: readonly CategoryId[];
   title: string;
   className: string;
   isKnown: (anime: Anime) => boolean;
   tile: (anime: Anime, when: string) => ReactNode;
 }
 
-/** What isn't out yet in a category, with its release as far as it's known, the ones most people wait for first. */
-export function ComingSoon({ category, title, className, isKnown, tile }: Props) {
-  const { items, page, hasMore, hasFailed, loadMore } = useComing(category);
+/** What isn't out yet in these categories, with its release as far as it's known, the ones most people wait for first. */
+export function ComingSoon({ categories, title, className, isKnown, tile }: Props) {
+  const { items, page, hasMore, hasFailed, loadMore } = useComing(categories.join(","));
   useEffect(() => {
     if (page === 0) loadMore();
     // Once, when the page opens. After that, scrolling asks.

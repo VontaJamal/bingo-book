@@ -1,16 +1,27 @@
 /* The way to every category, which stays in reach while someone scrolls. Under the menu, so its account box opens over this. */
 .categories { position: sticky; z-index: 9; top: 0; margin: 10px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter); background: var(--color-page-dark); }
 .categories .bar { display: flex; gap: 10px; }
-.categories .quick { display: none; gap: 10px; }
-@media (min-width: 64rem) { .categories .quick { display: flex; } }
+.categories :is(.quick, .count) { display: none; }
+.categories .names { overflow: hidden; text-overflow: ellipsis; }
+.categories .which { flex-shrink: 1; min-width: 0; }
+/* The width is for "Categories (2)", so the buttons after it stay put. */
+@media (min-width: 64rem) {
+  .categories .quick { display: flex; gap: 10px; min-width: 0; margin: -10px -8px; padding: 10px 8px; overflow-x: auto; scrollbar-width: none; }
+  .categories .count { display: inline; }
+  .categories .names { display: none; }
+  .categories .which { flex: none; justify-content: space-between; min-width: 11.5rem; }
+}
 .categories .which { display: flex; align-items: center; gap: 12px; }
 .categories .which svg { flex: none; transition: rotate var(--snap); }
 .categories .which[aria-expanded="true"] svg { rotate: 180deg; }
 /* All of them at once. Only a very short screen has to scroll in here. */
-.categories .every { position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 18px; max-height: calc(100dvh - 68px); padding: 14px var(--gutter) 26px; overflow-y: auto; overscroll-behavior: contain; background: #17171b; box-shadow: 0 6px 0 var(--accent), 0 30px 60px #000c; scroll-margin-top: 68px; }
-.categories .every h2 { margin-bottom: 8px; color: #c9c7c0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
-.categories .every ul { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (min-width: 64rem) { .categories .every { grid-template-columns: auto minmax(0, 1fr) auto; gap: 40px; } }
+.categories .every { position: absolute; top: 100%; right: 0; left: 0; display: grid; gap: 18px; max-height: calc(100dvh - 68px); padding: 14px var(--gutter) 0; overflow-y: auto; overscroll-behavior: contain; background: #17171b; box-shadow: 0 6px 0 var(--accent), 0 30px 60px #000c; scroll-margin-top: 68px; }
+.categories .every h2 { margin-bottom: 8px; color: #c9c7c0; font-family: inherit; font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-transform: none; }
+.categories .every section > div { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Stays at the bottom on a screen that has to scroll. */
+.categories .end { position: sticky; bottom: 0; display: flex; grid-column: 1 / -1; align-items: center; gap: 10px; padding: 12px 0 20px; background: inherit; }
+.categories .end p { flex: 1; margin-left: 6px; font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+@media (min-width: 64rem) { .categories .every { grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px 40px; } }
 @media (prefers-reduced-motion: no-preference) {
   .categories .every { animation: every-in var(--soft); }
 }

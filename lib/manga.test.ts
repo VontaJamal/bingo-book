@@ -14,6 +14,11 @@ describe("what the catalog is asked", () => {
     expect(toMangaVariables({ manga: "horror" }, 2)).toMatchObject({ page: 2, format_in: ["MANGA", "ONE_SHOT"], genre_in: ["Horror"], status_not_in: ["NOT_YET_RELEASED", "CANCELLED"] });
     expect(toMangaVariables({ manga: "running" }, 1)).not.toHaveProperty("status_not_in");
   });
+  it("asks for what's in several categories at once", () => {
+    const asked = toMangaVariables({ manga: ["comedy", "finished", "romance", "seinen"] }, 1);
+    expect(asked).toMatchObject({ genre_in: ["Romance", "Comedy"], tag_in: ["Seinen"], status: "FINISHED" });
+    expect(asked).not.toHaveProperty("status_not_in");
+  });
   it("finds anything by name", () => {
     const asked = toMangaVariables({ manga: "search", text: "nana" }, 1);
     expect(asked).toMatchObject({ search: "nana" });

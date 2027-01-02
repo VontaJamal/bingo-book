@@ -1,5 +1,7 @@
 /** The manga in the catalog. It's the same catalog as for anime (lib/catalog.ts), asked for the other kind of thing it has. */
-import { type Anime, ask, type CatalogPage, type Filter, toTitle, toPlainText } from "./catalog.ts";
+import { type Anime, ask, type CatalogPage, combine, type Filter, toTitle, toPlainText } from "./catalog.ts";
+
+type MangaFilter = Omit<Filter, "status"> & { status?: "RELEASING" | "FINISHED" };
 
 export const MANGA_CATEGORIES = [
   { id: "popular", name: "Popular", filter: {} },
@@ -18,11 +20,13 @@ export const MANGA_CATEGORIES = [
   { id: "slice-of-life", name: "Slice of life", filter: { genre_in: ["Slice of Life"] } },
   { id: "comedy", name: "Comedy", filter: { genre_in: ["Comedy"] } },
   { id: "classics", name: "Before 2000", filter: { startDate_lesser: 20000101 } },
-] as const satisfies readonly { id: string; name: string; filter: Omit<Filter, "status"> & { status?: "RELEASING" | "FINISHED" } }[];
+] as const satisfies readonly { id: string; name: string; filter: MangaFilter }[];
 
 export type MangaCategoryId = (typeof MANGA_CATEGORIES)[number]["id"];
-/** A category, or a search. */
-export type MangaQuery = { manga: MangaCategoryId } | { manga: "search"; text: string };
+/** Nobody makes a manga for two of these, or has it finished while it's still coming out. So picking one drops the other. */
+export const ONE_OF: readonly (readonly MangaCategoryId[])[] = [["shonen", "seinen", "shojo"], ["running", "finished"]];
+/** A category, what's in every one of these, or a search. */
+export type MangaQuery = { manga: MangaCategoryId | MangaCategoryId[] } | { manga: "search"; text: string };
 
 const PER_PAGE = 50;
 /** Not the novels, which the catalog counts as manga. */
@@ -49,7 +53,8 @@ export function toMangaVariables(query: MangaQuery, page: number): Record<string
   const base = { page, perPage: PER_PAGE, format_in: SHOWN, sort: ["POPULARITY_DESC"] };
   if ("text" in query) return { ...base, search: query.text };
   // There's nothing to read yet of what isn't out. A status of its own leaves those out too.
-  const filter = MANGA_CATEGORIES.find(({ id }) => id === query.manga)?.filter ?? {};
+  const asked = [query.manga].flat();
+  const filter = combine(MANGA_CATEGORIES.filter(({ id }) => asked.includes(id)).map((one): MangaFilter => one.filter));
   return { ...base, ...(!("status" in filter) && { status_not_in: ["NOT_YET_RELEASED", "CANCELLED"] }), ...filter };
 }
 
