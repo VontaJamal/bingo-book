@@ -7,12 +7,12 @@ import { existsSync, readFileSync } from "node:fs";
 import pg from "pg";
 import type { Anime, SavedCategory } from "../lib/catalog.ts";
 import { toHandle } from "../lib/handle.ts";
+import { isLocalDatabase } from "../lib/local-database.ts";
 import { type Grade, GRADES as SCALE } from "../lib/rankings.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const address = process.env.DATABASE_URL ?? "";
-const host = URL.canParse(address) ? new URL(address).hostname : "";
-if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) throw new Error("DATABASE_URL isn't a database on this computer");
+if (!isLocalDatabase(address)) throw new Error("DATABASE_URL isn't a database on this computer");
 
 const PEOPLE = ["Mika", "Theo", "Priya", "Jonas", "Amara", "Kenji", "Lucía", "Sam", "Noor", "Dmitri", "Wren", "Tomás"];
 const REASONS = ["Nothing else has made me cry on a train.", "Every rewatch, I find something new.\nThe ending still isn’t topped."];

@@ -1,14 +1,14 @@
 import { signInLink } from "../sign-in-link";
 import { SITE_NAME } from "../site";
-import { IS_WORKER } from "./worker";
+import { IS_LOCAL } from "./local";
 
 export const CODE_MINUTES = 10;
 
 const WAIT_MS = 10_000;
-const { BETTER_AUTH_URL, EMAIL_FROM, NODE_ENV, RESEND_API_KEY } = process.env;
+const { BETTER_AUTH_URL, EMAIL_FROM, RESEND_API_KEY } = process.env;
 
 /** On someone's own computer, codes go in the site's log, also when it runs a finished build. */
-export const logsCodes = !IS_WORKER && (NODE_ENV === "development" || /^http:\/\/localhost(:\d+)?\/?$/.test(BETTER_AUTH_URL ?? ""));
+export const logsCodes = IS_LOCAL;
 
 /** The live site sends codes through Resend. */
 export const hasCodes = logsCodes || !!(EMAIL_FROM && RESEND_API_KEY);
