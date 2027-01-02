@@ -2,7 +2,7 @@
 export const SITE_NAME = "Kageville";
 
 /** What it does. Search engines get it, and it's at the bottom of every page. */
-export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next.";
+export const DESCRIPTION = "Grade every anime you’ve seen, put four on your Mt. Rushmore, and find what to watch next. Then find your village, and connect with people who love the same shows.";
 
 /** The same, at the bottom of the manga pages. */
 export const MANGA_DESCRIPTION = "Grade every manga you’ve read, put four on your Mt. Rushmore, and find what to read next.";
