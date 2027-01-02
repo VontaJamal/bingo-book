@@ -53,7 +53,7 @@ export default function Page() {
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
             <li><strong>People in a club with you</strong> see your name, what you graded the club’s shows or manga, your votes and what you write about them. Whoever runs a club sees your name when you ask to join, and people with that club’s invite link see its name and who runs it once they sign in. <strong>If a club is public,</strong> anyone with a profile who’s {VILLAGE_AGE} or older can find it and see its name, what it’s on, how many people are in it and who runs it. Nobody else can see that you’re in a club. When a club ends, the people in it can still look back at what they saw there. Once you leave a club, nobody in it sees what you wrote.</li>
             <li><strong>Whoever runs {SITE_NAME}</strong> sees what you report and that it was you, also from a private club. The person you report isn’t told.</li>
-            <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
+            <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile, in your settings or in your account menu.</li>
           </ul>
           <p>Your profile never shows your email address, when you were born, the episode or chapter you’re on, the shows you’ve hidden or anything about manga.</p>
         </section>

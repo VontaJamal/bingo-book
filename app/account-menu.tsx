@@ -48,7 +48,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
-      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}{reports > 0 && <b className="asks">{reports}<span className="sr-only">{reports === 1 ? " report" : " reports"} to look at</span></b>}</span><Down /></button>
+      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" || here === "/settings" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}{reports > 0 && <b className="asks">{reports}<span className="sr-only">{reports === 1 ? " report" : " reports"} to look at</span></b>}</span><Down /></button>
       <div ref={panel} id={PANEL} className="account" popover="auto" role="group" aria-label="Your account">
         <p><strong>{profile?.name ?? name}</strong>{email}</p>
         {asks > 0 && <Link href="/me#villagers" onClick={() => { unfold(); close(); }}>{asks === 1 ? "Someone wants" : `${asks} villagers want`} to connect</Link>}
@@ -57,6 +57,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
         {profile && !isTeen && <div><VillageSwitch profile={profile} /></div>}
         {isOwner && <Link href="/reports" onClick={close}>Reports{reports > 0 && ` (${reports} to look at)`}</Link>}
         {isOwner && <Link href="/blocked" onClick={close}>Blocked people{waiting > 0 && ` (${waiting} waiting)`}</Link>}
+        <Link href="/settings" onClick={close}>Settings</Link>
         <IntoPicker onPick={go} />
         <AccentPicker />
         <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>

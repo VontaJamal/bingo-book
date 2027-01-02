@@ -32,7 +32,6 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { STUCK, useSignOut } from "../use-sign-out";
 import { splitWanted } from "../watch/split-wanted";
 import { useEpisodes } from "../watch/use-episodes";
-import { type Connection, Connections } from "./connect";
 import { ProfileEditor } from "./editor";
 import { MyMangaFour, MyReading } from "./my-manga";
 
@@ -68,15 +67,12 @@ interface Props {
   isTeen: boolean;
   listed: Show[];
   start: Board;
-  ways: Connection[];
-  /** Why connecting another sign-in didn't work, when someone comes back from trying. */
-  error?: string;
 }
 
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
 
-function Mine({ profile: savedProfile, suggested, lately, villagers, family, friends, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
+function Mine({ profile: savedProfile, suggested, lately, villagers, family, friends, isTeen, listed, start }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const list = useListName();
@@ -107,7 +103,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, fri
   /** "music" when they came to add that. */
   const [editing, setEditing] = useState<"all" | "music" | null>(null);
   const [isNaming, setIsNaming] = useState(false);
-  /** Still setting up: no name yet, or nothing picked. How they sign in can wait until after that, and the menu can always sign them out. */
+  /** Still setting up: no name yet, or nothing picked. */
   const isNew = !profile || (shows.length + watchList.length + manga.shows.length + manga.reading.length + manga.wanted.length === 0);
   const { leave, isLeaving, isStuck } = useSignOut();
 
@@ -132,6 +128,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, fri
                   {/* An empty profile is often the wrong one: another Google account makes another profile. */}
                   {isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Use another account"}</button>}
                   {isNew && <span role="status">{isStuck && STUCK}</span>}
+                  {!isNew && <Link href="/settings" className="quiet">Settings</Link>}
                 </p>
               )}
               <Sharing profile={profile} isTeen={isTeen} family={family} hasFriends={!!friends && friends.friends.length > 0} fours={fours} mangaLeft={isBoth ? SPOTS - manga.board.four.length : 0} />
@@ -207,13 +204,8 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, fri
 
         {hasAnime && <News lately={lately} shows={shows} board={board} watch={watchList} isMine />}
 
-        {ways.length > 0 && (!isNew || error) && <Connections ways={ways} error={error} />}
-
         <footer>
-          <p role="status">
-            {isStuck && !isNew ? STUCK : isBehind && "Your account can’t be reached right now. Your changes are safe here and will be sent later."}
-          </p>
-          {!isNew && <button type="button" className="quiet" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>}
+          <p role="status">{isBehind && "Your account can’t be reached right now. Your changes are safe here and will be sent later."}</p>
         </footer>
       </main>
       {/* What's behind an open editor can't be reached, so then the way back is in there. */}
