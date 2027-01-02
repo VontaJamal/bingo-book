@@ -6,7 +6,7 @@ import { bornYears, hasDay, readBorn } from "../lib/age";
 const MISSING = "Pick a month, a day and a year.";
 const NOT_YET = "That day hasn’t come yet. Pick another date.";
 const NO_SUCH_DAY = "That month doesn’t have that day. Pick another one.";
-export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 interface Props {
   hint: string;

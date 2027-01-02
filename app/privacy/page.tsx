@@ -91,6 +91,7 @@ export default function Page() {
           <h2 id="age">You need to be {YOUNGEST} for a profile</h2>
           <p>We ask when you were born right after you first sign in. If you’re younger, we don’t save your answer, and we delete the account that signing in made, with your email address and name. You can still rank anime here <Link href="/rankings">without a profile</Link>.</p>
           <p>If you’re younger and had a profile before we started asking, you keep it, with the same limits as everyone under {VILLAGE_AGE}. We save your answer then, because the limits depend on it.</p>
+          <p>If you picked the wrong date, write to <Write /> from the address you sign in with, and we’ll ask you again.</p>
           <p>If someone younger than {YOUNGEST} has a profile, a parent can write to <Write /> and we’ll delete it.</p>
         </section>
 
