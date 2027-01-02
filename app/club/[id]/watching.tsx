@@ -49,7 +49,9 @@ export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: 
   /** Chapters go by many at a time, so the number can be typed. At the last one the way back is under the grades. */
   const readTo = (chapter: number) => {
     const putBack = chapters?.to(chapter);
-    if (putBack && chapter === show.episodes) setUnfinish(() => () => { putBack(); setUnfinish(null); });
+    if (!putBack || chapter !== show.episodes) return;
+    setLast(null);
+    setUnfinish(() => () => { putBack(); setUnfinish(null); });
   };
 
   // With a grade there's nothing left to do, so it doesn't need the room.
