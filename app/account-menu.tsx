@@ -29,7 +29,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const here = useHere();
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
-  const { status, isMember, name, email, profile, isOwner, waiting, reports, isTeen, asks } = useAccount();
+  const { status, isMember, name, email, profile, waiting, reports, isTeen, asks } = useAccount();
   const { leave, isLeaving, isStuck } = useSignOut();
   if (!HAS_ACCOUNTS || (isForMembers && status === "loading" && !isMember)) return null;
 
@@ -45,6 +45,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
     const to = placeFor(into, here);
     if (to) router.push(to.href, { transitionTypes: [`to-${to.side}`] });
   };
+  const toDo = reports + waiting;
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
@@ -55,9 +56,8 @@ export function AccountMenu({ isForMembers = false }: Props) {
         <Link href="/me" onClick={close}>Your profile</Link>
         {profile && !isTeen && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
         {profile && !isTeen && <div><VillageSwitch profile={profile} /></div>}
-        {isOwner && <Link href="/reports" onClick={close}>Reports{reports > 0 && ` (${reports} to look at)`}</Link>}
-        {isOwner && <Link href="/blocked" onClick={close}>Blocked people{waiting > 0 && ` (${waiting} waiting)`}</Link>}
-        <Link href="/settings" onClick={close}>Settings</Link>
+        {/* The reports and blocked people are there, for the owner of the site. */}
+        <Link href="/settings" onClick={close}>Settings{toDo > 0 && ` (${toDo} to look at)`}</Link>
         <IntoPicker onPick={go} />
         <AccentPicker />
         <button type="button" disabled={isLeaving} onClick={leave}>{isLeaving ? "Signing out…" : "Sign out"}</button>
