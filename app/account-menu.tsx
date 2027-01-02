@@ -15,6 +15,9 @@ import { STUCK, useSignOut } from "./use-sign-out";
 
 const PANEL = "account-panel";
 
+/** Says that the name opens something. */
+const Down = () => <svg aria-hidden="true" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="4"><path d="M1 2l6 5 6-5" /></svg>;
+
 interface Props {
   /** Only people with an account get here, so it doesn't offer to sign in while it isn't known who this is. */
   isForMembers?: boolean;
@@ -44,7 +47,7 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
-      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}</span></button>
+      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}</span><Down /></button>
       <div ref={panel} id={PANEL} className="account" popover="auto" role="group" aria-label="Your account">
         <p><strong>{profile?.name ?? name}</strong>{email}</p>
         {asks > 0 && <Link href="/me#villagers" onClick={close}>{asks === 1 ? "Someone wants" : `${asks} villagers want`} to connect</Link>}

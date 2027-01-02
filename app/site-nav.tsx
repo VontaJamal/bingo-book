@@ -50,7 +50,7 @@ export function usePages() {
 export function SiteNav() {
   const here = useHere();
   const menu = useRef<HTMLDialogElement>(null);
-  const { clubAsks } = useAccount();
+  const { clubAsks, isMember } = useAccount();
   const { links: all, isManga, isForMembers, home } = usePages();
   const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
   const links = all.map(({ href, name, says, className }) => (
@@ -74,7 +74,11 @@ export function SiteNav() {
       <button type="button" className="open" onClick={open}><span>Menu{asks}</span></button>
       <dialog ref={menu} aria-label="Menu">
         <button type="button" onClick={() => menu.current?.close()}><span>Close</span></button>
-        <nav aria-label="Site">{links}</nav>
+        <nav aria-label="Site">
+          {links}
+          {/* On a computer, their name is always in sight. Here it's easy to miss beside this menu. */}
+          {HAS_ACCOUNTS && isMember && <Link href="/me" aria-current={here === "/me" ? "page" : undefined} onClick={() => menu.current?.close()}><span>Profile</span></Link>}
+        </nav>
       </dialog>
     </header>
   );

@@ -97,7 +97,7 @@ export function Choose({ title, status, name, isComing, onChoose }: Props) {
         type="button"
         className="corner"
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close" : status ? `${title}: ${tagOf(status, isComing, isManga)}. Change it` : `${title}: ${ask.toLowerCase()}`}
+        aria-label={isOpen ? "Close" : status ? `${tagOf(status, isComing, isManga)}: ${title}. Change it` : `Add ${title}: ${ask.toLowerCase()}`}
         title={isOpen ? "Close" : status ? "Change it" : ask}
         onClick={() => {
           if (isOpen && performance.now() - openedAt.current < DOUBLE_MS) return;
@@ -105,7 +105,7 @@ export function Choose({ title, status, name, isComing, onChoose }: Props) {
           setIsOpen(!isOpen);
         }}
       >
-        {status && !isOpen ? <StatusTag key={status} status={status} isComing={isComing} /> : <span className="plus" aria-hidden="true" />}
+        {status && !isOpen ? <StatusTag key={status} status={status} isComing={isComing} /> : <span className="plus" aria-hidden="true">{!isOpen && "Add"}</span>}
       </button>
       {isOpen && (
         <div ref={choices} className="choices" data-one={(isComing && status !== "seen" && status !== "watching") || undefined} role="group" aria-label={title}>
