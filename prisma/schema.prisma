@@ -53,6 +53,9 @@ model User {
   friendLink   FriendLink?
   friendsA     Friend[]     @relation("a")
   friendsB     Friend[]     @relation("b")
+  villageGroups   VillageGroup[]
+  /// The groups others put them in. They never get to know.
+  inVillageGroups VillageGroupMember[]
 
   @@map("user")
 }
@@ -126,6 +129,31 @@ model Connection {
   @@id([a, b])
   @@index([b])
   @@map("connection")
+}
+
+/// People someone put together out of their village, like "Family". Only the one who made it sees it.
+model VillageGroup {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  members VillageGroupMember[]
+
+  @@index([userId])
+  @@map("village_group")
+}
+
+model VillageGroupMember {
+  groupId String
+  group   VillageGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("village_group_member")
 }
 
 /// A link someone under 18 made so a parent can see their profile, and what came of it. Only the kid can start one.

@@ -21,6 +21,7 @@ const NAMES: Record<string, string | undefined> = {
   "/discover": "Discover",
   "/watch": "your watch list",
   "/village": "the Village",
+  "/village/yours": "your village",
   "/news": "the news",
   "/manga": "your manga rankings",
   "/manga/discover": "Discover",

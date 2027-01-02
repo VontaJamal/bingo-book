@@ -1,12 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { profileHref } from "../../lib/site";
-import type { Person } from "../../lib/village";
+import type { Villager } from "../../lib/your-village";
 import { Poster } from "../board/poster";
 import { useConnect } from "./use-connect";
 import { useFold } from "./use-fold";
-
-export type Villager = Pick<Person, "name" | "handle" | "four">;
 
 export interface Villagers {
   /** They asked, and wait for an answer. */
@@ -14,20 +12,24 @@ export interface Villagers {
   connected: Villager[];
   /** Asked, and not answered yet. */
   asked: Villager[];
+  /** How many there are, because only the first few may be here. */
+  counts: { asks: number; connected: number; asked: number };
 }
+
+export const SmallFour = ({ four }: Pick<Villager, "four">) => four.length > 0 && <span className="small-four" aria-hidden="true">{four.map((show) => <span key={show.name} className="art"><Poster show={show} /></span>)}</span>;
 
 /** One villager, with their Mt. Rushmore, which opens their profile. */
 const Row = ({ who: { name, handle, four }, children }: { who: Villager; children?: ReactNode }) => (
   <li>
     <Link href={profileHref(handle)}>
-      {four.length > 0 && <span className="small-four" aria-hidden="true">{four.map((show) => <span key={show.name} className="art"><Poster show={show} /></span>)}</span>}
+      <SmallFour four={four} />
       <span className="name">{name}</span>
     </Link>
     {children}
   </li>
 );
 
-function Asks({ who }: { who: Villager }) {
+export function Asks({ who }: { who: Villager }) {
   const { tie, isBusy, hasFailed, send } = useConnect(who.handle);
   const isDone = isBusy || tie !== null;
   return (
@@ -41,7 +43,7 @@ function Asks({ who }: { who: Villager }) {
   );
 }
 
-function Asked({ who }: { who: Villager }) {
+export function Asked({ who }: { who: Villager }) {
   const { tie, isBusy, hasFailed, send } = useConnect(who.handle);
   return (
     <Row who={who}>
@@ -54,11 +56,11 @@ function Asked({ who }: { who: Villager }) {
 }
 
 /** What the heading says while the list is folded, so nobody who asked is missed. */
-const tally = ({ asks, connected }: Villagers) =>
-  asks.length > 0 ? (asks.length === 1 ? "1 wants to connect" : `${asks.length} want to connect`) : connected.length === 1 ? "1 villager" : connected.length > 1 && `${connected.length} villagers`;
+const tally = ({ asks, connected }: Villagers["counts"]) =>
+  asks > 0 ? (asks === 1 ? "1 wants to connect" : `${asks} want to connect`) : connected === 1 ? "1 villager" : connected > 1 && `${connected} villagers`;
 
-/** Everyone someone is connected with, on their own page. Nobody else sees this. The heading folds it away. */
-export function YourVillagers({ asks, connected, asked }: Villagers) {
+/** The newest people someone is connected with, on their own page. Nobody else sees this. The heading folds it away, and /village/yours has everyone. */
+export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
   const { isFolded, toggle } = useFold();
   return (
     <section aria-labelledby="villagers" className="villagers">
@@ -69,11 +71,11 @@ export function YourVillagers({ asks, connected, asked }: Villagers) {
             <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" strokeWidth="4" /></svg>
           </button>
         </h2>
-        <p data-asks={asks.length > 0 || undefined}>{tally({ asks, connected, asked })}</p>
+        <p data-asks={asks.length > 0 || undefined}>{tally(counts)}</p>
       </div>
       <div id="village-list">
         {asks.length > 0 && <>
-          <h3>{asks.length === 1 ? "Wants to connect with you" : `${asks.length} want to connect with you`}</h3>
+          <h3>{counts.asks === 1 ? "Wants to connect with you" : `${counts.asks} want to connect with you`}</h3>
           <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
         </>}
         {connected.length > 0 && <>
@@ -85,7 +87,10 @@ export function YourVillagers({ asks, connected, asked }: Villagers) {
           <ul>{asked.map((who) => <Asked key={who.handle} who={who} />)}</ul>
         </>}
         {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}
-        <Link href="/village" className="all">Find other villagers</Link>
+        <div className="ways-on">
+          {counts.asks + counts.connected + counts.asked > 0 && <Link href="/village/yours" className="all">{counts.connected > connected.length ? `See all ${counts.connected} villagers` : "Search and group them"}</Link>}
+          <Link href="/village" className="all">Find other villagers</Link>
+        </div>
       </div>
     </section>
   );

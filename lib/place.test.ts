@@ -13,7 +13,7 @@ describe("placeFor", () => {
     expect(placeFor("both", "/manga/list")).toEqual({ href: "/watch", side: "anime" });
   });
   it("stays where the page changes by itself", () => {
-    for (const into of ["anime", "manga", "both"] as const) for (const here of ["/me", "/settings"]) expect(placeFor(into, here)).toBeNull();
+    for (const into of ["anime", "manga", "both"] as const) for (const here of ["/me", "/settings", "/village/yours"]) expect(placeFor(into, here)).toBeNull();
     expect(placeFor("manga", "/")).toBeNull();
     for (const here of ["/", "/rankings", "/discover", "/manga/discover"]) expect(placeFor("both", here)).toBeNull();
     expect(placeFor("anime", "/watch")).toBeNull();

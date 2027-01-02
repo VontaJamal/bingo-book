@@ -106,6 +106,7 @@ html[data-folded] #village-list { display: none; }
 @media (prefers-reduced-motion: reduce) { .me .villagers .title svg { transition: none; } }
 .me .villagers h3 { margin: 18px 0 8px; color: #c9c7c0; font-weight: 700; }
 .me .villagers ul { max-width: 1100px; }
+.me .villagers .ways-on { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .me .villagers li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 10px 0; border-top: 2px solid #2b2b31; }
 .me .villagers li > a { display: flex; flex: 1 1 260px; align-items: center; gap: 20px; min-width: 0; min-height: 48px; }
 .me .villagers .small-four { --slant: 9px; --rule: 2px; display: flex; flex: none; width: 176px; }
