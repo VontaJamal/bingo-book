@@ -26,10 +26,6 @@
 .me .favorite h3 { font: 400 clamp(2.5rem, 6vw, 5rem)/1.02 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .me .favorite h3[data-long] { font-size: clamp(2rem, 4vw, 3.25rem); }
 .me .favorite h3 a:hover { color: #ffd84a; }
-/* Catacorner on the name, over the end of its first line */
-.me .favorite .title { position: relative; width: fit-content; }
-.me .favorite .title:has(.franchise) { max-width: calc(100% - 36px); }
-.me .favorite .franchise { top: 0; left: var(--end, 100%); padding: 3px 14px 5px 13px; translate: -42% -50%; rotate: 24deg; }
 .me .favorite .why { max-width: 34ch; margin-top: 16px; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
 /* Looks like the box it opens. */
 .me .find-here { --rim: 0 0 #0000; position: relative; display: flex; align-items: center; gap: 14px; width: min(460px, 100% - 12px); min-height: 56px; margin: 14px 0 0 5px; padding: 0 20px; transform: skewX(-9deg); background: #fff; color: #56544e; font: 600 1.375rem/1.1 "Barlow Condensed", sans-serif; text-align: left; cursor: pointer; }
@@ -39,8 +35,6 @@
 @media (max-width: 720px) {
   .me .favorite { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 18px; }
   .me .favorite > .art { --slant: 18px; --rule: 3px; }
-  .me .favorite .title:has(.franchise) { max-width: calc(100% - 22px); }
-  .me .favorite .franchise { padding: 2px 9px 3px 8px; font-size: 0.75rem; translate: -36% -62%; }
 }
 
 /* As wide as the four, so a date stays near its show on a wide screen. */

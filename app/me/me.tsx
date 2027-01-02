@@ -116,12 +116,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, isTeen, lis
 
         {!isTeen && (!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
 
-        {favorite && (
-          <section aria-labelledby="favorite">
-            <h2 id="favorite">All-time favorite</h2>
-            <AllTimeFavorite favorite={favorite} />
-          </section>
-        )}
+        {favorite && <AllTimeFavorite favorite={favorite} />}
 
         <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore</h2>
