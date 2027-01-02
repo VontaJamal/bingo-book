@@ -56,6 +56,9 @@ model User {
   villageGroups   VillageGroup[]
   /// The groups others put them in. They never get to know.
   inVillageGroups VillageGroupMember[]
+  /// Who they picked for their own page, and whose pages they were picked for.
+  villageFront    VillageFront[] @relation("front")
+  onVillageFronts VillageFront[] @relation("picked")
 
   @@map("user")
 }
@@ -154,6 +157,20 @@ model VillageGroupMember {
   @@id([groupId, userId])
   @@index([userId])
   @@map("village_group_member")
+}
+
+/// The few people of their village someone picked to have on their own page, up to `MOST_FRONT` in lib/your-village.ts. Without any it's the newest.
+model VillageFront {
+  userId   String
+  user     User   @relation("front", fields: [userId], references: [id], onDelete: Cascade)
+  memberId String
+  member   User   @relation("picked", fields: [memberId], references: [id], onDelete: Cascade)
+  /// 0 goes first.
+  place    Int
+
+  @@id([userId, memberId])
+  @@index([memberId])
+  @@map("village_front")
 }
 
 /// A link someone under 18 made so a parent can see their profile, and what came of it. Only the kid can start one.

@@ -19,6 +19,8 @@ export const SORTS = { newest: "Newest", alike: "Most like you", name: "A to Z" 
 export type Sort = keyof typeof SORTS;
 export const isSort = (value: unknown): value is Sort => typeof value === "string" && Object.hasOwn(SORTS, value);
 
+/** How many people of their village someone has on their own page. */
+export const MOST_FRONT = 4;
 export const MOST_GROUP_NAME = 30;
 export const MOST_GROUPS = 30;
 /** Far more than a page can show, and few enough to read at once. */
@@ -57,3 +59,8 @@ export const readId = (value: unknown): string | null => {
   const id = typeof value === "object" && value !== null && "id" in value ? value.id : null;
   return isId(id) ? id : null;
 };
+/** Who someone picked for their own page, in that order. */
+export function readFront(value: unknown): string[] | null {
+  const handles = typeof value === "object" && value !== null && "handles" in value ? value.handles : null;
+  return Array.isArray(handles) && handles.length <= MOST_FRONT && handles.every(isId) ? [...new Set(handles)] : null;
+}

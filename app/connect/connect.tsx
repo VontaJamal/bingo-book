@@ -24,7 +24,7 @@ export function Connect({ name, handle, offer: before }: { name: string; handle:
       {offer === "held" && <p><Held /></p>}
       {offer === "none" && <button type="button" className="go" disabled={isBusy} onClick={() => go(true)}>Connect</button>}
       {offer === "asked" && <>
-        <p>You asked to connect. It’s up to {name} now.</p>
+        <p>Waiting to connect with {name}.</p>
         <button type="button" className="quiet" disabled={isBusy} onClick={() => go(false)}>Take it back</button>
       </>}
       {offer === "asks" && <>
