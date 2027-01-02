@@ -5,7 +5,7 @@ import type { Anime } from "../../lib/catalog";
 import { COLORS } from "../../lib/colors";
 import { isPicture, toTint } from "../../lib/cover";
 import type { Grade } from "../../lib/rankings";
-import { nameOf, toLarge } from "../../lib/shows";
+import { toLarge } from "../../lib/shows";
 import type { Status } from "../../lib/status";
 import { isComing } from "../../lib/watching";
 import { remember } from "../anime/known";
@@ -65,6 +65,8 @@ interface FindTileProps {
   status?: Status | undefined;
   /** Left out on the watch list, where everything has its own way off. */
   onChoose?: (to: Status | null) => void;
+  /** Asks for a grade. Goes with `onChoose`. */
+  onGrade?: () => void;
   /** Given while someone marks many: a tap anywhere says they've seen it, or takes that back. */
   onMark?: () => void;
   /** Pointing at it says what it's about. */
@@ -73,7 +75,7 @@ interface FindTileProps {
 }
 
 /** An anime without a grade, to read about or to keep. */
-export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek = false, children }: FindTileProps) {
+export function FindTile({ anime, from, when, status, onChoose, onGrade, onMark, hasPeek = false, children }: FindTileProps) {
   const peek = usePeek(anime, hasPeek && !onMark);
   const isSeen = status === "seen";
   return (
@@ -99,7 +101,7 @@ export function FindTile({ anime, from, when, status, onChoose, onMark, hasPeek 
           <span className="box">{isSeen && <Tick />}</span>
         </button>
       ) : (
-        onChoose && <Choose title={anime.title} name={nameOf(anime.id)} status={status} isComing={isComing(anime)} onChoose={onChoose} />
+        onChoose && onGrade && <Choose title={anime.title} status={status} isComing={isComing(anime)} onChoose={onChoose} onGrade={onGrade} />
       )}
       {peek.card}
       {children}

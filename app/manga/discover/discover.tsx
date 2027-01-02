@@ -18,7 +18,7 @@ import { Sideways } from "../../browse/sideways";
 import { Cover, keepNumber, KnownTile, TITLE } from "../../browse/tiles";
 import { useCatalog } from "../../browse/use-catalog";
 import { usePlace } from "../../browse/use-place";
-import { setUpFirst } from "../../grade/up-first";
+import { useGrader } from "../../grade/use-grader";
 import { OtherSide, useInto } from "../../side";
 import { SiteNav } from "../../site-nav";
 import { type Undoable, UndoBar } from "../../undo-bar";
@@ -47,6 +47,7 @@ export function MangaDiscover() {
   const [picked, setPicked] = useState(opened.picked);
   const [typed, setTyped] = useState(opened.typed);
   const [last, setLast] = useState<Undoable | null>(null);
+  const { gradeOne, dialog } = useGrader(collection, setLast);
   const search = useDebounced(typed.trim(), 350);
   const asked = useSettled(picked);
   const { anime, status, hasMore, loadMore } = useCatalog(search ? { manga: "search", text: search } : { manga: asked.length > 1 ? asked : asked[0] ?? "popular" });
@@ -60,7 +61,7 @@ export function MangaDiscover() {
 
   const choose = (manga: Anime, to: Status | null) => {
     const from = statusOf(manga.id);
-    if (to === "seen") return setLast({ text: `${manga.title} is marked as read.`, undo: addRead(manga), link: { href: "/manga/grade", text: "Grade it", onClick: () => setUpFirst(mangaName(manga.id)) } });
+    if (to === "seen") return setLast({ text: `${manga.title} is marked as read.`, undo: addRead(manga), next: { text: "Grade it", onClick: () => gradeOne(mangaName(manga.id)) } });
     if (to === "watching") return setLast({ text: from === "wanted" ? "Moved to Reading" : `Added to your ${list}`, undo: readTo(manga, 0) });
     if (to === "wanted") return setLast({ text: from === "watching" ? `Moved to ${UP_NEXT}` : `Added to your ${list}`, undo: want(manga) });
     setLast(from === "seen" ? { text: `${manga.title} isn’t marked as read anymore.`, undo: forget(manga.id) } : { text: `${manga.title} is off your ${list}.`, undo: takeOffList(manga.id) });
@@ -68,7 +69,7 @@ export function MangaDiscover() {
   const tile = (manga: Anime) => {
     const show = ranked(manga.id);
     if (show) return <KnownTile key={manga.id} anime={manga} href={show.href} grade={board.four.includes(show.name) ? "four" : board.grades[show.name]} />;
-    return <MangaTile key={manga.id} manga={manga} status={statusOf(manga.id)} onChoose={(to) => choose(manga, to)} />;
+    return <MangaTile key={manga.id} manga={manga} status={statusOf(manga.id)} onChoose={(to) => choose(manga, to)} onGrade={() => gradeOne(mangaName(manga.id))} />;
   };
 
   return (
@@ -100,6 +101,7 @@ export function MangaDiscover() {
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
         {status === "ready" && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
       </main>
+      {dialog}
       <UndoBar last={last} onDone={() => setLast(null)} />
     </div>
   );
@@ -113,7 +115,7 @@ export function Row({ id, tile }: { id: MangaCategoryId; tile: (manga: Anime) =>
 }
 
 /** A manga without a grade. The corner asks where they are with it. */
-export function MangaTile({ manga, status, onChoose, when, children }: { manga: Anime; status?: Status | undefined; onChoose?: (to: Status | null) => void; when?: string; children?: React.ReactNode }) {
+export function MangaTile({ manga, status, onChoose, onGrade, when, children }: { manga: Anime; status?: Status | undefined; onChoose?: (to: Status | null) => void; onGrade?: () => void; when?: string; children?: React.ReactNode }) {
   const peek = usePeek(manga, true);
   return (
     <div data-tile data-lively className="relative min-w-0">
@@ -122,7 +124,7 @@ export function MangaTile({ manga, status, onChoose, when, children }: { manga: 
         <span className={TITLE}>{keepNumber(manga.title)}</span>
         {when ? <span className="text-lg leading-tight font-bold text-sun">{when}</span> : manga.year && <span className="text-lg leading-tight font-semibold text-paper/70">{manga.year}</span>}
       </Link>
-      {onChoose && <Choose title={manga.title} name={mangaName(manga.id)} status={status} isComing={false} onChoose={onChoose} />}
+      {onChoose && onGrade && <Choose title={manga.title} status={status} isComing={false} onChoose={onChoose} onGrade={onGrade} />}
       {peek.card}
       {children}
     </div>

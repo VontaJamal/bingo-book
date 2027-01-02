@@ -48,7 +48,7 @@ const BlankRow = () => (
 const BlankRows = ({ count }: { count: number }) => Array.from({ length: Math.min(MOST_ROWS, count) }, (_, i) => <BlankRow key={i} />);
 
 function Rows({ collection, onLast, section, onEmpty }: Props & { section: RefObject<HTMLElement | null>; onEmpty: (isEmpty: boolean) => void }) {
-  const { shows, board, find, ranked, rankedShows, hidden } = collection;
+  const { find, ranked, hidden } = collection;
   const hold = useHold(section);
   const setStatus = (anime: Anime[], to: Status | null) => {
     hold();
@@ -58,7 +58,16 @@ function Rows({ collection, onLast, section, onEmpty }: Props & { section: RefOb
       putBack();
     };
   };
-  const { tile, changed } = useTiles({ ...collection, setStatus }, "rankings", onLast);
+  const firstGrade: typeof collection.firstGrade = (name, grade) => {
+    hold();
+    collection.firstGrade(name, grade);
+  };
+  const undo: typeof collection.undo = (before) => {
+    hold();
+    collection.undo(before);
+  };
+  const { tile, changed, dialog, asOf } = useTiles({ ...collection, setStatus, firstGrade, undo }, "rankings", onLast);
+  const { shows, board, rankedShows } = asOf;
   const { rows, coming, grow } = useSuggestions(shows, board, (anime) =>
     // One they just said something about stays in its place.
     !changed.has(anime.id) && (
@@ -72,6 +81,7 @@ function Rows({ collection, onLast, section, onEmpty }: Props & { section: RefOb
 
   return (
     <>
+      {dialog}
       <BlankRows count={coming} />
       {rows.slice(0, MOST_ROWS).map(({ id, because: show, anime, hasMore }) => (
         <Sideways key={id} title={show ? because(show, board.grades[show.name]) : "Your best matches"} className={ROW} onNearEnd={() => grow(id)}>
