@@ -49,6 +49,9 @@ export const toIds = (typed: unknown): number[] =>
 /** What an ID is made of: no letters and numbers that look alike. The database makes them, with "new_code" in prisma/migrations. */
 const CODE = /^[B-DF-HJKMNP-TV-XZ25-9]{5}$/;
 
+/** Who an ID belongs to, or why it doesn't open a profile. */
+export type Found = { handle: string } | { problem: string };
+
 /** Reads an ID however it was typed or pasted: "k7m2q" or "ID: K7M-2Q". Null when it can't be one. */
 export function toCode(typed: string): string | null {
   const code = typed.normalize("NFKC").toUpperCase().replace(/^\s*ID\b/, "").replace(/[^A-Z\d]/g, "");

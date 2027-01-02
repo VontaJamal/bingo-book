@@ -1,14 +1,14 @@
 "use client";
 
-import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import type { ClubCard } from "../../lib/club";
-import { type Person, type TopShow, toCode } from "../../lib/village";
+import { type Found, type Person, type TopShow, toCode } from "../../lib/village";
 import type { Show } from "../../lib/shows";
+import { profileHref } from "../../lib/site";
 import { useAccount } from "../account";
 import { usePeek } from "../browse/peek";
 import { useBusy } from "../click-feedback";
@@ -34,26 +34,56 @@ const addressOf = (page: number) => (page > 1 ? `/village?page=${page}` : "/vill
 /** Everyone who likes a show. A franchise is all of its parts. */
 export const whoLikesHref = (ids: number[], page = 1) => `/village?anime=${ids.join(",")}${page > 1 ? `&page=${page}` : ""}`;
 
-/** The box for an ID someone gave out. A whole one opens their profile right away. Enter works too, also before the page is ready. */
-function IdSearch({ typed: before, problem }: { typed: string; problem: string | null }) {
+/**
+ * The box for an ID someone gave out. A whole one opens their profile right away. Enter works too, also before the page is ready.
+ * It asks whose it is before it goes anywhere: a page that sends people on leaves an empty one on the screen in between.
+ */
+function IdSearch({ typed: before, problem: first }: { typed: string; problem: string | null }) {
   const router = useRouter();
   const [typed, setTyped] = useState(before);
+  const [problem, setProblem] = useState(first);
   const asked = useRef(toCode(before));
+  /** Only the last one asked for may open. */
+  const latest = useRef<AbortController>(null);
   const [isLooking, startLooking] = useTransition();
   useBusy(isLooking);
+  useEffect(() => () => latest.current?.abort(), []);
+
+  const look = (id: string) => {
+    latest.current?.abort();
+    const { signal } = (latest.current = new AbortController());
+    startLooking(async () => {
+      const found = await fetch(`/api/village/id?id=${encodeURIComponent(id)}`, { signal })
+        .then((response): Promise<Found> => (response.ok ? response.json() : Promise.reject(response.status)))
+        .catch((): Found => ({ problem: "That didn’t load. Press Enter to try again." }));
+      if (signal.aborted) return;
+      startLooking(() => {
+        if ("handle" in found) router.push(profileHref(found.handle));
+        else setProblem(found.problem);
+      });
+    });
+  };
 
   const type = (next: string) => {
     setTyped(next);
     const code = toCode(next);
-    if (code && code !== asked.current) startLooking(() => router.push(`/village?id=${code}`, { scroll: false }));
+    if (code === asked.current) return;
     asked.current = code;
+    setProblem(null);
+    if (code) look(code);
+    else latest.current?.abort();
+  };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (typed.trim()) look(typed);
   };
 
   return (
     <search>
-      <Form action="/village" scroll={false}>
+      <form action="/village" onSubmit={onSubmit}>
         <PageSearch label="Got someone’s ID?" name="id" value={typed} onChange={(event) => type(event.target.value)} maxLength={40} autoCapitalize="characters" placeholder="K7M2Q" autoComplete="off" spellCheck={false} enterKeyHint="search" aria-describedby="id-problem" />
-      </Form>
+      </form>
       <p id="id-problem" role="status">{problem}</p>
     </search>
   );
