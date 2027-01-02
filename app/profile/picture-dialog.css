@@ -1,0 +1,22 @@
+/* The picture on one side and what to do with it on the other. On a phone they're above each other. */
+.swap.picture { width: min(920px, calc(100vw - 24px)); }
+.picture[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+/* As big as it's going to be, so nothing moves once it's there. */
+.picture .preview { display: grid; align-self: start; aspect-ratio: 4 / 5; place-items: center; background: #1d1d22; color: #d8d6ce; outline: 1px solid #55555c; transition: opacity 0.15s; }
+.picture .preview[aria-busy="true"] img { opacity: 0.5; }
+.picture .preview img { display: block; width: 100%; height: auto; }
+.picture fieldset { margin: 18px 0 0; padding: 0; border: 0; font: 600 1.3125rem/1.2 "Barlow Condensed", sans-serif; }
+.picture legend { padding: 0; color: var(--soft-ink, #b3b1aa); }
+.picture label { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.picture [type="radio"] { flex: none; width: 24px; height: 24px; accent-color: var(--accent); }
+.picture p a { text-decoration: underline; text-underline-offset: 4px; }
+.picture .actions button:disabled { opacity: 0.4; cursor: default; }
+.picture [role="status"] { min-height: 1.3em; }
+@media (max-width: 720px) {
+  .picture[open] { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  /* Small enough that the buttons are in view with it. */
+  .picture .preview { justify-self: center; width: min(100%, 38dvh); }
+  .picture fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 10px; }
+  .picture label { line-height: 1.05; }
+  .picture .actions { margin-top: 14px; }
+}
