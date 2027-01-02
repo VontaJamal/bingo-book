@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/anime_list.json";
-import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setAccent, setFavorite, setMusic, standFor, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
+import { type Board, byRank, changesSince, EMPTY, joinList, move, restore, setAccent, setFavorite, setMusic, standFor, takeDown, takeOut, toBoard, toRows, toSlug, toWhy } from "./board";
 
 const board: Board = {
   four: ["One", "Two", "Three", "Four"],
@@ -145,6 +145,22 @@ describe("joinList", () => {
     const here: Board = { four: ["anime-1", "anime-2"], grades: { Baki: "B", "anime-3": "A", One: "F" }, was: { Baki: "C" } };
     expect(joinList(board, here)).toEqual({ four: board.four, grades: { Bleach: "S", Baki: "B", "anime-3": "A" }, was: { Baki: "C" } });
     expect(joinList(board, null)).toBe(board);
+  });
+});
+
+describe("taking a show down from Mt. Rushmore again", () => {
+  const whole = { label: "Naruto", ids: [20, 1735], cover: null };
+  const before: Board = { ...EMPTY, four: ["a"], grades: { b: "A" } };
+
+  it("puts back the grade it had, and keeps what went up after it", () => {
+    const up = move(move(before, "b", { four: 1, as: whole }), "c", { four: 2 });
+    expect(takeDown(up, "b", "A")).toEqual({ ...before, four: ["a", "c"] });
+  });
+  it("leaves one without a grade without one", () => {
+    expect(takeDown(move(before, "c", { four: 1 }), "c")).toEqual(before);
+  });
+  it("changes nothing for a show that isn't up there", () => {
+    expect(takeDown(before, "b", "S")).toBe(before);
   });
 });
 

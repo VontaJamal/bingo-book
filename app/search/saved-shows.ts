@@ -24,7 +24,8 @@ export function useSavedShows(isWanted = true): number {
     if (!isWanted) return;
     load().then(() => setStep((now) => Math.max(now, 1)), () => { loading = undefined; });
     // Without them, whole words still work, so a failure stays quiet.
-    nameThem().then(() => setStep(2), () => { naming = undefined; });
+    // The names can come in first, and without the shows there's nothing to find with them yet.
+    nameThem().then(() => load().then(() => setStep(2), () => {}), () => { naming = undefined; });
   }, [isWanted]);
   return step;
 }

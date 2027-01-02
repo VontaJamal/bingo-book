@@ -168,6 +168,12 @@ export function takeOut(board: Board, name: string, isListed: boolean): Board {
   return isListed ? { ...next, out: { ...board.out, [name]: true } } : next;
 }
 
+/** Takes a show off Mt. Rushmore again, back to the grade it had before, or to none. */
+export function takeDown(board: Board, name: string, grade?: Grade): Board {
+  if (!board.four.includes(name)) return board;
+  return standFor({ ...board, four: board.four.filter((one) => one !== name), grades: grade ? { ...board.grades, [name]: grade } : board.grades }, name, null);
+}
+
 /** A show that gets a place isn't out anymore. */
 function settle(board: Board, name: string): Board {
   if (!board.out?.[name]) return board;
