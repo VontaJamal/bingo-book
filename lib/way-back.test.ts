@@ -5,7 +5,7 @@ const at = (path: string) => new URL(path, "https://example.com");
 
 it.each([
   ["/rankings#One%20Piece", "your rankings"], ["/discover", "Discover"], ["/discover?studio=WIT+STUDIO", "WIT STUDIO"], ["/discover?show=hidden", "hidden shows"],
-  ["/watch", "your watch list"], ["/village?anime=20", "the Village"], ["/news", "the news"], ["/me", "your profile"], ["/settings", "your settings"], ["/u/mika", "their rankings"],
+  ["/watch", "your watch list"], ["/village?anime=20", "the Village"], ["/news", "the news"], ["/me", "your profile"], ["/settings", "your settings"], ["/village/yours?group=1", "your village"], ["/u/mika", "their rankings"],
   ["/anime?id=20", "the last show"], ["/welcome", "the last page"], ["/sign-in", null],
 ])("calls %s %j", (path, label) => expect(placeOf(at(path))).toBe(label));
 

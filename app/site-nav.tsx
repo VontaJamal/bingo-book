@@ -32,8 +32,8 @@ export function usePages() {
   const { status, isMember } = useAccount();
   const into = useInto();
   const isManga = here.startsWith("/manga") || (into === "manga" && !ANIME_PAGES.has(here));
-  // Visitors don't get this menu on the main address, and "/me" and "/settings" send them away.
-  const isForMembers = here === "/" || here === "/me" || here === "/settings";
+  // Visitors don't get this menu on the main address, and "/me", "/settings" and "/village/yours" send them away.
+  const isForMembers = here === "/" || here === "/me" || here === "/settings" || here === "/village/yours";
   // Until it's known who this is, it's the menu for visitors.
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
@@ -54,7 +54,7 @@ export function SiteNav() {
   const { links: all, isManga, isForMembers, home } = usePages();
   const asks = clubAsks > 0 && <b className="asks">{clubAsks}<span className="sr-only">{clubAsks === 1 ? " person wants" : " people want"} to join your club</span></b>;
   const links = all.map(({ href, name, says, className }) => (
-    <Link key={name} href={href} className={className} aria-current={here === href ? "page" : href === "/club" && here.startsWith("/club/") ? true : undefined} onClick={() => menu.current?.close()}>
+    <Link key={name} href={href} className={className} aria-current={here === href ? "page" : (href === "/club" || href === "/village") && here.startsWith(`${href}/`) ? true : undefined} onClick={() => menu.current?.close()}>
       <span>{says}{href === "/club" && asks}</span>
     </Link>
   ));

@@ -10,6 +10,15 @@ import { forOthers, titleOf } from "./titles";
 const isSameRow = (a: Ranked, b: Ranked) =>
   a.show === b.show && a.label === b.label && a.cover === b.cover && a.isMain === b.isMain && a.place === b.place;
 
+/** What someone has ranked, also when they aren't in the Village. */
+export async function rankedBy(userId: string): Promise<Ranked[]> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, emailVerified: true, collection: true } });
+  if (!user) return [];
+  const saved = user.collection ? fromRow(user.collection) : NOTHING;
+  const { shows, board } = isOwner(user) ? collect(SHOWS, START, saved) : collect([], EMPTY, saved);
+  return rankedOf(shows, board);
+}
+
 /** Brings what others are matched with up to date. Someone who isn't in the Village keeps nothing there. */
 export async function syncTaste(userId: string): Promise<void> {
   // Asking for titles can take a while, so that goes before the transaction. In there they're known.

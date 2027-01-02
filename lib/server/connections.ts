@@ -55,6 +55,8 @@ export async function disconnect(me: string, handle: string): Promise<"none" | n
   const pair = pairOf(me, other.id);
   const { count } = await db.connection.deleteMany({ where: { ...pair, askedBy: me, acceptedAt: null, refusedBy: null } });
   if (count === 0) await db.connection.updateMany({ where: { ...pair, refusedBy: null }, data: { acceptedAt: null, refusedBy: me } });
+  // Neither of them keeps the other one in a group.
+  await db.villageGroupMember.deleteMany({ where: { OR: [{ userId: other.id, group: { userId: me } }, { userId: me, group: { userId: other.id } }] } });
   return "none";
 }
 
@@ -68,20 +70,35 @@ const seen = () => {
 export const countAsks = (me: string): Promise<number> =>
   db.connection.count({ where: { acceptedAt: null, refusedBy: null, askedBy: { not: me }, OR: [{ a: me, second: seen() }, { b: me, first: seen() }] } });
 
-/** Everyone someone is connected with, the newest first, and who's waiting for an answer. Only for themselves. */
-export async function villagersOf(me: string): Promise<Villagers> {
+const mineAnd = (me: string) => [{ a: me, second: seen() }, { b: me, first: seen() }];
+
+/** Everyone someone is connected with, the newest first, and who's waiting for an answer. Only for themselves. With `most`, only the first few of each. */
+export async function villagersOf(me: string, most = Infinity): Promise<Villagers> {
   const rows = await db.connection.findMany({
-    where: { refusedBy: null, OR: [{ a: me, second: seen() }, { b: me, first: seen() }] },
+    where: { refusedBy: null, OR: mineAnd(me) },
     include: { first: { select: { id: true, handle: true } }, second: { select: { id: true, handle: true } } },
     orderBy: [{ acceptedAt: "desc" }, { askedAt: "desc" }],
   });
-  const others = rows.map((row) => ({ row, ...(row.a === me ? row.second : row.first) }));
-  const people = await fourFor(others.map(({ id }) => id));
-  const found: Villagers = { asks: [], connected: [], asked: [] };
-  for (const { row, handle } of others) {
-    const person = handle ? people.get(handle) : undefined;
+  const all: Record<"asks" | "connected" | "asked", { id: string; handle: string }[]> = { asks: [], connected: [], asked: [] };
+  for (const row of rows) {
+    const { id, handle } = row.a === me ? row.second : row.first;
     const tie = tieOf(row, me);
-    if (person && tie !== "none" && tie !== "closed") found[tie].push(person);
+    if (handle && tie !== "none" && tie !== "closed") all[tie].push({ id, handle });
   }
-  return found;
+  const few = { asks: all.asks.slice(0, most), connected: all.connected.slice(0, most), asked: all.asked.slice(0, most) };
+  const people = await fourFor(Object.values(few).flat().map(({ id }) => id));
+  const found = (some: { handle: string }[]) => some.flatMap(({ handle }) => people.get(handle) ?? []);
+  return {
+    asks: found(few.asks), connected: found(few.connected), asked: found(few.asked),
+    counts: { asks: all.asks.length, connected: all.connected.length, asked: all.asked.length },
+  };
+}
+
+/** The ids of everyone someone is connected with and can see now, by handle. */
+export async function connectedTo(me: string): Promise<Map<string, string>> {
+  const rows = await db.connection.findMany({
+    where: { acceptedAt: { not: null }, refusedBy: null, OR: mineAnd(me) },
+    select: { a: true, first: { select: { id: true, handle: true } }, second: { select: { id: true, handle: true } } },
+  });
+  return new Map(rows.flatMap((row) => { const { id, handle } = row.a === me ? row.second : row.first; return handle ? [[handle, id] as const] : []; }));
 }
