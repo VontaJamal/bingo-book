@@ -5,6 +5,7 @@ import { profileHref } from "../../lib/site";
 import { remember } from "../anime/known";
 import { Poster } from "../board/poster";
 import { usePeek } from "../browse/peek";
+import { COVERS, FranchiseTag } from "../franchise-tag";
 import { Place } from "./place";
 
 type Favorite = Person["four"][number];
@@ -12,14 +13,14 @@ type Favorite = Person["four"][number];
 /** Pointing at a cover says what it is, for whoever has never heard of it, and it opens the anime's page. */
 function Cover({ show: { label, cover, isFranchise }, anime }: { show: Favorite; anime: number }) {
   const about: Anime = { id: anime, title: label, cover: cover?.large ?? "", color: cover?.color ?? null, year: null, isSequel: false };
-  const peek = usePeek(about, true, isFranchise ? "Franchise" : null);
+  const peek = usePeek(about, true, isFranchise ? `Franchise: ${COVERS}` : null);
   return (
     <li>
       <Link className="art" href={`/anime?id=${anime}&from=village`} {...peek.trigger} {...peek.cover} onClick={() => { peek.close(); remember(about); }}>
         <Poster show={{ label, cover }} />
         <span className="sr-only">{label}{isFranchise && ", the whole franchise"}</span>
       </Link>
-      {isFranchise && <span className="franchise" aria-hidden="true">Franchise</span>}
+      {isFranchise && <FranchiseTag isPart isHidden />}
       {peek.card}
     </li>
   );
@@ -41,7 +42,7 @@ function Card({ person: { name, handle, isMe, four, favorite, graded, watching, 
         <Covers four={four} />
         {favorite && (
           <div className="favorite">
-            <p>All-time favorite: <strong>{favorite.label}</strong>{favorite.isFranchise && <> <span className="franchise">Franchise</span></>}</p>
+            <p>All-time favorite{favorite.isFranchise && " franchise"}: <strong>{favorite.label}</strong></p>
             {favorite.why && <p>{favorite.why}</p>}
           </div>
         )}

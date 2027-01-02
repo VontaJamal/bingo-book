@@ -18,6 +18,7 @@ import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
 import { Ghost, GHOST } from "./ghost";
+import { FranchiseTag } from "../franchise-tag";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { NextWatch } from "./next-watch";
 import { Poster } from "./poster";
@@ -239,7 +240,7 @@ export function BoardPage(props: { listed: Show[]; start: Board }) {
                   <span className="art"><Poster show={show} big /></span>
                   <div className="plate">
                     <h2>{show.label}</h2>
-                    {show.isFranchise && <p className="franchise">Franchise</p>}
+                    {show.isFranchise && <FranchiseTag isPart />}
                   </div>
                 </Link>
                 <TakeOff label={`Take ${show.label} off Mt. Rushmore`} says="Take it off" onClick={(isByKey) => takeOff(show, isByKey)} />

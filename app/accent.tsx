@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect } from "react";
+import { type CSSProperties, useEffect, useId } from "react";
 import { ACCENTS, BRAND, shadesOf } from "../lib/accent";
 import { EMPTY, setAccent } from "../lib/board";
 import { readSaved, save, subscribe, useSaved } from "./saved";
@@ -39,6 +39,8 @@ const shadeStyle = (color: string) => {
 
 /** Picks the color. The page behind it changes right away. */
 export function AccentPicker() {
+  // The menu and the profile editor can both be on the page, and each is a group of its own.
+  const group = useId();
   const picked = useSaved().board?.accent ?? BRAND;
   const ready = ACCENTS.find(({ color }) => color === picked);
   const pick = (color: string) => save({ board: setAccent(readSaved().board ?? EMPTY, color === BRAND ? null : color) });
@@ -48,7 +50,7 @@ export function AccentPicker() {
       <legend>Your color: {ready?.name ?? "your own"}</legend>
       {ACCENTS.map(({ name, color }) => (
         <label key={color} style={shadeStyle(color)}>
-          <input type="radio" name="accent" aria-label={name} checked={color === picked} onChange={() => pick(color)} />
+          <input type="radio" name={group} aria-label={name} checked={color === picked} onChange={() => pick(color)} />
         </label>
       ))}
       <label className="own" data-picked={!ready || undefined} style={ready ? undefined : shadeStyle(picked)}>

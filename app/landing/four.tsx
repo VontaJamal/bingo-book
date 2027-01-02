@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { Whole } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
 import { nameOf, standing, toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
-import { RushmoreDialog } from "../board/rushmore-dialog";
+import { FranchiseTag } from "../franchise-tag";
 import { Cross } from "./cross";
 import { flyFrom } from "./fly";
 import { Tray } from "./tray";
@@ -19,17 +19,15 @@ interface Props {
   first: Anime[];
   four: (Anime | null)[];
   whole: Record<string, Whole>;
-  /** `as` is null when it's just this anime. */
-  onPick: (anime: Anime, as: Whole | null) => void;
+  onPick: (anime: Anime) => void;
   onDrop: (spot: number) => void;
 }
 
-/** A row of covers, and four spots under it. Tapping a cover asks if they mean its franchise, when it has one, and drops it into the next spot. */
+/** A row of covers, and four spots under it. Tapping a cover drops it into the next spot. */
 export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props) {
   const frames = useRef<HTMLOListElement>(null);
   /** Where the last cover was tapped, so that it can fly from there. */
   const from = useRef<{ id: number; box: DOMRect } | null>(null);
-  const [asking, setAsking] = useState<{ anime: Anime; tile: Element } | null>(null);
   const picked = four.flatMap((anime) => anime ?? []);
   const isFull = picked.length === 4;
   const next = four.indexOf(null);
@@ -43,14 +41,14 @@ export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props)
   }, [four]);
 
   const showOf = (anime: Anime) => standing(toShow(anime), whole[nameOf(anime.id)]);
-  const pick = ({ anime, tile }: { anime: Anime; tile: Element }, as: Whole | null) => {
+  const pick = (anime: Anime, tile: Element) => {
     from.current = { id: anime.id, box: tile.getBoundingClientRect() };
-    onPick(anime, as);
+    onPick(anime);
   };
 
   return (
     <>
-      <Tray popular={popular} first={first} picked={picked} isFull={isFull} asking={asking?.anime.id} onPick={(anime, tile) => { if (!asking) setAsking({ anime, tile }); }} />
+      <Tray popular={popular} first={first} picked={picked} isFull={isFull} onPick={pick} />
       <div className="spots">
         <ol ref={frames}>
           {SPOTS.map((spot) => {
@@ -62,7 +60,7 @@ export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props)
                   <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${show.label} off`}>
                     <span className="art"><Poster show={show} big /></span>
                     <span className="plate">{show.label}</span>
-                    {show.isFranchise && <span className="franchise">Franchise</span>}
+                    {show.isFranchise && <FranchiseTag isPart />}
                     <span className="off" aria-hidden="true"><Cross /><span>Take it off</span></span>
                   </button>
                 ) : (
@@ -80,7 +78,6 @@ export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props)
           })}
         </ol>
       </div>
-      {asking && <RushmoreDialog show={toShow(asking.anime)} four={picked.map(showOf)} onSwap={(_, as) => pick(asking, as)} onClose={() => setAsking(null)} />}
       <p className="sr-only" role="status">{hasStarted && `${picked.length} of 4 picked`}</p>
     </>
   );
