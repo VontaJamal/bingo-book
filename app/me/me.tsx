@@ -5,6 +5,8 @@ import { useContext, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Family } from "../../lib/family";
 import type { Friends } from "../../lib/friends";
+import type { Fours } from "../../lib/picture";
+import { isManga, showsOf } from "../../lib/shelf";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
@@ -37,13 +39,13 @@ import { MyMangaFour, MyReading } from "./my-manga";
 const NEXT = 6;
 
 /** Who can see them, and a way to show someone. */
-function Sharing({ profile, isTeen, family, hasFriends }: { profile: ProfileReply; isTeen: boolean; family: Family; hasFriends: boolean }) {
+function Sharing({ profile, isTeen, family, hasFriends, fours, mangaLeft }: { profile: ProfileReply; isTeen: boolean; family: Family; hasFriends: boolean; fours: Fours; mangaLeft: number }) {
   if (isTeen) return <><p className="sharing"><Teen parents={family.parents.map(({ role }) => role)} hasFriends={hasFriends} /></p>{!profile.isHeld && <ParentLink family={family} />}</>;
   if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
       <VillageSwitch profile={profile} />
-      {!profile.isPrivate && <Share profile={profile} />}
+      {!profile.isPrivate && <Share profile={profile} fours={fours} mangaLeft={mangaLeft} />}
       {!profile.isListed && <p><WhileOff profile={profile} /></p>}
     </div>
   );
@@ -88,6 +90,13 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, fri
   const ever = useEver(shows, manga.shows, setLast);
   const four = usePickFour(collection);
   const left = SPOTS - board.four.length;
+  /** For a picture of them. Only what they're into is in it. */
+  const toPicture = (ones: Show[]) => ones.map(({ name, label, cover }) => ({ label, cover, isManga: isManga(name) }));
+  const fours: Fours = {
+    anime: toPicture(hasAnime ? showsOf(board.four, shows) : []),
+    manga: toPicture(into !== "anime" ? showsOf(manga.board.four, manga.shows) : []),
+    ever: toPicture(isBoth ? ever.shows : []),
+  };
   const [isAdding, setIsAdding] = useState(false);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
   const { email: emailNow, isBehind, profile: profileNow } = useAccount();
@@ -125,7 +134,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, fri
                   {isNew && <span role="status">{isStuck && STUCK}</span>}
                 </p>
               )}
-              <Sharing profile={profile} isTeen={isTeen} family={family} hasFriends={!!friends && friends.friends.length > 0} />
+              <Sharing profile={profile} isTeen={isTeen} family={family} hasFriends={!!friends && friends.friends.length > 0} fours={fours} mangaLeft={isBoth ? SPOTS - manga.board.four.length : 0} />
             </>
           )}
         </header>
