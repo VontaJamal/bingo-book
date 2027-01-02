@@ -10,7 +10,7 @@ html:not([data-ever]) .two .ever, html[data-ever] .add-ever { display: none; }
 .ever .spot:first-child .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
 .ever .spot:last-child .art > span { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
 .ever .spot[data-next] .art { --edge: var(--accent); --rule: 5px; }
-.ever .spot[data-next] .art > span { color: var(--line); }
+.ever .spot[data-next] .art > span { color: var(--line); font-size: clamp(4.5rem, 10vw, 8rem); }
 .ever .spot button:is(:hover, :focus-visible) > span { background: #ffd84a; color: #0b0b0d; }
 
 .kind { position: absolute; z-index: 1; top: 14px; right: 16px; padding: 3px 12px 5px; transform: skewX(-9deg); background: #0b0b0d; color: #f3f1ea; font: 700 1.0625rem/1.1 "Barlow Condensed", sans-serif; pointer-events: none; }

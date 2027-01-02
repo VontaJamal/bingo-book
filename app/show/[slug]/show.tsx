@@ -10,7 +10,7 @@ import { BestEver, useFavorite } from "../../favorite/use-favorite";
 import { useCollection } from "../../collection";
 import { UndoBar } from "../../undo-bar";
 import { Details } from "../details";
-import { GradeControl, RareActions } from "../grade-control";
+import { GradeControl, PutUp, RareActions } from "../grade-control";
 import { useTakeOff } from "../use-take-off";
 
 /** A franchise isn't in the catalog. */
@@ -40,7 +40,7 @@ interface Props {
 
 export function ShowPage({ slug, show, facts, listed, start }: Props) {
   const collection = useCollection(listed, start);
-  const { shows, board, place, stand, hasList } = collection;
+  const { shows, board, place, stand, undo, hasList } = collection;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
   const pick = useFavorite(collection, say);
   const { synopsis = null, streams } = useAbout(show.id);
@@ -51,7 +51,7 @@ export function ShowPage({ slug, show, facts, listed, start }: Props) {
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);
-  const grading = { show, shows, board, place, stand, onTakeDown: () => takeDown(show) };
+  const grading = { show, board, place, stand, onTakeDown: () => takeDown(show) };
 
   if (!hasList) return <main className="manga" />;
   return (
@@ -59,6 +59,7 @@ export function ShowPage({ slug, show, facts, listed, start }: Props) {
     <Details {...show} cover={(show.id === null && board.whole?.[show.name]?.cover) || show.cover} facts={facts} synopsis={synopsis} streams={streams} shows={shows} board={board} from={slug} foot={<><RareActions {...grading} pick={pick} onForget={() => takeOut(show)} />{pick.dialog}</>}>
       <BestEver show={show} pick={pick} />
       <GradeControl {...grading} />
+      <PutUp show={show} shows={shows} board={board} place={place} undo={undo} say={say} />
     </Details>
     <UndoBar {...bar} />
     </>

@@ -11,7 +11,7 @@ import { BestEver, useFavorite } from "../favorite/use-favorite";
 import { useBusy } from "../click-feedback";
 import { useCollection } from "../collection";
 import { Details } from "../show/details";
-import { GradeControl, RareActions } from "../show/grade-control";
+import { GradeControl, PutUp, RareActions } from "../show/grade-control";
 import { useTakeOff } from "../show/use-take-off";
 import { HIDDEN } from "../discover/hidden-href";
 import { studioHref } from "../discover/studios";
@@ -92,7 +92,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const known = recall(id);
   useBusy(!details && !failed);
   const collection = useCollection(listed, start);
-  const { shows, board, find, place, stand, setStatus, hasGrade } = collection;
+  const { shows, board, find, place, stand, undo, setStatus, hasGrade } = collection;
   const { bar, say, takeOut, takeDown } = useTakeOff(collection);
   const pick = useFavorite(collection, say);
 
@@ -129,7 +129,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
   const anime = season ? toAnime(season) : details.anime;
   const switchTo = (to: number) => router.replace(`/anime?id=${to}${from ? `&from=${encodeURIComponent(from)}` : ""}`, { scroll: false });
   const show = find(anime.id);
-  const grading = show && { show, shows, board, place, stand, onTakeDown: () => takeDown(show), onForget: () => takeOut(show) };
+  const grading = show && { show, board, place, stand, onTakeDown: () => takeDown(show), onForget: () => takeOut(show) };
   return (
     <>
     <Details
@@ -151,6 +151,7 @@ export function AnimePage({ listed, start }: { listed: Show[]; start: Board }) {
     >
       {show && <BestEver key={`best ${anime.id}`} show={show} pick={pick} />}
       {grading && <GradeControl key={anime.id} {...grading} />}
+      {show && <PutUp key={`up ${anime.id}`} show={show} shows={shows} board={board} place={place} undo={undo} say={say} />}
       {(!grading || hasGrade(anime.id) || collection.episodeOf(anime.id) !== undefined) && (
         <WatchControl anime={anime} total={season ? season.episodes : facts.episodes} seasoned={seasoned} onSeason={switchTo} lists={collection} isAgain={hasGrade(anime.id)} onSeen={() => setStatus([anime], "seen")} />
       )}
