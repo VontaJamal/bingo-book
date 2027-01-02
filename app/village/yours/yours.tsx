@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
+import { sayPending } from "../../../lib/connection";
 import { profileHref } from "../../../lib/site";
 import { arrange, type Group, isSort, MOST_FRONT, MOST_GROUP_NAME, MOST_GROUPS, type Neighbor, type SavedGroup, type SaveGroup, type Sort, SORTS, type Villager } from "../../../lib/your-village";
 import { PageSearch } from "../../browse/page-search";
@@ -114,7 +115,7 @@ export function YourVillage({ asks, asked, people, groups, front }: Props) {
 
         {asks.length > 0 && !editing && (
           <section aria-labelledby="asks" className="villagers">
-            <h2 id="asks">{asks.length === 1 ? "Wants to connect with you" : `${asks.length} want to connect with you`}</h2>
+            <h2 id="asks">{sayPending(asks.length)}</h2>
             <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
           </section>
         )}

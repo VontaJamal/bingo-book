@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { sayPending } from "../../lib/connection";
 import { profileHref } from "../../lib/site";
 import type { Villager } from "../../lib/your-village";
 import { Poster } from "../board/poster";
@@ -57,7 +58,7 @@ export function Asked({ who }: { who: Villager }) {
 
 /** What the heading says while the list is folded, so nobody who asked is missed. */
 const tally = ({ asks, connected }: Villagers["counts"]) =>
-  asks > 0 ? (asks === 1 ? "1 wants to connect" : `${asks} want to connect`) : connected === 1 ? "1 villager" : connected > 1 && `${connected} villagers`;
+  asks > 0 ? sayPending(asks) : connected === 1 ? "1 villager" : connected > 1 && `${connected} villagers`;
 
 /** A few people someone is connected with, on their own page: the newest, or the ones they picked. Nobody else sees this. The heading folds it away, and /village/yours has everyone. */
 export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
@@ -75,7 +76,7 @@ export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
       </div>
       <div id="village-list">
         {asks.length > 0 && <>
-          <h3>{counts.asks === 1 ? "Wants to connect with you" : `${counts.asks} want to connect with you`}</h3>
+          <h3>{sayPending(counts.asks)}</h3>
           <ul>{asks.map((who) => <Asks key={who.handle} who={who} />)}</ul>
         </>}
         {connected.length > 0 && <>

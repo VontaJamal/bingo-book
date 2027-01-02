@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { sayPending } from "../lib/connection";
 import { placeFor } from "../lib/place";
 import type { Into } from "../lib/shelf";
 import { HAS_ACCOUNTS, profileHref } from "../lib/site";
@@ -49,10 +50,10 @@ export function AccountMenu({ isForMembers = false }: Props) {
   const close = () => panel.current?.hidePopover();
   return (
     <div className="mine">
-      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" || here === "/settings" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to connect</span></b>}{reports > 0 && <b className="asks">{reports}<span className="sr-only">{reports === 1 ? " report" : " reports"} to look at</span></b>}</span><Down /></button>
+      <button type="button" className="who" popoverTarget={PANEL} aria-current={here === "/me" || here === "/settings" ? "page" : undefined}><span>{profile ? <><span className="sr-only">Your account, </span><span className="mine-name">{profile.name}</span></> : "Account"}{asks > 0 && <b className="asks"><span aria-hidden="true">{asks}</span><span className="sr-only">{sayPending(asks)}</span></b>}{reports > 0 && <b className="asks">{reports}<span className="sr-only">{reports === 1 ? " report" : " reports"} to look at</span></b>}</span><Down /></button>
       <div ref={panel} id={PANEL} className="account" popover="auto" role="group" aria-label="Your account">
         <p><strong>{profile?.name ?? name}</strong>{email}</p>
-        {asks > 0 && <Link href="/me#villagers" onClick={() => { unfold(); close(); }}>{asks === 1 ? "Someone wants" : `${asks} villagers want`} to connect</Link>}
+        {asks > 0 && <Link href="/me#villagers" onClick={() => { unfold(); close(); }}>{sayPending(asks)}</Link>}
         <Link href="/me" onClick={close}>Your profile</Link>
         {profile && !isTeen && <Link href={profileHref(profile.handle)} onClick={close}>What other people see</Link>}
         {profile && !isTeen && <div><VillageSwitch profile={profile} /></div>}
