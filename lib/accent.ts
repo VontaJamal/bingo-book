@@ -13,7 +13,7 @@ export const ACCENTS = [
   { name: "Kageville Red", color: BRAND },
   { name: "Fire Fist Orange", color: "#ff7a1a" },
   { name: "Super Saiyan Yellow", color: "#ffcf24" },
-  { name: "Full Cowl Green", color: "#2fc46b" },
+  { name: "Survey Corps Green", color: "#2fc46b" },
   { name: "Water Breathing Teal", color: "#14b8b0" },
   { name: "Chidori Blue", color: "#1f62f0" },
   { name: "Hollow Purple", color: "#8a45f7" },
