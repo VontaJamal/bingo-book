@@ -238,6 +238,8 @@ model ClubRound {
   color    String?
   /// Null when the catalog doesn't know.
   episodes Int?
+  /// Every season of the show. `anime` is the first one then, which is the show's own entry in the rankings.
+  isWhole  Boolean  @default(false)
   startedAt DateTime @default(now())
   endsAt   DateTime
 

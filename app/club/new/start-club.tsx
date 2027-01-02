@@ -16,8 +16,10 @@ import { Held, seenBy } from "../../profile/switches";
 import { SiteNav } from "../../site-nav";
 import { ClubNameBox, NameBox } from "../name-box";
 import { LengthBoxes, readLength } from "../plan-boxes";
+import { type Choice, nameIn, SeasonBoxes } from "../season-boxes";
 import type { Standing } from "../standing";
 import { useChange } from "../use-change";
+import { useSeasons } from "../../use-seasons";
 
 const NONE: Anime[] = [];
 /** When the big cover is about in place, in ms. */
@@ -28,7 +30,10 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
   const router = useRouter();
   const { profile } = useAccount();
   const { change, isBusy, problem } = useChange();
+  useSeasons();
   const [show, setShow] = useState<Anime | null>(null);
+  /** The season of it. Until they say, it's the one they picked. */
+  const [choice, setChoice] = useState<Choice | null>(null);
   const [asksName] = useState(standing === "nameless");
   const [said, setSaid] = useState("");
   /** Where the cover they tapped was, so the big one can come from there. */
@@ -39,6 +44,7 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
   const pick = (next: Anime, tile: Element) => {
     from.current = tile.getBoundingClientRect();
     setShow(next);
+    setChoice({ anime: next, isWhole: false });
     setSaid("");
   };
 
@@ -57,11 +63,11 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
   const start = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!show) return;
+    if (!choice) return;
     setSaid("");
     const data = new FormData(form);
     if (asksName && !profile && !(await changeProfile({ name: String(data.get("me")).trim(), ...seenBy(false) }))) return setSaid("Your name didn’t save. Try again.");
-    const id = await change({ do: "start", name: String(data.get("name")), show: show.id, ...readLength(form) });
+    const id = await change({ do: "start", name: String(data.get("name")), show: choice.anime.id, isWhole: choice.isWhole, ...readLength(form) });
     if (id) router.push(clubHref(id));
   };
 
@@ -80,16 +86,17 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
           <>
             <Tray popular={popular} first={NONE} picked={show ? [show] : NONE} isFull={false} onPick={pick} />
             <p className="sr-only" role="status">{show && `${show.title} is your club’s show.`}</p>
-            {show && (
+            {show && choice && (
               <form className="starting-club" onSubmit={(event) => void start(event)}>
                 <div className="drop" key={show.id}>
-                  <div className="art" ref={cover}><Poster show={toShow(show)} big /></div>
+                  <div className="art" ref={cover}><Poster show={toShow(choice.anime)} big /></div>
                   <div className="air" ref={air} aria-hidden="true" />
                 </div>
                 <div className="words">
                   <p className="kicker">Your club’s show</p>
-                  <h2 className="title" key={show.id}>{show.title}</h2>
+                  <h2 className="title" key={show.id}>{nameIn(show)}</h2>
                   <p className="note">Pick another one above to swap it.</p>
+                  <SeasonBoxes value={choice} onChange={setChoice} />
                   <div className="boxes">
                     {asksName && <NameBox />}
                     <ClubNameBox />

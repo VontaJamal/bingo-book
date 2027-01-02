@@ -57,7 +57,7 @@ export function Join({ invite, found, standing }: { invite: string; found: Invit
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
             <p className="lead">Everyone watches the same show, then you see what the others thought.</p>
             <dl>
-              <div><dt>Watching</dt><dd>{[club.show.title, sayEpisodes(club.show.episodes)].filter(Boolean).join(", ")}</dd></div>
+              <div><dt>Watching</dt><dd>{[club.show.says, sayEpisodes(club.show.episodes)].filter(Boolean).join(", ")}</dd></div>
               <div><dt>Finish by</dt><dd><When at={club.endsAt} /></dd></div>
               <div><dt>Pace</dt><dd>{sayLength(club.days)} for each show</dd></div>
               <div><dt>Members</dt><dd>{club.count}</dd></div>

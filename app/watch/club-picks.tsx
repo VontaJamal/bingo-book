@@ -2,9 +2,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type ClubCard, clubHref, sayPace } from "../../lib/club";
+import { countThrough, findEpisode, firstAfter, type Spot } from "../../lib/seasons";
 import { sayListed } from "../../lib/watching";
 import { useAccount } from "../account";
 import { FindTile } from "../browse/tiles";
+import { stepsIn } from "../club/[id]/use-live";
 import { toAnime } from "../club/pick-show";
 import { When } from "../club/when";
 import type { useCollection } from "../collection";
@@ -47,30 +49,38 @@ interface PickProps {
 }
 
 function Pick({ club: { id, name, show, endsAt }, lists, episodesOf, small, onChange }: PickProps) {
-  const { episodeOf, isOnWatchList, startWatching, setEpisode, setStatus } = lists;
+  const { isOnWatchList, setEpisode, setSpot } = lists;
   const router = useRouter();
-  const anime = toAnime(show);
-  const episode = episodeOf(show.id);
-  const episodes = episodesOf(show.id);
-  const total = show.episodes ?? episodes?.total ?? null;
+  const steps = stepsIn(show, lists);
+  const { season, seasoned } = steps;
+  const episode = steps.episode ?? undefined;
+  /** The season they're on, which with every season isn't always the first. */
+  const at = season?.id ?? show.id;
+  const episodes = episodesOf(at);
+  const total = (season ?? show).episodes ?? episodes?.total ?? null;
   const isCounting = episode !== undefined && total !== 1;
+  const after = seasoned && season ? firstAfter(seasoned, season.id) : null;
+  const goOn = (to: Spot | null) => { if (seasoned && to) setSpot(seasoned, to); };
+  const isLast = episode !== undefined && episode === total && !after;
   const episodeName = useEpisodeName(isCounting ? episode : 0, episodes);
-  const pace = sayPace(total, episode ?? 0, new Date(endsAt));
+  const pace = sayPace(seasoned ? show.episodes : total, steps.watched, new Date(endsAt));
   const finish = () => {
-    setStatus([anime], "seen");
+    steps.finish();
     router.push(clubHref(id)); // the club asks for the grade
   };
   return (
     <li>
-      <FindTile anime={anime} from="watch" when={undefined} />
+      <FindTile anime={toAnime(show)} from="watch" when={undefined} />
       <div className="about-pick">
         <Link className="font-bold underline underline-offset-4" href={clubHref(id)}>{name}</Link>
+        {show.says !== show.title && <p>{show.says}</p>}
         <p>Finish by <When at={endsAt} /></p>
         {pace && <p>{pace}</p>}
-        {isCounting && <EpisodeCounter title={show.title} episode={episode} total={total} name={episodeName} inAll={null} next={null} onChange={(next) => setEpisode(show.id, next)} />}
+        {season && <p>{season.label}</p>}
+        {isCounting && <EpisodeCounter title={show.title} episode={episode} total={total} name={episodeName} inAll={seasoned && season && season.id !== show.id ? countThrough(seasoned, season.id, episode) : null} next={null} goesOn={after !== null} onPast={seasoned && ((past, isTyped) => goOn(isTyped ? findEpisode(seasoned, past) : after))} onChange={(next) => setEpisode(at, next)} />}
         <p className="flex flex-wrap gap-x-5">
-          {episode === undefined && <button type="button" className={small} onClick={() => onChange({ text: sayListed("watching", isOnWatchList(show.id)), undo: startWatching(anime) })}>Start watching</button>}
-          <button type="button" className={small} onClick={finish}>{episode !== undefined && episode === total ? "Finished. Grade it" : "I finished it"}</button>
+          {episode === undefined && <button type="button" className={small} onClick={() => onChange({ text: sayListed("watching", isOnWatchList(show.id)), undo: steps.start() })}>Start watching</button>}
+          <button type="button" className={small} onClick={finish}>{isLast ? "Finished. Grade it" : "I finished it"}</button>
         </p>
       </div>
     </li>

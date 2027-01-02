@@ -17,7 +17,7 @@ function Show({ show: { show, mine, all, takes }, hasEnded }: { show: PastShow; 
     <li>
       <Link href={`/anime?id=${show.id}&from=village`} className="art" aria-label={show.title}><Poster show={posterOf(show)} /></Link>
       <div>
-        <h2 className="title">{show.title}</h2>
+        <h2 className="title">{show.says}</h2>
         {mine === null
           ? <p className="count">You didn’t grade it.{hasEnded && " Grade it and you’ll see what the others thought."}</p>
           : <p className="both">{all !== null && <span>Club <Place place={all} /></span>}<span>You <Place place={mine} /></span></p>}

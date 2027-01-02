@@ -5,6 +5,10 @@ import type { Person } from "./village";
 export interface ClubShow extends Pick<Anime, "id" | "title" | "cover" | "color"> {
   /** Null when the catalog doesn't know. */
   episodes: number | null;
+  /** Every season of the show. Its id is the first one's then, which is the show's own entry in the rankings. */
+  isWhole: boolean;
+  /** What it's called with the season: "One-Punch Man, Season 1". The same as the title when it has only one. */
+  says: string;
 }
 
 /** A club on the list of someone's clubs. */
@@ -127,15 +131,16 @@ export interface PastClub { id: string; name: string; at: string; hasEnded: bool
 
 /** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
-  | { do: "start"; name: string; show: number; endsAt: string; days: number }
+  | { do: "start"; name: string; show: number; isWhole: boolean; endsAt: string; days: number }
   | { do: "ask"; invite: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
   | { do: "invite" | "leave" | "end" | "forget"; club: string }
   | { do: "remove"; club: string; handle: string }
   | { do: "edit"; club: string; name?: string; endsAt?: string }
   | { do: "picking"; club: string; isOn: boolean }
-  | { do: "wish" | "unwish" | "swap"; club: string; show: number }
-  | { do: "pick"; club: string; show: number; endsAt: string; days: number }
+  | { do: "wish" | "unwish"; club: string; show: number }
+  | { do: "swap"; club: string; show: number; isWhole: boolean }
+  | { do: "pick"; club: string; show: number; isWhole: boolean; endsAt: string; days: number }
   | { do: "take"; club: string; round: string; text: string }
   | { do: "take down"; club: string; round: string; handle: string };
 
@@ -209,11 +214,12 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   if (body.do === "ask") return isKey(body.invite) ? { do: "ask", invite: body.invite } : null;
 
   const show = isId(body.show) ? body.show : null;
+  const isWhole = body.isWhole === true;
   const endsAt = readEnd(body.endsAt, now);
   const days = isId(body.days) && body.days <= MOST_DAYS ? body.days : null;
   if (body.do === "start") {
     const name = readName(body.name);
-    return name && show && endsAt && days ? { do: "start", name, show, endsAt, days } : null;
+    return name && show && endsAt && days ? { do: "start", name, show, isWhole, endsAt, days } : null;
   }
 
   const { club } = body;
@@ -230,8 +236,9 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
       return { do: "edit", club, ...(name && { name }), ...(endsAt && { endsAt }) };
     }
     case "picking": return typeof body.isOn === "boolean" ? { do: "picking", club, isOn: body.isOn } : null;
-    case "wish": case "unwish": case "swap": return show ? { do: body.do, club, show } : null;
-    case "pick": return show && endsAt && days ? { do: "pick", club, show, endsAt, days } : null;
+    case "wish": case "unwish": return show ? { do: body.do, club, show } : null;
+    case "swap": return show ? { do: "swap", club, show, isWhole } : null;
+    case "pick": return show && endsAt && days ? { do: "pick", club, show, isWhole, endsAt, days } : null;
     case "take": {
       const text = readTake(body.text);
       return isKey(body.round) && text !== null ? { do: "take", club, round: body.round, text } : null;
