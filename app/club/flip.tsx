@@ -22,14 +22,17 @@ const SAID: { name: string; grade: Grade; take: string; isKage?: boolean }[] = [
 const placeOf = (grade: Grade) => GRADES.indexOf(grade) + 1;
 const CLUB_GIVES = clubPlace(SAID.map(({ grade }) => placeOf(grade)));
 
-/** For anyone without a club: the best moment of one, where you turn over a card and see what someone thought. The first is face up already. */
+const TITLE = "Start an anime or manga club";
+const LEAD = "Watch or read the same thing as your friends or family";
+
+/** For anyone without a club: the best moment of one, where you turn over a card and see what someone thought. The first is face up already. Someone who isn’t signed in hasn’t said what they’re into, so they hear about both. */
 export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
   const [open, setOpen] = useState(["Juno"]);
   return (
     <main className="flip">
       <div className="say">
-        <h1><ByInto anime="Start an anime watch club" manga="Start a manga club" both="Start an anime or manga club" /></h1>
-        <p className="lead"><ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both="Watch or read the same thing as your friends or family" />. Grade it, then see what everyone else said. Only people you let in can see it.</p>
+        <h1>{isSignedIn ? <ByInto anime="Start an anime watch club" manga="Start a manga club" both={TITLE} /> : TITLE}</h1>
+        <p className="lead">{isSignedIn ? <ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both={LEAD} /> : LEAD}. Grade it, then see what everyone else said. Only people you let in can see it.</p>
         <p className="sign">{isSignedIn ? <Link className="go" href="/club/new"><ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" /></Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
       </div>
       <div className="table">
