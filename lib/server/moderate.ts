@@ -3,6 +3,7 @@ import type { Standing } from "../../app/blocked/moderate";
 import { isOwner } from "./auth";
 import { keysOf, nearbyOf } from "./blocked";
 import { db } from "./db";
+import { settle } from "./reports";
 
 /** Someone the owner can block. Null when there's nobody, or when it's an owner, so they can't lock themselves out. */
 async function find(handle: string) {
@@ -24,6 +25,8 @@ export async function standingOf(handle: string): Promise<Standing | null> {
 /** Does what the owner asked. The caller checks that it's them. False when there's nobody to do it to. */
 export async function moderate(request: ModerateRequest): Promise<boolean> {
   if (request.action === "unblock") return (await db.blocked.deleteMany({ where: { id: request.id } })).count > 0;
+
+  if (!("handle" in request)) return settle(request);
 
   const user = await find(request.handle);
   if (!user) return false;

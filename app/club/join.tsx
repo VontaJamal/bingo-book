@@ -10,6 +10,7 @@ import { Held, seenBy } from "../profile/switches";
 import { SiteNav } from "../site-nav";
 import { NameBox } from "./name-box";
 import { posterOf, sayEpisodes } from "./pick-show";
+import { ReportButton } from "./report-button";
 import type { Standing } from "./standing";
 import { useChange } from "./use-change";
 import { When } from "./when";
@@ -67,6 +68,7 @@ export function Join({ here, how, found, standing }: { here: string; how: ClubRe
               <div><dt>Members</dt><dd>{club.count}{club.most !== null && ` of ${club.most}`}</dd></div>
             </dl>
             <Ask how={how} club={club} standing={standing} />
+            {how.do === "ask publicly" && standing !== "held" && <ReportButton club={how.club} what={{ kind: "club" }} says="Report this club" isSaid />}
           </div>
         </main>
       ) : found?.tooYoung ? (

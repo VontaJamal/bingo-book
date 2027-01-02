@@ -47,6 +47,8 @@ model User {
   /// Who can see their profile while they're under 18, and whose profiles they can see that way.
   parents      Family[]     @relation("kid")
   kids         Family[]     @relation("parent")
+  reports      Report[]     @relation("by")
+  reported     Report[]     @relation("about")
 
   @@map("user")
 }
@@ -197,6 +199,7 @@ model Club {
   asks    ClubAsk[]
   rounds  ClubRound[]
   wishes  ClubWish[]
+  reports Report[]
 
   @@map("club")
 }
@@ -292,6 +295,35 @@ model ClubWish {
   @@id([clubId, anime, userId])
   @@index([clubId, userId])
   @@map("club_wish")
+}
+
+/// Something in a club that someone wants the owner of the site to look at. It's gone once the owner is done with it.
+model Report {
+  id       String   @id @default(uuid())
+  /// Who reported it. Only the owner gets to know. Null once their account is gone.
+  byId     String?
+  by       User?    @relation("by", fields: [byId], references: [id], onDelete: SetNull)
+  /// Who wrote it, who it's about, or who ran the club.
+  aboutId  String
+  about    User     @relation("about", fields: [aboutId], references: [id], onDelete: Cascade)
+  /// Null once nobody has the club anymore, so deleting a club doesn't hide what happened there.
+  clubId   String?
+  club     Club?    @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  clubName String
+  /// "take", "person" or "club".
+  kind     String
+  /// The show a take is about. Empty for the others, because a null would let someone report the same thing twice.
+  roundId  String   @default("")
+  /// One of `WHYS` in lib/report.ts.
+  why      String
+  /// What they wrote, the way it was then, because they can change it.
+  text     String   @default("")
+  at       DateTime @default(now())
+
+  @@unique([byId, aboutId, clubId, kind, roundId])
+  @@index([aboutId])
+  @@index([clubId])
+  @@map("report")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.

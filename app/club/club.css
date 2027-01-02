@@ -255,6 +255,12 @@ html:not([data-into="manga"], [data-into="both"]) .kind-of-club { display: none;
 .find-club ul.clubs { margin-top: 36px; }
 .find-club :is(.none, nav.do) { margin-top: 36px; }
 
+.report { margin-top: 10px; }
+div.report { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+div.report > p { flex-basis: 100%; }
+:is(.club, .who-is) div.report .extra { min-height: 44px; }
+.club .takes div.report { width: 100%; }
+
 /* A manga club is on paper, like the rest of the manga side. */
 .paper.club :is(.note, small, .kicker, dt, .count, section > p), .paper.club .switcher li a:not([aria-current]) > span { color: var(--soft-ink); }
 .paper.club .which-season input:checked + span small { color: inherit; }

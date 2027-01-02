@@ -8,6 +8,7 @@ import { wordsOf } from "../search";
 import { type Problem, problemIn } from "../words";
 import { canBeWhole, chaptersIn, findShow, type Found, type Named, seasonIds, withChapters, withPart } from "./club-shows";
 import { db } from "./db";
+import { report } from "./reports";
 import { fourFor } from "./village";
 
 const MOST_CLUBS = 10;
@@ -343,13 +344,13 @@ export type Refusal = "gone" | "full" | "busy" | "too-many" | "they-have-too-man
 type Answer = { club: string | null } | { refused: Refusal };
 const no = (refused: Refusal): Answer => ({ refused });
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 type Of<Do extends ClubRequest["do"]> = Extract<ClubRequest, { do: Do }>;
 
 const newInvite = () => ({ invite: newKey(), inviteEndsAt: new Date(Date.now() + INVITE_DAYS * DAY_MS) });
 
 /** One change to a club at a time, so two at once can't get past a limit or both become the first. Null when it's gone. */
-async function hold(tx: Tx, clubId: string): Promise<{ endedAt: Date | null } | null> {
+export async function hold(tx: Tx, clubId: string): Promise<{ endedAt: Date | null } | null> {
   return (await tx.$queryRaw<{ endedAt: Date | null }[]>`SELECT "endedAt" FROM club WHERE id = ${clubId} FOR UPDATE`)[0] ?? null;
 }
 
@@ -371,7 +372,7 @@ async function takeOut(tx: Tx, clubId: string, userId: string) {
 }
 
 /** Nothing happens in it after this. Whoever is in it now keeps it with their past clubs. */
-async function close(tx: Tx, clubId: string) {
+export async function close(tx: Tx, clubId: string) {
   await tx.clubAsk.deleteMany({ where: { clubId } });
   await tx.clubWish.deleteMany({ where: { clubId } });
   await tx.club.update({ where: { id: clubId }, data: { endedAt: new Date(), invite: null, inviteEndsAt: null, isPicking: false } });
@@ -424,6 +425,8 @@ async function askIn(tx: Tx, userId: string, ask: Of<"ask"> | Of<"ask publicly">
 /** Does what someone asked, if it's theirs to do. */
 export async function changeClub(userId: string, ask: ClubRequest): Promise<Answer> {
   const standing = await standingOf(userId);
+  // Someone who found a public club may not have a name here yet, and can still say that something's wrong with it.
+  if (ask.do === "report") return standing === "held" ? no("held") : (await report(userId, ask)) ? { club: ask.club } : no("gone");
   if (standing === "held") return no("held");
   if (standing === "nameless") return no("no-name");
   const problem = ask.do === "take" ? problemIn(ask.text) : ask.do === "start" || ask.do === "edit" ? problemIn(ask.name ?? "") : null;
