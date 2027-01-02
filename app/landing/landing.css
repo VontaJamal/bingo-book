@@ -246,7 +246,10 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 
 @media (max-width: 720px) {
   .landing .site-nav nav { height: 3.25rem; padding: 0 4px; }
-  .landing .site-nav :is(nav, .mine) > a { padding: 0 9px; }
+  .landing .site-nav nav > a { padding: 0 9px; }
+  /* There's no Menu beside it here, and the words need the room. */
+  .landing .site-nav .mine { right: 4px; width: auto; }
+  .landing .site-nav .mine > a { padding: 0 11px 11px; font-size: 1.1875rem; }
   /* The logo gets what the words leave. */
   .landing .brand svg { width: min(131px, 100vw - 274px); }
   .landing .site-nav { font-size: 1.1875rem; }

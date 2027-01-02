@@ -47,7 +47,7 @@ export function SearchButton({ side }: { side: Side }) {
     <>
       <button type="button" className="find" aria-label={`Search ${side}`} aria-keyshortcuts="/ Control+K Meta+K" onClick={open} onPointerEnter={() => side === "anime" && void load()} onFocus={() => side === "anime" && void load()}>
         <Glass />
-        <span>Search {side}</span>
+        <span>Search<b> {side}</b></span>
         <kbd aria-hidden="true">/</kbd>
       </button>
       {isWanted && <Suspense fallback={null}><SearchDialog isOpen={isOpen} onClose={() => setIsOpen(false)} /></Suspense>}
