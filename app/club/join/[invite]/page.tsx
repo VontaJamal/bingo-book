@@ -22,5 +22,5 @@ export default async function Page({ params }: { params: Promise<{ invite: strin
   if (session) await askFirst(session.user.id, inviteHref(invite));
   const [found, standing] = await Promise.all([inviteFor(invite, session?.user.id), session ? standingOf(session.user.id) : ("out" as const)]);
   if (found?.isMember) redirect(clubHref(found.id));
-  return <Join invite={invite} found={found} standing={standing} />;
+  return <Join here={inviteHref(invite)} how={{ do: "ask", invite }} found={found} standing={standing} />;
 }

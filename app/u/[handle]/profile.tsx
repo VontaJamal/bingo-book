@@ -31,6 +31,7 @@ interface Props {
   isTeen: boolean;
   /** Who a kid lets see this. Only there for themselves. */
   parents: Role[];
+  hasFriends: boolean;
   shows: Show[];
   board: Board;
   watch: (Anime & { isStarted: boolean })[];
@@ -39,7 +40,7 @@ interface Props {
   controls: ReactNode;
 }
 
-export function Profile({ name, handle, offer, isMine, isHeld, isTeen, parents, shows, board, watch, lately, controls }: Props) {
+export function Profile({ name, handle, offer, isMine, isHeld, isTeen, parents, hasFriends, shows, board, watch, lately, controls }: Props) {
   const rows = toRows(board).filter(({ names }) => names.length > 0);
   const favorite = favoriteOf(shows, board);
   const watching = watch.filter(({ isStarted }) => isStarted);
@@ -52,7 +53,7 @@ export function Profile({ name, handle, offer, isMine, isHeld, isTeen, parents, 
       <main>
         <header>
           <h1>{name}</h1>
-          {isMine && <p>{isTeen ? <Teen parents={parents} /> : isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
+          {isMine && <p>{isTeen ? <Teen parents={parents} hasFriends={hasFriends} /> : isHeld ? <Held /> : "This is what other people see."} <Link href="/me" className="all">Back to your profile</Link></p>}
           {!isMine && isTeen && <p>{name} lets you see this. <Link href="/me" className="all">Go to your profile</Link></p>}
           {offer && <Connect name={name} handle={handle} offer={offer} />}
         </header>

@@ -1,4 +1,5 @@
 import type { Anime } from "./catalog";
+import { isWhy, type Reported, type Why } from "./report";
 import type { Person } from "./village";
 
 /** A show the way a club keeps it. */
@@ -36,6 +37,19 @@ export interface ClubStatus extends ClubCard {
   graded: number;
 }
 
+/** A public club, for someone who may want to join it. Who's in it stays in the club. */
+export interface PublicClub {
+  id: string;
+  name: string;
+  show: ClubShow;
+  endsAt: string;
+  members: number;
+  /** How many people fit. */
+  most: number;
+  /** Whoever looks has asked to join. */
+  hasAsked: boolean;
+}
+
 /** Someone who wants in, for the one who runs the club. */
 export interface Asker {
   name: string;
@@ -43,6 +57,8 @@ export interface Asker {
   handle: string;
   /** Their Mt. Rushmore, when their profile is open to anyone. Null when it's private, and for everyone under 18. */
   four: Person["four"] | null;
+  /** They're friends, both under 18, so whoever looks can open their profile. */
+  isFriend: boolean;
 }
 
 export interface Member extends Asker {
@@ -81,6 +97,10 @@ export interface ClubPage {
   invite: { key: string; endsAt: string } | null;
   asks: Asker[];
   days: number;
+  /** How many people fit in a public club. Null while it's private. */
+  most: number | null;
+  /** It's public, or it was. Nobody under 18 can join it. */
+  isGrown: boolean;
   isPicking: boolean;
   isHost: boolean;
   /** The show the page is about: the one they're on, or an earlier one. */
@@ -144,20 +164,23 @@ export const wordsFor = (isManga: boolean) => CLUB_WORDS[isManga ? "manga" : "an
 /** "Berserk, up to chapter 20", or only the title for all of it. */
 export const sayChapters = (title: string, upTo: number | null): string => (upTo === null ? title : `${title}, up to chapter ${upTo}`);
 
-/** Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
+/** `most` is how many people fit in a public club, and null makes it private. Shows only go by their catalog id, so the server looks up what they're called and nobody can write something there. */
 export type ClubRequest =
-  | { do: "start"; name: string; isManga: boolean; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number }
+  | { do: "start"; name: string; isManga: boolean; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number; most: number | null }
   | { do: "ask"; invite: string }
+  /** Without an invite, which only works for a public club. */
+  | { do: "ask publicly"; club: string }
   | { do: "answer"; club: string; handle: string; isYes: boolean }
   | { do: "invite" | "leave" | "end" | "forget"; club: string }
   | { do: "remove"; club: string; handle: string }
-  | { do: "edit"; club: string; name?: string; endsAt?: string }
+  | { do: "edit"; club: string; name?: string; endsAt?: string; most?: number | null }
   | { do: "picking"; club: string; isOn: boolean }
   | { do: "wish" | "unwish"; club: string; show: number }
   | { do: "swap"; club: string; show: number; isWhole: boolean; upTo: number | null }
   | { do: "pick"; club: string; show: number; isWhole: boolean; upTo: number | null; endsAt: string; days: number }
   | { do: "take"; club: string; round: string; text: string }
-  | { do: "take down"; club: string; round: string; handle: string };
+  | { do: "take down"; club: string; round: string; handle: string }
+  | { do: "report"; club: string; why: Why; what: Reported };
 
 /** How long the names people type can be: a club's, and their own. */
 export const MOST_NAME = 40;
@@ -168,6 +191,9 @@ export const MOST_CHAPTERS = 9999;
 export const FIRST_CHAPTERS = 20;
 /** Nobody has to think about this one. It keeps a club from becoming a crowd. */
 export const MOST_MEMBERS = 50;
+/** How many people fit in a public club, until the one who runs it says something else. */
+export const FIRST_MOST = 20;
+export const LEAST_MOST = 2;
 /** How long an invite link works. */
 export const INVITE_DAYS = 7;
 
@@ -178,6 +204,13 @@ export const gradesHref = (id: string, round?: string) => `/club/${id}/grades${r
 export const historyHref = (id: string) => `/club/${id}/history`;
 /** What a club someone was in had. */
 export const pastHref = (id: string) => `/club/past/${id}`;
+/** Every public club, or the ones that fit what someone typed. */
+export const findHref = (typed = "", page = 1) => {
+  const query = new URLSearchParams({ ...(typed && { q: typed }), ...(page > 1 && { page: `${page}` }) }).toString();
+  return `/club/find${query && `?${query}`}`;
+};
+/** What a public club says to someone who isn't in it. */
+export const publicHref = (id: string) => `/club/public/${id}`;
 export const inviteHref = (invite: string) => `/club/join/${invite}`;
 
 /** What club addresses are made of: nothing that looks alike, and far too many to guess. */
@@ -196,7 +229,7 @@ export function newKey(): string {
 
 /** Where signing in may send someone back to: only a club, never another site. */
 export const readReturn = (to: unknown): string | null =>
-  typeof to === "string" && (to === "/club" || to === "/club/new" || isKey(/^\/club\/(?:join\/)?(\w+)$/.exec(to)?.[1])) ? to : null;
+  typeof to === "string" && (to === "/club" || to === "/club/new" || to === "/club/find" || isKey(/^\/club\/(?:(?:join|public)\/)?(\w+)$/.exec(to)?.[1])) ? to : null;
 
 /** Control characters, and the ones that turn the text around it back to front. A take can have more than one line. */
 const HIDDEN = /[\u202A-\u202E\u2066-\u2069]|(?!\n)\p{Cc}/gu;
@@ -216,6 +249,12 @@ function readName(value: unknown): string | null {
 
 const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0 && (value as number) <= 2_147_483_647;
 
+/** Room in a public club, null for a private one, or undefined when it can't be right. */
+function readMost(value: unknown): number | null | undefined {
+  if (value === null || value === undefined) return null;
+  return isId(value) && value >= LEAST_MOST && value <= MOST_MEMBERS ? value : undefined;
+}
+
 const YEAR_MS = 366 * 86_400_000;
 
 /** The day to be done is still to come, and not years away. */
@@ -223,6 +262,16 @@ function readEnd(value: unknown, now: number): string | null {
   if (typeof value !== "string" || value.length > 40) return null;
   const at = Date.parse(value);
   return at > now && at < now + YEAR_MS ? new Date(at).toISOString() : null;
+}
+
+const readHandle = (value: unknown): string | null => (typeof value === "string" && value !== "" && value.length <= 60 ? value : null);
+
+function readReported(value: unknown): Reported | null {
+  const { kind, round, handle: sent } = (value ?? {}) as Record<string, unknown>;
+  if (kind === "club") return { kind };
+  const handle = readHandle(sent);
+  if (!handle) return null;
+  return kind === "person" ? { kind, handle } : kind === "take" && isKey(round) ? { kind, round, handle } : null;
 }
 
 /** Reads what a browser sent, or null when it isn't something the pages would send. */
@@ -237,24 +286,26 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
   // Without this check, a number that can't be right would turn into all of it.
   if (body.upTo !== undefined && body.upTo !== null && upTo === null) return null;
   const endsAt = readEnd(body.endsAt, now);
+  const most = readMost(body.most);
+  if (most === undefined) return null;
   const days = isId(body.days) && body.days <= MOST_DAYS ? body.days : null;
   if (body.do === "start") {
     const name = readName(body.name);
-    return name && show && endsAt && days ? { do: "start", name, isManga: body.isManga === true, show, isWhole, upTo, endsAt, days } : null;
+    return name && show && endsAt && days ? { do: "start", name, isManga: body.isManga === true, show, isWhole, upTo, endsAt, days, most } : null;
   }
 
   const { club } = body;
   if (!isKey(club)) return null;
-  const handle = typeof body.handle === "string" && body.handle !== "" && body.handle.length <= 60 ? body.handle : null;
+  const handle = readHandle(body.handle);
   switch (body.do) {
-    case "invite": case "leave": case "end": case "forget": return { do: body.do, club };
+    case "ask publicly": case "invite": case "leave": case "end": case "forget": return { do: body.do, club };
     case "answer": return handle && typeof body.isYes === "boolean" ? { do: "answer", club, handle, isYes: body.isYes } : null;
     case "remove": return handle ? { do: "remove", club, handle } : null;
     case "edit": {
       const name = readName(body.name);
       // Only what changes is sent, and one that can't be right stops all of it.
-      if ((body.name !== undefined && !name) || (body.endsAt !== undefined && !endsAt) || (!name && !endsAt)) return null;
-      return { do: "edit", club, ...(name && { name }), ...(endsAt && { endsAt }) };
+      if ((body.name !== undefined && !name) || (body.endsAt !== undefined && !endsAt) || (!name && !endsAt && body.most === undefined)) return null;
+      return { do: "edit", club, ...(name && { name }), ...(endsAt && { endsAt }), ...(body.most !== undefined && { most }) };
     }
     case "picking": return typeof body.isOn === "boolean" ? { do: "picking", club, isOn: body.isOn } : null;
     case "wish": case "unwish": return show ? { do: body.do, club, show } : null;
@@ -263,6 +314,10 @@ export function readRequest(value: unknown, now = Date.now()): ClubRequest | nul
     case "take": {
       const text = readTake(body.text);
       return isKey(body.round) && text !== null ? { do: "take", club, round: body.round, text } : null;
+    }
+    case "report": {
+      const what = readReported(body.what);
+      return what && isWhy(body.why) ? { do: "report", club, why: body.why, what } : null;
     }
     case "take down": return isKey(body.round) && handle ? { do: "take down", club, round: body.round, handle } : null;
     default: return null;

@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Someone in the club or on their way in, without leaving the page. Only an open profile adds their Mt. Rushmore, so for everyone under 18 it's just what the club sees anyway. */
-export function Who({ who: { name, handle, four }, isMe, onClose, children }: Props) {
+export function Who({ who: { name, handle, four, isFriend }, isMe, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => dialog.current?.showModal(), []);
   return (
@@ -26,9 +26,9 @@ export function Who({ who: { name, handle, four }, isMe, onClose, children }: Pr
           <ul aria-labelledby="who-four">{four.map((show) => <li key={show.name}><span className="art"><Poster show={show} /></span><span className="name">{show.label}</span></li>)}</ul>
         </>
       )}
-      {!four && !isMe && <p className="note">Their profile isn’t open to other people.</p>}
+      {!four && !isMe && !isFriend && <p className="note">Their profile isn’t open to other people.</p>}
       <p className="do">
-        {isMe ? <Link className="all" href="/me">Your profile</Link> : four && <Link className="all" href={profileHref(handle)}>See their whole profile</Link>}
+        {isMe ? <Link className="all" href="/me">Your profile</Link> : (four || isFriend) && <Link className="all" href={profileHref(handle)}>See their whole profile</Link>}
         <button type="button" className="quiet" onClick={() => dialog.current?.close()}>Close</button>
       </p>
     </dialog>

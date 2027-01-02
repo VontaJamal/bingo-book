@@ -10,13 +10,16 @@ export const MOST_KIDS = 6;
 
 export interface Waiting { id: string; role: Role; endsAt: string }
 
+/** A friend of someone's kid. A parent sees the name and no profile. */
+export interface KidsFriend { id: string; name: string; isStopped: boolean }
+
 /** What someone's own page shows. A kid has the first two, and a grown-up the last one. */
 export interface Family {
   /** Who can see their profile. */
   parents: { id: string; role: Role; since: string }[];
   /** The link they made that isn't finished. */
   waiting: Waiting | null;
-  kids: { id: string; name: string; handle: string }[];
+  kids: { id: string; name: string; handle: string; friends: KidsFriend[] }[];
 }
 
 export type FamilyRequest =
@@ -45,8 +48,12 @@ export function readRequest(body: unknown): FamilyRequest | null {
 }
 
 /** "your mom and your dad" */
-export const sayParents = (roles: Role[]): string =>
-  new Intl.ListFormat("en").format([...new Set(roles)].map((role) => `your ${role}`));
+export const sayParents = (roles: Role[]): string => list(roles.map((role) => `your ${role}`));
+const list = (all: string[]) => new Intl.ListFormat("en").format(new Set(all));
+
+/** Everyone who can see the profile of someone under 18: "you, your mom and the friends you added". */
+export const sayViewers = (roles: Role[], hasFriends: boolean): string =>
+  list(["you", ...roles.map((role) => `your ${role}`), ...(hasFriends ? ["the friends you added"] : [])]);
 
 /** Where signing in may send someone back to: only a family link, never another site. */
 export const readReturn = (to: unknown): string | null => (typeof to === "string" && isKey(/^\/family\/(.+)$/.exec(to)?.[1]) ? to : null);

@@ -17,6 +17,8 @@ const saved = new Map<number, Anime>([
 
 /** What the catalog has about a show, before a club picks which seasons or chapters. */
 export type Found = Omit<ClubShow, "isManga" | "isWhole" | "upTo" | "says">;
+/** With what else it's called, to find it by. */
+export type Named = Found & { names: string };
 const toFound = ({ id, title, cover, color }: Anime, episodes: number | null): Found => ({ id, title, cover, color, episodes });
 
 /** The shows with more than one season, by the id of each of those. Only the ones a club asks about are read, because reading all of them takes most of the time a request gets. */
@@ -50,10 +52,10 @@ export function withPart(found: Found, isWhole: boolean): ClubShow {
 }
 
 /** What the catalog has said, until the server starts again. */
-const known = { anime: new Map<number, Found>(), manga: new Map<number, Found>() };
+const known = { anime: new Map<number, Named>(), manga: new Map<number, Named>() };
 
 /** What the catalog says about an anime, or a manga. Null when it has none by that id, when it's for adults, or when it can't be asked right now. */
-export async function findShow(id: number, isManga: boolean): Promise<Found | null> {
+export async function findShow(id: number, isManga: boolean): Promise<Named | null> {
   const kept = known[isManga ? "manga" : "anime"];
   const before = kept.get(id);
   if (before) return before;
@@ -68,6 +70,7 @@ export async function findShow(id: number, isManga: boolean): Promise<Found | nu
     // No manga is saved here. They all have another number than the anime.
     const anime = saved.get(id);
     const season = seasonedOf(id)?.seasons.find((one) => one.id === id);
-    return season ? toFound(season, season.episodes) : anime ? toFound(anime, null) : null;
+    const show = season ? toFound(season, season.episodes) : anime ? toFound(anime, null) : null;
+    return show && { ...show, names: "" };
   }
 }

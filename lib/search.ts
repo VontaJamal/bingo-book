@@ -1,6 +1,6 @@
 /** Letters without accents, so "pokemon" finds "Pokémon". */
 const plain = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const wordsOf = (text: string): string[] => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+export const wordsOf = (text: string): string[] => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /**
  * Whether every typed word starts a word of the title, in any order: "champ sam" finds

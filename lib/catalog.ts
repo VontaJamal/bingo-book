@@ -548,6 +548,8 @@ export async function fetchEpisodes(ids: number[], signal?: AbortSignal): Promis
 
 /** How many titles fit in one question. */
 export const MOST_TITLES = 50;
+/** Enough letters for all the names of nearly every show. */
+const MOST_NAMES = 1000;
 
 /** Only what these are called. */
 export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<Map<number, string>> {
@@ -559,15 +561,15 @@ export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<
   return new Map(Page.media.map((media) => [media.id, toTitle(media)]));
 }
 
-/** One anime for a club with how many episodes it has, or one manga with how many chapters. Null when there isn't one, or when it's only for adults. */
-export async function fetchForClub(id: number, isManga: boolean, signal?: AbortSignal): Promise<(Pick<Anime, "id" | "title" | "cover" | "color"> & { episodes: number | null }) | null> {
+/** One anime for a club with how many episodes it has, or one manga with how many chapters, and what else it's called. Null when there isn't one, or when it's only for adults. */
+export async function fetchForClub(id: number, isManga: boolean, signal?: AbortSignal): Promise<(Pick<Anime, "id" | "title" | "cover" | "color"> & { episodes: number | null; names: string }) | null> {
   const { Page } = await ask<{ Page: { media: (AniListMedia & { episodes?: number | null; chapters?: number | null })[] } }>(
-    `query ($ids: [Int]) { Page(perPage: 1) { media(id_in: $ids, ${isManga ? "type: MANGA, format_in: [MANGA, ONE_SHOT]" : "type: ANIME"}, isAdult: false) { id title { english romaji } coverImage { large color } startDate { year } ${isManga ? "chapters" : "episodes"} } } }`,
+    `query ($ids: [Int]) { Page(perPage: 1) { media(id_in: $ids, ${isManga ? "type: MANGA, format_in: [MANGA, ONE_SHOT]" : "type: ANIME"}, isAdult: false) { id title { english romaji native } synonyms coverImage { large color } startDate { year } ${isManga ? "chapters" : "episodes"} } } }`,
     { ids: [id] },
     signal,
   );
   const [media] = Page.media;
-  return media ? { id: media.id, title: toTitle(media), cover: media.coverImage.large, color: media.coverImage.color, episodes: (isManga ? media.chapters : media.episodes) ?? null } : null;
+  return media ? { id: media.id, title: toTitle(media), cover: media.coverImage.large, color: media.coverImage.color, episodes: (isManga ? media.chapters : media.episodes) ?? null, names: [media.title.english, media.title.romaji, media.title.native, ...(media.synonyms ?? [])].filter(Boolean).join(" ").slice(0, MOST_NAMES) } : null;
 }
 
 /** These anime, most popular first. */

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; to?: string | string[] }> }) {
   if (!HAS_ACCOUNTS) notFound();
-  const [{ auth, CONNECTABLE, isOwner }, { db }, { latelyOf, toProfile }, { villagersOf }, { familyOf }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/db"), import("../../lib/server/profile"), import("../../lib/server/connections"), import("../../lib/server/family")]);
+  const [{ auth, CONNECTABLE, isOwner }, { db }, { latelyOf, toProfile }, { villagersOf }, { familyOf }, { friendsOf }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/db"), import("../../lib/server/profile"), import("../../lib/server/connections"), import("../../lib/server/family"), import("../../lib/server/friends")]);
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
@@ -34,9 +34,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const [suggested = ""] = user.name.trim().split(/\s+/);
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));
   const copy = { email: user.email, isOwner: isOwner(user), saved: user.collection ? fromRow(user.collection) : NOTHING };
-  const [lately, villagers, family] = await Promise.all([latelyOf(user.id), villagersOf(user.id), familyOf(user)]);
+  const [lately, villagers, family, friends] = await Promise.all([latelyOf(user.id), villagersOf(user.id), familyOf(user), friendsOf(user.id)]);
   const { board, seen, watch } = copy.saved;
   // Someone who has picks, or the list the site came with, has shown what they're into.
   const isNew = !copy.isOwner && !board && seen.length + watch.length === 0;
-  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} family={family} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
+  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} family={family} friends={friends} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
 }
