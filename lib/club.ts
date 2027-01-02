@@ -56,6 +56,8 @@ export interface Asker {
   handle: string;
   /** Their Mt. Rushmore, when their profile is open to anyone. Null when it's private, and for everyone under 18. */
   four: Person["four"] | null;
+  /** They're friends, both under 18, so whoever looks can open their profile. */
+  isFriend: boolean;
 }
 
 export interface Member extends Asker {

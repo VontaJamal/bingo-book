@@ -19,6 +19,7 @@
 .village p.you { display: block; padding-top: 10px; }
 .village .you [role="status"] { margin: 0; }
 .village .you .as-link { min-height: 48px; cursor: pointer; }
+.starting .next .as-link { text-decoration: underline; text-underline-offset: 5px; }
 .village .you :is(a, .as-link) { color: var(--line); text-decoration: underline; text-underline-offset: 5px; }
 
 .village header .lead { margin-top: 10px; }
