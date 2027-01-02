@@ -32,13 +32,12 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
         <p className="lead"><ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both="Watch or read the same thing as your friends or family" />. Grade it, then see what everyone else said. Only people you let in can see it.</p>
         <p className="sign">{isSignedIn ? <Link className="go" href="/club/new"><ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" /></Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
       </div>
-      <div className="table">
+      <div className="example">
         <div className="art cover"><Poster show={COVER} big /></div>
-        <div className="about">
-          <p className="club-name">The Night Owls</p>
+        <div className="example-show">
+          <p className="example-tag">Example club</p>
           <p className="title">{SHOW}</p>
           {CLUB_GIVES && <p className="gives">The club gives it <Place place={CLUB_GIVES} /></p>}
-          <p className="hush">Flip a card to see what they said.</p>
         </div>
         <ul>
           {SAID.map(({ name, grade, take, isKage }, i) => {
@@ -57,6 +56,7 @@ export function Flip({ isSignedIn }: { isSignedIn: boolean }) {
             );
           })}
         </ul>
+        <p className="made-up">{new Intl.ListFormat("en").format(SAID.map(({ name }) => name))} are made up. Flip a card to see what they’d say.</p>
       </div>
     </main>
   );
