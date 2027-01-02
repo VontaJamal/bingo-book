@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, SPOTS, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
-import { GHOST, padFor, type Point } from "../../lib/grade-pad";
+import { GHOST, type Point } from "../../lib/drag";
 import { GRADES } from "../../lib/rankings";
 import type { Side } from "../../lib/shelf";
 import type { Show } from "../../lib/shows";
@@ -21,6 +21,7 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
+import { Fold } from "./fold";
 import { EverFour, useEver } from "./ever";
 import { partsOf } from "./parts-of";
 import { Ghost } from "./ghost";
@@ -29,7 +30,6 @@ import { GradeMark, print, sayGrade } from "./grade-mark";
 import { NextWatch } from "./next-watch";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
-import { Scale } from "./scale";
 import { useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
@@ -164,7 +164,7 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
   const tookAt = useRef(-SETTLE_MS);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
-  const { drag, pointer, area } = useDrag(side, (name, to, at) => {
+  const { drag, ended, onClosed, pointer, area } = useDrag((name, to) => {
     const show = byName.get(name);
     // Going up on Mt. Rushmore is a big deal, so a drop there asks first.
     if (show && "four" in to && !board.four.includes(name)) {
@@ -172,14 +172,16 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
       setTimeout(() => setAsking({ show, spot: to.four }));
       return;
     }
-    drop(name, to, at);
+    // The page is there behind the board, so the others make room.
+    slide(() => drop(name, to, true));
   });
 
   const { profile } = useAccount();
-  const drop = (name: string, to: Drop, at?: Point) => {
+  const drop = (name: string, to: Drop, isDragged = false) => {
     const label = byName.get(name)?.label;
     const from = board.grades[name];
-    moved.current = { name, at };
+    // A dragged one lands on the board.
+    if (!isDragged) moved.current = { name };
     place(name, to);
     if ("four" in to) {
       const other = board.four[to.four];
@@ -236,7 +238,6 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
-  const pad = drag && padFor(drag.from, { width: innerWidth, height: innerHeight }, board.four.includes(drag.name));
   const changes = changesSince(start, board);
   const hasGrades = Object.keys(board.grades).length > 0;
   const rows = toRows(board).filter(({ names }) => names.length > 0);
@@ -318,7 +319,7 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
     root,
     area: { ...area, onClickCapture, "data-board": side },
     /** For the class of everything that has the `area`. */
-    dragging: drag ? "dragging" : "",
+    dragging: drag || ended ? "dragging" : "",
     four: (
       <section className="four" aria-labelledby={idOf("four")} data-full={board.four.length === 4 || undefined}>
         <div className="top-line">
@@ -423,12 +424,9 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
     more: rankedShows.length > 0 && rows.length < GRADES.length && next && <div className="rows more">{next(setLast)}</div>,
     over: (
       <>
-        {drag && dragged && pad && (
-          <>
-            <Scale over={drag.over} pad={pad} />
-            <Ghost show={dragged} from={drag.from} pad={pad} pointer={pointer} />
-          </>
-        )}
+        {/* First, so that it finds its cover before the others start to move. */}
+        {drag && dragged && <Ghost show={dragged} from={drag.from} over={drag.over} pointer={pointer} />}
+        {(drag || ended) && <Fold board={board} find={find} lifted={(drag ?? ended)?.name ?? ""} over={drag?.over ?? ""} letGo={drag ? null : (ended?.at ?? null)} onClosed={onClosed} />}
         {asking && (
           <RushmoreDialog
             show={asking.show}

@@ -35,7 +35,7 @@ html:has(.paper) { background: #f3f1ea; }
 .paper .strips [data-fresh] .art { --edge: #e0a800; }
 
 /* Drawn in ink until you point at it. A finger can't, so there it's in color once it's pressed. */
-.paper .cover-box img, :is(.paper, .ink) .art img.poster, .paper .face img.poster { filter: grayscale(1) contrast(1.3); transition: filter 0.3s; }
+.paper .cover-box img, :is(.paper, .ink) .art img.poster, .paper :is(.face, .sheet) img.poster { filter: grayscale(1) contrast(1.3); transition: filter 0.3s; }
 .ink a:is(:hover, :focus-visible, :active) .art img.poster, .paper :is([data-tile], a, button):is(:hover, :focus-visible, :active) :is(.cover-box img, .art img.poster), .paper .volume:is(:hover, :active) img.poster, .paper.run .now img.poster { filter: none; }
 .paper .show .banner { background-color: var(--well); }
 .paper .show .banner[data-plain] { filter: none; }

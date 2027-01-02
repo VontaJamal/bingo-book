@@ -27,7 +27,7 @@
 .board { padding-bottom: 70px; user-select: none; }
 .board.dragging, .board.dragging a { cursor: grabbing; }
 .board [data-lifted] { opacity: 0.25; }
-.board .ghost { position: fixed; z-index: 20; top: 0; left: 0; width: 104px; height: 156px; pointer-events: none; box-shadow: 0 0 0 3px var(--line), 0 18px 40px #000; }
+.board .ghost { position: fixed; z-index: 20; top: 0; left: 0; pointer-events: none; box-shadow: 0 0 0 3px var(--line), 0 18px 40px #000; }
 
 /* The four */
 .four { padding: 20px var(--gutter) 0; }
@@ -112,26 +112,43 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 .row:is(.new, .next) { --c: var(--line); --on: var(--page); }
 .row:is(.new, .next) > .tag h2 { padding-block: 14px; font-size: 1.6875rem; line-height: 1.1; white-space: normal; text-transform: uppercase; }
 .row.new .go { margin-bottom: 18px; }
-/* Only grades with something in them have a row. While a cover is dragged, all of them open right beside it, one line for each letter. */
-.scale { position: fixed; z-index: 15; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); padding: 6px; background: var(--page); box-shadow: 0 0 0 3px var(--line), 0 18px 40px #000; }
-.scale[data-shape="sideways"] { grid-template-rows: repeat(3, minmax(0, 1fr)); grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
-/* No space between them that a cover could be let go in */
-.scale li { display: flex; padding: 2px; }
-.scale li:last-child { grid-column: 1 / -1; }
-.scale[data-shape="sideways"] li:last-child { grid-row: 1 / -1; grid-column: auto; }
-.scale span.on { display: grid; flex: 1; place-items: center; min-width: 0; background: var(--c); color: var(--on); font: 400 min(2.75rem, 6vh, 8vw)/1 Anton, Impact, sans-serif; white-space: nowrap; }
-.scale[data-shape="sideways"] span.on { font-size: min(2.25rem, 6vw); }
-.scale [data-over] span.on { box-shadow: inset 0 0 0 5px var(--on); }
-.scale:has([data-over]) li:not([data-over]) { opacity: 0.6; }
+/* While a cover is dragged, the whole board comes up over the lower part of the page. There's no space between the places that a cover could be let go in. */
+.fold { position: fixed; z-index: 15; inset: 0; overflow: clip; cursor: grabbing; }
+/* The next cover can be picked up while it goes away. */
+.fold[data-closing] { pointer-events: none; }
+.fold > .veil { position: absolute; inset: 0; background: #0b0b0d73; }
+.sheet { position: absolute; inset: auto 0 0; display: grid; grid-template-rows: minmax(0, 1.3fr) minmax(0, 6fr); gap: 6px; height: 58vh; padding: 8px; border-top: 3px solid var(--line); background: var(--page); box-shadow: 0 -18px 50px #000; }
+.sheet > ol { --slant: 26px; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sheet > ol li { position: relative; isolation: isolate; display: flex; min-height: 0; align-items: center; gap: 16px; margin: 0 2px; padding: 8px 40px 8px 36px; }
+/* Cut apart from the cover on it, which lands from outside. */
+.sheet > ol li::before { position: absolute; z-index: -1; inset: 0; background: #26262c; clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); content: ""; }
+.sheet > ol li + li { margin-left: calc(4px - var(--slant)); }
+.sheet > ol li:not([data-drop])::before { opacity: 0.4; }
+.sheet > ol b { min-width: 0; color: #f3f1ea; font: 400 clamp(1rem, 1.7vw, 1.5rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.sheet > ol [data-over]::before { background: #ffd84a; }
+.sheet > ol [data-over] b { color: #0b0b0d; }
+.sheet > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.sheet > ul li { padding: 2px; }
+.sheet > ul li:last-child { grid-column: 1 / -1; }
+.sheet > ul div { display: flex; height: 100%; min-height: 0; background: color-mix(in srgb, var(--c) 24%, var(--page)); }
+.sheet > ul [data-over] > div { background: var(--c); }
+.sheet .letter { display: grid; flex: none; place-items: center start; width: 7rem; padding-left: 16px; background: var(--c); color: var(--on); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font: 400 min(2.5rem, 4.9vh)/1 Anton, Impact, sans-serif; white-space: nowrap; }
+/* They overlap as much as they have to. */
+.sheet .minis { display: flex; flex: 1; gap: 4px; min-width: 0; padding: 7px 10px 7px 8px; }
+.sheet .mini { flex: 0 1 auto; min-width: 0; height: 100%; aspect-ratio: 2 / 3; }
+.sheet .minis .mini:last-child { flex-shrink: 0; }
+.sheet > ol .mini { flex: none; }
+.fold [data-mini] { position: relative; display: block; height: 100%; aspect-ratio: 2 / 3; box-shadow: -2px 0 0 var(--page); }
+/* A picture has a size of its own, which would push its place open. */
+.sheet .poster { position: absolute; inset: 0; }
 /* It would lie over some of the grades. */
-.dragging .undo { visibility: hidden; }
+.manga:has(.fold) .undo { visibility: hidden; }
+.ghost b { position: absolute; top: -18px; right: -26px; padding: 3px 9px 6px; rotate: 4deg; box-shadow: 0 0 0 3px #0b0b0d; font: 400 1.875rem/1 Anton, Impact, sans-serif; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
-  .scale { --from: -16px 0; animation: scale-in 0.16s cubic-bezier(0.2, 0.9, 0.2, 1); }
-  .scale[data-cover-on="right"] { --from: 16px 0; }
-  .scale[data-cover-on="above"] { --from: 0 -16px; }
-  .scale[data-cover-on="below"] { --from: 0 16px; }
+  .sheet > ul div { transition: background 0.08s; }
+  .ghost b { animation: stamp 0.14s cubic-bezier(0.2, 0.9, 0.2, 1); }
 }
-@keyframes scale-in { from { translate: var(--from); opacity: 0; } }
+@keyframes stamp { from { scale: 1.5; } }
 .rows .hint { margin: 0 var(--gutter) 16px calc(11.125rem + 22px + var(--gutter)); color: #b3b1aa; font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; }
 @media not (hover: hover) { .rows .hint { display: none; } }
 .strips [data-fresh] .art { --edge: #ffe45c; --rule: 6px; }
@@ -233,6 +250,8 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
   .rows .hint { margin-left: var(--gutter); }
   .row:is(.new, .next) > .tag h2 { width: 210px; font-size: 1.375rem; }
   .next .tag + div { margin-top: -6px; }
+  .sheet .letter { width: 4rem; padding-left: 8px; font-size: 1.75rem; }
+  .sheet > ol .mini { display: none; }
   .strips .art { height: 158px; }
   .strips .name { font-size: 1.125rem; }
   .four h1 { font-size: 1.5rem; }
