@@ -1,9 +1,8 @@
 import { animate, spring } from "animejs";
-import { type CSSProperties, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { Anime } from "../../lib/catalog";
-import { COLORS } from "../../lib/colors";
 import { bestFirst, type Picks } from "../../lib/landing";
-import { type Grade, GRADES } from "../../lib/rankings";
+import type { Grade } from "../../lib/rankings";
 import { toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
@@ -11,18 +10,12 @@ import { Poster } from "../board/poster";
 import { Glass } from "../search/glass";
 import { Cross } from "./cross";
 import { flyFrom } from "./fly";
+import { gradeColor, GradePad, reactionTo } from "./grade-pad";
 
 const load = () => import("../search/search-dialog");
 const SearchDialog = lazy(async () => ({ default: (await load()).SearchDialog }));
 
 type Graded = Picks["graded"][number];
-
-const LETTERS = [...new Set(GRADES.map((grade) => grade.charAt(0)))];
-
-/** What the page says back, by letter. */
-const REACTIONS: Record<string, string> = {
-  S: "Say less.", A: "Respect.", B: "That’s fair.", C: "Mid. Got it.", D: "Ouch.", F: "Violence.",
-};
 
 const bottomOf = (element: HTMLElement | null) => element?.getBoundingClientRect().bottom ?? 0;
 
@@ -32,8 +25,6 @@ const slideFrom = (element: HTMLElement | null, bottom: number) => {
   element.style.marginTop = "";
   animate(element, { marginTop: [bottom - bottomOf(element), 0], duration: 320, ease: "out(3)", onComplete: () => { element.style.marginTop = ""; } });
 };
-
-const color = (grade: Grade) => ({ "--c": COLORS[grade][0], "--on": COLORS[grade][1] }) as CSSProperties;
 
 interface Props {
   /** What's left to grade, starting with the one on screen. */
@@ -110,23 +101,11 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
               <h3 aria-live="polite" data-long={now.title.length > 24 || undefined}>
                 <small>What grade does</small> <span>{now.title} <small>get?</small></span>
               </h3>
-              <p className="ends">
-                <span><span className="sr-only">S+: </span>All‑timer</span>
-                <span><span className="sr-only">F: </span>Want my time back</span>
-              </p>
-              <div className="pad" role="group" aria-label={`Grade ${now.title}`}>
-                {LETTERS.map((letter) => (
-                  <div key={letter}>
-                    {GRADES.filter((grade) => grade.startsWith(letter)).map((grade) => (
-                      <button key={grade} type="button" style={color(grade)} aria-label={sayGrade(grade)} onClick={() => give(grade)}><GradeMark grade={grade} /></button>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <GradePad title={now.title} onGrade={give} />
               <p className="after">
                 <button type="button" className="quiet" onClick={() => onSkip(now)}>I haven’t seen it</button>
                 {lookUp}
-                <span role="status">{last && <><strong>{last.anime.title}, {print(last.grade)}.</strong> {REACTIONS[last.grade.charAt(0)]}</>}</span>
+                <span role="status">{last && <><strong>{last.anime.title}, {print(last.grade)}.</strong> {reactionTo(last.grade)}</>}</span>
               </p>
             </div>
           </>
@@ -140,7 +119,7 @@ export function GradeSome({ queue, graded, onGrade, onSkip, onWant, onTakeOff, c
 
       {graded.length > 0 && <ol className="shelf" aria-label="What you’ve graded, best first">
         {shelf.map(({ anime, grade }) => (
-          <li key={anime.id} data-shelf={anime.id} style={color(grade)}>
+          <li key={anime.id} data-shelf={anime.id} style={gradeColor(grade)}>
             <button type="button" onClick={() => takeOff(anime)} aria-label={`Take ${anime.title} off`}>
               <span className="art"><Poster show={toShow(anime)} /></span>
               <span className="off" aria-hidden="true"><Cross /></span>

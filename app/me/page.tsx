@@ -6,13 +6,15 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { isTeen, isUnasked } from "../../lib/age";
+import type { SavedCategory } from "../../lib/catalog";
+import { forLanding } from "../../lib/landing";
 import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
 import { readReturn } from "../../lib/return";
 import { HAS_ACCOUNTS } from "../../lib/site";
 import { AskBorn } from "./ask-born";
-import { IntoGate } from "./ask-into";
 import { Me } from "./me";
+import { Onboarding } from "./onboarding/onboarding";
 
 export const metadata: Metadata = { title: "Your profile" };
 export const dynamic = "force-dynamic";
@@ -34,9 +36,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const [suggested = ""] = user.name.trim().split(/\s+/);
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));
   const copy = { email: user.email, isOwner: isOwner(user), saved: user.collection ? fromRow(user.collection) : NOTHING };
-  const [lately, villagers, family, friends] = await Promise.all([latelyOf(user.id), villagersOf(user.id), familyOf(user), friendsOf(user.id)]);
-  const { board, seen, watch } = copy.saved;
+  const profile = toProfile(user);
+  const { board, seen, watch, manga } = copy.saved;
   // Someone who has picks, or the list the site came with, has shown what they're into.
-  const isNew = !copy.isOwner && !board && seen.length + watch.length === 0;
-  return <IntoGate isNew={isNew} cover={SHOWS.find(({ cover }) => cover)!.cover!}><Me copy={copy} ways={ways} error={error} profile={toProfile(user)} suggested={suggested} lately={lately} villagers={villagers} family={family} friends={friends} isTeen={isTeen(user.born)} listed={SHOWS} start={START} /></IntoGate>;
+  const isEmpty = !board && !manga && seen.length + watch.length === 0;
+  if (!copy.isOwner && (!profile || isEmpty)) {
+    const { popular, kinds } = forLanding((await import("../../data/catalog.json")).default as unknown as Record<string, SavedCategory>);
+    return <Onboarding email={user.email} suggested={suggested} profile={profile} isTeen={isTeen(user.born)} popular={popular} kinds={kinds} />;
+  }
+
+  const [lately, villagers, family, friends] = await Promise.all([latelyOf(user.id), villagersOf(user.id), familyOf(user), friendsOf(user.id)]);
+  return <Me copy={copy} ways={ways} error={error} profile={profile} suggested={suggested} lately={lately} villagers={villagers} family={family} friends={friends} isTeen={isTeen(user.born)} listed={SHOWS} start={START} />;
 }
