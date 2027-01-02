@@ -71,7 +71,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const [last, setLast] = useState<Undoable | null>(null);
   const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
-  const four = usePickFour(collection, setLast);
+  const four = usePickFour(collection);
   const left = SPOTS - board.four.length;
   const [isAdding, setIsAdding] = useState(false);
   const { upNext, upcoming } = splitWanted(wanted, useEpisodes(wanted.map(({ id }) => id)));
