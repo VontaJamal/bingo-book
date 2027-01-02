@@ -102,6 +102,10 @@ Profiles are for people who are 13 or older. Someone new is asked which month th
 
 Each way to sign in shows up once its lines in `.env.local` are filled in. With `TESTERS` set, only those people and the owner can sign in. With accounts on, everyone starts with an empty board, except the person in `OWNER_EMAIL`, who starts with `data/anime_list.json`.
 
+On `localhost`, the site only opens a Postgres database on the same computer, so trying things out never changes what's on the live site. Two copies that run different versions each need their own, because an older version can drop what a newer one saved.
+
+`npm run db:migrate` changes the database in `.env.local`. Before a version goes live, the live database needs the same migrations: run it once with the live `DATABASE_URL` in front.
+
 To look at the Village before there are real people, `npm run people:sample` adds a dozen made-up ones, and `npm run people:sample -- --remove` takes them out. It only works on a database on your own computer.
 
 To put it on Cloudflare, use a copy of this folder without an `.env.local`, because the build would pack those values into the site. Run `HIDDEN=yes npm run cloudflare`, then `npx opennextjs-cloudflare deploy`. The live values go in with `npx wrangler secret bulk`. `HIDDEN=yes` tells search engines to stay away. Leave it out when they may find the site.
