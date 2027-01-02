@@ -77,6 +77,49 @@ describe("toVariables", () => {
   });
 });
 
+describe("several categories at once", () => {
+  const tagged = (id: number, name: string, genres: string[], tags: [string, number][], popularity = 1) =>
+    ({ ...media(id, name), genres, popularity, tags: tags.map(([name, rank]) => ({ name, rank })) });
+  const askedFor = (fetch: ReturnType<typeof stubFetch>) => fetch.mock.calls.map(([, { body }]) => JSON.parse(String(body)).variables);
+
+  it("asks for what's in all of them", () => {
+    expect(toVariables({ all: ["comedy", "romance"] }, 1)).toMatchObject({ genre_in: ["Comedy", "Romance"] });
+    expect(toVariables({ all: ["airing", "classics", "sports"] }, 1)).toMatchObject({ genre_in: ["Sports"], status: "RELEASING", startDate_lesser: 20000101 });
+  });
+
+  it("asks with the lowest rank of the tags, and only for what was picked by hand for both", () => {
+    expect(toVariables({ all: ["isekai", "swords"] }, 1)).toMatchObject({ tag_in: ["Isekai", "Swordplay"], minimumTagRank: 69 });
+    expect(toVariables({ all: ["shonen", "swords"] }, 1)).not.toHaveProperty("minimumTagRank");
+    const { id_in } = toVariables({ all: ["energy", "transforms"] }, 1) as { id_in: number[] };
+    expect(id_in).toContain(813);
+    expect(id_in).not.toContain(16498);
+  });
+
+  it("keeps what belongs in each, so One Piece isn't about swords here either", async () => {
+    stubFetch(answer([tagged(21, "ONE PIECE", ["Action"], [["Shounen", 90], ["Swordplay", 50]]), tagged(269, "Bleach", ["Action"], [["Shounen", 90], ["Swordplay", 90]])]));
+    expect((await fetchPage({ all: ["shonen", "swords"] }, 2)).anime.map(({ title }) => title)).toEqual(["Bleach"]);
+  });
+
+  it("adds the ones too few voters put there, in order, on the first page", async () => {
+    const answers = [
+      answer([tagged(269, "Bleach", [], [["Shounen", 90], ["Swordplay", 90]], 5), tagged(1, "Other", [], [["Shounen", 90], ["Swordplay", 90]], 1)], true),
+      answer([tagged(97940, "Black Clover", [], [["Shounen", 90], ["Swordplay", 40]], 3), tagged(19603, "Fate", [], [["Swordplay", 40]], 4)]),
+    ];
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => answers.shift()!);
+    vi.stubGlobal("fetch", fetch);
+    const page = await fetchPage({ all: ["shonen", "swords"] }, 1);
+    expect(page.anime.map(({ title }) => title)).toEqual(["Bleach", "Black Clover", "Other"]);
+    expect(page.hasMore).toBe(true);
+    expect(askedFor(fetch)[1].id_in).toContain(97940);
+  });
+
+  it("knows what's coming in all of them", async () => {
+    const fetch = stubFetch(answer([tagged(1, "Both", ["Comedy"], [["Isekai", 80]]), tagged(2, "One", ["Comedy"], [["Isekai", 20]])]));
+    expect((await fetchComing(["comedy", "isekai"], 1)).coming.map(({ anime }) => anime.title)).toEqual(["Both"]);
+    expect(askedFor(fetch)[0]).toMatchObject({ genre_in: ["Comedy"], tag_in: ["Isekai"] });
+  });
+});
+
 describe("transforming and energy", () => {
   const kinds = (id: number) => kindsOf({ id, genres: [], tags: [], startDate: { year: 2013 } });
 
@@ -294,14 +337,14 @@ describe("fetchRecommendations", () => {
 it("knows when what isn't out yet will be, without a format too", async () => {
   const dates = (year: number | null, month: number | null) => ({ startDate: { year, month, day: null }, season: null, seasonYear: null });
   stubFetch(answer([{ ...media(1, "Kagurabachi"), format: "TV", ...dates(2027, 4) }, { ...media(2, "Evangelion"), format: null, ...dates(null, null) }, { ...media(3, "A song"), format: "MUSIC", ...dates(2027, 1) }], true));
-  const { coming, hasMore } = await fetchComing("popular", 1);
+  const { coming, hasMore } = await fetchComing(["popular"], 1);
   expect(coming.map(({ anime, release }) => [anime.title, release.year, release.month])).toEqual([["Kagurabachi", 2027, 4], ["Evangelion", null, null]]);
   expect(hasMore).toBe(true);
 });
 
 it("asks for what's coming in a category the way it asks for the rest of it", async () => {
   const fetch = stubFetch(answer([]));
-  await fetchComing("isekai", 2);
+  await fetchComing(["isekai"], 2);
   expect(JSON.parse(String(fetch.mock.calls[0]?.[1].body)).variables).toEqual({ page: 2, tag_in: ["Isekai"], minimumTagRank: 69, id_not_in: NOT.isekai });
 });
 

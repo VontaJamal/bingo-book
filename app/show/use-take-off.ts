@@ -4,7 +4,7 @@ import type { useCollection } from "../collection";
 import type { Undoable } from "../undo-bar";
 
 /** Taking a show off from its own page, with a way back in the bar at the bottom. */
-export function useTakeOff({ board, place, takeOut, undo }: ReturnType<typeof useCollection>) {
+export function useTakeOff({ board, place, takeOut, undo }: Pick<ReturnType<typeof useCollection>, "board" | "place" | "takeOut" | "undo">) {
   const [last, setLast] = useState<Undoable | null>(null);
   return {
     say: setLast,

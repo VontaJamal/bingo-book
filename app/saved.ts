@@ -2,13 +2,14 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { Board } from "../lib/board";
 import type { Anime } from "../lib/catalog";
 import type { Saved } from "../lib/saved-data";
+import type { Shelf } from "../lib/shelf";
 
 /*
  * What someone saves is always in this browser, under one key for each part, so
  * pages open right away and work offline. For people with an account,
  * app/account.ts keeps that copy and the one on the server the same.
  */
-const KEYS = { board: "board", seen: "seen-anime", watch: "watch-list", hidden: "hidden-anime" } as const satisfies Record<keyof Saved, string>;
+const KEYS = { board: "board", seen: "seen-anime", watch: "watch-list", hidden: "hidden-anime", manga: "manga" } as const satisfies Record<keyof Saved, string>;
 const PARTS = Object.keys(KEYS) as (keyof Saved)[];
 
 const listeners = new Set<() => void>();
@@ -49,8 +50,8 @@ const parse = (text: string | null): unknown => {
 const toList = (value: unknown): Anime[] => (Array.isArray(value) ? (value as Anime[]) : []);
 
 function toSaved(text: string): Saved {
-  const [board, seen, watch, hidden] = (JSON.parse(text) as (string | null)[]).map(parse);
-  return { board: (board ?? null) as Board | null, seen: toList(seen), watch: toList(watch), hidden: toList(hidden) };
+  const [board, seen, watch, hidden, manga] = (JSON.parse(text) as (string | null)[]).map(parse);
+  return { board: (board ?? null) as Board | null, seen: toList(seen), watch: toList(watch), hidden: toList(hidden), manga: (manga ?? null) as Shelf | null };
 }
 
 /** What's saved, kept up to date. Empty while the page is being built. */

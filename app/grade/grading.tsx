@@ -5,18 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Board } from "../../lib/board";
-import { COLORS } from "../../lib/colors";
 import type { Grade } from "../../lib/rankings";
 import { back, hold, leaveOut, NEW_RUN, pass, toCome } from "../../lib/run";
 import type { Show } from "../../lib/shows";
 import { calm } from "../board/calm";
-import { GradeMark, print, sayGrade } from "../board/grade-mark";
+import { print } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { useCollection } from "../collection";
+import { SIDES, useSide } from "../side";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { setJustGraded } from "./just-graded";
 import { Scale } from "./scale";
-import { setUpFirst, upFirst } from "./up-first";
+import { Stamp } from "./stamp";
 
 /** How long the stamp takes to land. Taps in that time are ignored, so a double tap can't grade the next show. */
 const STAMP_MS = 240;
@@ -25,12 +25,23 @@ const STAMP_MS = 240;
 const useIsReady = () => useSyncExternalStore(() => () => {}, () => true, () => false);
 
 /** Everything without a grade, one show at a time. A tap grades it and brings up the next one. */
-export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
-  const { shows, board, ungraded, firstGrade, forget } = useCollection(listed, start);
-  const [run, setRun] = useState(() => {
-    const name = upFirst();
-    return name ? hold(NEW_RUN, name) : NEW_RUN;
-  });
+export const Grading = ({ listed, start }: { listed: Show[]; start: Board }) => <GradingRun collection={useCollection(listed, start)} />;
+
+interface RunProps {
+  collection: Pick<ReturnType<typeof useCollection>, "shows" | "board" | "ungraded" | "firstGrade" | "forget">;
+  /** Hears which shows got a grade so far. */
+  onGraded?: (names: string[]) => void;
+  /** Given when it's over another page: what to do at the end, in place of opening the rankings. */
+  onLeave?: () => void;
+}
+
+/** The same for anime and for manga. */
+export function GradingRun({ collection, onGraded, onLeave }: RunProps) {
+  const { shows, board, ungraded, firstGrade, forget } = collection;
+  const side = useSide();
+  const words = SIDES[side];
+  const look = side === "manga" ? "manga paper" : "manga";
+  const [run, setRun] = useState(NEW_RUN);
   const [isStamped, setIsStamped] = useState(false);
   const [last, setLast] = useState<Undoable | null>(null);
   const isReady = useIsReady();
@@ -42,7 +53,7 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
   const [show, ...next] = toCome(run, ungraded.map(({ name }) => name)).flatMap((name) => byName.get(name) ?? []);
   const before = byName.get(run.past.at(-1) ?? "");
   const grade = show && board.grades[show.name];
-  const isDone = !show && run.past.length > 0;
+  const isDone = !show && (run.past.length > 0 || !!onLeave);
   const graded = run.past.filter((name) => board.grades[name]);
 
   // The grade is saved right away. Only the next show waits for the stamp to land.
@@ -83,8 +94,6 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     return () => clearTimeout(timer);
   }, [isStamped, show?.name]);
 
-  useEffect(() => () => setUpFirst(undefined), []);
-
   const stepsBefore = useRef(0);
   useLayoutEffect(() => {
     const isForward = run.past.length > stepsBefore.current;
@@ -98,30 +107,37 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
     }
   }, [show?.name]);
 
+  // The one on screen has its grade before it's in the past.
+  const named = [...new Set(isStamped && show ? [...graded, show.name] : graded)];
+  useEffect(() => onGraded?.(named), [named.join("\n")]);
+
   // After the last one, the rankings are next, with everything in place.
   useEffect(() => {
     if (!isDone) return;
+    if (onLeave) return onLeave();
     setJustGraded(graded);
-    router.replace("/rankings");
+    router.replace(words.rankings);
   }, [isDone]);
 
-  if (!isReady || isDone) return <div className="manga" />;
+  if (!isReady || isDone) return <div className={look} />;
   if (!show) {
     return (
-      <div className="manga run-empty">
+      <div className={`${look} run-empty`}>
         <h1>Everything you picked has a grade</h1>
-        <p><Link href="/discover?mark=seen" className="go">Add more you’ve seen</Link> <Link href="/rankings" className="quiet">See your rankings</Link></p>
+        <p><Link href={words.add} className="go">{words.addSays}</Link> <Link href={words.rankings} className="quiet">See your rankings</Link></p>
       </div>
     );
   }
 
   const total = run.past.length + 1 + next.length;
   return (
-    <div className="manga run">
+    <div className={`${look} run`}>
       <header>
         <p>{run.past.length + 1} of {total}</p>
-        <Link href="/rankings" className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>
-        <progress max={total} value={run.past.length} aria-label="Shows done" />
+        {onLeave
+          ? <button type="button" className="quiet" onClick={onLeave}>Finish later</button>
+          : <Link href={words.rankings} className="quiet" onClick={() => setJustGraded(graded)}>Finish later</Link>}
+        <progress max={total} value={run.past.length} aria-label="Done" />
       </header>
       <main>
         <div className="stage" ref={stage}>
@@ -146,16 +162,10 @@ export function Grading({ listed, start }: { listed: Show[]; start: Board }) {
         <div className="moves">
           <button type="button" className="quiet" disabled={!before} onClick={goBack}>Back</button>
           <button type="button" className="quiet" onClick={skip}>{grade && !isStamped ? `Keep ${print(grade)}` : "Skip"}</button>
-          <button type="button" className="quiet" onClick={notSeen}>I haven’t seen it</button>
+          <button type="button" className="quiet" onClick={notSeen}>{words.notDone}</button>
         </div>
       </main>
       <UndoBar last={last} onDone={() => setLast(null)} />
     </div>
   );
-}
-
-function Stamp({ grade, ref }: { grade: Grade | undefined; ref?: React.Ref<HTMLParagraphElement> }) {
-  if (!grade) return null;
-  const [background, color] = COLORS[grade];
-  return <p ref={ref} className="stamped" style={{ background, color }} aria-label={sayGrade(grade)}><GradeMark grade={grade} /></p>;
 }

@@ -49,7 +49,7 @@ export function WhileOff({ profile: { isListed, isPrivate } }: { profile: Profil
 export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
 
 /** On the page of someone who's too young for the Village. They may have just signed up, so it doesn't name what they haven't seen. */
-export const Teen = ({ parents }: { parents: Role[] }) => <>Only {parents.length > 0 ? `you and ${sayParents(parents)}` : "you"} can see your profile until you’re {VILLAGE_AGE}. You can still rank anime and keep a watch list.</>;
+export const Teen = ({ parents }: { parents: Role[] }) => <>Only {parents.length > 0 ? `you and ${sayParents(parents)}` : "you"} can see your profile until you’re {VILLAGE_AGE}. You can still rank anime, keep a watch list and be in an anime club with people you know.</>;
 
 /** In the Village itself, for someone who's too young to join. */
 export const TeenJoin = () => <>You can join the Village when you’re {VILLAGE_AGE}. Until then, nobody here can see your profile.</>;

@@ -1,7 +1,7 @@
 import list from "../../../data/anime_list.json";
 import { isTeen } from "../../../lib/age";
 import { toBoard } from "../../../lib/board";
-import { fromRow, NOTHING, type Saved, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
+import { fromRow, knowsManga, NOTHING, type Saved, toRow, toSaved, whatChanged } from "../../../lib/saved-data";
 import { HAS_ACCOUNTS } from "../../../lib/site";
 import { withFineWhy } from "../../../lib/words";
 import type { AccountReply, SaveRequest } from "./types";
@@ -25,11 +25,12 @@ async function open(request: Request) {
 type Opened = NonNullable<Awaited<ReturnType<typeof open>>>;
 
 async function answer({ user, isOwner, db }: Opened, status = 200) {
-  const [row, person, waiting, asks, { toProfile }] = await Promise.all([
+  const [row, person, waiting, asks, clubAsks, { toProfile }] = await Promise.all([
     db.collection.findUnique({ where: { userId: user.id } }),
     db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, handle: true, code: true, isPrivate: true, isListed: true, born: true, blocked: { select: { id: true } } } }),
     isOwner ? import("../../../lib/server/blocked").then(({ countHeld }) => countHeld()) : 0,
     import("../../../lib/server/connections").then(({ countAsks }) => countAsks(user.id)),
+    import("../../../lib/server/club").then(({ countClubAsks }) => countClubAsks(user.id)),
     import("../../../lib/server/profile"),
   ]);
   const reply: AccountReply = {
@@ -39,6 +40,7 @@ async function answer({ user, isOwner, db }: Opened, status = 200) {
     profile: toProfile(person),
     isTeen: isTeen(person.born),
     asks: isTeen(person.born) ? 0 : asks,
+    clubAsks,
     saved: row ? fromRow(row) : NOTHING,
     version: row?.version ?? 0,
     ...(isOwner && !row && { start: toBoard(list) }),
@@ -69,9 +71,9 @@ export async function PUT(request: Request) {
   } catch {
     return no(400);
   }
-  const saved = toSaved(body?.saved);
+  const sent = toSaved(body?.saved);
   const version = body?.version;
-  if (!saved || !Number.isSafeInteger(version) || version === undefined || version < 0) return no(400);
+  if (!sent || !Number.isSafeInteger(version) || version === undefined || version < 0) return no(400);
 
   const { db, user } = opened;
   const userId = user.id;
@@ -85,12 +87,13 @@ export async function PUT(request: Request) {
   const isSaved = await db.$transaction(async (tx) => {
     if (version === 0) {
       // Someone's first save is their whole list, which isn't something they just did.
-      const { count } = await tx.collection.createMany({ data: { userId, ...toColumns(withFineWhy(saved, null)) }, skipDuplicates: true });
+      const { count } = await tx.collection.createMany({ data: { userId, ...toColumns(withFineWhy(sent, null)) }, skipDuplicates: true });
       return count === 1;
     }
     const row = await tx.collection.findUnique({ where: { userId } });
     if (!row) return false;
     const before = fromRow(row);
+    const saved = knowsManga(body.saved) ? sent : { ...sent, manga: before.manga };
     const { count } = await tx.collection.updateMany({ where: { userId, version }, data: { ...toColumns(withFineWhy(saved, before)), version: version + 1 } });
     if (count === 0) return false;
     await tx.activity.createMany({ data: whatChanged(before, saved).slice(0, MOST_NEWS).map((did) => ({ userId, ...did })) });

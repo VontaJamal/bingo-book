@@ -13,11 +13,16 @@ import { DARK, LIGHT } from "../browse/browser";
 import { FindTile } from "../browse/tiles";
 import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
+import { ListName, useInto, useListName } from "../side";
+import { MangaReading, MangaWanted } from "../manga/list/reading";
 import { SiteNav } from "../site-nav";
 import { oneEach } from "../../lib/seasons";
-import { showOf, useSeasons } from "../use-seasons";
+import { isSameShow, showOf, useSeasons } from "../use-seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
+import { PageName } from "../way-back";
+import { useTabTitle } from "../use-tab-title";
 import { useIsHere } from "../use-is-here";
+import { ClubPicks, useClubPicks } from "./club-picks";
 import { splitWanted } from "./split-wanted";
 import { useEpisodes } from "./use-episodes";
 
@@ -28,9 +33,15 @@ const SMALL = "min-h-11 cursor-pointer text-left text-lg font-semibold underline
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]";
 const pageOf = ({ id }: Anime) => `/anime?id=${id}&from=watch`;
 
-/** What someone is watching, with the episode they're on, what they want to watch, and what isn't out yet. */
+/** What someone's clubs picked and what they're watching, with the episode they're on, what they want to watch, and what isn't out yet. */
 export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
-  const { watching: started, wanted: waiting, setWatch, setStatus, startWatching, isOnWatchList } = useCollection(listed, start);
+  const lists = useCollection(listed, start);
+  const { setWatch, setStatus, startWatching, isOnWatchList } = lists;
+  const picks = useClubPicks(lists);
+  /** What a club is watching has a place of its own. */
+  const isPick = ({ id }: Anime) => picks.some(({ show }) => show.id === id || (show.isWhole && isSameShow(show.id, id)));
+  const started = lists.watching.filter((one) => !isPick(one));
+  const waiting = lists.wanted.filter((one) => !isPick(one));
   const hasSeasons = useSeasons();
   // A show is there once, at the season they're on. The others are on its page.
   const watching = hasSeasons ? oneEach(started, showOf, "latest") : [];
@@ -38,11 +49,14 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const wanted = !hasSeasons ? [] : waiting.filter((anime) => isComing(anime) || !isStarted(anime));
   const nameOf = (anime: Anime): Anime => ({ ...anime, title: showOf(anime.id)?.name ?? anime.title });
   const progressOf = (anime: Listed) => [showOf(anime.id)?.seasons.find(({ id }) => id === anime.id)?.label, sayProgress(anime.episode ?? 0, episodesOf(anime.id))].filter(Boolean).join(" · ") || undefined;
-  const episodesOf = useEpisodes([...watching, ...wanted].map(({ id }) => id));
+  const episodesOf = useEpisodes([...picks.map(({ show }) => show.id), ...[...watching, ...wanted].map(({ id }) => id)]);
   const { upNext: later, upcoming } = splitWanted(wanted, episodesOf);
   const upNext = oneEach(later, showOf, "earliest");
   /** The season on the list, and the ones it stands for. */
   const withSeasons = (anime: Anime) => later.filter(({ id }) => id === anime.id || showOf(anime.id)?.seasons.some((season) => season.id === id));
+  const list = useListName();
+  const isBoth = useInto() === "both";
+  useTabTitle(isBoth ? "My list" : null);
   const isHere = useIsHere() && hasSeasons;
   const [last, setLast] = useState<Undoable | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -54,16 +68,19 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
     setStatus([anime], "seen");
     router.push(pageOf(anime)); // its page asks for the grade
   };
-  const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id)), undo: startWatching(anime) });
+  const begin = (anime: Anime) => setLast({ text: sayListed("watching", isOnWatchList(anime.id), list), undo: startWatching(anime) });
   /** One that isn't out yet can only wait. */
-  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: "Already on your watch list" }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id)), undo: setWatch(anime, true) }) : begin(anime));
-  const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
+  const add = (anime: Anime) => (isStarted(anime) ? setLast({ text: `Already on your ${list}` }) : isComing(anime) ? setLast({ text: sayListed("wanted", isOnWatchList(anime.id), list), undo: setWatch(anime, true) }) : begin(anime));
+  const takeOff = (anime: Anime) => setLast({ text: `${anime.title} is off your ${list}.`, undo: setWatch(anime, false) });
 
   return (
     <div className="min-h-screen bg-page-dark pb-32 font-pick text-paper">
+      {isBoth && <PageName name="your list" />}
       <SiteNav />
       <main {...place} className="px-(--gutter) pt-5">
-        <h1 className="page-title">Watch list</h1>
+        <h1 className="page-title"><ListName side="anime" /></h1>
+
+        {isHere && picks.length > 0 && <ClubPicks picks={picks} heading="heading" lists={lists} episodesOf={episodesOf} small={SMALL} onChange={setLast} />}
 
         <section aria-labelledby="watching" className="mt-8">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -80,8 +97,10 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
           )}
         </section>
 
+        {isBoth && <MangaReading onLast={setLast} />}
+
         <section aria-labelledby="wanted" className={`mt-12 ${isHere ? "" : "unless-watching"}`}>
-          <h2 id="wanted" className="heading">{UP_NEXT}</h2>
+          <h2 id="wanted" className="heading">{isBoth ? "Up next: anime" : UP_NEXT}</h2>
           {!isHere && <div className="if-wanted"><div className={`${GRID} mt-5`}><Blanks count={6} /></div></div>}
           {upNext.length === 0 ? (
             <div className={`mt-3 text-xl font-semibold ${isHere ? "" : "unless-wanted"}`}>
@@ -101,13 +120,15 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
                       Start watching
                     </button>
                     <button type="button" className={SMALL} onClick={() => grade(anime)}>I’ve seen it</button>
-                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => setLast({ text: `${nameOf(anime).title} is off your watch list.`, undo: setStatus(withSeasons(anime), null) })}>Take it off</button>
+                    <button type="button" className={`${SMALL} text-paper/70`} onClick={() => setLast({ text: `${nameOf(anime).title} is off your ${list}.`, undo: setStatus(withSeasons(anime), null) })}>Take it off</button>
                   </span>
                 </FindTile>
               ))}
             </div>
           )}
         </section>
+
+        {isBoth && <MangaWanted onLast={setLast} />}
 
         {upcoming.length > 0 && (
           <section aria-labelledby="upcoming" className="mt-12">

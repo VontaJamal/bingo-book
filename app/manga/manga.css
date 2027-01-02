@@ -1,0 +1,160 @@
+/*
+ * The manga side: the same site on paper instead of ink. Swapping the two colors turns everything that uses them around,
+ * and the rest of these are the grays, which only work on black.
+ */
+.paper, .manga.paper {
+  --page: #f3f1ea; --line: #0b0b0d; --color-page-dark: #f3f1ea; --color-paper: #0b0b0d; --color-sun: #8a5a00;
+  --soft-ink: #57544d; --well: #dedbd1; --accent-text: var(--accent-on-paper);
+  color-scheme: light;
+  background: radial-gradient(#0b0b0d12 1.2px, #0000 1.6px) 0 0 / 9px 9px var(--page);
+}
+html:has(.paper) { background: #f3f1ea; }
+.manga .paper, .paper .paper { background: none; }
+.paper :focus-visible { outline-color: #1d5bff; }
+.paper.paper :is(.quiet, .hint, .changes), .paper .show :is(.genres, .studio, .where, .whose, .letters, .when), .paper .account p, .paper .categories .every h2 { color: var(--soft-ink); }
+.paper.me :is(.signed-in, main > footer, .villagers h3), .paper.me div.sharing > p, .paper.me .naming fieldset p { color: var(--soft-ink); }
+.paper.me :is(.villagers, .family) li { border-color: #c9c5b8; }
+.paper.me .adds button { background: var(--well); color: var(--line); }
+.paper.me .adds button:is(:hover, :focus-visible) { background: var(--line); color: var(--page); }
+.me .pick { margin-top: 18px; }
+.paper.paper .quiet:hover { color: var(--line); }
+.paper .strips .name { color: var(--line); }
+.paper .blank { background: var(--well); animation-name: blank-paper; }
+@keyframes blank-paper { to { background: #cdc9bc; } }
+.paper .bg-white\/12 { background: #0b0b0d1f; }
+.paper .bg-white\/12:hover, .paper .arrows button:hover { background: #0b0b0d38; }
+.paper .arrows button { background: #0b0b0d1f; }
+.paper .categories .every { background: var(--well); }
+.paper .page-search { color: #0b0b0d; }
+.paper .page-search input { border: 3px solid #0b0b0d; }
+.paper .switch input:not(:checked) { background: #b3afa2; }
+.paper .undo p { box-shadow: 0 8px 30px #0006; }
+.paper .swap::backdrop { background: #0b0b0db3; }
+.paper .show .save:disabled { --rim: inset 0 0 0 2px #a5a196; color: var(--soft-ink); }
+.paper.run progress, .paper.run progress::-webkit-progress-bar { background: var(--well); }
+.paper .strips [data-fresh] .art { --edge: #e0a800; }
+
+/* Drawn in ink until you point at it. A finger can't, so there it's in color once it's pressed. */
+.paper .cover-box img, :is(.paper, .ink) .art img.poster, .paper :is(.face, .sheet) img.poster { filter: grayscale(1) contrast(1.3); transition: filter 0.3s; }
+.ink a:is(:hover, :focus-visible, :active) .art img.poster, .paper :is([data-tile], a, button):is(:hover, :focus-visible, :active) :is(.cover-box img, .art img.poster), .paper .volume:is(:hover, :active) img.poster, .paper.run .now img.poster { filter: none; }
+.paper .show .banner { background-color: var(--well); }
+.paper .show .banner[data-plain] { filter: none; }
+.paper .show .banner:not([data-plain])::after { background: linear-gradient(#f3f1ea99, #f3f1eae6); }
+
+/* The title's line, with a quiet way to the other side for someone who's into both. */
+.top-line { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.other-side { display: none; flex: none; align-items: center; min-height: 44px; color: #b3b1aa; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; text-decoration: underline; text-underline-offset: 4px; }
+.other-side:hover { color: var(--color-paper); }
+.paper .other-side { color: var(--soft-ink); }
+html[data-into="both"] .other-side, html:not([data-into="manga"]) .paper .other-side { display: inline-flex; }
+html[data-into="manga"] .for-anime { display: none; }
+
+/* Mt. Rushmore while it fills up: four places of the same size, and the next one waits in the site's color. */
+.paper .four:not([data-full]) ol { height: min(46vh, 420px); }
+.paper .four .spot .art { --edge: #a5a196; --rule: 3px; }
+.paper .four .spot .art > span { display: grid; height: 100%; place-items: center; background: var(--well); clip-path: inherit; color: #a5a196; font: 400 clamp(2.5rem, 7vw, 6rem)/1 Anton, Impact, sans-serif; }
+.paper .four li:first-child .spot .art > span { clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+.paper .four .spot[data-next] .art { --edge: var(--accent); --rule: 5px; }
+.paper .four .spot[data-next] .art > span { color: var(--accent-on-paper); }
+.paper .four .spot[data-over] .art > span { background: #ffd84a; }
+/* All four are equal here, so none of them grows, and nothing slides away under the pointer. */
+.paper.board:not(.dragging) .four li:not(.room):hover { flex-grow: 1; }
+
+.picker .lead { margin: 22px 0 14px; font-size: 1.5rem; font-weight: 600; }
+.picker .categories { z-index: 8; }
+
+/* The corner of a cover and its choices. They're drawn on black in both. */
+.paper .stands .plus, .paper .choices .hide { color: #f3f1ea; }
+.paper .choices :is(button, a):not(.hide) { background: #f3f1ea; color: #0b0b0d; }
+.paper .choices :is(button, a):not(.hide):hover { background: var(--accent); color: var(--on-accent); }
+.paper .status { background: #ffe45c; color: #0b0b0d; }
+.paper .outline-sun { outline-color: #ffc400; }
+.paper .counter > div:not(.about-it) { background: var(--well); }
+.paper .counter button { background: #0b0b0d1f; }
+.paper .counter progress { background: #b3afa2; }
+.paper .counter :is(.of, .name, .next) { color: var(--soft-ink); }
+
+/* "Watch list" and "Reading list" are both "My list" for someone into both. */
+.if-both, html[data-into="both"] .unless-both { display: none; }
+html[data-into="both"] .if-both { display: inline; }
+
+/*
+ * Rankings for someone into both: two boards on one page, each on its own paper. The page is made before it's known who's
+ * looking, so these are always in it. Both Mt. Rushmores fit in the window together.
+ */
+html:not([data-into="both"]) .if-both-part { display: none; }
+.manga .part.paper { min-height: 0; margin-top: 34px; padding-bottom: 34px; background: radial-gradient(#0b0b0d12 1.2px, #0000 1.6px) 0 0 / 9px 9px var(--page); color: var(--line); }
+.two { padding-bottom: 70px; user-select: none; }
+.two .part { padding-bottom: 0; }
+html:has(.two) { background: #0b0b0d; }
+.four .top-line > h2 { font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.rows .whose { margin: 0 var(--gutter) 14px; font: var(--heading); text-transform: uppercase; }
+.part.paper .rows { margin-top: 0; padding-top: 30px; }
+.rows.more { margin-top: 34px; }
+.four .top-line:has(.pick-at) { align-items: center; }
+.two:has(.dragging) .undo { visibility: hidden; }
+@media (min-width: 721px) { html[data-into="both"] .two .four ol { height: max(240px, 35vh); } }
+
+/* A volume, with its spine on the right */
+.paper .volume { perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; }
+.paper .volume:active { cursor: grabbing; }
+.volume .book { --d: 40px; position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; }
+.volume .book > span { position: absolute; }
+.volume .face { inset: 0; overflow: hidden; border: 4px solid var(--line); transform: translateZ(calc(var(--d) / 2)); }
+.volume .spine, .volume .leaves { top: 0; width: var(--d); height: 100%; backface-visibility: hidden; }
+.volume .spine { right: calc(var(--d) / -2); display: grid; background: linear-gradient(90deg, #0004, #fff3 30%, #0000 60%, #0003), var(--c); color: #fff; transform: rotateY(90deg); }
+.volume .spine b { overflow: hidden; max-height: 100%; padding: 14px 0; writing-mode: vertical-rl; place-self: start center; font: 400 1.25rem/1 Anton, Impact, sans-serif; text-shadow: 0 1px 3px #000; text-transform: uppercase; white-space: nowrap; }
+.volume .leaves { left: calc(var(--d) / -2); background: repeating-linear-gradient(90deg, #efeadb 0 1px, #cfc8b6 1px 3px); transform: rotateY(-90deg); }
+@media (max-width: 720px) { .show .volume { width: 58%; } .volume .book { --d: 28px; } }
+
+/* What they're into, in the account box */
+.into { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; margin: 0; padding: 8px 24px 12px; border: 0; }
+.into legend { margin-bottom: 8px; padding: 0; }
+.site-nav .into label { position: relative; display: grid; min-height: 44px; place-items: center; background: color-mix(in srgb, currentColor 14%, #0000); font-weight: 700; transform: skewX(-9deg); cursor: pointer; }
+.site-nav .into span { transform: none; }
+.into input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.into label:has(:checked) { background: var(--accent) !important; color: var(--on-accent); }
+.into label:has(:focus-visible) { outline: 4px solid #ffd84a; outline-offset: 2px; }
+
+/* The question for someone new: a book that's open at both */
+.ask-into { display: grid; justify-items: center; gap: min(3.4vh, 28px); padding: 24px var(--gutter) 40px; text-align: center; }
+.ask-into h1 { font: var(--title); text-transform: uppercase; }
+.ask-into p { color: #b3b1aa; font: 600 1.1875rem/1.3 "Barlow Condensed", sans-serif; }
+.open-book { --w: min(42vw, 34vh, 380px); width: calc(var(--w) * 2); height: calc(var(--w) * 1.36); perspective: 1700px; }
+.open-book .tilt { position: relative; width: 100%; height: 100%; transform: rotateX(14deg); transform-style: preserve-3d; }
+.open-book .pages { position: absolute; inset: 5px -7px -9px; background: repeating-linear-gradient(90deg, #efeadb 0 2px, #bdb6a4 2px 4px); transform: translateZ(-9px); }
+.leaf { position: absolute; top: 0; width: 50%; height: 100%; padding: 14px; background: #1d1d22; cursor: pointer; }
+.leaf.manga { right: 0; min-height: 0; background: #f3f1ea; }
+.leaf.anime { left: 0; }
+.leaf .picture { display: block; height: 100%; }
+.leaf img.poster { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+/* The manga page is drawn in ink, and colors in when you point at it. */
+.leaf.manga img.poster { filter: grayscale(1) contrast(1.3); }
+.leaf.manga:is(:hover, :focus-visible) img.poster { filter: none; }
+.leaf b { position: absolute; white-space: nowrap; bottom: 30px; left: 50%; translate: -50% 0; padding: 6px 18px 10px; background: #0b0b0d; box-shadow: 0 0 0 4px #f3f1ea; color: #f3f1ea; font: 400 clamp(1.5rem, 4vw, 3rem)/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.leaf::after { position: absolute; inset: 0; border: 0 solid #ffd84a; content: ""; }
+.leaf[aria-pressed="true"]::after, [data-pick="both"] .leaf::after { border-width: 12px; }
+.leaf[aria-pressed="true"] b, [data-pick="both"] .leaf b, .ask-into .go[aria-pressed="true"] { background: #ffd84a; color: #0b0b0d; }
+.leaf[aria-pressed="true"] b::before, [data-pick="both"] .leaf b::before { content: "✓ " / ""; font-family: sans-serif; }
+[data-pick="anime"] .leaf.manga img.poster { filter: grayscale(1) brightness(0.35); }
+[data-pick="manga"] .leaf.anime img.poster { filter: brightness(0.35); }
+.manga .ask-into .start { min-width: min(400px, 80vw); min-height: 60px; justify-content: center; background: var(--brand); color: #fff; font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+/* Its shadow stays another color than the button, so it still lifts off. */
+.manga .ask-into .start:hover { --pop: #f3f1ea; background: var(--brand); color: #fff; }
+.manga .ask-into .start:disabled { background: #2a2a31; color: #b3b1aa; }
+
+/* From one side to the other, the page turns. In a manga it turns the other way. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-quick]):active-view-transition-type(to-manga, to-anime)::view-transition-group(slash) { display: none; }
+  html:not([data-quick]):active-view-transition-type(to-manga)::view-transition-old(root) { transform-origin: 100% 50%; animation: turn-right 0.8s cubic-bezier(0.55, 0, 0.35, 1) both; }
+  html:not([data-quick]):active-view-transition-type(to-anime)::view-transition-old(root) { transform-origin: 0 50%; animation: turn-left 0.8s cubic-bezier(0.55, 0, 0.35, 1) both; }
+}
+@keyframes turn-right { to { transform: perspective(2400px) rotateY(92deg); filter: brightness(0.45); } }
+@keyframes turn-left { to { transform: perspective(2400px) rotateY(-92deg); filter: brightness(0.45); } }
+@media (max-width: 720px) {
+  .paper .four:not([data-full]) ol { height: auto; }
+  .paper .four:not([data-full]) :is(li a, .art) { height: 44vw; }
+  .leaf { padding: 7px; }
+  .leaf b { bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .paper img, .leaf img { transition: none !important; } }

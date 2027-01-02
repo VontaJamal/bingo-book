@@ -2,28 +2,29 @@
 
 import "./site-footer.css";
 import Link from "next/link";
-import { CONTACT_EMAIL, DESCRIPTION, HAS_ACCOUNTS, SITE_NAME } from "../lib/site";
+import { CONTACT_EMAIL, DESCRIPTION, HAS_ACCOUNTS, MANGA_DESCRIPTION, SITE_NAME } from "../lib/site";
 import { useAccount } from "./account";
 import { Brand } from "./brand";
-import { pages } from "./site-nav";
+import { usePages } from "./site-nav";
 import { useHere } from "./use-here";
 
 /** The bottom of every page, except where grading takes up the whole screen. */
 export function SiteFooter() {
   const here = useHere();
   const { isMember } = useAccount();
-  if (here === "/grade") return null;
+  const { links, isManga, home } = usePages();
+  if (here === "/grade" || here === "/manga/grade") return null;
 
   return (
     <footer className="site-footer">
       <div className="columns">
         <div className="pitch-line">
-          <Brand />
-          <p>{DESCRIPTION}</p>
+          <Brand {...home} />
+          <p>{isManga ? MANGA_DESCRIPTION : DESCRIPTION}</p>
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
-          <ul>{pages(isMember ? "/" : "/rankings").map(({ href, name }) => <li key={name}><Link href={href}><span>{name}</span></Link></li>)}</ul>
+          <ul>{links.map(({ href, name, says, className }) => <li key={name} className={className}><Link href={href}><span>{says}</span></Link></li>)}</ul>
         </nav>
         <nav aria-labelledby="footer-site">
           <h2 id="footer-site">{SITE_NAME}</h2>
@@ -43,7 +44,7 @@ export function SiteFooter() {
       </div>
       <div className="base">
         <p>© 2026 {SITE_NAME}</p>
-        <p>Covers and show details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
+        <p>Covers and {isManga ? "manga" : "show"} details from <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList<span className="sr-only"> (opens in a new tab)</span></a></p>
       </div>
     </footer>
   );

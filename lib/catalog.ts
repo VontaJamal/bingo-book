@@ -6,6 +6,7 @@ import { decodeHTML } from "entities";
 import type { ShowFacts } from "./board";
 import { readNames } from "./episode-names.ts";
 import { ENERGY, TRANSFORMS } from "./main-character.ts";
+import { fetchMangaPage, type MangaQuery } from "./manga.ts";
 import { ROW_RANK, ROWS } from "./rows.ts";
 import { type Stream, type StreamLink, toStreams } from "./streaming.ts";
 import type { Fans, Likeness } from "./suggestions";
@@ -120,8 +121,8 @@ export const NEW_CATEGORIES = [
 
 const ALL_CATEGORIES = [...NEW_CATEGORIES, ...CATEGORIES];
 export type CategoryId = (typeof ALL_CATEGORIES)[number]["id"];
-/** A category, a type of show inside one, or a search. */
-export type Query = { category: CategoryId; row?: string } | { search: string } | { studio: string };
+/** A category, a type of show inside one, what's in every one of these categories, or a search. */
+export type Query = { category: CategoryId; row?: string } | { all: CategoryId[] } | { search: string } | { studio: string } | MangaQuery;
 
 /** There's nothing to watch of these yet. The ones that will come are in a row of their own. */
 const NOT_OUT = ["NOT_YET_RELEASED", "CANCELLED"];
@@ -129,7 +130,7 @@ const NOT_OUT = ["NOT_YET_RELEASED", "CANCELLED"];
 /** Everything but music videos and specials. */
 const SHOWN = ["TV", "TV_SHORT", "MOVIE", "OVA", "ONA"];
 
-const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus, $status_not_in: [MediaStatus]) {
+const pageQuery = (more = "") => `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in: [MediaFormat], $search: String, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int], $startDate_lesser: FuzzyDateInt, $status: MediaStatus, $status_not_in: [MediaStatus]) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
     media(type: ANIME, isAdult: false, format_in: $format_in, sort: $sort, search: $search, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_in: $id_in, id_not_in: $id_not_in, startDate_lesser: $startDate_lesser, status: $status, status_not_in: $status_not_in) {
@@ -138,9 +139,11 @@ const QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $format_in:
       coverImage { large color }
       startDate { year month day }
       relations { edges { relationType(version: 2) node { type } } }
+      ${more}
     }
   }
 }`;
+const QUERY = pageQuery();
 
 const STUDIO_QUERY = `query ($id: Int, $page: Int) {
   Studio(id: $id) {
@@ -250,12 +253,13 @@ export function isHiddenWith(anime: Anime, hidden: Anime): boolean {
 export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   const known = new Set(loaded.map((a) => a.id));
   const all = [...loaded, ...next.filter((a) => !known.has(a.id))];
-  if ("search" in query) return all;
-  if ("category" in query) {
-    const first = FIRST[query.category];
-    all.sort((a, b) => Number(b.id === first) - Number(a.id === first));
-    const isPicked = query.category === "transforms" || query.category === "energy";
-    if (isPicked || rowOf(query)?.hasAll || NEW_CATEGORIES.some(({ id }) => id === query.category)) return all;
+  if ("search" in query || "manga" in query) return all;
+  if (!("studio" in query)) {
+    const categories = categoriesOf(query);
+    const first = categories.map((id) => FIRST[id]);
+    all.sort((a, b) => Number(first.includes(b.id)) - Number(first.includes(a.id)));
+    const isPicked = categories.includes("transforms") || categories.includes("energy");
+    if (isPicked || ("category" in query && rowOf(query)?.hasAll) || NEW_CATEGORIES.some(({ id }) => categories.includes(id))) return all;
   }
   return all.filter(
     (anime) =>
@@ -264,24 +268,51 @@ export function addPage(loaded: Anime[], next: Anime[], query: Query): Anime[] {
   );
 }
 
+const categoriesOf = (query: { category: CategoryId } | { all: CategoryId[] }): CategoryId[] => ("all" in query ? query.all : [query.category]);
+
+/**
+ * One filter for what fits all of these. AniList looks for every genre and every tag, but only takes one rank for all
+ * tags, so this has the lowest.
+ */
+export function combine<F extends Omit<Filter, "status">>(filters: readonly F[]): F {
+  const genres = filters.flatMap(({ genre_in }) => genre_in ?? []);
+  const tagged = filters.filter(({ tag_in }) => tag_in);
+  const ids = filters.flatMap(({ id_in }) => (id_in ? [id_in] : []));
+  const { minimumTagRank: _, ...rest } = Object.assign({}, ...filters) as F;
+  const rank = Math.min(...tagged.map(({ minimumTagRank }) => minimumTagRank ?? TAG_COUNTS_ABOVE));
+  return {
+    ...rest,
+    ...(genres.length > 0 && { genre_in: genres }),
+    ...(tagged.length > 0 && { tag_in: tagged.flatMap(({ tag_in }) => tag_in ?? []) }),
+    ...(tagged.length > 0 && rank !== TAG_COUNTS_ABOVE && { minimumTagRank: rank }),
+    ...(ids.length > 0 && { id_in: ids.reduce((both, more) => both.filter((id) => more.includes(id))) }),
+  } as F;
+}
+
+const filterOf = (categories: readonly CategoryId[]) => {
+  const without = categories.flatMap((id) => NOT[id] ?? []);
+  return {
+    ...combine(categories.map((id): Filter => ALL_CATEGORIES.find((one) => one.id === id)?.filter ?? {})),
+    ...(without.length > 0 && { id_not_in: without }),
+  };
+};
+
 const rowOf = (query: { category: CategoryId; row?: string }) => ROWS[query.category]?.find(({ id }) => id === query.row);
 
-export function toVariables(query: Exclude<Query, { studio: string }>, page: number): Record<string, unknown> {
+export function toVariables(query: Exclude<Query, { studio: string } | MangaQuery>, page: number): Record<string, unknown> {
   const base = { page, perPage: PER_PAGE };
   if ("search" in query) {
     return { ...base, search: query.search, sort: ["POPULARITY_DESC"] };
   }
-  const category = ALL_CATEGORIES.find((c) => c.id === query.category);
-  const without = NOT[query.category];
-  const filter: Filter = category?.filter ?? {};
-  const row = rowOf(query)?.filter;
+  const filter: Filter = filterOf(categoriesOf(query));
+  const row = "category" in query ? rowOf(query)?.filter : undefined;
   const both = row && {
     ...row,
     // AniList looks for anime that has every genre and every tag.
     ...((filter.genre_in ?? row.genre_in) && { genre_in: [...(filter.genre_in ?? []), ...(row.genre_in ?? [])] }),
     ...((filter.tag_in ?? row.tag_in) && { tag_in: [...(filter.tag_in ?? []), ...(row.tag_in ?? [])], minimumTagRank: ROW_RANK }),
   };
-  return { ...base, sort: ["POPULARITY_DESC"], format_in: SHOWN, status_not_in: NOT_OUT, ...filter, ...both, ...(without && { id_not_in: without }) };
+  return { ...base, sort: ["POPULARITY_DESC"], format_in: SHOWN, status_not_in: NOT_OUT, ...filter, ...both };
 }
 
 export const toTitle = ({ title }: Pick<AniListMedia, "title">): string =>
@@ -360,6 +391,31 @@ export const kindsOf = ({ id, genres, tags, startDate }: Pick<StudioMedia, "id" 
     if (filter.startDate_lesser) return startDate.year !== null && startDate.year * 10_000 < filter.startDate_lesser;
     return false;
   }).map((category) => category.id);
+
+type Kinds = Pick<StudioMedia, "id" | "genres" | "tags" | "startDate">;
+const KINDS_FIELDS = "genres tags { name rank }";
+/** Whether it's in all of these. AniList already knows which ones are airing. */
+const isInAll = (media: Kinds, categories: readonly CategoryId[]): boolean => {
+  const kinds = kindsOf(media);
+  return categories.every((id) => kinds.includes(id) || NEW_CATEGORIES.some((one) => one.id === id));
+};
+
+/** What's in every one of these categories, most popular first. Each keeps its own idea of what belongs in it. */
+async function fetchAll(categories: CategoryId[], page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  type Media = AniListMedia & Kinds & { popularity: number | null };
+  const query = pageQuery(`popularity ${KINDS_FIELDS}`);
+  const variables = toVariables({ all: categories }, page);
+  const find = (more: Record<string, unknown>) => ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: Media[] } }>(query, more, signal);
+  const also = page === 1 ? categories.flatMap((id) => ALSO[id] ?? []) : [];
+  // The ones too few voters put in a category don't come up by its tags.
+  const [found, more] = await Promise.all([
+    find(variables),
+    also.length > 0 && find({ page, perPage: PER_PAGE, sort: variables.sort, format_in: SHOWN, status_not_in: NOT_OUT, status: variables.status, id_in: also }),
+  ]);
+  const media = [...found.Page.media, ...(more ? more.Page.media : [])].filter((one) => isInAll(one, categories));
+  if (more) media.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+  return { anime: media.map(toAnime), hasMore: found.Page.pageInfo.hasNextPage };
+}
 
 export interface Studio {
   id: number;
@@ -450,26 +506,25 @@ export interface Coming {
   release: Release;
 }
 
-/** What isn't out yet in a category, most popular first. */
-export async function fetchComing(category: CategoryId, page: number, signal?: AbortSignal): Promise<{ coming: Coming[]; hasMore: boolean }> {
-  type ComingMedia = AniListMedia & Pick<AiringMedia, "startDate" | "season" | "seasonYear">;
-  const filter = CATEGORIES.find(({ id }) => id === category)?.filter;
-  const without = NOT[category];
+/** What isn't out yet in a category, or in all of these, most popular first. */
+export async function fetchComing(categories: readonly CategoryId[], page: number, signal?: AbortSignal): Promise<{ coming: Coming[]; hasMore: boolean }> {
+  type ComingMedia = AniListMedia & Kinds & Pick<AiringMedia, "startDate" | "season" | "seasonYear">;
+  const isMany = categories.length > 1;
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: ComingMedia[] } }>(
     `query ($page: Int, $genre_in: [String], $tag_in: [String], $minimumTagRank: Int, $id_in: [Int], $id_not_in: [Int]) {
       Page(page: $page, perPage: ${PER_PAGE}) {
         pageInfo { hasNextPage }
         media(type: ANIME, isAdult: false, status: NOT_YET_RELEASED, sort: [POPULARITY_DESC], id_in: $id_in, genre_in: $genre_in, tag_in: $tag_in, minimumTagRank: $minimumTagRank, id_not_in: $id_not_in) {
-          id format status title { english romaji } coverImage { large color } startDate { year month day } season seasonYear
+          id format status title { english romaji } coverImage { large color } startDate { year month day } season seasonYear ${isMany ? KINDS_FIELDS : ""}
         }
       }
     }`,
-    { page, ...filter, ...(without && { id_not_in: without }) },
+    { page, ...filterOf(categories) },
     signal,
   );
   return {
     coming: Page.media
-      .filter(({ format }) => !format || SHOWN.includes(format))
+      .filter((media) => (!media.format || SHOWN.includes(media.format)) && (!isMany || isInAll(media, categories)))
       .map((media) => ({ anime: toAnime(media), release: toRelease(media) })),
     hasMore: Page.pageInfo.hasNextPage,
   };
@@ -504,6 +559,17 @@ export async function fetchTitles(ids: number[], signal?: AbortSignal): Promise<
   return new Map(Page.media.map((media) => [media.id, toTitle(media)]));
 }
 
+/** One anime for a club, with how many episodes it has. Null when there isn't one, or when it's only for adults. */
+export async function fetchForClub(id: number, signal?: AbortSignal): Promise<(Pick<Anime, "id" | "title" | "cover" | "color"> & { episodes: number | null }) | null> {
+  const { Page } = await ask<{ Page: { media: (AniListMedia & { episodes: number | null })[] } }>(
+    `query ($ids: [Int]) { Page(perPage: 1) { media(id_in: $ids, type: ANIME, isAdult: false) { id title { english romaji } coverImage { large color } startDate { year } episodes } } }`,
+    { ids: [id] },
+    signal,
+  );
+  const [media] = Page.media;
+  return media ? { id: media.id, title: toTitle(media), cover: media.coverImage.large, color: media.coverImage.color, episodes: media.episodes } : null;
+}
+
 /** These anime, most popular first. */
 export async function fetchByIds(ids: number[]): Promise<Anime[]> {
   const { Page } = await ask<{ Page: { media: AniListMedia[] } }>(QUERY, { page: 1, perPage: PER_PAGE, sort: ["POPULARITY_DESC"], id_in: ids });
@@ -511,7 +577,9 @@ export async function fetchByIds(ids: number[]): Promise<Anime[]> {
 }
 
 export async function fetchPage(query: Query, page: number, signal?: AbortSignal): Promise<CatalogPage> {
+  if ("manga" in query) return fetchMangaPage(query, page, signal);
   if ("studio" in query) return fetchStudioPage(query.studio, page, signal);
+  if ("all" in query) return fetchAll(query.all, page, signal);
   const { Page } = await ask<{ Page: { pageInfo: { hasNextPage: boolean }; media: AniListMedia[] } }>(
     QUERY,
     toVariables(query, page),
@@ -694,13 +762,13 @@ export interface Blurb {
   text: string | null;
 }
 
-/** Blurbs for many shows at once, up to a page of them, because AniList only takes so many requests a minute. */
+/** Blurbs for many shows or manga at once, whose numbers are never the same, up to a page of them, because AniList only takes so many requests a minute. */
 export async function fetchBlurbs(ids: number[]): Promise<Map<number, Blurb>> {
   const { Page } = await ask<{ Page: { media: { id: number; startDate: { year: number | null }; format: string | null; genres: string[]; description: string | null }[] } }>(
-    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids, type: ANIME) { id startDate { year } format genres description(asHtml: false) } } }`,
+    `query ($ids: [Int]) { Page(perPage: ${PER_PAGE}) { media(id_in: $ids) { id startDate { year } format genres description(asHtml: false) } } }`,
     { ids: ids.slice(0, PER_PAGE) },
   );
-  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
+  return new Map(Page.media.map(({ id, startDate, format, genres, description }) => [id, { year: startDate.year, format: format === "MANGA" ? "Manga" : format === "ONE_SHOT" ? "One-shot" : toFormat(format), genres, text: shorten(toPlainText(description ?? "")) || null }]));
 }
 
 /** The start of a text on one line. It stops after a sentence when one ends in the second half, or else after a word. */

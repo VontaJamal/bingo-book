@@ -158,3 +158,17 @@ export function oneEach<One extends { id: number }>(list: One[], showOf: (id: nu
   }
   return [...best.values()];
 }
+
+/** The seasons that are out, which are the ones a club can watch. */
+export const outIn = ({ seasons }: SeasonedShow): Season[] => seasons.filter(({ starts }) => starts === undefined);
+
+/** How many episodes some seasons have together, or null when that isn't known for all of them. */
+export const sumEpisodes = (seasons: Season[]): number | null => seasons.reduce<number | null>((sum, { episodes }) => (sum === null || !episodes ? null : sum + episodes), 0);
+
+/** What a club is watching: "One-Punch Man, Season 2", or "One-Punch Man, every season". A season with a name that's all its own goes by that. */
+export function sayPart(show: SeasonedShow, id: number, isWhole: boolean): string {
+  if (isWhole) return `${show.name}, every season`;
+  const season = show.seasons.find((one) => one.id === id);
+  if (!season) return show.name;
+  return season.subtitle === season.title ? season.title : `${show.name}, ${season.label}${season.subtitle ? `: ${season.subtitle}` : ""}`;
+}

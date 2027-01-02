@@ -25,7 +25,7 @@ export function Hidden({ listed, start }: { listed: Show[]; start: Board }) {
         <Link href="/discover" transitionTypes={["back"]} className={`${LIGHT} mb-5 inline-flex items-center`}>Back to Discover</Link>
         <h1 className="page-title">Hidden shows</h1>
         <p className="mt-5 text-xl font-semibold">
-          {hidden.length === 0 ? "Nothing is hidden. To hide a show, tap + on its cover, then Hide." : "These and their other seasons aren’t suggested to you. Only you can see this list."}
+          {hidden.length === 0 ? "Nothing is hidden. To hide a show, tap Add on its cover, then Hide." : "These and their other seasons aren’t suggested to you. Only you can see this list."}
         </p>
         <div className={`${GRID} mt-6`}>
           {hidden.map((anime) => (

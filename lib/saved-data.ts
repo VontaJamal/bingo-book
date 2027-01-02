@@ -3,6 +3,7 @@ import { type Board, EMPTY, MOST_WHY, MOST_WHY_LINES } from "./board";
 import type { Anime } from "./catalog";
 import { isMusic } from "./music";
 import { GRADES, readGrade } from "./rankings";
+import { INTO, type Shelf } from "./shelf";
 import { isWatching, type Listed, MOST_EPISODES } from "./watching";
 
 /** Everything someone keeps. */
@@ -14,9 +15,11 @@ export interface Saved {
   watch: Listed[];
   /** Anime they never want to see suggested, oldest pick first. */
   hidden: Anime[];
+  /** Everything about manga, and what they're into. Null until there's something. */
+  manga: Shelf | null;
 }
 
-export const NOTHING: Saved = { board: null, seen: [], watch: [], hidden: [] };
+export const NOTHING: Saved = { board: null, seen: [], watch: [], hidden: [], manga: null };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -129,26 +132,36 @@ const isWatchList = (value: unknown): value is Listed[] =>
   isAnimeList(value) &&
   (value as Listed[]).every(({ episode }) => episode === undefined || (Number.isSafeInteger(episode) && episode >= 0 && episode <= MOST_EPISODES));
 
+const isShelf = (value: unknown): value is Shelf =>
+  isObject(value) &&
+  (value.into === undefined || (INTO as readonly unknown[]).includes(value.into)) &&
+  Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
+  isGrades(value.grades) && isGrades(value.was) && isAnimeList(value.seen) && (value.list === undefined || isWatchList(value.list)) &&
+  (value.ever === undefined || (Array.isArray(value.ever) && value.ever.length <= 4 && value.ever.every(isShort)));
+
+/** Whether a browser sent something about manga. A page that was opened before there was any doesn't know about it, and shouldn't wipe it. */
+export const knowsManga = (value: unknown): boolean => isObject(value) && "manga" in value;
+
 /** Reads what a browser sent, or null when it isn't something the site would save. */
 export function toSaved(value: unknown): Saved | null {
   if (!isObject(value)) return null;
   // A page that was opened before anything could be hidden sends nothing about it.
-  const { seen, watch, hidden = [] } = value;
+  const { seen, watch, hidden = [], manga = null } = value;
   const board = withGradesOfToday(value.board);
-  return (board === null || isBoard(board)) && isAnimeList(seen) && isWatchList(watch) && isAnimeList(hidden) ? { board, seen, watch, hidden } : null;
+  return (board === null || isBoard(board)) && isAnimeList(seen) && isWatchList(watch) && isAnimeList(hidden) && (manga === null || isShelf(manga)) ? { board, seen, watch, hidden, manga } : null;
 }
 
-/** What the database keeps. It has no column for what's hidden, so that goes inside the board. */
+/** What the database keeps. It has no column for what's hidden or for manga, so those go inside the board. */
 export type Row = Record<"board" | "seen" | "watch", unknown>;
 
-export function toRow({ hidden, board, ...lists }: Saved): Row {
-  return { ...lists, board: hidden.length > 0 ? { ...(board ?? EMPTY), hidden } : board };
+export function toRow({ hidden, manga, board, ...lists }: Saved): Row {
+  return { ...lists, board: hidden.length > 0 || manga ? { ...(board ?? EMPTY), ...(hidden.length > 0 && { hidden }), ...(manga && { manga }) } : board };
 }
 
 /** Reads what the database has, which was checked when it was saved. */
 export function fromRow({ board: kept, seen, watch }: Row): Saved {
-  const { hidden = [], ...board } = isObject(kept) ? kept : {};
-  return { board: isObject(kept) ? withGradesOfToday(board) : null, seen, watch, hidden } as Saved;
+  const { hidden = [], manga = null, ...board } = isObject(kept) ? kept : {};
+  return { board: isObject(kept) ? withGradesOfToday(board) : null, seen, watch, hidden, manga } as Saved;
 }
 
 export interface Did {

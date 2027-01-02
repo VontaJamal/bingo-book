@@ -17,6 +17,7 @@ describe("what others get to see of a collection", () => {
     seen: [typed(1), { ...typed(1735), year: "hi" as unknown as number, cover: "https://s4.anilist.co/file/anilistcdn/user/avatar/large/b1.png", more: "hi" } as Saved["seen"][number]],
     watch: [{ ...typed(99), episode: 3 }],
     hidden: [typed(5)],
+    manga: { four: ["manga-7"], grades: {}, was: {}, seen: [typed(7)] },
   };
   const seen = clean(saved, titleOf);
 
@@ -25,6 +26,7 @@ describe("what others get to see of a collection", () => {
     expect(seen.watch[0]).toMatchObject({ title: UNTITLED, episode: 3 });
     expect(JSON.stringify(seen)).not.toMatch(/add me|"hi"/);
   });
+  it("says nothing about their manga", () => expect(seen.manga).toBeNull());
   it("only has pictures that are covers", () => {
     expect(seen.seen[1]?.cover).toBe("");
     expect(toCover(cover)).toBe(cover);

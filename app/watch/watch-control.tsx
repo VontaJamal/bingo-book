@@ -5,6 +5,7 @@ import { isComing, sayListed, sayNext } from "../../lib/watching";
 import type { useCollection } from "../collection";
 import { HIDDEN } from "../discover/hidden-href";
 import { countThrough, findEpisode, firstAfter, type SeasonedShow, type Spot } from "../../lib/seasons";
+import { useListName } from "../side";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { BackLink } from "../way-back";
 import { EpisodeCounter } from "./episode-counter";
@@ -27,6 +28,7 @@ interface Props {
 /** What to do with an anime they haven't seen: keep it for later, or keep track of the episode. */
 export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain = false, onSeen }: Props) {
   const { statusOf, isOnWatchList, episodeOf, setStatus, setWatch, startWatching, setEpisode } = lists;
+  const list = useListName();
   const [last, setLast] = useState<Undoable | null>(null);
   /** Takes back what they chose, from the season they were on, until they save or leave. */
   const [cancel, setCancel] = useState<{ undo: () => void; season: number } | null>(null);
@@ -38,7 +40,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain 
   const name = useEpisodeName(isCounting ? episode : 0, episodes);
   const isWaiting = isComing(anime);
   const isLast = total !== null && total > 0 && episode === total;
-  const takeOff = () => setLast({ text: `${anime.title} is off your watch list.`, undo: setWatch(anime, false) });
+  const takeOff = () => setLast({ text: `${anime.title} is off your ${list}.`, undo: setWatch(anime, false) });
   const hide = () => setLast({ text: `${anime.title} is hidden.`, undo: setStatus([anime], "hidden"), link: HIDDEN });
 
   const spot = seasoned && lists.spotIn(seasoned);
@@ -76,7 +78,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain 
           {!isWaiting && <button type="button" className="seen" onClick={() => { setCancel({ undo: start(), season: anime.id }); setIsSaved(false); setLast(null); }}>I’m watching it</button>}
           {elsewhere ? null : isOnWatchList(anime.id) ? (
             <p className="where" role="status">
-              On your <Link href="/watch">watch list</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
+              On your <Link href="/watch">{list}</Link>. <button type="button" className="quiet" onClick={takeOff}>Take it off</button>
             </p>
           ) : (
             <button type="button" className={isWaiting ? "seen lead" : "seen"} onClick={() => setWatch(anime, true)}>{isWaiting ? "I’m waiting on it" : "I want to watch it"}</button>
@@ -94,7 +96,7 @@ export function WatchControl({ anime, total, seasoned, onSeason, lists, isAgain 
     );
   }
 
-  const goBack = <BackLink className="seen" otherwise={{ href: "/watch", label: "your watch list" }} />;
+  const goBack = <BackLink className="seen" otherwise={{ href: "/watch", label: `your ${list}` }} />;
 
   return (
     <>
