@@ -14,7 +14,7 @@
 /* Small, so a lot of people fit. Rows that aren't on the screen aren't drawn, which keeps hundreds of them quick. */
 .me.yours .villagers .everyone { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 4px 28px; max-width: none; }
 .me.yours .villagers .everyone li { display: block; padding: 8px 0; border: 0; content-visibility: auto; contain-intrinsic-size: auto 93px; }
-.yours .everyone :is(a, label) { display: flex; align-items: center; gap: 18px; min-height: 48px; }
+.yours .everyone :is(a, label) { display: flex; align-items: center; width: fit-content; max-width: 100%; gap: 18px; min-height: 48px; }
 .yours .everyone label { cursor: pointer; }
 .yours .everyone label:has(:disabled) { opacity: 0.5; cursor: default; }
 .yours .everyone input { flex: none; width: 26px; height: 26px; margin: 0 0 0 4px; accent-color: var(--accent); }

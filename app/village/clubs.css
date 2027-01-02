@@ -1,5 +1,5 @@
 .village .clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: 32px 40px; margin-top: 18px; }
-.clubs a { display: grid; grid-template-columns: clamp(132px, 14vw, 190px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.clubs a { display: grid; width: fit-content; max-width: 100%; grid-template-columns: clamp(132px, 14vw, 190px) minmax(0, 1fr); gap: 22px; align-items: center; }
 .clubs .art { --slant: 22px; aspect-ratio: 2 / 3; transition: translate var(--snap); }
 .clubs .words { display: grid; }
 .clubs .name { font: 400 1.875rem/1.2 Anton, Impact, sans-serif; overflow-wrap: anywhere; text-transform: uppercase; }
