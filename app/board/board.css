@@ -76,7 +76,7 @@
 }
 .room p { display: grid; justify-items: start; gap: 16px; max-width: 17em; }
 .four .room a { display: inline-flex; height: auto; font-size: 1.3125rem; }
-.dragging .four .room, .dragging .four .room button { background: #26262d; }
+.dragging .four .room:not(:has(button)), .dragging .four .room button { background: #26262d; }
 .four .room[data-over], .dragging .four .room[data-over] button { background: #ffd84a; color: var(--page); }
 .four ol:is([data-none], html:not([data-four]) [data-waiting]) { height: 300px; }
 .four ol:is([data-none], html:not([data-four]) [data-waiting]) .room { margin-left: 0; padding-left: 32px; clip-path: none; }
