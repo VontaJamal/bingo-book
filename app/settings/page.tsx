@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   if (!HAS_ACCOUNTS) notFound();
-  const [{ auth, CONNECTABLE }, { db }, { toProfile }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/db"), import("../../lib/server/profile")]);
+  const [{ auth, CONNECTABLE, isOwner }, { db }, { toProfile }] = await Promise.all([import("../../lib/server/auth"), import("../../lib/server/db"), import("../../lib/server/profile")]);
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
@@ -23,5 +23,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   if (user.born === null) redirect("/me");
   const ways = CONNECTABLE.map((way) => ({ way, isConnected: user.accounts.some(({ providerId }) => providerId === way) }));
   const { error } = await searchParams;
-  return <Settings email={user.email} profile={toProfile(user)} isTeen={isTeen(user.born)} ways={ways} error={[error].flat()[0]} />;
+  return <Settings email={user.email} profile={toProfile(user)} isTeen={isTeen(user.born)} isOwner={isOwner(user)} ways={ways} error={[error].flat()[0]} />;
 }
