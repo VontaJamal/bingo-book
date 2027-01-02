@@ -1,10 +1,15 @@
 /* The bottom of every page. A crooked white line closes it off, like the menu opens it. */
 .site-footer { --ink: var(--color-page-dark); position: relative; padding: 76px var(--gutter) 28px; background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.3 "Barlow Condensed", "Arial Narrow", sans-serif; }
 .site-footer::before { position: absolute; inset: 0 0 auto; height: 14px; background: var(--color-paper); clip-path: polygon(0 0, 100% 36%, 100% 64%, 0 100%); content: ""; }
-.site-footer .columns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto min(400px, 32vw); gap: 48px clamp(40px, 6vw, 110px); }
+.site-footer .columns { display: grid; grid-template-columns: 1fr 1fr min(400px, 42vw); gap: 48px 32px; }
 .site-footer .brand { display: inline-block; margin-left: -4px; }
 .site-footer .brand svg { width: 232px; }
-.site-footer .pitch-line p { max-width: 21em; margin-top: 20px; color: #b3b1aa; text-wrap: pretty; }
+
+/* The big words fill one line, so their size follows the width of the page. Other words need another size here. */
+.site-footer .pitch-line { display: grid; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: 28px 44px; align-items: center; padding-bottom: 44px; border-bottom: 2px solid #2b2b31; container-type: inline-size; }
+.site-footer .motto { grid-column: 1 / -1; grid-row: 1; font: 400 6cqi/1.1 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; }
+.site-footer .motto span:last-child { color: var(--brand); }
+.site-footer .says { font-size: 1.5rem; text-wrap: pretty; }
 .site-footer h2 { margin-bottom: 10px; font: var(--heading); font-size: 1.5rem; text-transform: uppercase; }
 .site-footer ul { margin: 0; padding: 0; list-style: none; }
 
@@ -25,13 +30,14 @@
 .site-footer .base a { text-decoration: underline; text-underline-offset: 4px; }
 .site-footer .base a:hover { color: var(--color-paper); }
 
-@media (max-width: 66.25rem) {
-  .site-footer .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 40rem) {
   .site-footer { padding-top: 56px; }
-  .site-footer .columns { gap: 36px 24px; }
-  .site-footer :is(.pitch-line, section) { grid-column: 1 / -1; }
+  .site-footer .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  .site-footer section { grid-column: 1 / -1; }
+  .site-footer .pitch-line { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 32px; }
+  .site-footer .motto { font-size: min(16.4cqi, 5rem); }
+  .site-footer .motto span { display: block; }
+  .site-footer .says { font-size: 1.375rem; }
   .site-footer .base { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .site-footer :is(.animedoro, li a::before) { transition: none; } }
