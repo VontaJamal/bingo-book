@@ -31,7 +31,7 @@
 .village .small .you { display: block; min-height: 120px; margin: 0; padding: 0; }
 .village .small .switch { margin: 8px 0; }
 
-/* Small, so a lot of people fit on the screen. Two fit next to each other on a phone. */
+/* Small, so a lot of people fit on the screen. A phone has one in a row, with covers big enough to tell what they are. */
 .village .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 30px 28px; margin-top: 18px; font-size: 1.1875rem; }
 .village article { position: relative; isolation: isolate; container-type: inline-size; }
 /* What's next to a name goes under it when they don't both fit, so the name gets the room. */
@@ -92,8 +92,8 @@
 .village main nav[aria-label="Pages"] { display: flex; gap: 20px; margin-top: 48px; }
 
 @media (max-width: 720px) {
-  .village .cards { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 26px 18px; }
-  .village .cards .franchise { padding: 1px 4px; font-size: 0.5rem; }
+  .village .cards { gap: 24px 18px; }
+  .village .cards .art { aspect-ratio: 3 / 4; }
   .village search { flex-basis: 100%; }
   .village .small { grid-template-columns: minmax(0, 1fr); }
   .village search p { min-height: 0; }

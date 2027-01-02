@@ -181,7 +181,7 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
   const tookAt = useRef(-SETTLE_MS);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
-  const { drag, ended, onClosed, pointer, area } = useDrag((name, to) => {
+  const { drag, ended, onClosed, pointer, area } = useDrag(side, (name, to) => {
     const show = byName.get(name);
     // Going up on Mt. Rushmore is a big deal, so a drop there asks first.
     if (show && "four" in to && !board.four.includes(name)) {
