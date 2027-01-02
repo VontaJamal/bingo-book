@@ -48,10 +48,11 @@ const across = (here: string, isMember: boolean): Record<Side, string> =>
 
 /** The way to the other side, at the end of the title's line. manga.css only shows it to someone who's into both, or who found the manga side by themselves. */
 export function OtherSide() {
+  const isBoth = useInto() === "both";
   const here = useHere();
   const { isMember } = useAccount();
   const other: Side = here.startsWith("/manga") ? "anime" : "manga";
-  return <Link className="other-side" href={across(here, isMember)[other]} transitionTypes={[`to-${other}`]}>Go to {other}</Link>;
+  return <Link className="other-side" href={across(here, isMember)[other]} transitionTypes={[`to-${other}`]}>{isBoth && here === "/manga" ? "See both" : `Go to ${other}`}</Link>;
 }
 
 const SAYS: Record<Into, string> = { anime: "Anime", manga: "Manga", both: "Both" };

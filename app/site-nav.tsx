@@ -37,7 +37,7 @@ export function usePages() {
   // Until it's known who this is, it's the menu for visitors.
   const isVisitor = HAS_ACCOUNTS && !isMember && (status === "out" || (status === "loading" && !isForMembers));
   // The main address is the landing page for visitors, and the rankings for everyone else.
-  const rankings = isManga ? "/manga" : isVisitor || here === "/rankings" ? "/rankings" : "/";
+  const rankings = isManga && into !== "both" ? "/manga" : isVisitor || here === "/rankings" ? "/rankings" : "/";
   const links = pages(rankings, isManga, into === "both").map(({ href, name }) => ({
     href, name,
     className: name === "Rankings" || name === "Discover" || name === "List" ? undefined : "for-anime",
