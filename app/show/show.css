@@ -80,6 +80,7 @@
 .show .on-four { margin-top: 18px; padding: 5px 12px 6px; background: var(--line); color: var(--page); font: 400 1.3125rem/1.2 Anton, Impact, sans-serif; text-transform: uppercase; }
 .show .keep { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-top: 22px; }
 .show .keep .where { margin: 0; }
+.show .grade ~ .put-up { margin-top: 4px; }
 .show .seen { position: relative; min-height: 50px; transform: skewX(-9deg); padding: 0 22px; font: 700 1.375rem/1.1 "Barlow Condensed", sans-serif; cursor: pointer; }
 
 .show .choose { scroll-margin-bottom: 90px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }

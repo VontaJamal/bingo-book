@@ -16,6 +16,7 @@ import { justGraded, setJustGraded } from "../grade/just-graded";
 import { ShowLink } from "../show-link";
 import { SideContext, SIDES, OtherSide, useInto, useSide } from "../side";
 import { useMangaCollection } from "../manga/collection";
+import { usePickFour } from "../profile/use-pick-four";
 import { SiteNav } from "../site-nav";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
@@ -63,6 +64,11 @@ const openWhenAsked = (element: HTMLDetailsElement | null) => {
   requestAnimationFrame(() => element.scrollIntoView({ block: "center" }));
 };
 
+/** What the empty part of Mt. Rushmore says, by how many are up there. */
+const TO_PICK = ["Pick your four", "Pick 3 more", "Pick 2 more", "Pick your last one"];
+
+const showPicker = () => document.querySelector(".picker")?.scrollIntoView({ behavior: calm() ? "instant" : "smooth" });
+
 /** How long the covers can't be clicked after one is taken off. */
 const SETTLE_MS = 700;
 
@@ -73,11 +79,13 @@ interface Props {
   collection: Pick<Collection, "shows" | "board" | "start" | "ungraded" | "rankedShows" | "place" | "takeOut" | "undo">;
   /** Shows that may come back after they were taken out. */
   listed?: Show[];
-  /** Something to pick from, for as long as there's room on Mt. Rushmore. `onArrive` says what's going up, and from where on the screen. */
+  /** Opens something to pick from, over the page. */
+  onPick?: () => void;
   /** Where to pick from instead, when the page has no room for that. */
   pickAt?: string;
   /** It shares the page with the other side's board. */
   isPart?: boolean;
+  /** Something to pick from, for as long as there's room on Mt. Rushmore. `onArrive` says what's going up, and from where on the screen. */
   picker?: (onArrive: (name: string, label: string, at: Point, undo: () => void) => void) => ReactNode;
   /** What goes under the grades. */
   next?: (onLast: (last: Undoable | null) => void) => ReactNode;
@@ -101,7 +109,13 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const ever = useEver(collection.shows, shelf.shows, said[1]);
   const into = useInto();
   const isHere = useIsHere();
-  const anime = useBoard("anime", said, { collection, listed, isPart: true, next: (onLast) => <NextWatch collection={collection} onLast={onLast} /> });
+  const pickFour = usePickFour(collection);
+  // What the bar could undo is from before these picks, and would take them off too.
+  const onPick = () => {
+    said[1](null);
+    pickFour.ask();
+  };
+  const anime = useBoard("anime", said, { collection, listed, isPart: true, onPick, next: (onLast) => <NextWatch collection={collection} onLast={onLast} /> });
   const manga = useBoard("manga", said, { collection: shelf, isPart: true, pickAt: "/manga" });
   // The page is made before it's known who's looking, so the manga is in it, and manga.css shows it to someone who's into both.
   const hasManga = !isHere || into === "both";
@@ -120,6 +134,7 @@ export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
         {hasManga && <SideContext value="manga"><div ref={manga.root} className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.rows}{manga.over}</div></SideContext>}
         <div className="part board" {...anime.area}>{anime.more}</div>
       </main>
+      {pickFour.dialog}
       <UndoBar last={said[0]} onDone={() => said[1](null)} />
     </div>
   );
@@ -141,7 +156,7 @@ export function Rankings(props: Props) {
 }
 
 /** The parts of a board. Each has to be in something with its `area`, which is what makes the covers in it draggable. */
-function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { collection, listed = [], picker, pickAt, isPart = false, next }: Props) {
+function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { collection, listed = [], picker, pickAt, onPick, isPart = false, next }: Props) {
   /** The other board on the page has its own. */
   const idOf = (name: string) => (isPart && side === "manga" ? `manga-${name}` : name);
   const hasSpots = !!(picker ?? pickAt);
@@ -348,15 +363,27 @@ function useBoard(side: Side, [last, setLast]: ReturnType<typeof useLast>, { col
           {hasSpots && Array.from({ length: 4 - board.four.length }, (_, i) => {
             const spot = board.four.length + i;
             // Before it's known who's looking, these are the places for the covers they have.
-            return <li key={`spot ${spot}`} className="spot" data-next={(isHere && i === 0) || undefined} data-drop={i === 0 ? `four:${spot}` : undefined} data-over={drag?.over === `four:${spot}` || undefined}><span className="art"><span>{spot + 1}</span></span></li>;
+            const inside = <span>{isHere && i === 0 ? "+" : spot + 1}</span>;
+            const label = `Pick number ${spot + 1}`;
+            return <li key={`spot ${spot}`} className="spot" data-next={(isHere && i === 0) || undefined} data-drop={i === 0 ? `four:${spot}` : undefined} data-over={drag?.over === `four:${spot}` || undefined}>
+              {!isHere ? <span className="art">{inside}</span>
+                : pickAt ? <Link href={pickAt} className="art" aria-label={label} draggable={false}>{inside}</Link>
+                : <button type="button" className="art" aria-label={label} onClick={showPicker}>{inside}</button>}
+            </li>;
           })}
           {!hasSpots && board.four.length < 4 && (
             <li className={`room ${isHere ? "" : "unless-four"}`} data-drop={`four:${board.four.length}`} data-over={drag?.over === `four:${board.four.length}` || undefined}>
-              <p className={isHere ? undefined : "unless-lists"}>
-                {shows.length === board.four.length // Nothing left to put up here
-                  ? <><Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> <span>Then grade them, and put your best four up here.</span></>
-                  : <><span className="by-mouse">Drag a show up here, or open it and put it on Mt. Rushmore.</span><span className="by-touch">Open a show to put it up here.</span></>}
-              </p>
+              {shows.length === 0 ? (
+                <p className={isHere ? undefined : "unless-lists"}>
+                  <Link href="/discover?mark=seen" className="go">Add shows you’ve seen</Link> <span>Then grade them, and put your best four up here.</span>
+                </p>
+              ) : (
+                <button type="button" onClick={onPick}>
+                  <span className="plus" aria-hidden="true">+</span>
+                  <strong>{TO_PICK[board.four.length]}</strong>
+                  {rankedShows.length > board.four.length && <span className="by-mouse">Or drag a show up here.</span>}
+                </button>
+              )}
             </li>
           )}
         </ol>
