@@ -24,6 +24,8 @@ export interface Shelf extends Pick<Board, "four" | "grades" | "was"> {
   seen: Anime[];
   /** What they want to read or have started, oldest pick first. Left out by the first version, which had no list. */
   list?: Reading[];
+  /** Their four favorites ever, anime and manga together, by name. Only someone who's into both has them. */
+  ever?: string[];
 }
 
 /** "Chapter 12 of 108", for one they've started. */
@@ -43,6 +45,14 @@ export const EMPTY_SHELF: Shelf = { four: [], grades: {}, was: {}, seen: [] };
 
 /** What a manga is called on its board. */
 export const mangaName = (id: number): string => `manga-${id}`;
+
+export const isManga = (name: string): boolean => name.startsWith("manga-");
+
+/** The shows with these names, in that order, each once. One they took out of their rankings isn't there anymore. */
+export function showsOf(names: string[] = [], shows: Show[]): Show[] {
+  const byName = new Map(shows.map((show) => [show.name, show]));
+  return [...new Set(names)].flatMap((name) => byName.get(name) ?? []).slice(0, 4);
+}
 
 export const mangaHref = (id: number): string => `/manga/title?id=${id}`;
 

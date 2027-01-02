@@ -136,7 +136,8 @@ const isShelf = (value: unknown): value is Shelf =>
   isObject(value) &&
   (value.into === undefined || (INTO as readonly unknown[]).includes(value.into)) &&
   Array.isArray(value.four) && value.four.length <= 4 && value.four.every(isShort) &&
-  isGrades(value.grades) && isGrades(value.was) && isAnimeList(value.seen) && (value.list === undefined || isWatchList(value.list));
+  isGrades(value.grades) && isGrades(value.was) && isAnimeList(value.seen) && (value.list === undefined || isWatchList(value.list)) &&
+  (value.ever === undefined || (Array.isArray(value.ever) && value.ever.length <= 4 && value.ever.every(isShort)));
 
 /** Whether a browser sent something about manga. A page that was opened before there was any doesn't know about it, and shouldn't wipe it. */
 export const knowsManga = (value: unknown): boolean => isObject(value) && "manga" in value;

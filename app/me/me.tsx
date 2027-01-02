@@ -8,6 +8,7 @@ import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
 import { type AccountCopy, AccountCopyContext } from "../account-copy";
+import { MyEverFour, useEver } from "../board/ever";
 import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { type Villagers, YourVillagers } from "../connect/villagers";
@@ -80,6 +81,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
   const hasAnime = into !== "manga";
   const [last, setLast] = useState<Undoable | null>(null);
   const { favorite, ask, remove, dialog } = useFavorite(collection, setLast, true);
+  const ever = useEver(shows, manga.shows, setLast);
   const four = usePickFour(collection);
   const left = SPOTS - board.four.length;
   const [isAdding, setIsAdding] = useState(false);
@@ -130,6 +132,9 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
 
         {hasAnime && favorite && <AllTimeFavorite favorite={favorite} />}
 
+        {isBoth && ever.shows.length > 0 && <MyEverFour {...ever} />}
+
+        <div className={isBoth ? "duo" : undefined}>
         {hasAnime && <section aria-labelledby="four">
           <h2 id="four">Mt. Rushmore{isBoth && ": anime"}</h2>
           {board.four.length > 0 && <Rushmore shows={shows} board={board} />}
@@ -140,10 +145,12 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
           {!isNew && shows.length > 0 && <Link href="/rankings" className="all">All your rankings</Link>}
         </section>}
         {into !== "anime" && <MyMangaFour collection={manga} isBoth={isBoth} />}
+        </div>
 
         {/* What isn't there yet is one small button each, so an empty profile asks for one thing: the four. */}
-        {((hasAnime && !favorite) || !board.music || (hasAnime && upNext.length === 0)) && (
+        {((isBoth && ever.shows.length === 0) || (hasAnime && !favorite) || !board.music || (hasAnime && upNext.length === 0)) && (
           <div className="adds" role="group" aria-label="Add to your profile">
+            {isBoth && ever.shows.length === 0 && <button type="button" onClick={ever.ask}><Plus />Four favorites ever</button>}
             {hasAnime && !favorite && <button type="button" onClick={() => ask()}><Plus />All-time favorite</button>}
             {!board.music && <button type="button" onClick={() => setEditing("music")}><Plus />Music</button>}
             {hasAnime && upNext.length === 0 && <button type="button" onClick={() => setIsAdding(true)}><Plus />Something to watch</button>}
@@ -204,6 +211,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
       )}
       {dialog}
       {four.dialog}
+      {ever.dialog}
       {isAdding && (
         <Finder
           to={`your ${list}`}
