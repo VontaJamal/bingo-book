@@ -47,6 +47,10 @@ model User {
   /// Who can see their profile while they're under 18, and whose profiles they can see that way.
   parents      Family[]     @relation("kid")
   kids         Family[]     @relation("parent")
+  /// Friends under 18, in two halves like the connections, and the link they made for that.
+  friendLink   FriendLink?
+  friendsA     Friend[]     @relation("a")
+  friendsB     Friend[]     @relation("b")
 
   @@map("user")
 }
@@ -146,6 +150,41 @@ model Family {
   @@unique([kidId, parentId])
   @@index([parentId])
   @@map("family")
+}
+
+/// The link someone under 18 sends their friends. They have one at a time, and every friend can open the same one. See lib/server/friends.ts.
+model FriendLink {
+  userId String   @id
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The end of the link's address, hashed.
+  key    String   @unique
+  endsAt DateTime
+
+  @@map("friend_link")
+}
+
+/// Two people under 18 who can see each other's profile, or one who opened the other's link. They share one row: `a` is the lower of the two ids.
+/// It does nothing once one of them is 18.
+model Friend {
+  id         String    @id @default(uuid())
+  a          String
+  b          String
+  first      User      @relation("a", fields: [a], references: [id], onDelete: Cascade)
+  second     User      @relation("b", fields: [b], references: [id], onDelete: Cascade)
+  /// Whose link it was. They type the numbers.
+  makerId    String
+  /// The numbers on the other one's screen, until they've been typed.
+  code       String?
+  /// When the numbers stop working.
+  endsAt     DateTime
+  /// Null until the numbers were typed. Before that, neither of them sees anything.
+  acceptedAt DateTime?
+  /// The parent who said no to this one. It counts while that parent is connected to one of the two.
+  stoppedBy  String?
+
+  @@unique([a, b])
+  @@index([b])
+  @@map("friend")
 }
 
 /// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.

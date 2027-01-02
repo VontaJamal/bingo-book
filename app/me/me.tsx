@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useContext, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Family } from "../../lib/family";
+import type { Friends } from "../../lib/friends";
 import type { Show } from "../../lib/shows";
 import { UP_NEXT } from "../../lib/watching";
 import { useAccount } from "../account";
@@ -13,6 +14,7 @@ import { useCollection } from "../collection";
 import type { ProfileReply } from "../api/profile/types";
 import { type Villagers, YourVillagers } from "../connect/villagers";
 import { ParentLink, YourKids } from "../family/family";
+import { YourFriends } from "../friends/friends";
 import { useFavorite } from "../favorite/use-favorite";
 import { Player } from "../music/player";
 import { AllTimeFavorite, Covers, type Lately, News, Rushmore } from "../profile/parts";
@@ -35,8 +37,8 @@ import { MyMangaFour, MyReading } from "./my-manga";
 const NEXT = 6;
 
 /** Who can see them, and a way to show someone. */
-function Sharing({ profile, isTeen, family }: { profile: ProfileReply; isTeen: boolean; family: Family }) {
-  if (isTeen) return <><p className="sharing"><Teen parents={family.parents.map(({ role }) => role)} /></p>{!profile.isHeld && <ParentLink family={family} />}</>;
+function Sharing({ profile, isTeen, family, hasFriends }: { profile: ProfileReply; isTeen: boolean; family: Family; hasFriends: boolean }) {
+  if (isTeen) return <><p className="sharing"><Teen parents={family.parents.map(({ role }) => role)} hasFriends={hasFriends} /></p>{!profile.isHeld && <ParentLink family={family} />}</>;
   if (profile.isHeld) return <p className="sharing"><Held /></p>;
   return (
     <div className="sharing">
@@ -58,6 +60,8 @@ interface Props {
   lately: Lately[];
   villagers: Villagers;
   family: Family;
+  /** Only for someone under 18. */
+  friends: Friends | null;
   /** Too young for the Village and Connect. */
   isTeen: boolean;
   listed: Show[];
@@ -70,7 +74,7 @@ interface Props {
 /** Where people land after signing in: who they are, what's next, and what they did lately. */
 export const Me = ({ copy, ...props }: Props) => <AccountCopyContext value={copy}><Mine {...props} /></AccountCopyContext>;
 
-function Mine({ profile: savedProfile, suggested, lately, villagers, family, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
+function Mine({ profile: savedProfile, suggested, lately, villagers, family, friends, isTeen, listed, start, ways, error }: Omit<Props, "copy">) {
   const collection = useCollection(listed, start);
   const { shows, board, watchList, watching, wanted, setWatch } = collection;
   const list = useListName();
@@ -105,7 +109,7 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
         <header>
           {!profile || isNaming ? (
             <NameForm autoFocus asksListing={!profile && !isTeen} name={profile?.name ?? suggested} onDone={() => setIsNaming(false)}>
-              {!profile && isTeen && <p>Use any name you want. Only people in a club with you see it.</p>}
+              {!profile && isTeen && <p>Use any name you want. Only your friends and people in a club with you see it.</p>}
               {!profile && !isTeen && <p>Use any name you want, even one somebody else has.</p>}
             </NameForm>
           ) : (
@@ -121,12 +125,14 @@ function Mine({ profile: savedProfile, suggested, lately, villagers, family, isT
                   {isNew && <span role="status">{isStuck && STUCK}</span>}
                 </p>
               )}
-              <Sharing profile={profile} isTeen={isTeen} family={family} />
+              <Sharing profile={profile} isTeen={isTeen} family={family} hasFriends={!!friends && friends.friends.length > 0} />
             </>
           )}
         </header>
 
         {!isTeen && (!isNew || villagers.asks.length + villagers.connected.length + villagers.asked.length > 0) && <YourVillagers {...villagers} />}
+
+        {friends && profile && !profile.isHeld && <YourFriends {...friends} roles={family.parents.map(({ role }) => role)} />}
 
         {family.kids.length > 0 && <YourKids kids={family.kids} />}
 

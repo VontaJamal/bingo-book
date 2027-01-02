@@ -10,6 +10,7 @@ vi.mock("./auth", () => ({ isOwner: () => false }));
 vi.mock("./taste", () => ({ syncTaste: async () => {} }));
 vi.mock("./titles", () => ({ forOthers: async (all: unknown[]) => all }));
 vi.mock("./connections", () => ({ offerFor: async () => "none" }));
+vi.mock("./friends", () => ({ areFriends: async () => false, friendIdsOf: async () => new Set(), friendsOfKids: async () => new Map() }));
 vi.mock("./db", () => ({ db: {
   activity: { findMany: async () => [] },
   user: { findUnique: async () => kid },

@@ -3,14 +3,16 @@ import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { type Family, familyHref, MOST_PARENTS, type Role, ROLES, type Waiting } from "../../lib/family";
 import { profileHref } from "../../lib/site";
+import { KidsFriends } from "../friends/friends";
 import { useFamily } from "./use-family";
 
 const day = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const time = (at: string) => new Date(at).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" });
 
+interface RowProps { children: ReactNode; what: string; sure: string; isBusy: boolean; problem: string; onEnd: () => void; below?: ReactNode }
+
 /** One person someone shares with, and the way out of it. Ending it takes a second press. */
-function Row({ id, children, what, sure }: { id: string; children: ReactNode; what: string; sure: string }) {
-  const { change, isBusy, problem } = useFamily();
+export function Row({ children, what, sure, isBusy, problem, onEnd, below }: RowProps) {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <li>
@@ -18,13 +20,19 @@ function Row({ id, children, what, sure }: { id: string; children: ReactNode; wh
       <span className="answer">
         {isAsking ? <>
           <span>{sure}</span>
-          <button type="button" className="go" disabled={isBusy} onClick={() => void change({ do: "end", id })}>{what}</button>
+          <button type="button" className="go" disabled={isBusy} onClick={onEnd}>{what}</button>
           <button type="button" className="quiet" disabled={isBusy} onClick={() => setIsAsking(false)}>Keep it</button>
         </> : <button type="button" className="quiet" onClick={() => setIsAsking(true)}>{what}</button>}
         <span role="status">{problem}</span>
       </span>
+      {below}
     </li>
   );
+}
+
+function FamilyRow({ id, ...row }: Omit<RowProps, "isBusy" | "problem" | "onEnd"> & { id: string }) {
+  const { change, isBusy, problem } = useFamily();
+  return <Row {...row} isBusy={isBusy} problem={problem} onEnd={() => void change({ do: "end", id })} />;
 }
 
 /** A link that's out. The numbers show that whoever opened it is the person they're talking to, and not someone else who got the link. */
@@ -90,9 +98,9 @@ export function ParentLink({ family: { parents, waiting } }: { family: Family })
       {parents.length > 0 && (
         <ul>
           {parents.map(({ id, role, since }) => (
-            <Row key={id} id={id} what="Stop sharing" sure={`Your ${role} won’t see your profile anymore.`}>
+            <FamilyRow key={id} id={id} what="Stop sharing" sure={`Your ${role} won’t see your profile anymore.`}>
               <span>Your {role}, since <time dateTime={since} suppressHydrationWarning>{day(since)}</time></span>
-            </Row>
+            </FamilyRow>
           ))}
         </ul>
       )}
@@ -105,7 +113,7 @@ export function ParentLink({ family: { parents, waiting } }: { family: Family })
                 <label key={one}><input type="radio" name="role" value={one} checked={role === one} onChange={() => setRole(one)} required />{ROLES[one]}</label>
               ))}
             </fieldset>
-            <p>They can look at your profile. They can’t change it or write to you here. You can stop it whenever you want.</p>
+            <p>They can look at your profile, see the names of your friends here, and say no to one. They can’t change it or write to you here. You can stop it whenever you want.</p>
             <div className="answer">
               <button type="submit" className="go" disabled={isBusy}>Make a link</button>
               <button type="button" className="quiet" onClick={close}>Not now</button>
@@ -122,10 +130,10 @@ export const YourKids = ({ kids }: { kids: Family["kids"] }) => (
   <section aria-labelledby="kids" className="family">
     <h2 id="kids">Your family</h2>
     <ul>
-      {kids.map(({ id, name, handle }) => (
-        <Row key={id} id={id} what="Remove" sure={`You won’t see this profile anymore. Only ${name} can let you back in.`}>
+      {kids.map(({ id, name, handle, friends }) => (
+        <FamilyRow key={id} id={id} below={<KidsFriends kid={name} friends={friends} />} what="Remove" sure={`You won’t see this profile anymore. Only ${name} can let you back in.`}>
           <Link href={profileHref(handle)} className="name">{name}</Link>
-        </Row>
+        </FamilyRow>
       ))}
     </ul>
   </section>
