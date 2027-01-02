@@ -57,7 +57,7 @@ const facebook = env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET
   : null;
 
 const addresses = (list: string | undefined) => (list ?? "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
-const owners = addresses(env.OWNER_EMAIL);
+export const owners = addresses(env.OWNER_EMAIL);
 const testers = addresses(env.TESTERS);
 
 /** With TESTERS set, only those people and the owner can have an account. */

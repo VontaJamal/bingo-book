@@ -10,13 +10,13 @@ function parse(text: string | null): ModerateRequest | null {
   try {
     const { action, handle, id } = JSON.parse(text ?? "null") as Record<string, unknown>;
     if ((action === "block" || action === "delete") && typeof handle === "string") return { action, handle };
-    return action === "unblock" && typeof id === "string" ? { action, id } : null;
+    return (action === "unblock" || action === "done" || action === "take down" || action === "end club") && typeof id === "string" ? { action, id } : null;
   } catch {
     return null;
   }
 }
 
-/** Blocks, unblocks or deletes someone. For everyone but the owner of the site, it isn't there. */
+/** Blocks, unblocks or deletes someone, or settles a report. For everyone but the owner of the site, it isn't there. */
 export async function POST(request: Request) {
   if (!HAS_ACCOUNTS) return no(404);
   const [{ auth, isOwner }, { moderate }, { isFromHere, isWithin, readUpTo }] = await Promise.all([

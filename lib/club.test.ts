@@ -46,6 +46,11 @@ describe("what a browser can ask for", () => {
     expect(readRequest({ do: "join", invite: club }, NOW)).toBeNull();
     expect(readRequest({ do: "enter", club }, NOW)).toBeNull();
   });
+  it("reports a take, a person or the club, for a reason from the list", () => {
+    for (const what of [{ kind: "club" }, { kind: "person", handle: "mika" }, { kind: "take", round: club, handle: "mika" }]) expect(readRequest({ do: "report", club, why: "hate", what }, NOW)).toEqual({ do: "report", club, why: "hate", what });
+    for (const what of [null, {}, { kind: "person" }, { kind: "take", handle: "mika" }, { kind: "site", handle: "mika" }]) expect(readRequest({ do: "report", club, why: "hate", what }, NOW)).toBeNull();
+    for (const why of ["toString", "my own words", null]) expect(readRequest({ do: "report", club, why, what: { kind: "club" } }, NOW)).toBeNull();
+  });
   it("answers someone with a yes or a no", () => {
     expect(readRequest({ do: "answer", club, handle: "mika", isYes: true }, NOW)).toEqual({ do: "answer", club, handle: "mika", isYes: true });
     expect(readRequest({ do: "answer", club, handle: "mika" }, NOW)).toBeNull();

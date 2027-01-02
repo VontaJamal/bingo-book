@@ -22,7 +22,7 @@ const REASONS: Record<Refusal, string> = {
   "not-picking": "The club isn’t picking a new show right now.",
   "not-graded": "Grade the show first.",
   "no-show": "That show can’t be looked up right now. Try again, or pick another one.",
-  "taken-down": "The Club Kage took your take down, so you can’t write another one for this show.",
+  "taken-down": "Your take was taken down, so you can’t write another one for this show.",
 };
 const FAILED = "That didn’t save. Try again.";
 
