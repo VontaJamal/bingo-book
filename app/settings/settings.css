@@ -5,3 +5,5 @@
 .settings .pickers { display: grid; gap: 20px; max-width: 420px; }
 .settings .pickers fieldset { padding-inline: 6px; }
 .paper.settings .ways .problem { color: #a3120a; }
+.settings .running { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.settings .running .all { margin-top: 0; }

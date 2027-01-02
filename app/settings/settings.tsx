@@ -16,15 +16,18 @@ interface Props {
   profile: ProfileReply | null;
   /** Too young for the Village, so there's nothing to switch. */
   isTeen: boolean;
+  /** Runs the site, so the reports and blocked people are here too. */
+  isOwner: boolean;
   ways: Connection[];
   /** Why connecting another sign-in didn't work, when someone comes back from trying. */
   error: string | undefined;
 }
 
 /** Everything about the account itself. What other people see of someone is on their profile. */
-export function Settings({ email, profile: savedProfile, isTeen, ways, error }: Props) {
+export function Settings({ email, profile: savedProfile, isTeen, isOwner, ways, error }: Props) {
   // The page comes with it, so the switch is there before the account is.
-  const profile = useAccount().profile ?? savedProfile;
+  const { profile: profileNow, reports, waiting } = useAccount();
+  const profile = profileNow ?? savedProfile;
   const isPaper = useInto() === "manga";
   const { leave, isLeaving, isStuck } = useSignOut();
 
@@ -64,6 +67,16 @@ export function Settings({ email, profile: savedProfile, isTeen, ways, error }: 
             <AccentPicker />
           </div>
         </section>
+
+        {isOwner && (
+          <section aria-labelledby="running">
+            <h2 id="running">Running the site</h2>
+            <ul className="running">
+              <li><Link href="/reports" className="all">Reports{reports > 0 && ` (${reports} to look at)`}</Link></li>
+              <li><Link href="/blocked" className="all">Blocked people{waiting > 0 && ` (${waiting} waiting)`}</Link></li>
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );
