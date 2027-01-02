@@ -16,7 +16,7 @@ const { isWaiting, saveBorn } = await import("./born");
 const NEW = new Date("2030-01-02T00:00:00Z");
 const OLD = new Date("2026-12-01T00:00:00Z");
 const year = new Date().getUTCFullYear();
-const [ADULT, TEEN, CHILD] = [199004, (year - 15) * 100 + 1, (year - 8) * 100 + 1];
+const [ADULT, TEEN, CHILD] = [19900409, (year - 15) * 10_000 + 102, (year - 8) * 10_000 + 102];
 
 beforeEach(() => { done.length = 0; user.born = null; });
 

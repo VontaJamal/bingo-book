@@ -47,8 +47,11 @@ export function WhileOff({ profile: { isListed, isPrivate } }: { profile: Profil
 /** For a new account that looks like a blocked one. */
 export const Held = () => <>Your profile has to be approved before anyone else can see it. You can use everything else until then.</>;
 
-/** For someone who's too young for the Village. */
-export const Teen = () => <>The Village and Connect are for people {VILLAGE_AGE} and older, so nobody else can see your profile. You can still be in an anime club with people you know. Your rankings and watch list work the same. This changes by itself the month after you turn {VILLAGE_AGE}.</>;
+/** On the page of someone who's too young for the Village. They may have just signed up, so it doesn't name what they haven't seen. */
+export const Teen = () => <>Only you can see your profile until you’re {VILLAGE_AGE}. You can still rank anime, keep a watch list and be in an anime club with people you know.</>;
+
+/** In the Village itself, for someone who's too young to join. */
+export const TeenJoin = () => <>You can join the Village when you’re {VILLAGE_AGE}. Until then, only you can see your profile.</>;
 
 /** What's left to pick for a whole Mt. Rushmore. */
 export const pickSays = (four: string[]) => (four.length === 0 ? "Pick your four" : `Pick ${SPOTS - four.length} more`);
