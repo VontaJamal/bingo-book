@@ -22,7 +22,7 @@ export default function Page() {
       <main className="privacy">
         <h1>Privacy</h1>
         <p>{SITE_NAME} keeps what it needs to save your rankings and show your profile. There are no ads, and we don’t sell your data.</p>
-        <p className="changed">Last changed <time dateTime="2027-01-01">January 1, 2027</time></p>
+        <p className="changed">Last changed <time dateTime="2027-01-02">January 2, 2027</time></p>
 
         <section aria-labelledby="keep">
           <h2 id="keep">What we keep</h2>
