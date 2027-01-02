@@ -14,7 +14,7 @@ export const ACCENTS = [
   { name: "Turtle School Orange", color: "#ff7a1a" },
   { name: "Super Saiyan Yellow", color: "#ffcf24" },
   { name: "Survey Corps Green", color: "#2fc46b" },
-  { name: "Water Breathing Teal", color: "#14b8b0" },
+  { name: "Sailor Neptune Teal", color: "#14b8b0" },
   { name: "Chidori Blue", color: "#1f62f0" },
   { name: "Hollow Purple", color: "#8a45f7" },
   { name: "Nezuko Pink", color: "#f0489f" },
