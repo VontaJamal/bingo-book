@@ -1,6 +1,6 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import type { Drop } from "../../lib/board";
-import type { Point } from "../../lib/drag";
+import type { Point } from "../../lib/grade-pad";
 import type { Grade } from "../../lib/rankings";
 
 export interface Drag {
@@ -11,54 +11,92 @@ export interface Drag {
   over: string;
 }
 
-/** The board folds up under the pointer, so letting go this close to where a cover was picked up isn't choosing a place. */
-const NEAR_START = 40;
+/** How close to the top or bottom of the window the page starts to scroll, and how fast at the very edge. */
+const EDGE = 110;
+const PIXELS_PER_MS = 1.4;
 
-const dropAt = ({ x, y }: Point): string => document.elementFromPoint(x, y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
+/** In a small window the grades can open right where a cover is picked up. Letting go this close to there isn't choosing one. */
+const NEAR_START = 48;
+
+const isOnScale = ({ x, y }: Point): boolean => !!document.elementFromPoint(x, y)?.closest(".scale");
+
+const dropAt = (at: Point, from: Point): string => {
+  if (Math.hypot(at.x - from.x, at.y - from.y) < NEAR_START && isOnScale(at)) return "";
+  return document.elementFromPoint(at.x, at.y)?.closest("[data-drop]")?.getAttribute("data-drop") ?? "";
+};
 
 const parse = (value: string): Drop =>
   value.startsWith("four:") ? { four: Number(value.slice(5)) } : { grade: value as Grade };
+
+/** How much closer to the edge than where it was picked up a cover has to go before the page scrolls. */
+const FURTHER = 0.25;
+
+/** -1 at the top edge, 1 at the bottom edge, and 0 anywhere that isn't near one. */
+const pull = (y: number): number => {
+  if (y < EDGE) return Math.max(-1, (y - EDGE) / EDGE);
+  return Math.min(1, Math.max(0, (y - (innerHeight - EDGE)) / EDGE));
+};
+
+/** A cover picked up near an edge isn't asking to scroll. Pushing it further that way is. */
+const scrollSpeed = (y: number, from: number): number => {
+  const speed = pull(y);
+  const start = pull(from);
+  const isAsking = speed * start <= 0 || Math.abs(speed) >= Math.min(0.95, Math.abs(start) + FURTHER);
+  return isAsking ? speed * PIXELS_PER_MS : 0;
+};
 
 /**
  * Mouse and pen dragging. Touch is left alone so that phones can scroll, and every show's
  * page changes its grade without dragging. Escape puts the show back.
  */
-export function useDrag(onDrop: (name: string, to: Drop) => void) {
+export function useDrag(onDrop: (name: string, to: Drop, at: Point) => void) {
   const pressed = useRef<(Point & { name: string }) | null>(null);
   const justDragged = useRef(false);
-  const hasLeft = useRef(false);
   /** Where the pointer is. It changes too often to be state. */
   const pointer = useRef<Point>({ x: 0, y: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
-  /** The last drag, until the board has unfolded again. */
-  const [ended, setEnded] = useState<{ name: string; at: Point } | null>(null);
 
   const stop = () => {
     pressed.current = null;
-    if (drag) setEnded({ name: drag.name, at: { ...pointer.current } });
     setDrag(null);
   };
-  /** What's under the pointer, once it has left the place where the cover was picked up. From then on, going back there counts. */
-  const look = (at: Point, from: Point): string => {
-    hasLeft.current ||= Math.hypot(at.x - from.x, at.y - from.y) >= NEAR_START;
-    return hasLeft.current ? dropAt(at) : "";
+  const look = () => {
+    setDrag((now) => {
+      const over = now && dropAt(pointer.current, now.from);
+      return now && over !== null && now.over !== over ? { ...now, over } : now;
+    });
   };
 
   const isDragging = drag !== null;
+  const fromY = drag?.from.y ?? 0;
   useEffect(() => {
     if (!isDragging) return;
+    // The page keeps scrolling while the pointer rests near an edge.
+    let frame = 0;
+    let before = performance.now();
+    const scroll = (now: number) => {
+      const speed = scrollSpeed(pointer.current.y, fromY);
+      // The grades are all in view, so nothing has to move under someone who's choosing from it.
+      if (speed !== 0 && !isOnScale(pointer.current)) {
+        scrollBy(0, speed * Math.min(50, now - before));
+        look();
+      }
+      before = now;
+      frame = requestAnimationFrame(scroll);
+    };
+    frame = requestAnimationFrame(scroll);
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && stop();
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-    // `stop` only needs the name, which stays the same for the whole drag.
-  }, [isDragging]);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("keydown", onKey);
+    };
+  }, [isDragging, fromY]);
 
   const area = {
     onPointerDown(event: PointerEvent) {
       justDragged.current = false;
       const show = (event.target as Element).closest("[data-show]");
-      // The other side's board can be on the same page, and its covers are its own.
-      if (show?.closest("[data-board]") !== event.currentTarget.closest("[data-board]")) return;
       if (!show || event.button !== 0 || event.pointerType === "touch") return;
       pressed.current = { name: show.getAttribute("data-show") ?? "", x: event.clientX, y: event.clientY };
     },
@@ -66,23 +104,17 @@ export function useDrag(onDrop: (name: string, to: Drop) => void) {
       const start = pressed.current;
       if (!start) return;
       pointer.current = { x: event.clientX, y: event.clientY };
-      if (drag) {
-        const over = look(pointer.current, drag.from);
-        setDrag((now) => (now && now.over !== over ? { ...now, over } : now));
-        return;
-      }
+      if (drag) return look();
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 6) return;
       justDragged.current = true;
-      hasLeft.current = false;
       // So that letting go outside the window still counts.
       event.currentTarget.setPointerCapture(event.pointerId);
-      setEnded(null);
-      setDrag({ name: start.name, from: pointer.current, over: "" });
+      setDrag({ name: start.name, from: pointer.current, over: dropAt(pointer.current, pointer.current) });
     },
     onPointerUp(event: PointerEvent) {
-      pointer.current = { x: event.clientX, y: event.clientY };
-      const over = drag ? look(pointer.current, drag.from) : "";
-      if (drag && over) onDrop(drag.name, parse(over));
+      const at = { x: event.clientX, y: event.clientY };
+      const over = drag ? dropAt(at, drag.from) : "";
+      if (drag && over) onDrop(drag.name, parse(over), at);
       stop();
     },
     onPointerCancel: stop,
@@ -95,5 +127,5 @@ export function useDrag(onDrop: (name: string, to: Drop) => void) {
     onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(),
   };
 
-  return { drag, ended, onUnfolded: () => setEnded(null), pointer, area };
+  return { drag, pointer, area };
 }

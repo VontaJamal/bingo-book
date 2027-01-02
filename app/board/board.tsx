@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Board, changesSince, type Drop, SPOTS, toRows } from "../../lib/board";
 import { COLORS } from "../../lib/colors";
-import { GHOST, type Point } from "../../lib/drag";
+import { GHOST, padFor, type Point } from "../../lib/grade-pad";
 import { GRADES } from "../../lib/rankings";
 import type { Show } from "../../lib/shows";
 import { HAS_ACCOUNTS } from "../../lib/site";
@@ -19,13 +19,13 @@ import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
-import { Fold } from "./fold";
 import { Ghost } from "./ghost";
 import { FranchiseTag } from "../franchise-tag";
 import { GradeMark, print, sayGrade } from "./grade-mark";
 import { NextWatch } from "./next-watch";
 import { Poster } from "./poster";
 import { RushmoreDialog } from "./rushmore-dialog";
+import { Scale } from "./scale";
 import { useDrag } from "./use-drag";
 
 /** How many panels fit side by side, so that each line can be its own strip. Null until it's measured. */
@@ -108,7 +108,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   const tookAt = useRef(-SETTLE_MS);
   const arrived = useRef(false);
   const { ref: root, columns } = useColumns();
-  const { drag, ended, onUnfolded, pointer, area } = useDrag((name, to) => {
+  const { drag, pointer, area } = useDrag((name, to, at) => {
     const show = byName.get(name);
     // Going up on Mt. Rushmore is a big deal, so a drop there asks first.
     if (show && "four" in to && !board.four.includes(name)) {
@@ -116,15 +116,14 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
       setTimeout(() => setAsking({ show, spot: to.four }));
       return;
     }
-    drop(name, to, true);
+    drop(name, to, at);
   });
 
   const { profile } = useAccount();
-  const drop = (name: string, to: Drop, isDragged = false) => {
+  const drop = (name: string, to: Drop, at?: Point) => {
     const label = byName.get(name)?.label;
     const from = board.grades[name];
-    // A dragged one lands while the board unfolds.
-    if (!isDragged) moved.current = { name };
+    moved.current = { name, at };
     place(name, to);
     if ("four" in to) {
       const other = board.four[to.four];
@@ -181,6 +180,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   const find = (names: string[]) => names.flatMap((name) => byName.get(name) ?? []);
   const lifted = (show: Show) => drag?.name === show.name || undefined;
   const dragged = drag && byName.get(drag.name);
+  const pad = drag && padFor(drag.from, { width: innerWidth, height: innerHeight }, board.four.includes(drag.name));
   const changes = changesSince(start, board);
   const hasGrades = Object.keys(board.grades).length > 0;
   const rows = toRows(board).filter(({ names }) => names.length > 0);
@@ -259,7 +259,7 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
   );
 
   return (
-    <div ref={root} data-board={side} className={`manga board ${side === "manga" ? "paper" : ""} ${drag || ended ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
+    <div ref={root} className={`manga board ${side === "manga" ? "paper" : ""} ${drag ? "dragging" : ""}`} {...area} onClickCapture={onClickCapture}>
       <SiteNav />
       <main>
         <section className="four" aria-labelledby="four" data-full={board.four.length === 4 || undefined}>
@@ -358,9 +358,12 @@ export function Rankings({ collection, listed = [], picker, next }: Props) {
 
       <UndoBar last={last} onDone={() => setLast(null)} />
 
-      {/* First, so that it finds its cover before the others start to move. */}
-      {drag && dragged && <Ghost show={dragged} from={drag.from} over={drag.over} pointer={pointer} />}
-      {(drag || ended) && <Fold board={board} find={find} lifted={(drag ?? ended)?.name ?? ""} over={drag?.over ?? ""} letGo={drag ? null : (ended?.at ?? null)} onUnfolded={onUnfolded} />}
+      {drag && dragged && pad && (
+        <>
+          <Scale over={drag.over} pad={pad} />
+          <Ghost show={dragged} from={drag.from} pad={pad} pointer={pointer} />
+        </>
+      )}
       {asking && (
         <RushmoreDialog
           show={asking.show}
