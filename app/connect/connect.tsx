@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Offer } from "../../lib/connection";
-import { Held, Teen } from "../profile/switches";
+import { VILLAGE_AGE } from "../../lib/age";
+import { Held } from "../profile/switches";
 import { useConnect } from "./use-connect";
 
 /** Connecting with someone, on their profile. Both have to want it. */
@@ -19,7 +20,7 @@ export function Connect({ name, handle, offer: before }: { name: string; handle:
       {offer === "out" && <Link className="go" href="/sign-in">Sign in to connect</Link>}
       {offer === "nameless" && <Link className="go" href="/me">Pick a name to connect</Link>}
       {offer === "hidden" && <p>Your profile is private, so you can’t connect yet. <Link href="/me">Change that on your profile</Link></p>}
-      {offer === "teen" && <p><Teen /></p>}
+      {offer === "teen" && <p>You can connect with people when you’re {VILLAGE_AGE}.</p>}
       {offer === "held" && <p><Held /></p>}
       {offer === "none" && <button type="button" className="go" disabled={isBusy} onClick={() => go(true)}>Connect</button>}
       {offer === "asked" && <>

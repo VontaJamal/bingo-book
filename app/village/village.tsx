@@ -15,7 +15,7 @@ import { useCollection } from "../collection";
 import { Poster } from "../board/poster";
 import { PageSearch } from "../browse/page-search";
 import { Sideways } from "../browse/sideways";
-import { FinishFour, Held, Teen, VillageSwitch, WhileOff } from "../profile/switches";
+import { FinishFour, Held, TeenJoin, VillageSwitch, WhileOff } from "../profile/switches";
 import { usePickFour } from "../profile/use-pick-four";
 import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
@@ -64,7 +64,7 @@ function You({ listed, start, onPickFour }: { listed: Show[]; start: Board; onPi
   const { board } = useCollection(listed, start);
   if (status === "out") return <p className="you"><Link href="/sign-in">Sign in</Link> to join, and get an ID to give your friends.</p>;
   if (status !== "in") return <p className="you" />;
-  if (isTeen) return <p className="you"><Teen /></p>;
+  if (isTeen) return <p className="you"><TeenJoin /></p>;
   if (!profile) return <div className="you"><PickName /></div>;
   if (profile.isHeld) return <p className="you"><Held /></p>;
   return (
