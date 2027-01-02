@@ -1,8 +1,9 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import type { Prisma } from "../../generated/prisma/client";
-import { isTeen } from "../age";
+import { isGrown as isOldEnough, isTeen } from "../age";
 import { type Family, type FamilyReply, type FamilyRequest, LINK_HOURS, MOST_KIDS, MOST_PARENTS, type Refusal, type Role } from "../family";
 import { db } from "./db";
+import { friendsOfKids } from "./friends";
 
 type Tx = Prisma.TransactionClient;
 type Born = { born: number | null };
@@ -12,7 +13,7 @@ const no = (refused: Refusal): FamilyReply => ({ refused });
 const HELD = { blocked: { select: { id: true } } } as const;
 
 /** Someone who said when they were born, and is old enough. An account from before the question has to answer it first. */
-const isGrown = ({ born }: Born) => born !== null && !isTeen(born);
+const isGrown = ({ born }: Born) => isOldEnough(born);
 
 /** One change at a time for each person, so two at once can't get past a limit. */
 const hold = (tx: Tx, id: string) => tx.$queryRaw`SELECT id FROM "user" WHERE id = ${id} FOR UPDATE`;
@@ -33,9 +34,10 @@ export async function familyOf({ id, born }: Born & { id: string }): Promise<Fam
     const rows = await db.family.findMany({
       where: { parentId: id, acceptedAt: { not: null }, kid: { blocked: null, handle: { not: null } } },
       orderBy: { acceptedAt: "asc" },
-      select: { id: true, kid: { select: { name: true, handle: true, born: true } } },
+      select: { id: true, kid: { select: { id: true, name: true, handle: true, born: true } } },
     });
-    return { parents: [], waiting: null, kids: rows.flatMap(({ id, kid: { name, handle, born } }) => (handle && isTeen(born) ? [{ id, name, handle }] : [])) };
+    const friends = await friendsOfKids(id, rows.flatMap(({ kid }) => (isTeen(kid.born) ? [kid.id] : [])));
+    return { parents: [], waiting: null, kids: rows.flatMap(({ id, kid }) => (kid.handle && isTeen(kid.born) ? [{ id, name: kid.name, handle: kid.handle, friends: friends.get(kid.id) ?? [] }] : [])) };
   }
   const rows = await db.family.findMany({ where: { kidId: id, OR: [{ acceptedAt: { not: null }, parent: { blocked: null } }, { acceptedAt: null, endsAt: { gt: new Date() } }] }, orderBy: { createdAt: "asc" } });
   const open = rows.find(({ acceptedAt }) => !acceptedAt);

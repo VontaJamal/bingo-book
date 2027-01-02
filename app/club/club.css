@@ -245,6 +245,22 @@
 html:not([data-into="manga"], [data-into="both"]) .kind-of-club { display: none; }
 .club .watching .counter { margin: 12px 0 4px; }
 
+.club .sign { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
+.club .public-most { margin-top: 18px; }
+.club .public-most label { max-width: 34em; }
+.club .public-most input { width: 104px; }
+.club .public-tag { display: inline-block; margin-top: 12px; padding: 1px 12px; transform: skewX(-9deg); background: var(--color-sun); color: var(--page); font-size: 1.1875rem; font-weight: 700; }
+.find-club search { max-width: 560px; margin-top: 26px; }
+.find-club search label { flex: none; }
+.find-club ul.clubs { margin-top: 36px; }
+.find-club :is(.none, nav.do) { margin-top: 36px; }
+
+.report { margin-top: 10px; }
+div.report { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+div.report > p { flex-basis: 100%; }
+:is(.club, .who-is) div.report .extra { min-height: 44px; }
+.club .takes div.report { width: 100%; }
+
 /* A manga club is on paper, like the rest of the manga side. */
 .paper.club :is(.note, small, .kicker, dt, .count, section > p), .paper.club .switcher li a:not([aria-current]) > span { color: var(--soft-ink); }
 .paper.club .which-season input:checked + span small { color: inherit; }

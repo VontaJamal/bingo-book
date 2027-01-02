@@ -14,7 +14,7 @@ const EVERY = 4_000;
 const MOST_LOOKS = 225;
 
 /** Asks again until the kid has typed the numbers, while someone is looking at the page. */
-function useWaiting(isWaiting: boolean) {
+export function useWaiting(isWaiting: boolean) {
   const router = useRouter();
   useEffect(() => {
     if (!isWaiting) return;

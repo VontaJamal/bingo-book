@@ -14,12 +14,15 @@ const REASONS: Record<Refusal, string> = {
   "they-have-too-many": "They’re in as many clubs as someone can be in, so they have to leave one first.",
   held: "Your profile has to be approved before you can be in a club.",
   "no-name": "Pick your name first.",
+  "grown-only": "Public clubs are only for people we know are 18 or older.",
+  "has-teen": "Everyone in a public club has to be 18 or older. Someone in this one isn’t, or never said when they were born, so it stays private.",
+  "too-small": "There are already more people in the club than that.",
   "not-host": "Only the Club Kage can do that.",
   "has-takes": "Someone already wrote a take on this show, so you can’t swap it. Pick the next show instead.",
   "not-picking": "The club isn’t picking a new show right now.",
   "not-graded": "Grade the show first.",
   "no-show": "That show can’t be looked up right now. Try again, or pick another one.",
-  "taken-down": "The Club Kage took your take down, so you can’t write another one for this show.",
+  "taken-down": "Your take was taken down, so you can’t write another one for this show.",
 };
 const FAILED = "That didn’t save. Try again.";
 

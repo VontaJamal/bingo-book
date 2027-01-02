@@ -1,0 +1,7 @@
+/* Only the owner of the site sees these. */
+.me .reports { display: grid; gap: 34px; max-width: 900px; margin-top: 30px; }
+.me .reports li { padding-top: 18px; border-top: 2px solid #2b2b31; }
+.me .reports li > p { margin-top: 8px; overflow-wrap: anywhere; }
+.me .reports a { text-decoration: underline; text-underline-offset: 5px; }
+.me .reports blockquote { max-height: 50svh; margin: 14px 0; padding: 12px 18px; overflow: auto; border-left: 5px solid var(--accent); overflow-wrap: anywhere; white-space: pre-wrap; }
+.me .reports .by { color: #b3b1aa; }

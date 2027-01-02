@@ -3,8 +3,9 @@
 import "./no-club.css";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { clubPlace } from "../../lib/club";
+import { clubPlace, findHref } from "../../lib/club";
 import { type Grade, GRADES } from "../../lib/rankings";
+import { useAccount } from "../account";
 import { Poster } from "../board/poster";
 import { ByInto } from "../side";
 import { Place } from "../village/place";
@@ -27,12 +28,13 @@ const LEAD = "Watch or read the same thing as your friends or family";
 
 /** For anyone without a club: what one is like once everybody has graded the show. Someone who isn’t signed in hasn’t said what they’re into, so they hear about both. */
 export function NoClub({ isSignedIn }: { isSignedIn: boolean }) {
+  const { isTeen } = useAccount();
   return (
     <main className="no-club">
       <div className="say">
         <h1>{isSignedIn ? <ByInto anime="Start an anime watch club" manga="Start a manga club" both={TITLE} /> : TITLE}</h1>
-        <p className="lead">{isSignedIn ? <ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both={LEAD} /> : LEAD}. Grade it, then see what everyone else said. Only people you let in can see it.</p>
-        <p className="sign">{isSignedIn ? <Link className="go" href="/club/new"><ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" /></Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}</p>
+        <p className="lead">{isSignedIn ? <ByInto anime="Watch the same show as your friends or family" manga="Read the same manga as your friends or family" both={LEAD} /> : LEAD}. Grade it, then see what everyone else said. Only people you let in can see what you said.</p>
+        <p className="sign">{isSignedIn ? <Link className="go" href="/club/new"><ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" /></Link> : <Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link>}{!isTeen && <Link className="all" href={findHref()}>Find a public club</Link>}</p>
       </div>
       <div className="example">
         <div className="art cover"><Poster show={COVER} big /></div>

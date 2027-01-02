@@ -47,6 +47,12 @@ model User {
   /// Who can see their profile while they're under 18, and whose profiles they can see that way.
   parents      Family[]     @relation("kid")
   kids         Family[]     @relation("parent")
+  reports      Report[]     @relation("by")
+  reported     Report[]     @relation("about")
+  /// Friends under 18, in two halves like the connections, and the link they made for that.
+  friendLink   FriendLink?
+  friendsA     Friend[]     @relation("a")
+  friendsB     Friend[]     @relation("b")
 
   @@map("user")
 }
@@ -148,6 +154,41 @@ model Family {
   @@map("family")
 }
 
+/// The link someone under 18 sends their friends. They have one at a time, and every friend can open the same one. See lib/server/friends.ts.
+model FriendLink {
+  userId String   @id
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The end of the link's address, hashed.
+  key    String   @unique
+  endsAt DateTime
+
+  @@map("friend_link")
+}
+
+/// Two people under 18 who can see each other's profile, or one who opened the other's link. They share one row: `a` is the lower of the two ids.
+/// It does nothing once one of them is 18.
+model Friend {
+  id         String    @id @default(uuid())
+  a          String
+  b          String
+  first      User      @relation("a", fields: [a], references: [id], onDelete: Cascade)
+  second     User      @relation("b", fields: [b], references: [id], onDelete: Cascade)
+  /// Whose link it was. They type the numbers.
+  makerId    String
+  /// The numbers on the other one's screen, until they've been typed.
+  code       String?
+  /// When the numbers stop working.
+  endsAt     DateTime
+  /// Null until the numbers were typed. Before that, neither of them sees anything.
+  acceptedAt DateTime?
+  /// The parent who said no to this one. It counts while that parent is connected to one of the two.
+  stoppedBy  String?
+
+  @@unique([a, b])
+  @@index([b])
+  @@map("friend")
+}
+
 /// Someone the owner of the site doesn't want on it. With a user it's a blocked account, which can come back as it was.
 /// Without one the account was deleted, and this only keeps them from making another. With `isHeld` it's a new account
 /// that looks like one of those: it works, but nobody else sees it until the owner says yes, which deletes this.
@@ -170,7 +211,7 @@ model Blocked {
   @@map("blocked")
 }
 
-/// A few people who watch the same shows. Nobody can find it: someone needs the invite link, and then a yes from the one who runs it.
+/// A few people who watch the same shows. Nobody can find it, unless the one who runs it makes it public. Everyone who wants in needs a yes from them.
 model Club {
   id           String    @id
   /// What the one who started it typed, checked by lib/words.ts. Anyone with the invite link sees it.
@@ -184,6 +225,11 @@ model Club {
   days         Int
   /// The one who runs it is ready for the next show, so everyone can put shows up and vote.
   isPicking    Boolean   @default(false)
+  /// Anyone who's 18 or older can find it and ask to join.
+  isPublic     Boolean   @default(false)
+  /// How many people fit while it's public. Null for a club that never was. Once it has been, nobody under 18 can join it anymore, also when it's private again:
+  /// people who found it may still be in it.
+  most         Int?
   createdAt    DateTime  @default(now())
   /// The one who runs it ended it, or the last one left. Nothing changes in it anymore, and the people who were in it can still look back.
   endedAt      DateTime?
@@ -192,6 +238,7 @@ model Club {
   asks    ClubAsk[]
   rounds  ClubRound[]
   wishes  ClubWish[]
+  reports Report[]
 
   @@map("club")
 }
@@ -218,7 +265,7 @@ model ClubAsk {
   club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The invite they came with. After a no they can only ask again with another one.
+  /// The invite they came with, or nothing when they found the club because it's public. After a no they can only ask again with another invite.
   invite    String
   at        DateTime @default(now())
   isRefused Boolean  @default(false)
@@ -236,6 +283,8 @@ model ClubRound {
   /// Its catalog id, a manga's in a manga club. The rest is what the catalog says about it, never what a browser sent.
   anime    Int
   title    String
+  /// What else it's called, like "Shingeki no Kyojin" and "AoT", so a search for a public club finds it by that too. Nobody sees it.
+  names    String   @default("")
   cover    String
   color    String?
   /// Null when the catalog doesn't know. Chapters, in a manga club.
@@ -285,6 +334,35 @@ model ClubWish {
   @@id([clubId, anime, userId])
   @@index([clubId, userId])
   @@map("club_wish")
+}
+
+/// Something in a club that someone wants the owner of the site to look at. It's gone once the owner is done with it.
+model Report {
+  id       String   @id @default(uuid())
+  /// Who reported it. Only the owner gets to know. Null once their account is gone.
+  byId     String?
+  by       User?    @relation("by", fields: [byId], references: [id], onDelete: SetNull)
+  /// Who wrote it, who it's about, or who ran the club.
+  aboutId  String
+  about    User     @relation("about", fields: [aboutId], references: [id], onDelete: Cascade)
+  /// Null once nobody has the club anymore, so deleting a club doesn't hide what happened there.
+  clubId   String?
+  club     Club?    @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  clubName String
+  /// "take", "person" or "club".
+  kind     String
+  /// The show a take is about. Empty for the others, because a null would let someone report the same thing twice.
+  roundId  String   @default("")
+  /// One of `WHYS` in lib/report.ts.
+  why      String
+  /// What they wrote, the way it was then, because they can change it.
+  text     String   @default("")
+  at       DateTime @default(now())
+
+  @@unique([byId, aboutId, clubId, kind, roundId])
+  @@index([aboutId])
+  @@index([clubId])
+  @@map("report")
 }
 
 // The rest belongs to Better Auth, which decides the names and fields.
