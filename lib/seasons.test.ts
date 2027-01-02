@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Listed } from "./watching";
-import { countThrough, findEpisode, firstAfter, numberSeasons, oneEach, readShow, type SavedSeason, seasonIn, spotIn } from "./seasons";
+import { countThrough, findEpisode, firstAfter, numberSeasons, oneEach, outIn, readShow, type SavedSeason, sayPart, seasonIn, spotIn, sumEpisodes } from "./seasons";
 
 const season = (id: number, title: string, episodes: number | null, starts: number | null, number: number, part = 0): SavedSeason => [id, title, `medium/${id}.jpg`, null, episodes, starts, number, part];
 const kuroko = readShow([season(1, "Kuroko's Basketball", 25, 20120408, 1), season(2, "Kuroko's Basketball 2", 25, 20131006, 2), season(3, "Kuroko's Basketball 3", 25, 20150110, 3)], 20261228);
@@ -63,4 +63,20 @@ it("has a show once, at the season they're on", () => {
   expect(oneEach([listed(3), listed(2)], showOf, "earliest").map(({ id }) => id)).toEqual([2]);
   expect(at(spotIn(kuroko, [listed(1, 25), listed(2, 3), listed(3)]))).toEqual([2, 3]);
   expect(spotIn(kuroko, [listed(3)])).toBeNull();
+});
+
+it("says which season a club is watching", () => {
+  expect(sayPart(kuroko, 1, false)).toBe("Kuroko's Basketball, Season 1");
+  expect(sayPart(kuroko, 2, false)).toBe("Kuroko's Basketball, Season 2");
+  expect(sayPart(kuroko, 1, true)).toBe("Kuroko's Basketball, every season");
+  const bleach = readShow([season(1, "BLEACH", 366, 20041005, 1), season(2, "BLEACH: Thousand-Year Blood War", 13, 20221011, 2)], 20261228);
+  expect(sayPart(bleach, 2, false)).toBe("BLEACH, Season 2: Thousand-Year Blood War");
+  const other = readShow([season(1, "Show the Series: Red", 12, 20240101, 1), season(2, "Show: Black", 12, 20250101, 2)], 20261228);
+  expect(sayPart(other, 2, false)).toBe("Show: Black");
+});
+
+it("only adds up episodes when it knows them all, without seasons that aren't out", () => {
+  expect(sumEpisodes(outIn(kuroko))).toBe(75);
+  expect(outIn(growing).map(({ id }) => id)).toEqual([1, 2]);
+  expect(sumEpisodes(outIn(growing))).toBeNull();
 });

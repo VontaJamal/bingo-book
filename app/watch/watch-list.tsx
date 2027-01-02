@@ -15,7 +15,7 @@ import { usePlace } from "../browse/use-place";
 import { useCollection } from "../collection";
 import { SiteNav } from "../site-nav";
 import { oneEach } from "../../lib/seasons";
-import { showOf, useSeasons } from "../use-seasons";
+import { isSameShow, showOf, useSeasons } from "../use-seasons";
 import { type Undoable, UndoBar } from "../undo-bar";
 import { useIsHere } from "../use-is-here";
 import { ClubPicks, useClubPicks } from "./club-picks";
@@ -35,7 +35,7 @@ export function WatchList({ listed, start }: { listed: Show[]; start: Board }) {
   const { setWatch, setStatus, startWatching, isOnWatchList } = lists;
   const picks = useClubPicks(lists);
   /** What a club is watching has a place of its own. */
-  const isPick = ({ id }: Anime) => picks.some(({ show }) => show.id === id);
+  const isPick = ({ id }: Anime) => picks.some(({ show }) => show.id === id || (show.isWhole && isSameShow(show.id, id)));
   const started = lists.watching.filter((one) => !isPick(one));
   const waiting = lists.wanted.filter((one) => !isPick(one));
   const hasSeasons = useSeasons();

@@ -11,7 +11,7 @@ import { useMine } from "./use-live";
 const LETTERS = [...new Set(GRADES.map((grade) => grade.charAt(0)))];
 
 /** The whole scale. One tap is the grade. */
-function GradePad({ title, onGrade, onBack }: { title: string; onGrade: (grade: Grade) => void; onBack: (() => void) | null }) {
+function GradePad({ show: { title, isWhole }, onGrade, onBack }: { show: ClubShow; onGrade: (grade: Grade) => void; onBack: (() => void) | null }) {
   return (
     <div className="grade-pad" role="group" aria-label={`Grade ${title}`}>
       <p className="ask-grade">You finished it. What grade does it get?</p>
@@ -24,7 +24,7 @@ function GradePad({ title, onGrade, onBack }: { title: string; onGrade: (grade: 
           </div>
         ))}
       </div>
-      <p className="note">It goes in your rankings. Then you see what everyone else gave it.</p>
+      <p className="note">It goes in your rankings{isWhole && ` as ${title}`}. Then you see what everyone else gave it.</p>
       {onBack && <button type="button" className="quiet" onClick={onBack}>I’m not done yet</button>}
     </div>
   );
@@ -32,20 +32,20 @@ function GradePad({ title, onGrade, onBack }: { title: string; onGrade: (grade: 
 
 /** The next thing to do with the show: start it, count an episode, and at the end grade it, right here. Every tap can be undone. Only they see which episode they're on. The page with the grades already says the grade. */
 export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: ClubShow; endsAt: string; hasGraded: boolean; saysGrade?: boolean }) {
-  const { collection, name, place, episode, isDone, isReady } = useMine(show);
+  const { collection, name, place, steps, isDone, isReady } = useMine(show);
   const [last, setLast] = useState<Undoable | null>(null);
   const [unfinish, setUnfinish] = useState<(() => void) | null>(null);
-  const { startWatching, setEpisode, setStatus, firstGrade, undo, board } = collection;
-  const anime = toAnime(show);
+  const { setStatus, firstGrade, undo, board } = collection;
+  const { episode, next: step } = steps;
   const isAgain = episode !== null && place !== null;
 
   const finish = () => {
-    const putBack = setStatus([anime], "seen");
+    const putBack = steps.finish();
     setLast(null); // The way back is under the grades, where it doesn't cover them.
     setUnfinish(() => () => { putBack(); setUnfinish(null); });
   };
   const grade = (to: Grade) => {
-    const putBack = setStatus([anime], "seen");
+    const putBack = setStatus([toAnime(show)], "seen");
     firstGrade(name, to);
     setLast({ text: `${show.title} is in your rankings`, undo: () => { undo(board); putBack(); }, link: { href: "/rankings", text: "See it" } });
   };
@@ -55,18 +55,17 @@ export function Watching({ show, endsAt, hasGraded, saysGrade = true }: { show: 
 
   const next = () => {
     if (place !== null && !isAgain) return saysGrade && <p className="mine">You gave it <Place place={place} /></p>;
-    if (isDone && !isAgain) return <GradePad title={show.title} onGrade={grade} onBack={unfinish} />;
-    const pace = sayPace(show.episodes, episode ?? 0, new Date(endsAt));
-    const isCounting = episode !== null && show.episodes !== 1 && !(show.episodes !== null && episode >= show.episodes);
+    if (isDone && !isAgain) return <GradePad show={show} onGrade={grade} onBack={unfinish} />;
+    const pace = sayPace(show.episodes, steps.watched, new Date(endsAt));
     return (
       <>
         {pace && <p className="pace">{pace}</p>}
-        {isCounting && <p>Only you see which episode you’re on.</p>}
+        {step && <p>Only you see which episode you’re on.</p>}
         <p className="do">
-          {episode === null && <button type="button" className="go" onClick={() => setLast({ text: "Added to your watch list", undo: startWatching(anime) })}>Start watching</button>}
-          {isCounting && (
-            <button type="button" className="go" onClick={() => { setEpisode(show.id, episode + 1); setLast({ text: `Episode ${episode + 1} watched`, undo: () => setEpisode(show.id, episode) }); }}>
-              I watched episode {episode + 1}
+          {episode === null && <button type="button" className="go" onClick={() => setLast({ text: "Added to your watch list", undo: steps.start() })}>Start watching</button>}
+          {step && (
+            <button type="button" className="go" onClick={() => setLast({ text: `${step.says.charAt(0).toUpperCase()}${step.says.slice(1)} watched`, undo: step.go() })}>
+              I watched {step.says}
             </button>
           )}
           <button type="button" className="quiet" onClick={finish}>I finished it</button>

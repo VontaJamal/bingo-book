@@ -11,10 +11,12 @@ import { usePeek } from "../../browse/peek";
 import { syncNow } from "../../account";
 import { SiteNav } from "../../site-nav";
 import { useIsHere } from "../../use-is-here";
+import { showOf, useSeasons } from "../../use-seasons";
 import { Place } from "../../village/place";
 import { ClubNameBox } from "../name-box";
 import { PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
+import { type Choice, nameIn, SeasonBoxes } from "../season-boxes";
 import { Sure } from "../sure";
 import { useChange } from "../use-change";
 import { When } from "../when";
@@ -86,6 +88,11 @@ function Asks({ club: { id, asks }, change, isBusy }: { club: ClubPage; change: 
   );
 }
 
+/** Takes someone out of the club, for the one who runs it. The invite link stops too, or they could ask again with it. */
+const Remove = ({ who, isBusy, onYes }: { who: Member; isBusy: boolean; onYes: (who: Member) => void }) => (
+  <Sure look="extra" isBusy={isBusy} ask={`Remove ${who.name}? Their grades and reviews leave the club too, and your invite link stops working.`} yes="Yes, remove them" onYes={() => onYes(who)}>{`Remove ${who.name}`}</Sure>
+);
+
 /** Everyone in the club, and who has graded the show. Opening someone stays on the page. */
 function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const { round: { show }, isHost, isLatest } = club;
@@ -94,6 +101,8 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
   const members = club.members.map(live);
   const who = members.find(({ handle }) => handle === open);
   const graded = members.filter(({ hasGrade }) => hasGrade).length;
+  const canRemove = ({ isMe }: Member) => isHost && isLatest && !isMe;
+  const remove = ({ handle }: Member) => void change({ do: "remove", club: club.id, handle }).then((id) => { if (id) setOpen(null); });
   const gradeOf = ({ place, hasGrade }: Member) => (place !== null ? <Place place={place} /> : hasGrade ? "Graded it" : "Hasn’t graded it yet");
   return (
     <section aria-labelledby="crew">
@@ -108,17 +117,16 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
               {member.isHost && <span className="tag">Club Kage</span>}
             </p>
             <p className="far">{gradeOf(member)}</p>
-            {isHost && isLatest && !member.isMe && (
-              <Sure ask={`Take ${member.name} out?`} yes="Take them out" onYes={() => void change({ do: "remove", club: club.id, handle: member.handle })}>Take out</Sure>
-            )}
+            {canRemove(member) && <Remove who={member} isBusy={isBusy} onYes={remove} />}
           </li>
         ))}
       </ul>
       {who && (
         <Who key={who.handle} who={who} isMe={who.isMe} onClose={() => setOpen(null)}>
-          <p className="far">{show.title}: {gradeOf(who)}</p>
+          <p className="far">{show.says}: {gradeOf(who)}</p>
           {who.take && <Take name={who.name} text={who.take} />}
           {!who.isMe && who.hasGrade && mine === null && <p className="note">Grade it too and you’ll see what they gave it.</p>}
+          {canRemove(who) && <div className="remove"><Remove who={who} isBusy={isBusy} onYes={remove} /></div>}
         </Who>
       )}
       {isLatest && isHost && <Invite club={club} change={change} isBusy={isBusy} />}
@@ -205,25 +213,31 @@ function WishRow({ wish, isBusy, onToggle }: { wish: Wish; isBusy: boolean; onTo
 /** The last step, for the one who runs the club: which of the shows it is, and how long everyone gets. The one with the most votes is filled in. */
 function Choose({ club: { id, wishes, days }, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const isHere = useIsHere();
+  useSeasons();
   const [chosen, setChosen] = useState<number | null>(null);
   const show = wishes.find((wish) => wish.id === chosen) ?? wishes[0];
-  if (!isHere || !show) return null;
+  const [season, setSeason] = useState<Choice | null>(null);
+  const ids = show && (showOf(show.id)?.seasons.map(({ id }) => id) ?? [show.id]);
+  // A season only counts for the show it's from.
+  const choice = show && (season && ids?.includes(season.anime.id) ? season : { anime: toAnime(show), isWhole: false });
+  if (!isHere || !show || !choice) return null;
   const start = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void change({ do: "pick", club: id, show: show.id, ...readLength(event.currentTarget) });
+    void change({ do: "pick", club: id, show: choice.anime.id, isWhole: choice.isWhole, ...readLength(event.currentTarget) });
   };
   return (
     <form className="choose" onSubmit={start}>
       <h3>2. You pick one</h3>
       <div className="boxes">
         <label>The next show
-          <select value={show.id} onChange={(event) => setChosen(Number(event.target.value))}>
+          <select value={show.id} onChange={(event) => { setChosen(Number(event.target.value)); setSeason(null); }}>
             {wishes.map((wish) => <option key={wish.id} value={wish.id}>{wish.title} ({sayVotes(wish.count)})</option>)}
           </select>
         </label>
-        <LengthBoxes label="How long do you get to watch it?" days={days} />
       </div>
-      <button type="submit" className="go" disabled={isBusy}>Start {show.title}</button>
+      <SeasonBoxes value={choice} onChange={setSeason} />
+      <div className="boxes"><LengthBoxes label="How long do you get to watch it?" days={days} /></div>
+      <button type="submit" className="go" disabled={isBusy}>Start {nameIn(show)}</button>
     </form>
   );
 }
@@ -262,35 +276,46 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
   const isHere = useIsHere();
   const [isEditing, setIsEditing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const { show } = club.round;
+  const now: Choice = { anime: toAnime(show), isWhole: show.isWhole };
+  /** What they changed it to, until it's saved. */
+  const [next, setNext] = useState<Choice | null>(null);
   if (!isHere) return null;
   const close = () => {
+    setNext(null);
     setIsEditing(false);
     requestAnimationFrame(() => button.current?.focus());
   };
   if (!isEditing) return <p className="manage"><button ref={button} type="button" className="extra" onClick={() => setIsEditing(true)}>Edit club</button></p>;
   const last = new Date(club.round.endsAt);
-  const next = club.members.find(({ isMe }) => !isMe);
+  const hasTakes = club.members.some(({ hasTake }) => hasTake);
+  const choice = next ?? now;
+  const isSwapped = choice.anime.id !== show.id || choice.isWhole !== show.isWhole;
+  const heir = club.members.find(({ isMe }) => !isMe);
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const name = String(new FormData(form).get("name")).trim();
     const endsAt = readEnd(form, last);
+    if (isSwapped && !(await change({ do: "swap", club: club.id, show: choice.anime.id, isWhole: choice.isWhole }))) return;
     if (name === club.name && !endsAt) return close();
     if (await change({ do: "edit", club: club.id, ...(name !== club.name && { name }), ...(endsAt && { endsAt }) })) close();
   };
   return (
     <form className="plans" aria-label="Edit club" onSubmit={(event) => void save(event)}>
+      {nameIn(choice.anime) !== nameIn(show) && <p className="swapped">Changing to <strong>{nameIn(choice.anime)}</strong></p>}
+      <SeasonBoxes value={choice} isKept={hasTakes} onChange={setNext} />
+      {hasTakes
+        ? <p className="note">Someone already wrote about {show.says}, so it stays. To watch something else, pick the next show.</p>
+        : <PickShow label="Swap the show" isBusy={isBusy} onPick={(anime) => setNext({ anime, isWhole: false })} />}
       <div className="boxes"><ClubNameBox first={club.name} /><EndBox first={last} /></div>
-      {club.members.some(({ hasTake }) => hasTake)
-        ? <p className="note">Someone already wrote about {club.round.show.title}, so it stays. To watch something else, pick the next show.</p>
-        : <PickShow label="Swap the show" isBusy={isBusy} onPick={(show) => void change({ do: "swap", club: club.id, show: show.id }).then((id) => id && close())} />}
       <p className="do">
         <button type="submit" className="go" disabled={isBusy}>Save</button>
         <button type="button" className="quiet" onClick={close}>Cancel</button>
       </p>
       <div className="ending">
-        {next && <Sure ask={`${next.name} becomes the Club Kage, and you’ll need an invite to come back. Your grades and reviews stay in your past clubs.`} yes="Leave" onYes={() => onGone("leave")}>Leave the club</Sure>}
-        <Sure ask={`This ends it ${next ? "for everyone" : "for good"}, and it can’t start again. ${next ? "Everyone" : "You"} can still look back at it in past clubs.`} yes="End it" onYes={() => onGone("end")}>End the club</Sure>
+        {heir && <Sure ask={`${heir.name} becomes the Club Kage, and you’ll need an invite to come back. Your grades and reviews stay in your past clubs.`} yes="Leave" onYes={() => onGone("leave")}>Leave the club</Sure>}
+        <Sure ask={`This ends it ${heir ? "for everyone" : "for good"}, and it can’t start again. ${heir ? "Everyone" : "You"} can still look back at it in past clubs.`} yes="End it" onYes={() => onGone("end")}>End the club</Sure>
       </div>
     </form>
   );
@@ -308,7 +333,7 @@ function Switcher({ here, clubs }: { here: string; clubs: ClubCard[] }) {
   return <nav className="switcher" aria-label="Your clubs">
     <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
     {clubs.length > 1 && <ul ref={list}>{clubs.map(({ id, name, show, asks }) => (
-      <li key={id}><Link href={clubHref(id)} aria-current={id === here ? "page" : undefined}><strong>{name}</strong><span>{show.title}</span>{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to join</span></b>}</Link></li>
+      <li key={id}><Link href={clubHref(id)} aria-current={id === here ? "page" : undefined}><strong>{name}</strong><span>{show.says}</span>{asks > 0 && <b className="asks">{asks}<span className="sr-only">{asks === 1 ? " person wants" : " people want"} to join</span></b>}</Link></li>
     ))}</ul>}
   </nav>;
 }
@@ -344,7 +369,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
             <p className="kicker">{isHost ? "Your anime club. You’re the Club Kage." : `${host?.name}’s anime club`}</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
             <p className="kicker">{!isLatest ? "You watched" : isOver ? "Time’s up for" : "Now watching"}</p>
-            <p className="title">{show.title}</p>
+            <p className="title">{show.says}</p>
             {isLatest && !isOver ? <Countdown club={club.id} startedAt={startedAt} endsAt={endsAt} /> : <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>}
             <Watching show={show} endsAt={endsAt} hasGraded={club.hasGraded} />
             <Average club={club} />

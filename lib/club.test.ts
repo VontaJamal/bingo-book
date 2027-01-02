@@ -6,7 +6,7 @@ const club = "BCDFGHJKMNPQRSTV";
 const soon = "2027-01-03T01:00:00.000Z";
 
 describe("what a browser can ask for", () => {
-  const whole = { do: "start", name: "The Night Owls", show: 21234, endsAt: soon, days: 7 };
+  const whole = { do: "start", name: "The Night Owls", show: 21234, isWhole: false, endsAt: soon, days: 7 };
   it("starts a club", () => {
     expect(readRequest(whole, NOW)).toEqual(whole);
   });
@@ -35,7 +35,8 @@ describe("what a browser can ask for", () => {
     for (const wrong of [{}, { endsAt: null }, { name: "Ours", endsAt: "soon" }, { name: "", endsAt: soon }]) expect(readRequest({ do: "edit", club, ...wrong }, NOW)).toBeNull();
     expect(readRequest({ do: "end", club }, NOW)).toEqual({ do: "end", club });
     expect(readRequest({ do: "forget", club }, NOW)).toEqual({ do: "forget", club });
-    expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234 });
+    expect(readRequest({ do: "swap", club, show: 21234 }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: false });
+    expect(readRequest({ do: "swap", club, show: 21234, isWhole: true }, NOW)).toEqual({ do: "swap", club, show: 21234, isWhole: true });
     expect(readRequest({ do: "picking", club, isOn: true }, NOW)).toEqual({ do: "picking", club, isOn: true });
     expect(readRequest({ do: "picking", club }, NOW)).toBeNull();
   });

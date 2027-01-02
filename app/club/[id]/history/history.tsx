@@ -23,7 +23,7 @@ export function History({ id, name, rounds }: { id: string; name: string; rounds
               <Link href={`${clubHref(id)}?round=${round}`}>
                 <span className="art"><Poster show={posterOf(show)} /></span>
                 <span className="words">
-                  <span className="name">{show.title}</span>
+                  <span className="name">{show.says}</span>
                   <span className="count"><Day at={endsAt} /></span>
                   {all !== null && mine !== null ? (
                     <span className="both"><span>Club <Place place={all} /></span><span>You <Place place={mine} /></span></span>

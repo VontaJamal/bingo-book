@@ -27,7 +27,7 @@ const Past = ({ past }: { past: PastCard[] }) => past.length > 0 && (
             <span className="art"><Poster show={posterOf(show)} /></span>
             <span className="words">
               <span className="club-name">{name}</span>
-              <span className="show">{show.title}{count > 1 && ` and ${count - 1} more`}</span>
+              <span className="show">{show.says}{count > 1 && ` and ${count - 1} more`}</span>
               <span className="count">{hasEnded ? "Ended " : "You were in it until "}<Day at={at} /></span>
             </span>
           </Link>

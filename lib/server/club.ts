@@ -3,7 +3,7 @@ import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubSho
 import { GRADES } from "../rankings";
 import { nameOf, SHOWS } from "../shows";
 import { type Problem, problemIn } from "../words";
-import { findShow } from "./club-shows";
+import { canBeWhole, findShow, type Found, seasonIds, withPart } from "./club-shows";
 import { db } from "./db";
 import { fourFor } from "./village";
 
@@ -26,11 +26,11 @@ const withMe = (userId: string) => ({ endedAt: null, members: { some: { userId, 
 const FIRST_IN = [{ joinedAt: "asc" as const }, { userId: "asc" as const }];
 const LATEST = [{ startedAt: "desc" as const }, { id: "asc" as const }];
 
-interface RoundRow { id: string; anime: number; title: string; cover: string; color: string | null; episodes: number | null; startedAt: Date; endsAt: Date }
+interface RoundRow { id: string; anime: number; title: string; cover: string; color: string | null; episodes: number | null; isWhole: boolean; startedAt: Date; endsAt: Date }
 
-const toShow = ({ anime, title, cover, color, episodes }: Omit<RoundRow, "id" | "startedAt" | "endsAt">): ClubShow => ({ id: anime, title, cover, color, episodes });
+const toShow = ({ anime, title, cover, color, episodes, isWhole }: Omit<RoundRow, "id" | "startedAt" | "endsAt">): ClubShow => withPart({ id: anime, title, cover, color, episodes }, isWhole);
 const toRound = (round: RoundRow): Round => ({ id: round.id, show: toShow(round), startedAt: round.startedAt.toISOString(), endsAt: round.endsAt.toISOString() });
-const toColumns = ({ id, ...show }: ClubShow) => ({ anime: id, title: show.title, cover: show.cover, color: show.color, episodes: show.episodes });
+const toColumns = ({ id, ...show }: Found) => ({ anime: id, title: show.title, cover: show.cover, color: show.color, episodes: show.episodes });
 
 /** The clubs someone is in, the next one to finish first and the ones whose time is up last. */
 export async function clubsOf(userId: string): Promise<ClubCard[]> {
@@ -117,7 +117,7 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
 
   const wanted = Map.groupBy(club.wishes, ({ anime }) => anime);
   const wishes = [...wanted.values()]
-    .flatMap((all) => (all[0] ? [{ ...toShow(all[0]), count: all.length, isMine: all.some(({ userId }) => userId === viewerId) }] : []))
+    .flatMap((all) => (all[0] ? [{ ...toShow({ ...all[0], isWhole: false }), count: all.length, isMine: all.some(({ userId }) => userId === viewerId) }] : []))
     .sort((a, b) => b.count - a.count); // The same number of votes keeps the one that was put up first in front.
   return {
     id,
@@ -306,10 +306,10 @@ async function forget(tx: Tx, userId: string, clubId: string): Promise<Answer> {
   return { club: null };
 }
 
-async function start(tx: Tx, userId: string, { name, endsAt, days }: Of<"start">, show: ClubShow): Promise<Answer> {
+async function start(tx: Tx, userId: string, { name, endsAt, days, isWhole }: Of<"start">, show: Found): Promise<Answer> {
   if ((await countClubs(tx, userId)) >= MOST_CLUBS) return no("too-many");
   const { id } = await tx.club.create({
-    data: { id: newKey(), name, ...newInvite(), days, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toColumns(show), endsAt } } },
+    data: { id: newKey(), name, ...newInvite(), days, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toColumns(show), isWhole: isWhole && canBeWhole(show.id), endsAt } } },
   });
   return { club: id };
 }
@@ -421,16 +421,21 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         if (!isHost) return no("not-host");
         if (!show) return no("no-show");
         if (!club.isPicking) return no("not-picking");
-        await tx.clubRound.create({ data: { id: newKey(), clubId, ...toColumns(show), endsAt: ask.endsAt } });
+        await tx.clubRound.create({ data: { id: newKey(), clubId, ...toColumns(show), isWhole: ask.isWhole && canBeWhole(show.id), endsAt: ask.endsAt } });
         await tx.club.update({ where: { id: clubId }, data: { days: ask.days, isPicking: false } });
-        await tx.clubWish.deleteMany({ where: { clubId, anime: show.id } });
+        await tx.clubWish.deleteMany({ where: { clubId, anime: { in: seasonIds(show.id) } } });
         return done;
       case "swap":
         if (!isHost) return no("not-host");
+        if (ask.show === latest.anime) {
+          // The same entry in everyone's rankings, so what they graded and wrote stays right.
+          await tx.clubRound.update({ where: { id: latest.id }, data: { isWhole: ask.isWhole && canBeWhole(ask.show) } });
+          return done;
+        }
         if (!show) return no("no-show");
         // It's a change of plans, which can't throw away what someone wrote.
         if ((await tx.clubTake.count({ where: { roundId: latest.id } })) > 0) return no("has-takes");
-        await tx.clubRound.update({ where: { id: latest.id }, data: toColumns(show) });
+        await tx.clubRound.update({ where: { id: latest.id }, data: { ...toColumns(show), isWhole: ask.isWhole && canBeWhole(show.id) } });
         return done;
       case "take": {
         const round = await tx.clubRound.findFirst({ where: { id: ask.round, clubId } });

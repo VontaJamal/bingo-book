@@ -32,7 +32,7 @@ export function Grades({ club }: { club: ClubPage }) {
           <span className="cover art"><Poster show={posterOf(show)} big /></span>
           <div className="words">
             <p className="kicker">The club’s grades for</p>
-            <h1 data-long={show.title.length > 18 || undefined}>{show.title}</h1>
+            <h1 data-long={show.says.length > 18 || undefined}>{show.says}</h1>
             {mine === null ? (
               <p className="lead">{count > 0 && `${count} of ${members.length} graded it. `}You’ll see everyone’s grades once you’ve given yours.</p>
             ) : (

@@ -17,7 +17,7 @@ function Card({ club }: { club: ClubCard | ClubStatus }) {
         <span className="art"><Poster show={{ label: show.title, cover: { large: show.cover, extraLarge: show.cover, color: show.color } }} /></span>
         <span className="words">
           <span className="name">{name}</span>
-          <span className="show">{show.title}</span>
+          <span className="show">{show.says}</span>
           <span className="at">{isHere && new Date(endsAt) <= new Date() ? "Time’s up" : <>Finish by <When at={endsAt} /></>}</span>
           {"members" in club && club.members > 1 && <span className="about">{club.members} members, {club.graded === club.members ? "all graded it" : `${club.graded} graded it`}</span>}
           {asks > 0 && <span className="asks">{sayAsks(asks)}</span>}

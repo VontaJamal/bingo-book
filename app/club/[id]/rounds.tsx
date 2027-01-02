@@ -8,7 +8,7 @@ export const Rounds = ({ title, rounds, hrefOf, all }: { title: string; rounds: 
   <section aria-labelledby="others">
     <h2 id="others">{title}</h2>
     <ul className="rounds">
-      {rounds.map(({ id, show }) => <li key={id}><Link href={hrefOf(id)}><span className="art"><Poster show={posterOf(show)} /></span><span className="name">{show.title}</span></Link></li>)}
+      {rounds.map(({ id, show }) => <li key={id}><Link href={hrefOf(id)}><span className="art"><Poster show={posterOf(show)} /></span><span className="name">{show.says}</span></Link></li>)}
     </ul>
     <p><Link className="all" href={all}>See the whole history</Link></p>
   </section>
