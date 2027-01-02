@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Board } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
-import type { ReactNode } from "react";
 import type { Did } from "../../lib/saved-data";
 import type { Show } from "../../lib/shows";
 import { favoriteOf, nameOf } from "../../lib/shows";
+import { FranchiseTag } from "../franchise-tag";
 import { print } from "../board/grade-mark";
 import { Poster } from "../board/poster";
 import { useIsHere } from "../use-is-here";
@@ -27,14 +27,12 @@ function when(at: string): string {
 /** The server has another clock, so the browser writes the day again. */
 const Day = ({ at }: { at: string }) => <time key={String(useIsHere())} dateTime={at} suppressHydrationWarning>{when(at)}</time>;
 
-const Mark = () => <span className="franchise">Franchise</span>;
-
 function Cover({ href, label, cover, isFranchise = false, big = false }: { href: string; label: string; isFranchise?: boolean; cover: Show["cover"] | { large: string; extraLarge: string }; big?: boolean }) {
   return (
     <li>
       <Link href={href}>
         <span className="art"><Poster show={{ label, cover }} big={big} /></span>
-        <span className="name">{label}{isFranchise && <> <Mark /></>}</span>
+        <span className="name">{label}{isFranchise && <> <FranchiseTag isPart /></>}</span>
       </Link>
     </li>
   );
@@ -62,18 +60,19 @@ export function Shows({ names, shows, big = false }: { names: string[]; shows: S
 
 export const Rushmore = ({ shows, board }: { shows: Show[]; board: Board }) => <Shows names={board.four} shows={shows} big />;
 
-/** The one anime they put above every other, and why. Whoever's page it is gets buttons under it. */
-export function AllTimeFavorite({ favorite: { show, why }, children }: { favorite: NonNullable<ReturnType<typeof favoriteOf>>; children?: ReactNode }) {
+/** The one anime they put above every other, and why. The heading says when it's a whole franchise. */
+export function AllTimeFavorite({ favorite: { show, why } }: { favorite: NonNullable<ReturnType<typeof favoriteOf>> }) {
   return (
-    <div className="favorite">
-      <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
-      <div>
-        <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
-        {show.isFranchise && <p><Mark /></p>}
-        {why && <p className="why">{why}</p>}
-        {children}
+    <section aria-labelledby="favorite">
+      <h2 id="favorite">All-time favorite{show.isFranchise && " franchise"}</h2>
+      <div className="favorite">
+        <Link href={show.href} className="art" tabIndex={-1} aria-hidden="true"><Poster show={show} big /></Link>
+        <div>
+          <h3 data-long={show.label.length > 26 || undefined}><Link href={show.href}>{show.label}</Link></h3>
+          {why && <p className="why">{why}</p>}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -103,7 +102,7 @@ export function News({ lately, shows, board, watch, isMine = false }: { lately: 
       <h2 id="lately">Lately</h2>
       <ul className="news">
         {news.map(({ id, href, label, isFranchise, text, at }) => (
-          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <Mark />}<span>{text}</span><Day at={at} /></li>
+          <li key={id}><Link href={href}>{label}</Link>{isFranchise && <FranchiseTag />}<span>{text}</span><Day at={at} /></li>
         ))}
       </ul>
     </section>

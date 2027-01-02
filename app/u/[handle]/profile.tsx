@@ -64,12 +64,7 @@ export function Profile({ name, handle, offer, isMine, isHeld, isTeen, parents, 
           </section>
         )}
 
-        {favorite && (
-          <section aria-labelledby="favorite">
-            <h2 id="favorite">All-time favorite</h2>
-            <AllTimeFavorite favorite={favorite} />
-          </section>
-        )}
+        {favorite && <AllTimeFavorite favorite={favorite} />}
 
         {board.four.length > 0 && (
           <section aria-labelledby="four">

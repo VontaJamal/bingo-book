@@ -6,7 +6,6 @@
 .favorite-why form { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 26px; align-items: start; }
 .swap.favorite-why .art { --slant: 26px; aspect-ratio: 2 / 3; }
 .favorite-why h2 { overflow-wrap: anywhere; }
-.manga .favorite-why .franchise { position: relative; display: inline-block; margin: 10px 0 0 4px; padding: 2px 9px 3px 8px; font-size: 0.75rem; }
 .swap #why-note { color: #c9c7c0; font-size: 1.1875rem; }
 
 /* On a show's own page */

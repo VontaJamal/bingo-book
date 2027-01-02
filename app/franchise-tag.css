@@ -1,0 +1,9 @@
+/* Says what the "Franchise" tag means. Cut like the cards about a cover. */
+.franchise-note { position: fixed; inset: auto; width: max-content; max-width: min(300px, calc(100vw - 24px)); margin: 0; padding: 4px; border: 0; overflow: visible; background: none; color: var(--color-paper); font: 600 1.1875rem/1.25 "Barlow Condensed", sans-serif; }
+.franchise-note::before { position: absolute; z-index: -1; inset: 0; background: var(--color-paper); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); content: ""; }
+.franchise-note p { padding: 10px 24px 12px 22px; background: var(--color-page-dark); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); text-wrap: balance; }
+@media (forced-colors: active) { .franchise-note { border: 2px solid; } .franchise-note p { clip-path: none; } }
+
+/* The tag is small, so a finger gets some room around it. */
+.franchise .reach { position: absolute; inset: -10px -8px; }
+button.franchise { cursor: help; }

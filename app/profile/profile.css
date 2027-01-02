@@ -26,9 +26,7 @@
 .me .favorite h3 { font: 400 clamp(2.5rem, 6vw, 5rem)/1.02 Anton, Impact, sans-serif; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .me .favorite h3[data-long] { font-size: clamp(2rem, 4vw, 3.25rem); }
 .me .favorite h3 a:hover { color: #ffd84a; }
-.me .favorite .franchise { position: relative; display: inline-block; margin: 14px 0 0 4px; padding: 3px 14px 5px 13px; }
 .me .favorite .why { max-width: 34ch; margin-top: 16px; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
-.me .favorite .actions { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 14px; }
 /* Looks like the box it opens. */
 .me .find-here { --rim: 0 0 #0000; position: relative; display: flex; align-items: center; gap: 14px; width: min(460px, 100% - 12px); min-height: 56px; margin: 14px 0 0 5px; padding: 0 20px; transform: skewX(-9deg); background: #fff; color: #56544e; font: 600 1.375rem/1.1 "Barlow Condensed", sans-serif; text-align: left; cursor: pointer; }
 .me .find-here svg { flex: none; color: #0b0b0d; }

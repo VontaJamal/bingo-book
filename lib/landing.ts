@@ -88,6 +88,10 @@ export function picksOf(saved: Saved): Picks {
   };
 }
 
+/** Lets a pick stand for its franchise, if it's still one of the four. */
+export const withWhole = <P extends { four: (Anime | null)[]; whole: Picks["whole"] }>(picks: P, id: number, as: Whole): P =>
+  picks.four.some((anime) => anime?.id === id) ? { ...picks, whole: { ...picks.whole, [nameOf(id)]: as } } : picks;
+
 /** Saves the landing page's picks. What was taken off there leaves the list, and nothing else in it changes. */
 export function savePicks(saved: Saved, { four, graded, whole: wholes }: Picks): Saved {
   const before = picksOf(saved);

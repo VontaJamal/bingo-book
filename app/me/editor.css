@@ -1,0 +1,16 @@
+/* Everything about a profile in one dialog. The dialog itself is the one Mt. Rushmore uses, in board.css. */
+/* The bar with the way back is over the lower edge, so there's room under the last button. */
+.me .editor { padding-bottom: 96px; scroll-padding-bottom: 90px; font: 600 1.25rem/1.3 "Barlow Condensed", sans-serif; }
+.me .editor section { margin-top: 26px; }
+.me .editor h3 { font: 400 1.625rem/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.me .editor section ul { margin-top: 12px; }
+.me .editor li button:is(:hover, :focus-visible) .art { --edge: #ffd84a; --rule: 5px; }
+.me .editor .links { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.me .editor .accents { max-width: 420px; padding: 8px 0 0 6px; }
+.me .editor .naming { margin-top: 10px; }
+@media (max-width: 720px) {
+  /* All four in one row, so the rest isn't far down. */
+  .me .editor section ul { --slant: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .me .editor .art { aspect-ratio: 2 / 3; }
+  .me .editor .name { padding-right: 8px; font-size: 1.0625rem; }
+}

@@ -8,6 +8,7 @@ import { AccentLook } from "./accent";
 import { AccountSync } from "./account";
 import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
+import { FranchiseNote } from "./franchise-tag";
 import { PageChange } from "./page-change";
 import { SiteFooter } from "./site-footer";
 import { LastPage } from "./way-back";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AccountSync />
         {children}
         <SiteFooter />
+        <FranchiseNote />
         <PageChange />
         {/* The address is only known in the browser. */}
         <Suspense><ClickFeedback /><LastPage /></Suspense>
