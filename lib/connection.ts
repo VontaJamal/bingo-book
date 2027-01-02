@@ -10,3 +10,6 @@ export const pairOf = (one: string, other: string): { a: string; b: string } => 
 /** After a no, only the one who said it can ask. */
 export const tieOf = (row: { askedBy: string; acceptedAt: Date | null; refusedBy: string | null } | null, me: string): Tie | "closed" =>
   !row || row.refusedBy === me ? "none" : row.refusedBy ? "closed" : row.acceptedAt ? "connected" : row.askedBy === me ? "asked" : "asks";
+
+/** How many people asked and wait for your answer, the same everywhere. The ones you asked are "Waiting to connect". */
+export const sayPending = (count: number): string => (count === 1 ? "1 connection pending" : `${count} connections pending`);
