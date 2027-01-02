@@ -12,15 +12,13 @@ import { SHOWS, START } from "../../lib/shows";
 import { fromRow, NOTHING } from "../../lib/saved-data";
 import { readReturn } from "../../lib/return";
 import { HAS_ACCOUNTS } from "../../lib/site";
+import { MOST_FRONT } from "../../lib/your-village";
 import { AskBorn } from "./ask-born";
 import { Me } from "./me";
 import { Onboarding } from "./onboarding/onboarding";
 
 export const metadata: Metadata = { title: "Your profile" };
 export const dynamic = "force-dynamic";
-
-/** The rest are on /village/yours. */
-const MOST_VILLAGERS = 4;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ to?: string | string[] }> }) {
   if (!HAS_ACCOUNTS) notFound();
@@ -47,6 +45,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     return <Onboarding email={user.email} suggested={suggested} profile={profile} isTeen={isTeen(user.born)} popular={popular} kinds={kinds} />;
   }
 
-  const [lately, villagers, family, friends] = await Promise.all([latelyOf(user.id), villagersOf(user.id, MOST_VILLAGERS), familyOf(user), friendsOf(user.id)]);
+  const [lately, villagers, family, friends] = await Promise.all([latelyOf(user.id), villagersOf(user.id, MOST_FRONT), familyOf(user), friendsOf(user.id)]);
   return <Me copy={copy} profile={profile} suggested={suggested} lately={lately} villagers={villagers} family={family} friends={friends} isTeen={isTeen(user.born)} listed={SHOWS} start={START} />;
 }

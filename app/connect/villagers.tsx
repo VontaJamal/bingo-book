@@ -59,7 +59,7 @@ export function Asked({ who }: { who: Villager }) {
 const tally = ({ asks, connected }: Villagers["counts"]) =>
   asks > 0 ? (asks === 1 ? "1 wants to connect" : `${asks} want to connect`) : connected === 1 ? "1 villager" : connected > 1 && `${connected} villagers`;
 
-/** The newest people someone is connected with, on their own page. Nobody else sees this. The heading folds it away, and /village/yours has everyone. */
+/** A few people someone is connected with, on their own page: the newest, or the ones they picked. Nobody else sees this. The heading folds it away, and /village/yours has everyone. */
 export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
   const { isFolded, toggle } = useFold();
   return (
@@ -89,6 +89,7 @@ export function YourVillagers({ asks, connected, asked, counts }: Villagers) {
         {asks.length + connected.length + asked.length === 0 && <p>Nobody yet. Open someone in the Village and press Connect.</p>}
         <div className="ways-on">
           {counts.asks + counts.connected + counts.asked > 0 && <Link href="/village/yours" className="all">{counts.connected > connected.length ? `See all ${counts.connected} villagers` : "Search and group them"}</Link>}
+          {counts.connected > connected.length && <Link href="/village/yours?pick=front" className="all">Pick who’s here</Link>}
           <Link href="/village" className="all">Find other villagers</Link>
         </div>
       </div>

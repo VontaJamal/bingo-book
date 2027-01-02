@@ -55,7 +55,8 @@ export async function disconnect(me: string, handle: string): Promise<"none" | n
   const pair = pairOf(me, other.id);
   const { count } = await db.connection.deleteMany({ where: { ...pair, askedBy: me, acceptedAt: null, refusedBy: null } });
   if (count === 0) await db.connection.updateMany({ where: { ...pair, refusedBy: null }, data: { acceptedAt: null, refusedBy: me } });
-  // Neither of them keeps the other one in a group.
+  // Neither of them keeps the other one in a group or on their page.
+  await db.villageFront.deleteMany({ where: { OR: [{ userId: me, memberId: other.id }, { userId: other.id, memberId: me }] } });
   await db.villageGroupMember.deleteMany({ where: { OR: [{ userId: other.id, group: { userId: me } }, { userId: me, group: { userId: other.id } }] } });
   return "none";
 }
@@ -72,20 +73,23 @@ export const countAsks = (me: string): Promise<number> =>
 
 const mineAnd = (me: string) => [{ a: me, second: seen() }, { b: me, first: seen() }];
 
-/** Everyone someone is connected with, the newest first, and who's waiting for an answer. Only for themselves. With `most`, only the first few of each. */
+/** Everyone someone is connected with, the newest first, and who's waiting for an answer. Only for themselves. With `most`, only the first few of each, and the people they picked instead of the newest. */
 export async function villagersOf(me: string, most = Infinity): Promise<Villagers> {
-  const rows = await db.connection.findMany({
+  const [front, rows] = await Promise.all([most === Infinity ? [] : db.villageFront.findMany({ where: { userId: me }, orderBy: { place: "asc" } }), db.connection.findMany({
     where: { refusedBy: null, OR: mineAnd(me) },
     include: { first: { select: { id: true, handle: true } }, second: { select: { id: true, handle: true } } },
     orderBy: [{ acceptedAt: "desc" }, { askedAt: "desc" }],
-  });
+  })]);
   const all: Record<"asks" | "connected" | "asked", { id: string; handle: string }[]> = { asks: [], connected: [], asked: [] };
   for (const row of rows) {
     const { id, handle } = row.a === me ? row.second : row.first;
     const tie = tieOf(row, me);
     if (handle && tie !== "none" && tie !== "closed") all[tie].push({ id, handle });
   }
-  const few = { asks: all.asks.slice(0, most), connected: all.connected.slice(0, most), asked: all.asked.slice(0, most) };
+  const byId = new Map(all.connected.map((one) => [one.id, one]));
+  // Someone who's private for now isn't there. When nobody they picked is, it's the newest.
+  const picked = front.flatMap(({ memberId }) => byId.get(memberId) ?? []);
+  const few = { asks: all.asks.slice(0, most), connected: picked.length > 0 ? picked : all.connected.slice(0, most), asked: all.asked.slice(0, most) };
   const people = await fourFor(Object.values(few).flat().map(({ id }) => id));
   const found = (some: { handle: string }[]) => some.flatMap(({ handle }) => people.get(handle) ?? []);
   return {

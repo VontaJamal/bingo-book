@@ -19,11 +19,12 @@ async function likesWith(me: string, ids: string[]): Promise<Map<string, number>
 }
 
 /** Everything on someone's own page about their village. */
-export async function yourVillage(me: string): Promise<{ asks: Villager[]; asked: Villager[]; people: Neighbor[]; groups: Group[] }> {
-  const [{ asks, asked, connected }, ids, groups] = await Promise.all([
+export async function yourVillage(me: string): Promise<{ asks: Villager[]; asked: Villager[]; people: Neighbor[]; groups: Group[]; front: string[] }> {
+  const [{ asks, asked, connected }, ids, groups, front] = await Promise.all([
     villagersOf(me),
     connectedTo(me),
     db.villageGroup.findMany({ where: { userId: me }, include: { members: { select: { userId: true } } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+    db.villageFront.findMany({ where: { userId: me }, orderBy: { place: "asc" } }),
   ]);
   const likes = await likesWith(me, [...ids.values()]);
   const handles = new Map([...ids].map(([handle, id]) => [id, handle]));
@@ -32,6 +33,7 @@ export async function yourVillage(me: string): Promise<{ asks: Villager[]; asked
     people: connected.map((one) => ({ ...one, likes: likes.get(ids.get(one.handle) ?? "") ?? 0 })),
     // Someone who's private for now isn't shown, and is back in the group after that.
     groups: groups.map(({ id, name, members }) => ({ id, name, handles: members.flatMap(({ userId }) => handles.get(userId) ?? []) })),
+    front: front.flatMap(({ memberId }) => handles.get(memberId) ?? []),
   };
 }
 
@@ -60,4 +62,16 @@ export async function saveGroup(me: string, { id, name, handles }: SaveGroup): P
 /** The people in it stay in the village. */
 export async function deleteGroup(me: string, id: string): Promise<void> {
   await db.villageGroup.deleteMany({ where: { id, userId: me } });
+}
+
+/** Who's on their own page from now on, in this order, until they change it. Only people they're connected with. */
+export async function saveFront(me: string, handles: string[]): Promise<void> {
+  const people = await connectedTo(me);
+  const picked = handles.flatMap((handle) => people.get(handle) ?? []);
+  await db.$transaction(async (tx) => {
+    // One at a time for each person, so two tabs can't leave a mix.
+    await tx.$queryRaw`SELECT 1 FROM "user" WHERE id = ${me} FOR UPDATE`;
+    await tx.villageFront.deleteMany({ where: { userId: me } });
+    await tx.villageFront.createMany({ data: picked.map((memberId, place) => ({ userId: me, memberId, place })) });
+  });
 }

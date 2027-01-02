@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrange, MOST_GROUP_NAME, type Neighbor, readGroup, readId } from "./your-village";
+import { arrange, MOST_GROUP_NAME, type Neighbor, MOST_FRONT, readFront, readGroup, readId } from "./your-village";
 
 const someone = (name: string, likes: number): Neighbor => ({ name, handle: name.toLowerCase(), four: [], likes });
 const people = [someone("Zoë", 3), someone("Ben", 9), someone("Ana Lee", 0)];
@@ -31,4 +31,10 @@ describe("readGroup", () => {
     expect(readId({ id: "" })).toBeNull();
     expect(readId(null)).toBeNull();
   });
+});
+
+it("reads who's picked for the profile, in order, and no more than fit", () => {
+  expect(readFront({ handles: ["b", "a", "b"] })).toEqual(["b", "a"]);
+  expect(readFront({ handles: [] })).toEqual([]);
+  for (const bad of [null, {}, { handles: "a" }, { handles: [1] }, { handles: Array.from({ length: MOST_FRONT + 1 }, (_, i) => `p${i}`) }]) expect(readFront(bad)).toBeNull();
 });

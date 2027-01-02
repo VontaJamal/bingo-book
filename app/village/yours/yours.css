@@ -16,8 +16,9 @@
 .me.yours .villagers .everyone li { display: block; padding: 8px 0; border: 0; content-visibility: auto; contain-intrinsic-size: auto 93px; }
 .yours .everyone :is(a, label) { display: flex; align-items: center; gap: 18px; min-height: 48px; }
 .yours .everyone label { cursor: pointer; }
+.yours .everyone label:has(:disabled) { opacity: 0.5; cursor: default; }
 .yours .everyone input { flex: none; width: 26px; height: 26px; margin: 0 0 0 4px; accent-color: var(--accent); }
-.yours .everyone label:hover .name { color: #ffd84a; }
+.yours .everyone label:not(:has(:disabled)):hover .name { color: #ffd84a; }
 .yours .everyone label:has(:checked) .art { --edge: #ffd84a; }
 .yours .everyone .about { min-width: 0; }
 .yours .everyone .name { display: block; }
