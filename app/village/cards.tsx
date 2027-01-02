@@ -53,6 +53,6 @@ function Card({ person: { name, handle, isMe, four, favorite, graded, watching, 
   );
 }
 
-export const Cards = ({ people, isBig = false }: { people: Person[]; isBig?: boolean }) => (
-  <ul className="cards" data-big={isBig || undefined}>{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
+export const Cards = ({ people }: { people: Person[] }) => (
+  <ul className="cards">{people.map((person) => <Card key={person.handle} person={person} />)}</ul>
 );

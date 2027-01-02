@@ -44,7 +44,7 @@ function useAlike(listed: Show[], start: Board) {
 /** Everyone, while that's only a few. Whoever likes the same things says so. */
 export function Few({ people, listed, start }: { people: Person[]; listed: Show[]; start: Board }) {
   const { people: alike } = useAlike(listed, start);
-  return <Cards isBig people={people.map((person) => ({ ...person, why: alike?.find(({ handle }) => handle === person.handle)?.why ?? null }))} />;
+  return <Cards people={people.map((person) => ({ ...person, why: alike?.find(({ handle }) => handle === person.handle)?.why ?? null }))} />;
 }
 
 /** The people whose rankings are closest to what's ranked here. */
