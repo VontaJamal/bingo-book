@@ -9,6 +9,7 @@ const FAILED = "That didn’t connect. Try again.";
 const REASONS: Record<string, string> = {
   account_already_linked_to_different_user: "That one already opens another account here.",
   access_denied: "You stopped before it was connected. Try again when you’re ready.",
+  unable_to_link_account: "That didn’t connect. Check that your email address is confirmed there, then try again.",
   user_cancelled_authorize: "You stopped before it was connected. Try again when you’re ready.",
 };
 

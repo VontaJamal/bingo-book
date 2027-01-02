@@ -34,7 +34,7 @@ export const nearbyOf = (sessions: { ipAddress: string | null; userAgent: string
 export const hasBlockedEmail = async (email: string): Promise<boolean> =>
   (await db.blocked.count({ where: { isHeld: false, keys: { has: emailKey(email) } } })) > 0;
 
-/** Also for a new account that someone who was deleted opened with a Google, Apple or Facebook account from before. */
+/** Also for a new account that someone who was deleted opened with a Google, Discord or other account from before. */
 export async function isBlocked(userId: string): Promise<boolean> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, accounts: { select: { providerId: true, accountId: true } } } });
   return (await db.blocked.count({ where: { isHeld: false, OR: [{ userId }, ...(user ? [{ keys: { hasSome: waysOf(user) } }] : [])] } })) > 0;
