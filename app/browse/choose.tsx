@@ -105,7 +105,7 @@ export function Choose({ title, status, isComing, onChoose, onGrade }: Props) {
           setIsOpen(!isOpen);
         }}
       >
-        {status && !isOpen ? <StatusTag key={status} status={status} isComing={isComing} /> : <span className="plus" aria-hidden="true">{!isOpen && "Add"}</span>}
+        {status && !isOpen ? <StatusTag key={status} status={status} isComing={isComing} /> : <span className="plus" aria-hidden="true">{!isOpen && <b>Add</b>}</span>}
       </button>
       {isOpen && (
         <div ref={choices} className="choices" data-one={(isComing && status !== "seen" && status !== "watching") || undefined} role="group" aria-label={title}>

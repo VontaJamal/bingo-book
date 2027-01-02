@@ -31,6 +31,16 @@
 @media (hover: hover) and (forced-colors: none) {
   [data-tile]:not(:hover, :has(:focus-visible)) .stands:not([data-open]) .plus { opacity: 0; }
 }
+/* It swings in like a flap on the cover's edge while its plus makes a quarter turn, and swings shut again, a bit faster. The times here are for the way in, and the ones below for the way out. */
+@media (hover: hover) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .stands .corner:has(.plus) { overflow: visible; }
+  .stands .plus { transform: perspective(260px) rotateY(0deg); transform-origin: 100% 50%; backface-visibility: hidden; transition: transform var(--snap), background-color 0.1s, color 0.1s; }
+  .stands .plus::before { transition: rotate 0.36s ease-out; }
+  .stands .plus b { transition: translate var(--snap) 0.08s, opacity 0.12s 0.08s; }
+  [data-tile]:not(:hover, :has(:focus-visible)) .stands:not([data-open]) .plus { transform: perspective(260px) rotateY(100deg); transition: transform 0.28s cubic-bezier(0.6, -0.3, 0.8, 0.5), opacity 0s 0.28s, background-color 0.1s, color 0.1s; }
+  [data-tile]:not(:hover, :has(:focus-visible)) .stands:not([data-open]) .plus::before { rotate: -90deg; transition: rotate 0.28s ease-in; }
+  [data-tile]:not(:hover, :has(:focus-visible)) .stands:not([data-open]) .plus b { translate: 18px 0; opacity: 0; transition: translate 0.2s ease-in, opacity 0.12s 0.1s; }
+}
 .stands .corner:focus-visible, .choices :focus-visible { outline-offset: -4px; }
 .choices :focus-visible { outline-color: var(--accent-on-paper); }
 
