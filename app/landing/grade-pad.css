@@ -1,0 +1,18 @@
+/* Every grade, a column for each letter */
+.ends { display: flex; justify-content: space-between; margin-top: 18px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.pad > div { display: grid; gap: 4px; align-content: start; }
+.pad button { min-height: 58px; transform: skewX(-9deg); background: var(--c); color: var(--on); font: 400 1.75rem/1 Anton, Impact, sans-serif; transition: translate var(--snap); }
+.pad .mark { display: inline-block; transform: skewX(9deg); }
+/* F stands alone, so it takes the whole column. Three times the height needs a third of the slant to stay off D−. */
+.pad > div:has(> :only-child) { align-content: stretch; }
+.pad button:only-child { transform: skewX(-3deg); font-size: 2.75rem; }
+.pad button:only-child .mark { transform: skewX(3deg); }
+.pad button:active { translate: 2px 3px; transition-duration: 0.05s; }
+@media (hover: hover) { .pad button:hover { translate: 0 -5px; box-shadow: 5px 6px 0 var(--color-page-dark); } }
+@media (max-width: 720px) {
+  .ends { margin-top: 8px; font-size: 1.0625rem; }
+  .pad { gap: 3px; margin-top: 3px; }
+  .pad button { min-height: 52px; font-size: 1.375rem; }
+}
+@media (forced-colors: active) { .pad button { border: 2px solid; } }
