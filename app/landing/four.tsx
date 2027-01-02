@@ -4,6 +4,7 @@ import type { Anime } from "../../lib/catalog";
 import { nameOf, standing, toShow } from "../../lib/shows";
 import { calm } from "../board/calm";
 import { Poster } from "../board/poster";
+import { FranchiseTag } from "../franchise-tag";
 import { Cross } from "./cross";
 import { flyFrom } from "./fly";
 import { Tray } from "./tray";
@@ -59,7 +60,7 @@ export function PickFour({ popular, first, four, whole, onPick, onDrop }: Props)
                   <button type="button" onClick={() => onDrop(spot)} aria-label={`Take ${show.label} off`}>
                     <span className="art"><Poster show={show} big /></span>
                     <span className="plate">{show.label}</span>
-                    {show.isFranchise && <span className="franchise">Franchise</span>}
+                    {show.isFranchise && <FranchiseTag isPart />}
                     <span className="off" aria-hidden="true"><Cross /><span>Take it off</span></span>
                   </button>
                 ) : (

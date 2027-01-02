@@ -52,7 +52,7 @@
 /* The covers lean, so each one's box lies over a corner of the cover before it. Only the cover itself is for pointing at. */
 .village article li { position: relative; pointer-events: none; }
 .village article li .art { pointer-events: auto; }
-.village article .franchise { bottom: 10%; left: -3px; padding: 1px 6px 2px; font-size: 0.65625rem; pointer-events: none; transition: translate var(--snap); }
+.village article .franchise { bottom: 10%; left: -3px; padding: 1px 6px 2px; font-size: 0.65625rem; pointer-events: auto; transition: translate var(--snap); }
 .village article .franchise::before { inset: -1.5px -2px; }
 .village article .franchise::before, .village article .franchise::after { clip-path: polygon(3px 0, 100% 8%, calc(100% - 3px) 100%, 0 92%); }
 .village article .art:focus-visible { --edge: #ffd84a; --rule: 6px; outline: none; }
@@ -67,7 +67,7 @@
 @media (prefers-reduced-motion: reduce) { .village article :is(.art, .franchise) { transition: none; } }
 
 .village article .favorite { margin-top: 10px; line-height: 1.2; overflow-wrap: anywhere; }
-.village article .favorite .franchise { position: relative; bottom: 2px; left: 0; display: inline-block; margin-left: 5px; }
+.village article .favorite .franchise { position: relative; z-index: 2; bottom: 2px; left: 0; display: inline-block; margin-left: 5px; }
 .village article .favorite strong { color: #ffd84a; font-weight: 700; }
 .village article .favorite p + p { display: -webkit-box; overflow: hidden; margin-top: 2px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .village article .why { margin-top: 10px; font-weight: 700; line-height: 1.2; text-wrap: pretty; }

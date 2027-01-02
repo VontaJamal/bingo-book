@@ -5,6 +5,7 @@ import type { Anime } from "../../lib/catalog";
 import { favoriteOf, type Show, toShow } from "../../lib/shows";
 import { findWhole } from "../board/find-franchise";
 import { Poster } from "../board/poster";
+import { FranchiseTag } from "../franchise-tag";
 import { ADVICE, type Problem, problemIn } from "../../lib/words";
 import { Finder } from "../search/find-here";
 
@@ -95,7 +96,7 @@ function Why({ show: picked, anime, shows, board, onSave, onClose }: Props & { s
         <span className="art"><Poster show={show} big /></span>
         <div>
           <h2 id="why">{show.label}</h2>
-          {show.isFranchise && <p><span className="franchise">Franchise</span></p>}
+          {show.isFranchise && <p><FranchiseTag /></p>}
           <label>
             Why is it the best anime ever?
             <textarea ref={area} value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={MOST_WHY} rows={2} autoFocus aria-invalid={!!problem} aria-describedby={problem ? "why-problem why-note" : "why-note"} />
