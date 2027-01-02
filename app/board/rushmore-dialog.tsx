@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Cover, Whole } from "../../lib/board";
 import { type Franchise, toWhole } from "../../lib/franchise";
 import type { Show } from "../../lib/shows";
+import { useSide } from "../side";
 import { calm } from "./calm";
 import { findFranchise } from "./find-franchise";
 import { Poster } from "./poster";
@@ -28,9 +29,12 @@ interface Props {
 
 /** Everything a show belongs to: a franchise, or null when it's the only one. Undefined while it's looking. */
 function useFranchise(show: Show): Franchise | null | undefined {
-  const [franchise, setFranchise] = useState<Franchise | null | undefined>(undefined);
+  // A manga goes up by itself.
+  const isManga = useSide() === "manga";
+  const [franchise, setFranchise] = useState<Franchise | null | undefined>(isManga ? null : undefined);
 
   useEffect(() => {
+    if (isManga) return;
     const controller = new AbortController();
     void findFranchise(show, controller.signal).then((found) => { if (!controller.signal.aborted) setFranchise(found); });
     return () => controller.abort();

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useState } from "react";
+import { useListName } from "../side";
 import type { Anime } from "../../lib/catalog";
 import { KINDS } from "../../lib/news/kind";
 import { DARK, LIGHT } from "../browse/browser";
@@ -20,6 +21,7 @@ interface CardProps {
 
 /** One story. It opens on the site that wrote it. */
 export function Card({ card: { news, shows, because }, isLead = false, hasKind = true, isOnWatchList = false, onWatch }: CardProps) {
+  const list = useListName();
   const { href, title, summary, picture, source, at, kind, coming } = news;
   const [broken, setBroken] = useState(false);
   const hasPicture = picture !== null && !broken;
@@ -48,7 +50,7 @@ export function Card({ card: { news, shows, because }, isLead = false, hasKind =
         {because.length > 0 && onWatch && <p className="because">You like {because.join(" and ").toLowerCase()}</p>}
         {coming && onWatch && (
           <button type="button" aria-pressed={isOnWatchList} className={`watch ${isOnWatchList ? DARK : LIGHT}`} onClick={() => onWatch(coming.anime, !isOnWatchList)}>
-            {isOnWatchList ? "On your watch list" : "Add to watch list"}<span className="sr-only">: {coming.anime.title}</span>
+            {isOnWatchList ? `On your ${list}` : `Add to ${list === "list" ? "my list" : list}`}<span className="sr-only">: {coming.anime.title}</span>
           </button>
         )}
         {shows.length > 0 && (

@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { popular } from "../../data/catalog.json";
 import { toCode, toIds } from "../../lib/village";
+import type { ClubCard } from "../../lib/club";
 import { SHOWS, START } from "../../lib/shows";
 import { HAS_ACCOUNTS, profileHref } from "../../lib/site";
 import { Village, WhoLikesShow } from "./village";
@@ -44,7 +45,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       problem = "That ID didn’t open a profile. Check it again, or it may be private.";
     }
   }
-  const [found, top] = await Promise.all([findPeople(page, viewerId), page === 1 ? findTopShows() : []]);
+  const [found, top, clubs] = await Promise.all([
+    findPeople(page, viewerId),
+    page === 1 ? findTopShows() : [],
+    viewerId && page === 1 ? import("../../lib/server/club").then(({ clubsOf }) => clubsOf(viewerId)) : ([] as ClubCard[]),
+  ]);
   const isAlone = page === 1 && !found.hasMore && found.people.every(({ isMe }) => isMe);
-  return <Village typed={typed} problem={problem} page={page} top={top} popular={isAlone ? popular.anime.slice(0, MOST_COVERS) : null} listed={SHOWS} start={START} {...found} />;
+  return <Village typed={typed} problem={problem} page={page} clubs={clubs} top={top} popular={isAlone ? popular.anime.slice(0, MOST_COVERS) : null} listed={SHOWS} start={START} {...found} />;
 }

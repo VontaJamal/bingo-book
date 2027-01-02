@@ -33,10 +33,14 @@ export type Kinds = Record<number, string[]>;
 
 const startsLike = (anime: Anime, other: Anime) => anime !== other && anime.title.startsWith(other.title);
 
+/** The most popular shows, each only at its first season. */
+export function popularOf(catalog: Record<string, SavedCategory>): Anime[] {
+  const all = catalog.popular?.anime ?? [];
+  return all.filter((anime) => !all.some((other) => startsLike(anime, other))).slice(0, 48);
+}
+
 /** What the landing page needs from the saved catalog, so the page doesn't carry all of it. */
 export function forLanding(catalog: Record<string, SavedCategory>): { popular: Anime[]; genres: Genre[]; kinds: Kinds } {
-  const all = catalog.popular?.anime ?? [];
-  const popular = all.filter((anime) => !all.some((other) => startsLike(anime, other)));
   // Each cover shows up under one genre only, or the same few hits would be in all of them.
   // They're shown big, so it takes one with a big picture.
   const used = new Set<number>();
@@ -45,7 +49,7 @@ export function forLanding(catalog: Record<string, SavedCategory>): { popular: A
     for (const one of anime) used.add(one.id);
     return { id, anime };
   });
-  const shown = popular.slice(0, 48);
+  const shown = popularOf(catalog);
   const categories = Object.entries(catalog).filter(([id]) => id !== "popular");
   const kinds = Object.fromEntries(shown.map(({ id }) => [id, categories.filter(([, { anime }]) => anime.some((one) => one.id === id)).map(([name]) => name)]));
   return { popular: shown, genres, kinds };
@@ -110,6 +114,7 @@ export function savePicks(saved: Saved, { four, graded, whole: wholes }: Picks):
     seen,
     watch: saved.watch.filter(({ id }) => !kept.has(id)),
     hidden: saved.hidden.filter(({ id }) => !kept.has(id)),
+    manga: saved.manga,
     board: { four: names, grades, was: only(old.was, Object.keys(grades)), ...(Object.keys(whole).length > 0 && { whole }) },
   };
 }

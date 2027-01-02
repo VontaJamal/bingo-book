@@ -1,14 +1,13 @@
 import "./categories.css";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CategoryId } from "../../lib/catalog";
+import { sayCategories, toggleCategory } from "../../lib/pick-categories";
 import { calm } from "../board/calm";
+import { SIDES, useSide } from "../side";
 
 const BUTTON = "site-button min-h-12 shrink-0 cursor-pointer px-5 text-xl font-bold whitespace-nowrap disabled:cursor-default disabled:opacity-50";
 export const LIGHT = `${BUTTON} bg-white/12 text-paper hover:bg-white/25`;
 export const DARK = `${BUTTON} bg-paper text-page-dark`;
-
-/** A category, or the page as it opens, with a bit of everything. */
-export type Tab = CategoryId | "all";
 
 const GROUPS: { name: string; ids: readonly CategoryId[] }[] = [
   { name: "Main character", ids: ["transforms", "energy"] },
@@ -16,18 +15,23 @@ const GROUPS: { name: string; ids: readonly CategoryId[] }[] = [
   { name: "More", ids: ["airing", "popular", "classics"] },
 ];
 
-/** Next to the button where there's room. */
 const QUICK: readonly CategoryId[] = ["airing", "transforms", "energy", "shonen", "isekai", "mecha"];
 
-interface Props {
-  categories: readonly { id: CategoryId; name: string }[];
-  /** Null during a search. */
-  open: Tab | null;
-  onOpen: (tab: Tab) => void;
+interface Props<Id extends string> {
+  categories: readonly { id: Id; name: string }[];
+  groups?: { name: string; ids: readonly Id[] }[];
+  /** Next to the button where there's room. */
+  quick?: readonly Id[];
+  /** Lists of which only one can be picked. */
+  oneOf?: readonly (readonly Id[])[];
+  /** What's shown is in all of these. Null during a search. */
+  picked: readonly Id[] | null;
+  onPick: (picked: Id[]) => void;
 }
 
-/** One button that shows every category at once, and a way back to all of them. */
-export function Categories({ categories, open, onOpen }: Props) {
+/** One button that shows every category at once, to pick as many as someone wants, and a way back to all of them. */
+export function Categories<Id extends string = CategoryId>({ categories, groups = GROUPS as unknown as { name: string; ids: readonly Id[] }[], quick = QUICK as unknown as readonly Id[], oneOf, picked, onPick }: Props<Id>) {
+  const { many } = SIDES[useSide()];
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -35,18 +39,22 @@ export function Categories({ categories, open, onOpen }: Props) {
   const which = useRef<HTMLButtonElement>(null);
   const every = useRef<HTMLDivElement>(null);
   const names = new Map(categories.map((category) => [category.id, category.name]));
-  const picked = open && open !== "all" ? open : null;
+  const on = picked ?? [];
+  const says = sayCategories(on, categories);
+  /** The ones without a button in the bar yet. They come first, so the other buttons don't move while someone presses those. */
+  const others = on.filter((one) => !quick.includes(one));
+
+  const close = () => {
+    setIsOpen(false);
+    which.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!isOpen) return;
     // It opens under the button, which can be low on the screen.
     every.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "instant" : "smooth" });
     const onPointer = ({ target }: PointerEvent) => root.current?.contains(target as Node) || setIsOpen(false);
-    const onKey = ({ key }: KeyboardEvent) => {
-      if (key !== "Escape") return;
-      setIsOpen(false);
-      which.current?.focus({ preventScroll: true });
-    };
+    const onKey = ({ key }: KeyboardEvent) => key === "Escape" && close();
     addEventListener("pointerdown", onPointer);
     addEventListener("keydown", onKey);
     return () => {
@@ -55,16 +63,14 @@ export function Categories({ categories, open, onOpen }: Props) {
     };
   }, [isOpen]);
 
-  const pick = (tab: Tab) => {
-    if (isOpen) which.current?.focus({ preventScroll: true });
-    setIsOpen(false);
-    onOpen(tab);
+  const pick = (next: Id[]) => {
+    onPick(next);
     // From further down, the new shows start back at the top.
     if (start.current && start.current.getBoundingClientRect().top < 0) start.current.scrollIntoView({ behavior: "instant" });
   };
 
-  const button = (tab: Tab, name: string | undefined) => (
-    <button type="button" aria-pressed={tab === open} className={tab === open ? DARK : LIGHT} onClick={() => pick(tab)}>{name}</button>
+  const button = (one: Id) => (
+    <button key={one} type="button" aria-pressed={on.includes(one)} className={on.includes(one) ? DARK : LIGHT} onClick={() => pick(toggleCategory(on, one, oneOf))}>{names.get(one)}</button>
   );
 
   return (
@@ -78,34 +84,39 @@ export function Categories({ categories, open, onOpen }: Props) {
         onBlur={({ relatedTarget }) => relatedTarget && !root.current?.contains(relatedTarget) && setIsOpen(false)}
       >
         <div className="bar">
-          {button("all", "All")}
+          <button type="button" aria-pressed={picked?.length === 0} className={picked?.length === 0 ? DARK : LIGHT} onClick={() => { setIsOpen(false); pick([]); }}>All</button>
           <button
             ref={which}
             type="button"
-            className={`which ${picked ? DARK : LIGHT}`}
+            className={`which ${on.length > 0 ? DARK : LIGHT}`}
             aria-expanded={isOpen}
             aria-controls={id}
-            aria-label={picked ? `Categories: ${names.get(picked)}` : undefined}
+            aria-label={on.length > 0 ? `Categories: ${says}` : undefined}
             onClick={() => setIsOpen(!isOpen)}
           >
-            {picked ? names.get(picked) : "Categories"}
+            {/* Where there's no room for a button for each, this one names them. */}
+            <span className="names">{says || "Categories"}</span>
+            <span className="count">Categories{on.length > 0 && ` (${on.length})`}</span>
             <svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="4"><path d="M2 2l7 7 7-7" /></svg>
           </button>
-          <div className="quick">
-            {QUICK.filter((one) => names.has(one) && one !== picked).map((one) => <span key={one} className="contents">{button(one, names.get(one))}</span>)}
-          </div>
+          <div className="quick">{[...others, ...quick].filter((one) => names.has(one)).map(button)}</div>
         </div>
         {isOpen && (
           <div ref={every} id={id} className="every">
-            {GROUPS.map(({ name, ids }) => {
+            {groups.map(({ name, ids }) => {
               const here = ids.filter((one) => names.has(one));
               return here.length > 0 && (
                 <section key={name} aria-label={name}>
                   <h2>{name}</h2>
-                  <ul>{here.map((one) => <li key={one}>{button(one, names.get(one))}</li>)}</ul>
+                  <div>{here.map(button)}</div>
                 </section>
               );
             })}
+            <div className="end">
+              <button type="button" className={DARK} onClick={close}>Done</button>
+              {on.length > 0 && <button type="button" className={LIGHT} onClick={() => pick([])}>Clear</button>}
+              <p role="status">{on.length > 1 && `Only ${many} that are ${on.length === 2 ? "both" : `all ${on.length}`}`}</p>
+            </div>
           </div>
         )}
       </div>

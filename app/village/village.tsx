@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
+import type { ClubCard } from "../../lib/club";
 import { type Person, type TopShow, toCode } from "../../lib/village";
 import type { Show } from "../../lib/shows";
 import { useAccount } from "../account";
@@ -21,6 +22,7 @@ import { YourId } from "../profile/your-id";
 import { SiteNav } from "../site-nav";
 import { Alike, Few } from "./alike";
 import { Cards } from "./cards";
+import { Clubs } from "./clubs";
 import { PickName } from "./pick-name";
 import { Start } from "./start";
 
@@ -115,6 +117,8 @@ interface Props {
   page: number;
   people: Person[];
   hasMore: boolean;
+  /** The clubs they're in, only on the first page. */
+  clubs: ClubCard[];
   /** Only on the first page. */
   top: TopShow[];
   /** Shows to fill the page with, while there's nobody else in the Village. */
@@ -124,7 +128,7 @@ interface Props {
 }
 
 /** People who like the same things first, then the ones behind a show, then everyone. Until someone else is here, it's theirs to start. */
-export function Village({ typed, problem, page, people, hasMore, top, popular, listed, start }: Props) {
+export function Village({ typed, problem, page, people, hasMore, clubs, top, popular, listed, start }: Props) {
   const four = usePickFour(useCollection(listed, start));
   /** Picking the four happens on this page, whichever way it looks. */
   const picking = four.dialog;
@@ -135,7 +139,7 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
     return (
       <div className="manga village">
         <SiteNav />
-        <Start people={people} popular={popular} listed={listed} start={start} search={typed && search} onPickFour={four.ask} />
+        <Start clubs={clubs} people={people} popular={popular} listed={listed} start={start} search={typed && search} onPickFour={four.ask} />
         {picking}
       </div>
     );
@@ -159,8 +163,9 @@ export function Village({ typed, problem, page, people, hasMore, top, popular, l
             </section>
             <aside aria-label="You"><You listed={listed} start={start} onPickFour={four.ask} /></aside>
           </div>
-        ) : <>
-          <You listed={listed} start={start} onPickFour={four.ask} />
+        ) : <You listed={listed} start={start} onPickFour={four.ask} />}
+        {page === 1 && <Clubs clubs={clubs} />}
+        {!isSmall && <>
           {page === 1 && <Alike listed={listed} start={start} onPickFour={four.ask} />}
           {top.length > 0 && <TopShows top={top} />}
           <section aria-labelledby="everyone">

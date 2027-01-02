@@ -1,3 +1,4 @@
+import "./tray.css";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { addPage, type Anime, type CategoryId, fetchPage } from "../../lib/catalog";
 import { toShow } from "../../lib/shows";

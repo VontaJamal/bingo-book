@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { type Board, SPOTS } from "../../lib/board";
 import type { Anime } from "../../lib/catalog";
+import { type ClubCard, clubHref } from "../../lib/club";
 import { mainOf, type Show } from "../../lib/shows";
 import type { Person } from "../../lib/village";
 import { changeProfile, useAccount } from "../account";
@@ -15,6 +16,7 @@ import { useCollection } from "../collection";
 import { Held, pickSays, seenBy, TeenJoin, VillageSwitch } from "../profile/switches";
 import { YourId } from "../profile/your-id";
 import { Covers } from "./cards";
+import { sayAsks } from "./clubs";
 import { PickName } from "./pick-name";
 
 const ROWS = 3;
@@ -52,6 +54,8 @@ function JoinButton() {
 }
 
 interface Props {
+  /** The clubs they're in. */
+  clubs: ClubCard[];
   people: Person[];
   popular: Anime[];
   listed: Show[];
@@ -62,7 +66,7 @@ interface Props {
 }
 
 /** The Village before anyone else is in it: a wall of shows, what it's for, and the one thing left to do. */
-export function Start({ people, popular, listed, start, search, onPickFour }: Props) {
+export function Start({ clubs, people, popular, listed, start, search, onPickFour }: Props) {
   const router = useRouter();
   const { status, profile, isTeen } = useAccount();
   const { shows, board } = useCollection(listed, start);
@@ -93,6 +97,10 @@ export function Start({ people, popular, listed, start, search, onPickFour }: Pr
         <p className="lead">{isIn ? "You’re the first one here. When other people join, you’ll see their favorites and rankings on this page." : "Find people who love the same anime you do."}</p>
         {four.length > 0 && <article><Covers four={four} /></article>}
         <div className="next">{next()}</div>
+        <p className="clubs-line">
+          {clubs.map(({ id, name, asks }) => <Link key={id} href={clubHref(id)}>{name}{asks > 0 && `: ${sayAsks(asks)}`}</Link>)}
+          <Link href="/club/new">{clubs.length > 0 ? "Start another anime watch club" : "Start an anime watch club"}</Link>
+        </p>
         {search}
       </div>
       <div className="wall" aria-hidden="true">

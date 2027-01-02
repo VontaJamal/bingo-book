@@ -4,40 +4,48 @@ import { nameOf } from "../../lib/shows";
 import type { Status } from "../../lib/status";
 import { isComing, sayListed } from "../../lib/watching";
 import type { useCollection } from "../collection";
-import { setUpFirst } from "../grade/up-first";
+import { useGrader } from "../grade/use-grader";
+import { useListName } from "../side";
 import type { Undoable } from "../undo-bar";
 import { HIDDEN } from "../discover/hidden-href";
 import { FindTile, KnownTile } from "./tiles";
 
-const says = ({ title }: Anime, to: Status | null, from: Status | undefined): string => {
+const says = ({ title }: Anime, to: Status | null, from: Status | undefined, list: string): string => {
   if (to === "seen") return `${title} is marked as seen.`;
-  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted");
+  if (to === "watching" || to === "wanted") return sayListed(to, from === "watching" || from === "wanted", list);
   if (to === "hidden") return `${title} is hidden.`;
   if (from === "hidden") return `${title} isn’t hidden anymore.`;
-  return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your watch list.`;
+  return from === "seen" ? `${title} isn’t marked as seen anymore.` : `${title} is off your ${list}.`;
 };
 
 /**
  * The tiles of a page of anime: the ones with a grade show it, and the others ask where someone is with them. A page
  * that has a bar of its own for what changed takes the news in `onLast`.
  */
-export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<typeof useCollection>, from: string, onLast?: (last: Undoable | null) => void) {
+export function useTiles(collection: ReturnType<typeof useCollection>, from: string, onLast?: (last: Undoable | null) => void) {
+  const { board, ranked, statusOf, setStatus } = collection;
+  const list = useListName();
   const [last, setOwnLast] = useState<Undoable | null>(null);
   const setLast = onLast ?? setOwnLast;
+  const { gradeOne, gradeAll, dialog, asOf } = useGrader(collection, setLast);
   /** What they changed while the page was open. Those stay where they are, or the next one would slide under the finger. */
   const [changed, setChanged] = useState<ReadonlySet<number>>(new Set());
   /** How to take back each show they marked one by one. */
   const takeBack = useRef(new Map<number, () => void>());
 
+  const keep = (anime: Anime[]) => setChanged((before) => new Set([...before, ...anime.map(({ id }) => id)]));
   const change = (anime: Anime[], to: Status | null) => {
-    setChanged((before) => new Set([...before, ...anime.map(({ id }) => id)]));
+    keep(anime);
     return setStatus(anime, to);
   };
 
   const choose = (anime: Anime, to: Status | null) => {
     const undo = change([anime], to);
-    const link = to === "hidden" ? HIDDEN : to === "seen" && { href: "/grade", text: "Grade it", onClick: () => setUpFirst(nameOf(anime.id)) };
-    setLast({ text: says(anime, to, statusOf(anime.id)), undo, ...(link && { link }) });
+    setLast({ text: says(anime, to, statusOf(anime.id), list), undo, ...(to === "hidden" && { link: HIDDEN }), ...(to === "seen" && { next: { text: "Grade it", onClick: () => grade(anime) } }) });
+  };
+  const grade = (anime: Anime) => {
+    keep([anime]);
+    gradeOne(nameOf(anime.id));
   };
 
   /** For marking many. Tapping one again puts it back where it was, on the watch list or nowhere. */
@@ -68,10 +76,11 @@ export function useTiles({ board, ranked, statusOf, setStatus }: ReturnType<type
         when={when}
         status={statusOf(anime.id)}
         onChoose={(to) => choose(anime, to)}
+        onGrade={() => grade(anime)}
         {...(isMarking && { onMark: () => toggle(anime) })}
       />
     );
   };
 
-  return { tile, markAll, changed, setLast, bar: { last, onDone: () => setLast(null) } };
+  return { tile, markAll, changed, setLast, gradeAll, dialog, asOf, bar: { last, onDone: () => setLast(null) } };
 }

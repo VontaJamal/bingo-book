@@ -71,29 +71,6 @@ button:is(:hover, :focus-visible) > .off { background: #e8160c; color: #fff; }
 .tease .window::before { position: absolute; z-index: 1; inset: 0; background: #555; mix-blend-mode: screen; content: ""; }
 .tease .window::after { z-index: 2; position: absolute; inset: 0; background: linear-gradient(#e8160c, #9c0d05); mix-blend-mode: multiply; content: ""; }
 
-.tray { margin-top: 20px; }
-.tray .tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
-.tray label { flex: 0 1 560px; }
-.tray input { width: 100%; height: 48px; padding: 0 16px; background: #fff; color: var(--page); font-size: 1.25rem; font-weight: 600; }
-.tray input::placeholder { color: #5c5a55; }
-.tray input:disabled { background: #1c1c21; }
-.tray input:disabled::placeholder { color: #a9a69e; }
-.tray .steps { display: flex; gap: 8px; }
-.tray .steps .go { min-width: 56px; justify-content: center; padding: 0 12px; }
-.tray ul { --slant: 18px; display: flex; gap: 4px; padding: 14px 24px 8px; overflow-x: auto; overscroll-behavior-x: contain; }
-.tray li { flex: none; width: 124px; }
-.tray li button { display: block; width: 100%; text-align: left; transition: translate var(--snap), opacity 0.15s; }
-.tray .art { height: 152px; }
-.tray .waiting .poster { display: block; height: 100%; }
-.tray .name { display: block; margin-top: 6px; padding-right: 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
-.tray [data-picked], .tray [data-full] button { opacity: 0.32; cursor: default; }
-.tray button:focus-visible .art { --edge: #ffd84a; --rule: 6px; }
-@media (hover: hover) {
-  .tray li button:hover:not([aria-disabled="true"]) { translate: 0 -8px; }
-  .tray li button:hover:not([aria-disabled="true"]) .art { --edge: var(--red); --rule: 5px; }
-}
-.tray .nothing { display: flex; align-items: center; gap: 14px; height: 200px; padding: 0 24px; font-size: 1.375rem; font-weight: 600; }
-
 /*
  * "Grade a few shows" cuts the screen open. The old screen lies on top as a picture: a slit
  * runs across it, then it opens onto grading, which is already there and working.
@@ -199,6 +176,43 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .hand li:hover .art { --edge: var(--red); --rule: 6px; }
 }
 
+/* Paper: what there is to do with other people. The red part after it is cut at a slant, so this goes on behind it. */
+.folk { padding: calc(3vw + 56px) 24px calc(5vw + 84px); margin-bottom: -5vw; background: var(--color-paper); color: var(--color-page-dark); clip-path: polygon(0 3vw, 100% 0, 100% 100%, 0 100%); }
+.landing .folk h2 { line-height: 1.2; }
+.folk em { position: relative; z-index: 0; display: inline-block; padding: 0 0.14em; color: #fff; font-style: normal; }
+.folk em::before { position: absolute; z-index: -1; inset: -0.03em 0 0; background: var(--red); clip-path: polygon(3% 9%, 98% 0, 100% 92%, 0 100%); rotate: -2deg; content: ""; }
+.folk ul { --cut: 4.4vw; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 44px; }
+/* They overlap by their slant, all three alike, so they come out equally wide. */
+.folk ul { margin-left: calc(var(--cut) - 20px); }
+.folk li { margin-left: calc(20px - var(--cut)); }
+.folk li > a { display: block; }
+.folk .panel, .folk .inside { display: block; clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.folk .panel { height: clamp(300px, 30vw, 480px); padding: 6px; background: var(--color-page-dark); transition: translate var(--snap), background-color 0.1s; }
+.folk .inside { height: 100%; overflow: hidden; background: #17171b; }
+.folk h3 { margin-top: 20px; font-size: clamp(1.875rem, 3vw, 2.75rem); line-height: 1.1; }
+.folk p { max-width: 21em; margin-top: 6px; padding-right: var(--cut); font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 600; line-height: 1.22; text-wrap: pretty; }
+.folk .go { margin-top: 40px; background: var(--red); color: #fff; }
+.folk .go:hover { background: var(--color-page-dark); color: var(--color-paper); }
+.folk :focus-visible { outline-color: var(--color-page-dark); }
+.folk .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 122%; margin: -9% 0 0 -7%; rotate: -7deg; }
+.folk .wall .art { --slant: 14px; aspect-ratio: 0.7; }
+.folk .pair, .folk .due { display: flex; height: 100%; align-items: center; justify-content: center; }
+.folk :is(.pair, .due) .art { --slant: 20px; --rule: 4px; flex: none; height: 66%; aspect-ratio: 0.7; }
+.folk .pair { position: relative; }
+.folk .pair .art { rotate: -4deg; }
+.folk .pair .art + .art { margin-left: -12px; rotate: 4deg; }
+.folk .pair::after { position: absolute; width: 76px; height: 76px; background: linear-gradient(#fff, #fff) 50% / 40px 10px no-repeat, linear-gradient(#fff, #fff) 50% / 10px 40px no-repeat, var(--red); clip-path: polygon(8% 0, 100% 10%, 92% 100%, 0 90%); content: ""; }
+.folk .due { gap: 7%; color: var(--color-paper); font: 400 clamp(1.25rem, 2.1vw, 1.875rem)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; }
+.folk .due b { display: block; color: #ff3b2e; font-size: 5em; font-weight: 400; line-height: 0.98; }
+@media (hover: hover) { .folk li > a:hover .panel { background: var(--red); translate: 0 -6px; } }
+@media (max-width: 900px) {
+  .folk ul { --cut: 34px; grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 560px; }
+  .folk :is(ul, li) { margin-left: 0; }
+  .folk .panel { height: clamp(250px, 74vw, 380px); }
+  .folk .due { font-size: 1.625rem; }
+}
+@media (prefers-reduced-motion: reduce) { .folk .panel { transition: none; } }
+
 /* Red: a small copy of the page they'd get */
 .yours { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; padding: calc(5vw + 64px) 48px 96px 24px; overflow: clip; background: var(--red); color: #fff; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%); }
 .yours h2 { font-size: clamp(3.25rem, 7.6vw, 7.25rem); line-height: 1.12; }
@@ -232,7 +246,10 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
 
 @media (max-width: 720px) {
   .landing .site-nav nav { height: 3.25rem; padding: 0 4px; }
-  .landing .site-nav :is(nav, .mine) > a { padding: 0 9px; }
+  .landing .site-nav nav > a { padding: 0 9px; }
+  /* There's no Menu beside it here, and the words need the room. */
+  .landing .site-nav .mine { right: 4px; width: auto; }
+  .landing .site-nav .mine > a { padding: 0 11px 11px; font-size: 1.1875rem; }
   /* The logo gets what the words leave. */
   .landing .brand svg { width: min(131px, 100vw - 274px); }
   .landing .site-nav { font-size: 1.1875rem; }
@@ -258,13 +275,6 @@ html[data-cut]::view-transition-old(root) { animation: cut-open 0.48s both; }
   .spots .off { top: 9px; height: 32px; }
   .spots li:nth-child(odd) .off { left: 9px; }
   .spots button .off > span { display: none !important; }
-  .tray { margin-top: 10px; }
-  .tray .tools { padding: 0 12px; }
-  .tray .steps { display: none; }
-  .tray label { flex: 1; }
-  .tray ul { padding: 10px 12px 4px; }
-  .tray li { width: 98px; }
-  .tray .art { height: 122px; }
 
 
   .honest { padding: 26px 14px 70px; }

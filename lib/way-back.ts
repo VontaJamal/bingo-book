@@ -12,7 +12,8 @@ export function addressOf(url: URL): string {
   return `${url.pathname}${params.size > 0 ? `?${params}` : ""}`;
 }
 
-export const isShow = ({ pathname }: URL): boolean => pathname === "/anime" || pathname.startsWith("/show/");
+/** An anime or a manga. */
+export const isShow = ({ pathname }: URL): boolean => pathname === "/anime" || pathname === "/manga/title" || pathname.startsWith("/show/");
 
 const NAMES: Record<string, string | undefined> = {
   "/": "the start page",
@@ -21,6 +22,9 @@ const NAMES: Record<string, string | undefined> = {
   "/watch": "your watch list",
   "/village": "the Village",
   "/news": "the news",
+  "/manga": "your manga rankings",
+  "/manga/discover": "Discover",
+  "/manga/list": "your reading list",
   "/me": "your profile",
 };
 
@@ -35,6 +39,6 @@ export function placeOf(url: URL, named: Record<string, string | undefined> = {}
   if (name) return name;
   if (pathname === "/discover") return searchParams.get("studio") ?? (searchParams.get("show") === "hidden" ? "hidden shows" : "Discover");
   if (pathname.startsWith("/u/")) return "their rankings";
-  if (isShow(url)) return "the last show";
+  if (isShow(url)) return pathname === "/manga/title" ? "the last manga" : "the last show";
   return NAMES[pathname] ?? "the last page";
 }

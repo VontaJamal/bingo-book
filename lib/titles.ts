@@ -73,6 +73,7 @@ export function clean({ board, seen, watch }: Pick<Saved, "board" | "seen" | "wa
     seen: seen.map(cleanAnime),
     watch: watch.map(cleanAnime),
     hidden: [],
+    manga: null,
   };
 }
 

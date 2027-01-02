@@ -62,9 +62,12 @@ export function FranchiseNote() {
   useEffect(() => {
     addEventListener("scroll", put, { capture: true, passive: true });
     addEventListener("resize", put);
+    // The cover it's on may still have been growing.
+    addEventListener("transitionend", put);
     return () => {
       removeEventListener("scroll", put, { capture: true });
       removeEventListener("resize", put);
+      removeEventListener("transitionend", put);
     };
   }, []);
   return (

@@ -10,6 +10,7 @@ import { ClickFeedback } from "./click-feedback";
 import { FIRST_FONTS } from "./fonts";
 import { FranchiseNote } from "./franchise-tag";
 import { PageChange } from "./page-change";
+import { IntoLook } from "./side";
 import { SiteFooter } from "./site-footer";
 import { LastPage } from "./way-back";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: firstLook(HAS_ACCOUNTS) }} />
         <AccentLook />
+        <IntoLook />
         <AccountSync />
         {children}
         <SiteFooter />

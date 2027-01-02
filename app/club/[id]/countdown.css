@@ -1,0 +1,29 @@
+/* The number is as big as the club's name, so how long is left is the first thing anyone sees. */
+.countdown { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; min-height: 281px; margin-top: 24px; }
+.countdown .until { display: flex; align-items: flex-end; font-family: Anton, Impact, sans-serif; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.countdown .number { position: relative; z-index: 1; display: grid; min-width: 1.05em; padding: 0.06em 0.24em 0.1em 0.2em; background: var(--accent); color: var(--on-accent); font-size: clamp(6.5rem, 10vw, 9rem); text-align: center; clip-path: polygon(13% 0, 100% 5%, 89% 100%, 0 94%); rotate: -4deg; }
+.countdown .number > * { grid-area: 1 / 1; font-weight: 400; text-decoration: none; }
+.countdown .number s { justify-self: center; width: 0; text-indent: -0.5em; opacity: 0; }
+.countdown .unit { margin: 0 0 0.42em -0.5em; padding: 0.16em 0.62em 0.2em 0.85em; background: var(--color-paper); color: var(--color-page-dark); font-size: clamp(2.125rem, 3.6vw, 3.125rem); clip-path: polygon(0 0, 100% 8%, 95% 100%, 2% 92%); rotate: -2deg; }
+.countdown .unit:first-child { margin: 0.2em 0 0.3em; padding-inline: 0.4em 0.6em; background: var(--accent); color: var(--on-accent); font-size: clamp(4rem, 7.5vw, 6.5rem); }
+.countdown[data-soon] .unit:not(:first-child) { background: var(--color-sun); }
+.countdown ol { display: flex; gap: 5px; width: 100%; margin-top: 14px; padding: 0 5px; }
+.countdown li { position: relative; display: grid; flex: 0 1 50px; min-width: 0; padding: 5px 0 7px; background: #26262b; color: var(--color-paper); font-size: 1.0625rem; font-weight: 600; line-height: 1.1; text-align: center; transform: skewX(-9deg); }
+.countdown li b { font: 400 1.625rem/1.1 Anton, Impact, sans-serif; }
+.countdown li.gone { background: none; box-shadow: inset 0 0 0 2px #3a3a40; color: #a3a19b; }
+.countdown li.gone::after { position: absolute; inset: 0; background: linear-gradient(to top right, #0000 calc(50% - 2.5px), var(--accent) calc(50% - 2px) calc(50% + 2px), #0000 calc(50% + 2.5px)); content: ""; }
+.countdown li.today { background: var(--color-paper); color: var(--color-page-dark); }
+.countdown li.last { background: var(--accent); color: var(--on-accent); }
+.countdown li.more { flex-basis: 34px; background: radial-gradient(circle, #a3a19b 2.5px, #0000 3px) center / 11px 11px repeat-x; }
+.countdown .by { margin-top: 12px; font-weight: 700; }
+@media (max-width: 420px) { .countdown ol { gap: 3px; } .countdown .number { font-size: clamp(5.25rem, 26vw, 6.5rem); } .countdown .unit:not(:first-child) { font-size: clamp(1.625rem, 8.4vw, 2.125rem); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdown[data-changing] .number b { animation: days-land 0.42s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+  .countdown[data-changing] .number s { animation: days-out 0.36s ease-in; }
+  .countdown[data-changing] .number b:only-child { animation-delay: 0s; }
+  .countdown[data-changing] li.gone::after { animation: days-cross 0.24s calc(0.5s + var(--i) * 0.09s) ease-out backwards; }
+}
+@keyframes days-land { from { opacity: 0; scale: 2.4; rotate: 14deg; } }
+@keyframes days-out { from { opacity: 1; } to { opacity: 0; translate: -0.5em 0.9em; rotate: -28deg; } }
+@keyframes days-cross { from { clip-path: inset(100% 100% 0 0); } to { clip-path: inset(0); } }

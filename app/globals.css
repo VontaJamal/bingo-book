@@ -101,9 +101,20 @@ main:focus { outline: none; }
 /* Someone's name, as wide as the menu has room for. The box it opens has all of it. The padding keeps the lean from being cut off. */
 .site-nav .mine-name { display: block; transform: none; max-width: 5.75rem; margin-inline: -4px; padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Room for a longer name. Search keeps its place whoever is signed in, so it doesn't move when the name arrives. */
-@media (min-width: 80rem) { .site-nav .mine-name { max-width: 8.75rem; } .site-nav[data-mine] > .find { right: 11.75rem; } }
+@media (min-width: 80rem) { .site-nav .mine-name { max-width: 8.75rem; } .site-nav[data-mine] > .find { right: 12.875rem; } }
 /* The right end: signing in, or a panel about someone's account. */
-.site-nav .mine { position: absolute; top: 0; right: 12px; display: flex; height: 3.75rem; }
+.site-nav .mine { position: absolute; top: 0; right: 12px; display: flex; height: 48px; }
+/* Everything at the right end is a button and looks like one: a dark slab, like the search. As plain words, people took them for a label. */
+.site-nav .mine > :is(a, .who) { gap: 8px; padding: 0 16px; color: var(--color-paper); font-size: 1.375rem; }
+.site-nav .mine > :is(a, .who)::before, .site-nav .mine > :is(a, .who)::after { inset: 5px 0; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transform: none; }
+.site-nav .mine > :is(a, .who)::after { opacity: 1; }
+.site-nav .mine > [aria-current]:focus-visible { outline-color: var(--color-paper); }
+.site-nav .who svg { position: relative; z-index: 1; flex: none; transition: rotate var(--snap); }
+.site-nav .mine:has(> :popover-open) .who svg { rotate: 180deg; }
+/* How many people wait for an answer takes the arrow's place, so it covers nothing. */
+.site-nav .who > span { display: flex; align-items: center; gap: 8px; }
+.site-nav .who .asks { position: static; }
+.site-nav .who:has(.asks) svg { display: none; }
 .account { position: absolute; inset: 4.5rem 14px auto auto; width: min(340px, calc(100vw - 28px)); max-height: calc(100dvh - 4.5rem - 14px); margin: 0; padding: 18px 0 10px; border: 4px solid var(--color-paper); background: var(--color-page-dark); color: var(--color-paper); font: 600 1.25rem/1.2 "Barlow Condensed", sans-serif; text-transform: none; }
 .account:popover-open { animation: panel var(--snap); }
 @keyframes panel { from { opacity: 0; translate: 24px -10px; } }
@@ -114,7 +125,7 @@ main:focus { outline: none; }
 .site-nav .account a::before, .site-nav .account a::after { content: none; }
 /* How many people want to connect. It sits in the corner, so the menu stays as wide as it was. */
 .site-nav .asks { position: absolute; top: -13px; right: -17px; min-width: 22px; padding: 3px 5px 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; text-align: center; }
-.site-nav .who .sr-only { position: absolute; }
+.site-nav :is(.who, .asks) .sr-only { position: absolute; }
 .site-nav .account :is(a, button):is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav .account :focus-visible { outline-color: #ffd84a; }
 .site-nav .account :is(a, button):focus-visible { outline-color: var(--focus-on-accent); }
@@ -138,7 +149,7 @@ main:focus { outline: none; }
 .site-nav > .open, .site-nav dialog:not([open]) { display: none; }
 
 /* Search sits by the right end, next to whatever is about the person. Safari can miss that .mine arrived when this asks with :has(), so the menu says it. */
-.site-nav > .find { position: absolute; top: 5px; right: 8.75rem; display: flex; gap: 10px; min-height: 38px; padding: 0 16px; background: var(--ink); color: var(--color-paper); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background-color 0.1s; }
+.site-nav > .find { position: absolute; top: 5px; right: 9.875rem; display: flex; gap: 10px; min-height: 38px; padding: 0 16px; background: var(--ink); color: var(--color-paper); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); transition: background-color 0.1s; }
 .site-nav:not([data-mine]) > .find { right: 12px; }
 .site-nav > .find:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 .site-nav > .find:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--focus-on-accent); }
@@ -146,7 +157,8 @@ main:focus { outline: none; }
 .site-nav .find:hover svg { scale: 1.15; }
 .site-nav .find span { font: 700 1.25rem/1 "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: none; }
 .site-nav .find kbd { padding: 1px 8px 3px; border: 2px solid color-mix(in srgb, currentColor 35%, #0000); font: 700 1rem/1 "Barlow Condensed", sans-serif; }
-@media (max-width: 75rem) { .site-nav .find :is(span, kbd) { display: none; } }
+@media (max-width: 88rem) { .site-nav > nav a { padding: 0 14px; } .site-nav .find :is(b, kbd) { display: none; } }
+@media (max-width: 77rem) { .site-nav > nav a { padding: 0 11px; } }
 /* A page with a search box of its own has just that one. Nothing moves, because this one floats. */
 body:has([data-page-search]) .site-nav > .find { display: none; }
 .page-search svg { position: absolute; top: 50%; left: 15px; translate: 0 -50%; pointer-events: none; }
@@ -177,26 +189,38 @@ body:has([data-page-search]) .site-nav > .find { display: none; }
   .site-nav dialog a { font-size: clamp(2rem, 12dvh, 3rem); }
 }
 
-@media (max-width: 66.25rem) {
-  .site-nav { --open: 3.75rem; --mine: 5.75rem; }
+@media (max-width: 70rem) {
+  .site-nav { --open: 4.375rem; --mine: clamp(6.125rem, 100vw - 17.5rem, 8.5rem); }
   .site-nav { height: 3.875rem; font-size: 1.5rem; }
   .site-nav::before { height: 3.5rem; }
   .site-nav > nav { display: none; }
   .site-nav > .brand { height: 3.125rem; margin-left: 14px; }
   /* On the narrowest phones it gets what the rest leaves. */
-  .brand svg { width: min(131px, 100vw - 222px); }
-  .site-nav :is(.open, .who), .site-nav .mine > a { padding: 0 9px; font-size: 1.3125rem; }
+  .brand svg { width: min(131px, 100vw - 236px); }
   /* Between two words here, so it's small enough to cover neither. */
   .site-nav .asks { top: -8px; right: -14px; min-width: 14px; padding: 1px 2px 2px; font-size: 0.75rem; }
-  .site-nav .mine-name { max-width: 5.125rem; }
+  .site-nav .mine-name { max-width: calc(var(--mine) - 1.875rem); }
+  .site-nav > .open .asks { top: -9px; right: -12px; }
+  .site-nav .who > span { gap: 5px; }
+  .site-nav .who:has(.asks) .mine-name { max-width: calc(var(--mine) - 2.5rem); }
   .site-nav > .open { position: absolute; display: flex; top: 0; right: 0; justify-content: center; width: var(--open); height: 3.25rem; }
-  .site-nav .mine { right: 0; height: 3.25rem; }
+  .site-nav .mine { right: 0; width: var(--mine); height: 3.25rem; }
+  /* The slab is as tall as the strip there, and the finger gets more than that. */
+  .site-nav > .open, .site-nav .mine > :is(a, .who) { justify-content: center; padding: 0 0 11px; color: var(--color-paper); font-size: 1.25rem; }
+  .site-nav .mine > :is(a, .who) { gap: 5px; width: 100%; }
+  .site-nav > .open::after, .site-nav > .find::after { position: absolute; background: var(--ink); content: ""; }
+  .site-nav > .open::after, .site-nav > .find::after, .site-nav .mine > :is(a, .who)::before, .site-nav .mine > :is(a, .who)::after { inset: 4px 2px 15px; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  .site-nav > .open > span, .site-nav > .find > * { position: relative; z-index: 1; }
+  .site-nav > .open:is(:hover, :focus-visible)::after, .site-nav > .find:is(:hover, :focus-visible)::after { background: var(--accent); }
+  .site-nav > .open:is(:hover, :focus-visible) { color: var(--on-accent); }
   .site-nav:has(> .open) .mine { right: var(--open); }
   .account { top: 3.875rem; }
-  .site-nav > .find { top: 0; right: calc(var(--open) + var(--mine)); min-height: 48px; padding: 0 10px; background: none; color: var(--ink); }
+  .site-nav > .find { top: 0; right: calc(var(--open) + var(--mine)); height: 3.25rem; padding: 0 16px 11px; background: none; clip-path: none; }
   .site-nav:not([data-mine]) > .find { right: var(--open); }
-  .site-nav > .find:is(:hover, :focus-visible) { color: var(--on-accent); }
+  .site-nav > .find:is(:hover, :focus-visible) { background: none; }
 }
+/* A phone has no room for the word, and everyone knows the glass. */
+@media (max-width: 34rem) { .site-nav .find span { display: none; } .site-nav > .find { padding-inline: 12px; } }
 
 /*
  * From one page to the next: a slash cuts the old one away. See page-change.tsx. The new
@@ -334,7 +358,7 @@ a[data-going] { cursor: progress; }
 @media (prefers-reduced-motion: no-preference) {
   [data-lively] .cover-box::before { inset: 0 -11px -9px -12px; }
   [data-lively] :is(.frame, .corner) { translate: var(--aside, 0) var(--rise, 0); rotate: var(--lean, 0deg); scale: var(--grow, 1); transform-origin: 100% 0; transition: translate var(--snap), scale var(--snap); }
-  [data-lively] .frame > :first-child { translate: calc(var(--x, 0) * -4.5%) calc(var(--y, 0) * -4.5%); scale: var(--closer, 1); transition: scale var(--soft); }
+  [data-lively] .frame > :first-child { translate: calc(var(--x, 0) * -4.5%) calc(var(--y, 0) * -4.5%); scale: var(--closer, 1); transition: scale var(--soft), filter 0.3s; }
   [data-lively]:has(a:focus-visible):not(:has([data-open])) { --rise: -12px; --aside: 5px; --grow: 1.05; --closer: 1.12; z-index: 1; }
   @media (hover: hover) {
     [data-lively]:hover:not(:has([data-open])) { --rise: -12px; --aside: 5px; --grow: 1.05; --closer: 1.12; z-index: 1; }
@@ -398,10 +422,10 @@ a[data-going] { cursor: progress; }
 .undo p { display: flex; transform: skewX(-6deg); align-items: center; gap: 18px; padding: 6px 8px 6px 20px; background: var(--color-paper); color: var(--color-page-dark); box-shadow: 0 8px 30px #000; font: 700 1.25rem/1.2 "Barlow Condensed", sans-serif; pointer-events: auto; animation: arrive var(--snap); }
 @keyframes arrive { from { opacity: 0; translate: -40px 0; } }
 .undo :is(button, a) { position: relative; display: flex; flex: none; align-items: center; min-height: 44px; padding: 0 18px; background: var(--color-page-dark); color: var(--color-paper); cursor: pointer; }
-.undo a { --pop: var(--color-page-dark); background: var(--accent); color: var(--on-accent); }
-.undo a + button { margin-left: -8px; }
+.undo :is(a, .next) { --pop: var(--color-page-dark); background: var(--accent); color: var(--on-accent); }
+.undo :is(a, .next) + button { margin-left: -8px; }
 /* With two buttons, a phone has no width left for the words, so they get a line of their own. */
 @media (max-width: 720px) {
-  .undo p:has(a) { flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; padding-block: 10px 8px; }
-  .undo p:has(a) span { flex: 1 0 100%; }
+  .undo p:has(a, .next) { flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; padding-block: 10px 8px; }
+  .undo p:has(a, .next) span { flex: 1 0 100%; }
 }

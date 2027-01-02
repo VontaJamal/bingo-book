@@ -7,6 +7,7 @@ import type { Show } from "../../lib/shows";
 import { GradeMark, print, sayGrade } from "../board/grade-mark";
 import type { FavoritePick } from "../favorite/use-favorite";
 import { RushmoreDialog } from "../board/rushmore-dialog";
+import { SIDES, useSide } from "../side";
 import { GradeSlider } from "./grade-slider";
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
  * saved until they say so. An anime without a grade starts out asking for one.
  */
 export function GradeControl({ show, board, place, stand, onTakeDown, onForget }: Props) {
+  const words = SIDES[useSide()];
   const saved = board.grades[show.name];
   const was = board.was[show.name];
   const [isChanging, setIsChanging] = useState(false);
@@ -71,11 +73,11 @@ export function GradeControl({ show, board, place, stand, onTakeDown, onForget }
             {picked && picked !== saved ? `Save ${print(picked)}` : "Pick a grade"}
           </button>
           {saved && <button type="button" className="quiet" onClick={close}>Keep {print(saved)}</button>}
-          {!saved && onForget && <button type="button" className="quiet" onClick={onForget}>I haven’t seen it</button>}
+          {!saved && onForget && <button type="button" className="quiet" onClick={onForget}>{words.notDone}</button>}
         </div>
       )}
       <p className="where" role="status">
-        {justSaved === "new" && !isOpen && <>It’s in your rankings. <Link href={`/rankings#${encodeURIComponent(show.name)}`}>See it there</Link></>}
+        {justSaved === "new" && !isOpen && <>It’s in your rankings. <Link href={`${words.rankings}#${encodeURIComponent(show.name)}`}>See it there</Link></>}
         {was && !isOpen && (
           <>It was {print(was)} before. <button type="button" className="quiet" onClick={() => save(was)}>Put it back</button></>
         )}
@@ -87,14 +89,15 @@ export function GradeControl({ show, board, place, stand, onTakeDown, onForget }
 /** What a show on Mt. Rushmore is there for, and a way to change that. */
 function OnRushmore({ show, board, stand, onTakeDown }: Pick<Props, "show" | "board" | "stand" | "onTakeDown">) {
   const [asking, setAsking] = useState(false);
+  const isManga = useSide() === "manga";
   const whole = board.whole?.[show.name];
   const isWhole = whole || show.id === null;
   return (
     <>
       <p className="on-four">On your Mt. Rushmore</p>
       <p className="where">
-        {isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
-        <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>{" "}
+        {!isManga && <>{isWhole ? `For all of ${whole?.label ?? show.label}. ` : "For this anime only. "}
+        <button type="button" className="quiet" onClick={() => setAsking(true)}>{show.id === null ? "Change the cover" : "Change that"}</button>{" "}</>}
         <button type="button" className="quiet" onClick={onTakeDown}>Take it off</button>
       </p>
       {asking && <RushmoreDialog show={show} four={[]} whole={whole} onStand={(as) => stand(show.name, as)} onClose={() => setAsking(false)} />}

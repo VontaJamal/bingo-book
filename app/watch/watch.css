@@ -22,6 +22,13 @@
 .counter .name { min-height: 1.4em; overflow: hidden; color: #f3f0e8; text-overflow: ellipsis; white-space: nowrap; }
 .counter .next { flex: none; color: #c9c7c0; }
 
+/* What a club is watching, on the watch list */
+.club-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(430px, 100%), 1fr)); gap: 24px 32px; margin-top: 20px; }
+.club-picks li { display: grid; grid-template-columns: clamp(110px, 32vw, 176px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.club-picks .about-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: start; font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.club-picks .counter { max-width: 100%; margin-top: 4px; }
+.club-picks .counter .about-it { display: block; width: auto; max-width: 100%; }
+
 /* The name hangs under the row, so the title above it stays put. */
 .show .keep[data-counting] { align-items: flex-start; margin-bottom: -32px; }
 .show .keep :is(.save, a.seen) { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; }

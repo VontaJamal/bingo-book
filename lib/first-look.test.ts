@@ -35,6 +35,8 @@ describe("firstLook", () => {
     expect(look({ account: { isOwner: true } })).toEqual({ member: "", lists: "", four: "4", rows: "4" });
   });
 
+  it("knows what someone's into", () => expect(look({ manga: { into: "both" } })).toEqual({ into: "both" }));
+
   it("gives everyone the list without accounts", () => expect(look({}, { hasAccounts: false })).toEqual({ lists: "", four: "4", rows: "4" }));
 
   it("knows when Discover opens somewhere else", () => {

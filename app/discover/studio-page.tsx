@@ -20,22 +20,22 @@ const PAGES = 4;
 
 const GENRES = CATEGORIES.filter(({ id }) => id !== "popular");
 
-/** The genre that was open for each studio, so coming back from a show continues there. */
-const opened = new Map<string, CategoryId | null>();
+/** The genres that were picked for each studio, so coming back from a show continues there. */
+const opened = new Map<string, readonly CategoryId[]>();
 
 /** Everything one studio made. Shows they've graded stay in, because finding out who made them is the point. Hidden ones don't. */
 export function StudioPage({ studio, listed, start }: { studio: string; listed: Show[]; start: Board }) {
   const collection = useCollection(listed, start);
-  const { tile, changed, bar } = useTiles(collection, `studio:${studio}`);
+  const { tile, changed, dialog, bar } = useTiles(collection, `studio:${studio}`);
   const hiddenBefore = collection.hidden.filter(({ id }) => !changed.has(id));
-  const [genre, setGenre] = useState<CategoryId | null>(() => opened.get(studio) ?? null);
+  const [genres, setGenres] = useState<readonly CategoryId[]>(() => opened.get(studio) ?? []);
   const { anime, page, status, hasMore, loadMore } = useCatalog({ studio });
   const place = usePlace(`studio:${studio}`);
 
-  const showing = anime.filter((one) => (!genre || one.kinds?.includes(genre)) && (changed.has(one.id) || collection.ranked(one.id) || !hiddenBefore.some((other) => isHiddenWith(one, other))));
-  const isFilling = genre !== null && hasMore && showing.length < ENOUGH && page < PAGES;
+  const showing = anime.filter((one) => genres.every((genre) => one.kinds?.includes(genre)) && (changed.has(one.id) || collection.ranked(one.id) || !hiddenBefore.some((other) => isHiddenWith(one, other))));
+  const isFilling = genres.length > 0 && hasMore && showing.length < ENOUGH && page < PAGES;
 
-  useEffect(() => void opened.set(studio, genre), [studio, genre]);
+  useEffect(() => void opened.set(studio, genres), [studio, genres]);
   useEffect(() => {
     if (isFilling && status === "ready") loadMore();
   }, [isFilling, status]);
@@ -49,7 +49,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         <p className="text-xl font-semibold text-paper/75">Animation studio</p>
         <h1 className="page-title">{studio}</h1>
 
-        <Categories categories={GENRES} open={genre ?? "all"} onOpen={(tab) => setGenre(tab === "all" ? null : tab)} />
+        <Categories categories={GENRES} picked={genres} onPick={setGenres} />
 
         <div className={`${GRID} mt-6`}>
           {showing.map(({ kinds: _, ...anime }) => tile(anime))}
@@ -64,6 +64,7 @@ export function StudioPage({ studio, listed, start }: { studio: string; listed: 
         {status === "error" && <button type="button" className={`${LIGHT} mt-3`} onClick={loadMore}>Try again</button>}
         {status === "ready" && !isFilling && hasMore && <button type="button" className={LIGHT} onClick={loadMore}>Show more</button>}
       </main>
+      {dialog}
       <UndoBar {...bar} />
     </div>
   );

@@ -20,6 +20,7 @@ import { Genres } from "./genres";
 import { GradeSome } from "./grade-some";
 import { celebrate } from "./party";
 import { Sliced } from "./sliced";
+import { VillagePanels } from "./village-panels";
 import { YourPage } from "./your-page";
 
 interface Props {
@@ -187,6 +188,8 @@ export function Landing({ popular, genres, kinds }: Props) {
           <Genres genres={genres} />
           <Link href="/discover" className="go">See everything</Link>
         </section>
+
+        {HAS_ACCOUNTS && <VillagePanels popular={popular} />}
 
         <section className="yours" aria-labelledby="yours">
           <div>
