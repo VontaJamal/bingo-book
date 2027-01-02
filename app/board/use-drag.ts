@@ -2,6 +2,7 @@ import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 
 import type { Drop } from "../../lib/board";
 import type { Point } from "../../lib/drag";
 import type { Grade } from "../../lib/rankings";
+import type { Side } from "../../lib/shelf";
 
 export interface Drag {
   name: string;
@@ -14,7 +15,14 @@ export interface Drag {
 /** The board can come up right under the pointer, so letting go this close to where a cover was picked up isn't choosing a place. */
 const NEAR_START = 40;
 
-const dropAt = ({ x, y }: Point): string => document.elementFromPoint(x, y)?.closest(".fold [data-drop]")?.getAttribute("data-drop") ?? "";
+/** A place on the board that came up, or the empty place of Mt. Rushmore on the page behind it, which also says to drop one there. */
+const dropAt = ({ x, y }: Point, side: Side): string => {
+  const under = document.elementsFromPoint(x, y);
+  const place = under[0]?.closest(".sheet")
+    ? under[0].closest("[data-drop]")
+    : under.map((one) => one.closest(`[data-board="${side}"] :is(.room, .spot)[data-drop]`)).find(Boolean);
+  return place?.getAttribute("data-drop") ?? "";
+};
 
 const parse = (value: string): Drop =>
   value.startsWith("four:") ? { four: Number(value.slice(5)) } : { grade: value as Grade };
@@ -23,7 +31,7 @@ const parse = (value: string): Drop =>
  * Mouse and pen dragging. Touch is left alone so that phones can scroll, and every show's
  * page changes its grade without dragging. Escape puts the show back.
  */
-export function useDrag(onDrop: (name: string, to: Drop) => void) {
+export function useDrag(side: Side, onDrop: (name: string, to: Drop) => void) {
   const pressed = useRef<(Point & { name: string }) | null>(null);
   const justDragged = useRef(false);
   const hasLeft = useRef(false);
@@ -41,7 +49,7 @@ export function useDrag(onDrop: (name: string, to: Drop) => void) {
   /** What's under the pointer, once it has left the place where the cover was picked up. From then on, going back there counts. */
   const look = (at: Point, from: Point): string => {
     hasLeft.current ||= Math.hypot(at.x - from.x, at.y - from.y) >= NEAR_START;
-    return hasLeft.current ? dropAt(at) : "";
+    return hasLeft.current ? dropAt(at, side) : "";
   };
 
   const isDragging = drag !== null;
