@@ -193,9 +193,16 @@ describe("manga", () => {
 
   it("is saved as it is, and refused when it's not a shelf", () => {
     expect(toSaved(withManga(shelf({ into: "both" })))).toEqual(withManga(shelf({ into: "both" })));
-    for (const more of [{ into: "novels" }, { four: ["1", "2", "3", "4", "5"] }, { grades: { a: "Z" } }, { list: [anime(1, { episode: -1 })] }, { seen: [anime(1, { cover: "https://example.com/1.jpg" })] }]) {
+    for (const more of [{ into: "novels" }, { four: ["1", "2", "3", "4", "5"] }, { grades: { a: "Z" } }, { list: [anime(1, { episode: -1 })] }, { ever: ["1", "2", "3", "4", "5"] }, { ever: "manga-1" }, { seen: [anime(1, { cover: "https://example.com/1.jpg" })] }]) {
       expect(toSaved(withManga(shelf(more)))).toBeNull();
     }
+  });
+
+  it("keeps four favorites ever, and the last device that changed them wins", () => {
+    const one = withManga(shelf({ ever: ["Naruto", "manga-1"] }));
+    expect(toSaved(one)).toEqual(one);
+    expect(merge(one, one, withManga(shelf({ ever: ["manga-1"] }))).manga?.ever).toEqual(["manga-1"]);
+    expect(merge(one, one, withManga(shelf())).manga?.ever).toBeUndefined();
   });
 
   it("keeps the reading list, and the chapter", () => {

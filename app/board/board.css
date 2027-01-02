@@ -142,7 +142,7 @@ html:not([data-four]) .four [data-waiting] ~ .signed-out .quiet { display: none;
 /* A picture has a size of its own, which would push its place open. */
 .sheet .poster { position: absolute; inset: 0; }
 /* It would lie over some of the grades. */
-.board:has(.fold) .undo { visibility: hidden; }
+.manga:has(.fold) .undo { visibility: hidden; }
 .ghost b { position: absolute; top: -18px; right: -26px; padding: 3px 9px 6px; rotate: 4deg; box-shadow: 0 0 0 3px #0b0b0d; font: 400 1.875rem/1 Anton, Impact, sans-serif; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .sheet > ul div { transition: background 0.08s; }

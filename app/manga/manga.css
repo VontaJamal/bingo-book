@@ -84,6 +84,8 @@ html[data-into="both"] .if-both { display: inline; }
  */
 html:not([data-into="both"]) .if-both-part { display: none; }
 .manga .part.paper { min-height: 0; margin-top: 34px; padding-bottom: 34px; background: radial-gradient(#0b0b0d12 1.2px, #0000 1.6px) 0 0 / 9px 9px var(--page); color: var(--line); }
+.two { padding-bottom: 70px; user-select: none; }
+.two .part { padding-bottom: 0; }
 html:has(.two) { background: #0b0b0d; }
 .four .top-line > h2 { font: 400 1.75rem/1 Anton, Impact, sans-serif; text-transform: uppercase; }
 .rows .whose { margin: 0 var(--gutter) 14px; font: var(--heading); text-transform: uppercase; }

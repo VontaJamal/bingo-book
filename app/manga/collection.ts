@@ -18,8 +18,8 @@ export function useMangaCollection() {
 
   /** Changes what's on the shelf. What it returns puts back what was there, but keeps what they're into. */
   const change = ({ four, grades, was }: Board, seen: Anime[] = shelf.seen, to: Reading[] = list): (() => void) => {
-    const { into } = readSaved().manga ?? {};
-    save({ manga: { ...(into && { into }), four, grades, was, seen, ...(to.length > 0 && { list: to }) } });
+    const { into, ever } = readSaved().manga ?? {};
+    save({ manga: { ...(into && { into }), four, grades, was, seen, ...(to.length > 0 && { list: to }), ...(ever && { ever }) } });
     return () => save({ manga: { ...shelf, ...(readSaved().manga?.into && { into: readSaved().manga!.into! }) } });
   };
   const onList = (id: number) => list.find((one) => one.id === id);

@@ -22,6 +22,7 @@ import { useIsHere } from "../use-is-here";
 import { calm } from "./calm";
 import { TakeOff } from "./cross";
 import { Fold } from "./fold";
+import { EverFour, useEver } from "./ever";
 import { partsOf } from "./parts-of";
 import { Ghost } from "./ghost";
 import { FranchiseTag } from "../franchise-tag";
@@ -92,25 +93,30 @@ const useLast = () => useState<Last | null>(() => {
   return fresh.length > 0 ? { text: `${fresh.length === 1 ? `1 ${words.one} is` : `${fresh.length} ${words.many} are`} in your rankings now, marked in yellow.` } : null;
 });
 
-/** The anime rankings, and for someone into both, their manga with them: both of their Mt. Rushmores first, then the grades. */
+/** The anime rankings, and for someone into both, their manga with them: their four favorites ever, both of their Mt. Rushmores, then the grades. */
 export function BoardPage({ listed, start }: { listed: Show[]; start: Board }) {
   const collection = useCollection(listed, start);
+  const shelf = useMangaCollection();
   const said = useLast();
+  const ever = useEver(collection.shows, shelf.shows, said[1]);
   const into = useInto();
   const isHere = useIsHere();
   const anime = useBoard("anime", said, { collection, listed, isPart: true, next: (onLast) => <NextWatch collection={collection} onLast={onLast} /> });
-  const manga = useBoard("manga", said, { collection: useMangaCollection(), isPart: true, pickAt: "/manga" });
+  const manga = useBoard("manga", said, { collection: shelf, isPart: true, pickAt: "/manga" });
   // The page is made before it's known who's looking, so the manga is in it, and manga.css shows it to someone who's into both.
   const hasManga = !isHere || into === "both";
   return (
-    <div className="manga board two">
+    <div className="manga two">
       <SiteNav />
       <main>
-        <div className={`part ${anime.dragging}`} {...anime.area}>{anime.four}</div>
-        {hasManga && <SideContext value="manga"><div className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.four}</div></SideContext>}
-        <div ref={anime.root} className={`part ${anime.dragging}`} {...anime.area}>{anime.rows}{anime.over}</div>
+        {hasManga && <div className="part board ever if-both-part"><EverFour {...ever} /></div>}
+        <div className="duo">
+          <div className={`part board ${anime.dragging}`} {...anime.area}>{anime.four}</div>
+          {hasManga && <SideContext value="manga"><div className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.four}</div></SideContext>}
+        </div>
+        <div ref={anime.root} className={`part board ${anime.dragging}`} {...anime.area}>{anime.rows}{anime.over}</div>
         {hasManga && <SideContext value="manga"><div ref={manga.root} className={`part paper board if-both-part ${manga.dragging}`} {...manga.area}>{manga.rows}{manga.over}</div></SideContext>}
-        <div className="part" {...anime.area}>{anime.more}</div>
+        <div className="part board" {...anime.area}>{anime.more}</div>
       </main>
       <UndoBar last={said[0]} onDone={() => said[1](null)} />
     </div>
