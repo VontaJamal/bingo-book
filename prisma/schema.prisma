@@ -170,7 +170,7 @@ model Blocked {
   @@map("blocked")
 }
 
-/// A few people who watch the same shows. Nobody can find it: someone needs the invite link, and then a yes from the one who runs it.
+/// A few people who watch the same shows. Nobody can find it, unless the one who runs it makes it public. Everyone who wants in needs a yes from them.
 model Club {
   id           String    @id
   /// What the one who started it typed, checked by lib/words.ts. Anyone with the invite link sees it.
@@ -184,6 +184,11 @@ model Club {
   days         Int
   /// The one who runs it is ready for the next show, so everyone can put shows up and vote.
   isPicking    Boolean   @default(false)
+  /// Anyone who's 18 or older can find it and ask to join.
+  isPublic     Boolean   @default(false)
+  /// How many people fit while it's public. Null for a club that never was. Once it has been, nobody under 18 can join it anymore, also when it's private again:
+  /// people who found it may still be in it.
+  most         Int?
   createdAt    DateTime  @default(now())
   /// The one who runs it ended it, or the last one left. Nothing changes in it anymore, and the people who were in it can still look back.
   endedAt      DateTime?
@@ -218,7 +223,7 @@ model ClubAsk {
   club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The invite they came with. After a no they can only ask again with another one.
+  /// The invite they came with, or nothing when they found the club because it's public. After a no they can only ask again with another invite.
   invite    String
   at        DateTime @default(now())
   isRefused Boolean  @default(false)
@@ -236,6 +241,8 @@ model ClubRound {
   /// Its catalog id, a manga's in a manga club. The rest is what the catalog says about it, never what a browser sent.
   anime    Int
   title    String
+  /// What else it's called, like "Shingeki no Kyojin" and "AoT", so a search for a public club finds it by that too. Nobody sees it.
+  names    String   @default("")
   cover    String
   color    String?
   /// Null when the catalog doesn't know. Chapters, in a manga club.

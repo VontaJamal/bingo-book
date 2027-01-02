@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type ClubStatus, type PastCard, pastHref } from "../../lib/club";
+import { type ClubStatus, findHref, type PastCard, pastHref } from "../../lib/club";
+import { useAccount } from "../account";
 import { Poster } from "../board/poster";
 import { ByInto } from "../side";
 import { SiteNav } from "../site-nav";
@@ -40,6 +41,7 @@ const Past = ({ past }: { past: PastCard[] }) => past.length > 0 && (
 
 /** All of someone's clubs in one place, the ones they run first. `clubs` is null without an account. */
 export function AllClubs({ clubs, past }: { clubs: ClubStatus[] | null; past: PastCard[] }) {
+  const { isTeen } = useAccount();
   if (!clubs || (clubs.length === 0 && past.length === 0)) return <div className="manga village club"><SiteNav /><NoClub isSignedIn={clubs !== null} /></div>;
   const [run, joined] = [clubs.filter(({ isHost }) => isHost), clubs.filter(({ isHost }) => !isHost)];
   return (
@@ -47,7 +49,7 @@ export function AllClubs({ clubs, past }: { clubs: ClubStatus[] | null; past: Pa
       <SiteNav />
       <main>
         <h1>Your clubs</h1>
-        <p className="sign"><Link className="go" href="/club/new">{clubs.length > 0 ? <ByInto anime="Start another watch club" manga="Start another manga club" both="Start another club" /> : <ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" />}</Link></p>
+        <p className="sign"><Link className="go" href="/club/new">{clubs.length > 0 ? <ByInto anime="Start another watch club" manga="Start another manga club" both="Start another club" /> : <ByInto anime="Start Watch Club" manga="Start Manga Club" both="Start a Club" />}</Link>{!isTeen && <Link className="all" href={findHref()}>Find a public club</Link>}</p>
         <Part id="run" title={run.length === 1 ? "The club you run" : "Clubs you run"} clubs={run} />
         <Part id="in" title="Clubs you’re in" clubs={joined} />
         <Past past={past} />

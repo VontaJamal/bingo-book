@@ -8,7 +8,7 @@ import { ADVICE, problemIn } from "../../../lib/words";
 import { remember } from "../../anime/known";
 import { Poster } from "../../board/poster";
 import { usePeek } from "../../browse/peek";
-import { syncNow } from "../../account";
+import { syncNow, useAccount } from "../../account";
 import { SiteNav } from "../../site-nav";
 import { useIsHere } from "../../use-is-here";
 import { showOf, useSeasons } from "../../use-seasons";
@@ -17,6 +17,7 @@ import { ClubNameBox } from "../name-box";
 import { PartBoxes } from "../chapter-boxes";
 import { pageOf, PickShow, posterOf, sayEpisodes, toAnime } from "../pick-show";
 import { EndBox, LengthBoxes, readEnd, readLength } from "../plan-boxes";
+import { PublicBoxes, readMost } from "../public-boxes";
 import { type Choice, nameIn } from "../season-boxes";
 import { Sure } from "../sure";
 import { useChange } from "../use-change";
@@ -61,7 +62,7 @@ function Invite({ club: { id, invite, members }, change, isBusy }: { club: ClubP
 }
 
 /** Who wants in. Nobody is in the club before the one who runs it says yes. */
-function Asks({ club: { id, asks }, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
+function Asks({ club: { id, asks, most }, change, isBusy }: { club: ClubPage; change: Change; isBusy: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const buttons = ({ name, handle }: Asker) => (
     <p className="do">
@@ -73,7 +74,7 @@ function Asks({ club: { id, asks }, change, isBusy }: { club: ClubPage; change: 
   return (
     <section aria-labelledby="asks" className="asks">
       <h2 id="asks">{asks.length === 1 ? "Someone wants to join" : `${asks.length} people want to join`}</h2>
-      <p>Only say yes to people you know. Names can be made up, so check with them first.</p>
+      <p>{most === null ? "Only say yes to people you know. Names can be made up, so check with them first." : "Anyone who’s 18 or older can ask, so you may not know them. Open a name to see more before you say yes."}</p>
       <ul className="crew">
         {asks.map((asker) => (
           <li key={asker.handle}>
@@ -106,7 +107,7 @@ function Crew({ club, change, isBusy }: { club: ClubPage; change: Change; isBusy
   return (
     <section aria-labelledby="crew">
       <h2 id="crew">Members</h2>
-      {members.length > 1 && <p className="count">{members.length} people, {graded === members.length ? "and everyone graded it" : `${graded} graded it so far`}</p>}
+      {members.length > 1 && <p className="count">{members.length}{club.most !== null && ` of ${club.most}`} people, {graded === members.length ? "and everyone graded it" : `${graded} graded it so far`}</p>}
       <ul className="crew">
         {members.map((member) => (
           <li key={member.handle}>
@@ -172,6 +173,7 @@ function Takes({ club, change, isBusy }: { club: ClubPage; change: Change; isBus
         <p>The Club Kage took your take down.</p>
       ) : isWriting && (
         <form className="take" onSubmit={(event) => void save(event)}>
+          {club.isGrown && <p className="note">Anyone in the club can read this, and you may not know all of them.</p>}
           <label>Your take
             <textarea ref={box} value={text} onChange={(event) => { setText(event.target.value); setAdvice(""); }} maxLength={MOST_TAKE} rows={6} placeholder={`Best ${words.part}? Worst decision? Was it peak? Say as much as you want.`} aria-invalid={advice !== ""} aria-describedby="take-problem" />
           </label>
@@ -283,6 +285,7 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
   const isHere = useIsHere();
   const [isEditing, setIsEditing] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const { isTeen } = useAccount();
   const { show } = club.round;
   const words = wordsFor(club.isManga);
   const now: Choice = { anime: toAnime(show), isWhole: show.isWhole, upTo: show.upTo };
@@ -306,8 +309,9 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
     const name = String(new FormData(form).get("name")).trim();
     const endsAt = readEnd(form, last);
     if (isSwapped && !(await change({ do: "swap", club: club.id, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo }))) return;
-    if (name === club.name && !endsAt) return close();
-    if (await change({ do: "edit", club: club.id, ...(name !== club.name && { name }), ...(endsAt && { endsAt }) })) close();
+    const most = isTeen ? club.most : readMost(form);
+    if (name === club.name && !endsAt && most === club.most) return close();
+    if (await change({ do: "edit", club: club.id, ...(name !== club.name && { name }), ...(endsAt && { endsAt }), ...(most !== club.most && { most }) })) close();
   };
   return (
     <form className="plans" aria-label="Edit club" onSubmit={(event) => void save(event)}>
@@ -317,6 +321,7 @@ function Edit({ club, change, isBusy, onGone }: { club: ClubPage; change: Change
         ? <p className="note">Someone already wrote about {show.says}, so it stays. To {words.do} something else, pick the next {words.one}.</p>
         : <PickShow isManga={club.isManga} label={`Swap the ${words.one}`} isBusy={isBusy} onPick={(anime) => setNext({ anime, isWhole: false, upTo: club.isManga ? FIRST_CHAPTERS : null })} />}
       <div className="boxes"><ClubNameBox first={club.name} /><EndBox first={last} label={`Last day to ${words.do}`} /></div>
+      {!isTeen && <PublicBoxes isManga={club.isManga} first={club.most} members={club.members.length} isGrown={club.isGrown} />}
       <p className="do">
         <button type="submit" className="go" disabled={isBusy}>Save</button>
         <button type="button" className="quiet" onClick={close}>Cancel</button>
@@ -377,6 +382,7 @@ export function Club({ club, clubs }: { club: ClubPage; clubs: ClubCard[] }) {
           <div className="words">
             <p className="kicker">{isHost ? `Your ${words.club}. You’re the Club Kage.` : `${host?.name}’s ${words.club}`}</p>
             <h1 data-long={club.name.length > 18 || undefined}>{club.name}</h1>
+            {club.most !== null && <p className="public-tag">Public club</p>}
             <p className="kicker">{!isLatest ? `You ${words.done}` : isOver ? "Time’s up for" : `Now ${words.doing}`}</p>
             <p className="title">{show.says}</p>
             {isLatest && !isOver ? <Countdown club={club.id} startedAt={startedAt} endsAt={endsAt} /> : <dl><div><dt>{isOver ? "Ended" : "Finish by"}</dt><dd><When at={endsAt} /></dd></div></dl>}

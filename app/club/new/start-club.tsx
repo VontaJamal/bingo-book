@@ -18,6 +18,7 @@ import { useInto } from "../../side";
 import { SiteNav } from "../../site-nav";
 import { ClubNameBox, NameBox } from "../name-box";
 import { LengthBoxes, readLength } from "../plan-boxes";
+import { PublicBoxes, readMost } from "../public-boxes";
 import { type Choice, nameIn } from "../season-boxes";
 import type { Standing } from "../standing";
 import { useChange } from "../use-change";
@@ -43,7 +44,7 @@ const KindBoxes = ({ isManga, onChange }: { isManga: boolean; onChange: (isManga
 /** Starting a club: a show or a manga, a name and how long to watch or read. */
 export function StartClub({ popular, standing }: { popular: Anime[]; standing: Standing }) {
   const router = useRouter();
-  const { profile } = useAccount();
+  const { profile, isTeen } = useAccount();
   const { change, isBusy, problem } = useChange();
   useSeasons();
   const into = useInto();
@@ -92,7 +93,7 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
     setSaid("");
     const data = new FormData(form);
     if (asksName && !profile && !(await changeProfile({ name: String(data.get("me")).trim(), ...seenBy(false) }))) return setSaid("Your name didn’t save. Try again.");
-    const id = await change({ do: "start", name: String(data.get("name")), isManga, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo, ...readLength(form) });
+    const id = await change({ do: "start", name: String(data.get("name")), isManga, show: choice.anime.id, isWhole: choice.isWhole, upTo: choice.upTo, ...readLength(form), most: readMost(form) });
     if (id) router.push(clubHref(id));
   };
 
@@ -102,7 +103,7 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
       <main>
         <Link className="all" href="/club" transitionTypes={["back"]}>All your clubs</Link>
         <h1>{standing === "out" ? "Start an anime or manga club" : isManga ? "Start a manga club" : "Start an anime watch club"}</h1>
-        <p className="lead">{standing === "out" ? "Watch or read the same thing" : isManga ? "Read the same manga" : "Watch the same show"} as your friends or family, then see what everyone thought. It’s private: people need your link, and you say yes to each one.</p>
+        <p className="lead">{standing === "out" ? "Watch or read the same thing" : isManga ? "Read the same manga" : "Watch the same show"} as your friends or family, then see what everyone thought. It’s private unless you make it public, and you say yes to each person.</p>
         {standing === "out" ? (
           <p className="sign"><Link className="go" href="/sign-in?to=/club/new">Sign in to start one</Link></p>
         ) : standing === "held" ? (
@@ -128,6 +129,7 @@ export function StartClub({ popular, standing }: { popular: Anime[]; standing: S
                     <ClubNameBox />
                     <LengthBoxes label={`How long do you get to ${words.do}?`} days={7} />
                   </div>
+                  {!isTeen && <PublicBoxes isManga={isManga} first={null} />}
                   <button type="submit" className="go" disabled={isBusy}>{isManga ? "Start Manga Club" : "Start Watch Club"}</button>
                   <p className="problem" role="alert">{said || problem}</p>
                 </div>

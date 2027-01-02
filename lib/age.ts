@@ -34,6 +34,9 @@ export function grownUp(now = new Date()): { full: Born; day: Born; month: Born 
 /** Too young for the Village. Accounts from before the question have no date, and count as old enough. */
 export const isTeen = (born: Born | null, now = new Date()): boolean => born !== null && ageOf(born, now) < VILLAGE_AGE;
 
+/** Sure to be old enough, for what's only for grown-ups. An account that never said when they were born isn't. */
+export const isGrown = (born: Born | null, now = new Date()): boolean => born !== null && !isTeen(born, now);
+
 /** Whether a month has a day, like February 29 only in some years. Without a year, any year will do. */
 export const hasDay = (month: string, day: string, year = "2000"): boolean => Number(day) <= new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
 

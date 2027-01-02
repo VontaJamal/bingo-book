@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import type { Prisma } from "../../generated/prisma/client";
-import { isTeen } from "../age";
+import { isGrown as isOldEnough, isTeen } from "../age";
 import { type Family, type FamilyReply, type FamilyRequest, LINK_HOURS, MOST_KIDS, MOST_PARENTS, type Refusal, type Role } from "../family";
 import { db } from "./db";
 
@@ -12,7 +12,7 @@ const no = (refused: Refusal): FamilyReply => ({ refused });
 const HELD = { blocked: { select: { id: true } } } as const;
 
 /** Someone who said when they were born, and is old enough. An account from before the question has to answer it first. */
-const isGrown = ({ born }: Born) => born !== null && !isTeen(born);
+const isGrown = ({ born }: Born) => isOldEnough(born);
 
 /** One change at a time for each person, so two at once can't get past a limit. */
 const hold = (tx: Tx, id: string) => tx.$queryRaw`SELECT id FROM "user" WHERE id = ${id} FOR UPDATE`;

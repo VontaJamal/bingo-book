@@ -6,7 +6,7 @@ const club = "BCDFGHJKMNPQRSTV";
 const soon = "2027-01-03T01:00:00.000Z";
 
 describe("what a browser can ask for", () => {
-  const whole = { do: "start", name: "The Night Owls", isManga: false, show: 21234, isWhole: false, upTo: null, endsAt: soon, days: 7 };
+  const whole = { do: "start", name: "The Night Owls", isManga: false, show: 21234, isWhole: false, upTo: null, endsAt: soon, days: 7, most: null };
   it("starts a club", () => {
     expect(readRequest(whole, NOW)).toEqual(whole);
   });
@@ -29,7 +29,19 @@ describe("what a browser can ask for", () => {
     expect(readRequest({ do: "wish", club, show: { id: 21234, title: "Hello", cover: "https://example.com/x.jpg" } }, NOW)).toBeNull();
     expect(readRequest({ ...whole, title: "Hello", video: "https://example.com", isPublic: true }, NOW)).toEqual(whole);
   });
-  it("can only ask with an invite, never join", () => {
+  it("keeps a club private unless it says how many people fit", () => {
+    expect(readRequest({ ...whole, most: 20 }, NOW)).toEqual({ ...whole, most: 20 });
+    expect(readRequest({ do: "edit", club, most: 20 }, NOW)).toEqual({ do: "edit", club, most: 20 });
+    expect(readRequest({ do: "edit", club, most: null }, NOW)).toEqual({ do: "edit", club, most: null });
+    expect(readRequest({ do: "edit", club, name: "Ours" }, NOW)).toEqual({ do: "edit", club, name: "Ours" });
+    for (const most of [0, 1, 51, 2.5, "20", true]) {
+      expect(readRequest({ ...whole, most }, NOW)).toBeNull();
+      expect(readRequest({ do: "edit", club, most }, NOW)).toBeNull();
+    }
+  });
+  it("can only ask with an invite or in a public club, never join", () => {
+    expect(readRequest({ do: "ask publicly", club }, NOW)).toEqual({ do: "ask publicly", club });
+    expect(readRequest({ do: "ask publicly", club: "x" }, NOW)).toBeNull();
     expect(readRequest({ do: "ask", invite: club }, NOW)).toEqual({ do: "ask", invite: club });
     expect(readRequest({ do: "join", invite: club }, NOW)).toBeNull();
     expect(readRequest({ do: "enter", club }, NOW)).toBeNull();
@@ -78,6 +90,8 @@ it("only sends people back to a club after signing in", () => {
   expect(readReturn(`/club/${club}`)).toBe(`/club/${club}`);
   expect(readReturn("/club")).toBe("/club");
   expect(readReturn("/club/new")).toBe("/club/new");
+  expect(readReturn("/club/find")).toBe("/club/find");
+  expect(readReturn(`/club/public/${club}`)).toBe(`/club/public/${club}`);
   for (const wrong of ["https://example.com", "//example.com", "/club/join/../../x", `/club/join/${club}?x`, "/me", ["/club"], undefined]) expect(readReturn(wrong)).toBeNull();
 });
 

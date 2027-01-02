@@ -1,10 +1,12 @@
 import { Prisma } from "../../generated/prisma/client";
-import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubShow, type ClubStatus, INVITE_DAYS, type Member, MOST_MEMBERS, newKey, type PastCard, type PastClub, type PastRound, type PastShow, type Round } from "../club";
+import { type ClubCard, type ClubPage, clubPlace, type ClubRequest, type ClubShow, type ClubStatus, INVITE_DAYS, type Member, MOST_MEMBERS, newKey, type PastCard, type PastClub, type PastRound, type PastShow, type PublicClub, type Round } from "../club";
+import { isGrown, isTeen } from "../age";
 import { GRADES } from "../rankings";
 import { nameOf, SHOWS } from "../shows";
 import { mangaName } from "../shelf";
+import { wordsOf } from "../search";
 import { type Problem, problemIn } from "../words";
-import { canBeWhole, chaptersIn, findShow, type Found, seasonIds, withChapters, withPart } from "./club-shows";
+import { canBeWhole, chaptersIn, findShow, type Found, type Named, seasonIds, withChapters, withPart } from "./club-shows";
 import { db } from "./db";
 import { fourFor } from "./village";
 
@@ -20,6 +22,8 @@ const DAY_MS = 86_400_000;
 const SEEN = { user: { blocked: null } } as const;
 /** Someone who's in it now. The ones who left are kept for their own past clubs. */
 const IN = { leftAt: null, ...SEEN } as const;
+/** A club people can find. */
+const PUBLIC = { isPublic: true, endedAt: null } as const;
 /** The clubs someone is in, without the ones that ended. */
 const withMe = (userId: string) => ({ endedAt: null, members: { some: { userId, ...IN } } });
 
@@ -36,7 +40,8 @@ function toShow({ anime, title, cover, color, episodes, isWhole, upTo }: Omit<Ro
 const toRound = (round: RoundRow, isManga: boolean): Round => ({ id: round.id, show: toShow(round, isManga), startedAt: round.startedAt.toISOString(), endsAt: round.endsAt.toISOString() });
 /** Which seasons or chapters of it, from what someone sent. */
 const toPart = (show: Found, isManga: boolean, { isWhole, upTo }: { isWhole: boolean; upTo: number | null }) => ({ isWhole: !isManga && isWhole && canBeWhole(show.id), upTo: isManga ? chaptersIn(show, upTo) : null });
-const toColumns = ({ id, ...show }: Found) => ({ anime: id, title: show.title, cover: show.cover, color: show.color, episodes: show.episodes });
+const toColumns = ({ id, title, cover, color, episodes }: Found) => ({ anime: id, title, cover, color, episodes });
+const toNamed = (show: Named) => ({ ...toColumns(show), names: show.names });
 
 /** The clubs someone is in, the next one to finish first and the ones whose time is up last. */
 export async function clubsOf(userId: string): Promise<ClubCard[]> {
@@ -136,6 +141,8 @@ export async function clubFor(id: string, viewerId: string, roundId: string | nu
     invite: isHost && club.invite && club.inviteEndsAt && club.inviteEndsAt.getTime() > Date.now() ? { key: club.invite, endsAt: club.inviteEndsAt.toISOString() } : null,
     asks: isHost ? club.asks.map(({ user: { name, handle } }) => ({ name, handle: handle ?? "", four: fourOf(handle) })) : [],
     days: club.days,
+    most: club.isPublic ? club.most : null,
+    isGrown: club.most !== null,
     isPicking: club.isPicking,
     isHost,
     round: toRound(round, club.isManga),
@@ -250,36 +257,89 @@ export async function standingOf(userId: string): Promise<"ok" | "nameless" | "h
   return user?.blocked ? "held" : user?.handle ? "ok" : "nameless";
 }
 
-/** Null when the link ran out. The rest is only for someone who's signed in, and says who runs it but not who else is in it. */
+/** Whether someone can see public clubs: too young, not sure because they never said when they were born, or old enough. */
+export type Grown = "teen" | "unasked" | "ok";
+export async function grownOf(userId: string): Promise<Grown> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { born: true } });
+  return !user || isTeen(user.born) ? "teen" : isGrown(user.born) ? "ok" : "unasked";
+}
+
+/** How many public clubs fit on a page. */
+const CLUBS_ON_PAGE = 24;
+/** Anything this short is in the middle of too many titles. */
+const SHORTEST_JOINED = 3;
+
+/**
+ * Public clubs someone isn't in yet, by the club's name or what it's on right now. The ones with time and room left come first, then the newest.
+ * Only for someone `grownOf` says is old enough.
+ */
+export async function findPublicClubs(viewerId: string, typed: string, page: number): Promise<{ clubs: PublicClub[]; hasMore: boolean }> {
+  // The same as `matches` in lib/search.ts: every typed word starts a word, or all of it is in there without the spaces. "one punch" and "onepunch" both find "One-Punch Man".
+  const words = wordsOf(typed).slice(0, 8);
+  const joined = words.join("");
+  const named = Prisma.sql`regexp_replace(normalize(lower(c.name || ' ' || r.title || ' ' || r.names), NFD), '[\\u0300-\\u036f\\u3099\\u309a]', '', 'g')`;
+  const spaced = Prisma.sql`' ' || regexp_replace(${named}, '[^[:alnum:]]+', ' ', 'g')`;
+  const starts = words.map((word) => Prisma.sql`strpos(${spaced}, ${` ${word}`}) > 0`);
+  const fits = words.length === 0 ? Prisma.empty : joined.length <= SHORTEST_JOINED
+    ? Prisma.sql`AND ${Prisma.join(starts, " AND ")}`
+    : Prisma.sql`AND (${Prisma.join(starts, " AND ")} OR strpos(regexp_replace(${named}, '[^[:alnum:]]+', '', 'g'), ${joined}) > 0)`;
+  const rows = await db.$queryRaw<(RoundRow & { clubId: string; name: string; isManga: boolean; most: number; members: number; hasAsked: boolean })[]>`
+    SELECT r.*, c.name, c."isManga", c.most, p.members, EXISTS (SELECT 1 FROM club_ask a WHERE a."clubId" = c.id AND a."userId" = ${viewerId}) AS "hasAsked"
+    FROM club c
+      CROSS JOIN LATERAL (SELECT * FROM club_round WHERE "clubId" = c.id ORDER BY "startedAt" DESC, id LIMIT 1) r
+      CROSS JOIN LATERAL (
+        SELECT count(*)::int AS members, coalesce(bool_or(m."userId" = ${viewerId}), false) AS "isIn" FROM club_member m
+        WHERE m."clubId" = c.id AND m."leftAt" IS NULL AND NOT EXISTS (SELECT 1 FROM blocked b WHERE b."userId" = m."userId")
+      ) p
+    WHERE c."isPublic" AND c."endedAt" IS NULL AND p.members > 0 AND NOT p."isIn" ${fits}
+    ORDER BY r."endsAt" <= now() AT TIME ZONE 'utc', p.members >= c.most, r."startedAt" DESC, c.id
+    LIMIT ${CLUBS_ON_PAGE + 1} OFFSET ${(page - 1) * CLUBS_ON_PAGE}`;
+  const clubs = rows.slice(0, CLUBS_ON_PAGE).map((row) => ({ id: row.clubId, name: row.name, show: toShow(row, row.isManga), endsAt: row.endsAt.toISOString(), members: row.members, most: row.most, hasAsked: row.hasAsked }));
+  return { clubs, hasMore: rows.length > CLUBS_ON_PAGE };
+}
+
+/** Whether it's a club anyone who's old enough can ask to join. */
+export const isPublicClub = async (id: string): Promise<boolean> => (await db.club.count({ where: { id, isPublic: true, endedAt: null } })) > 0;
+
+/** Null when the link ran out, or the club isn't public. The rest is only for someone who's signed in, and says who runs it but not who else is in it. */
 export interface Invite {
   id: string;
   isManga: boolean;
   isMember: boolean;
-  about: { name: string; host: string; count: number; show: ClubShow; endsAt: string; days: number; hasAsked: boolean } | null;
+  /** Why they can't join, in a club that's only for grown-ups. Then there's no `about`. */
+  tooYoung: Exclude<Grown, "ok"> | null;
+  /** `most` is how many people fit in a public club. */
+  about: { name: string; host: string; count: number; show: ClubShow; endsAt: string; days: number; most: number | null; hasAsked: boolean } | null;
 }
 
 /** What an invite says before someone asks to join. */
-export async function inviteFor(invite: string, viewerId: string | undefined): Promise<Invite | null> {
+export const inviteFor = (invite: string, viewerId: string | undefined) => aboutClub({ invite, inviteEndsAt: { gt: new Date() } }, viewerId);
+/** The same for a public club, which needs no invite. */
+export const publicClubFor = (id: string, viewerId: string | undefined) => aboutClub({ id, ...PUBLIC }, viewerId);
+
+async function aboutClub(where: Prisma.ClubWhereUniqueInput, viewerId: string | undefined): Promise<Invite | null> {
   const club = await db.club.findUnique({
-    where: { invite, inviteEndsAt: { gt: new Date() } },
+    where,
     include: { rounds: { orderBy: LATEST, take: 1 }, members: { where: IN, orderBy: FIRST_IN, select: { userId: true, user: { select: { name: true } } } } },
   });
   const [round] = club?.rounds ?? [];
   const [host] = club?.members ?? [];
   if (!club || !round || !host) return null;
-  if (!viewerId) return { id: club.id, isManga: club.isManga, isMember: false, about: null };
+  const isMember = club.members.some(({ userId }) => userId === viewerId);
+  const before = { id: club.id, isManga: club.isManga, isMember, tooYoung: null, about: null };
+  if (!viewerId) return before;
+  const grown = club.most === null || isMember ? "ok" : await grownOf(viewerId);
+  if (grown !== "ok") return { ...before, tooYoung: grown };
   const asked = await db.clubAsk.findUnique({ where: { clubId_userId: { clubId: club.id, userId: viewerId } } });
   return {
-    id: club.id,
-    isManga: club.isManga,
-    isMember: club.members.some(({ userId }) => userId === viewerId),
+    ...before,
     // After a no it still says they asked, so nobody has to explain themselves.
-    about: { name: club.name, host: host.user.name, count: club.members.length, show: toShow(round, club.isManga), endsAt: round.endsAt.toISOString(), days: club.days, hasAsked: !!asked && (!asked.isRefused || asked.invite === invite) },
+    about: { name: club.name, host: host.user.name, count: club.members.length, show: toShow(round, club.isManga), endsAt: round.endsAt.toISOString(), days: club.days, most: club.isPublic ? club.most : null, hasAsked: !!asked && (!asked.isRefused || where.invite === undefined || asked.invite === where.invite) },
   };
 }
 
 /** Why something didn't happen, for the page to say. */
-export type Refusal = "gone" | "full" | "busy" | "too-many" | "they-have-too-many" | "no-name" | "held" | "not-host" | "has-takes" | "not-picking" | "not-graded" | "no-show" | "taken-down" | Problem;
+export type Refusal = "gone" | "full" | "busy" | "too-many" | "they-have-too-many" | "no-name" | "held" | "not-host" | "has-takes" | "not-picking" | "not-graded" | "no-show" | "taken-down" | "grown-only" | "has-teen" | "too-small" | Problem;
 type Answer = { club: string | null } | { refused: Refusal };
 const no = (refused: Refusal): Answer => ({ refused });
 
@@ -293,8 +353,16 @@ async function hold(tx: Tx, clubId: string): Promise<{ endedAt: Date | null } | 
   return (await tx.$queryRaw<{ endedAt: Date | null }[]>`SELECT "endedAt" FROM club WHERE id = ${clubId} FOR UPDATE`)[0] ?? null;
 }
 
+const roomIn = ({ isPublic, most }: { isPublic: boolean; most: number | null }): number => (isPublic && most) || MOST_MEMBERS;
+
 /** Only the clubs they're in now count. */
 const countClubs = (tx: Tx, userId: string) => tx.clubMember.count({ where: { userId, leftAt: null, club: { endedAt: null } } });
+
+/** Strangers can meet in a public club, so everyone in one has to be a grown-up for sure. */
+async function areGrown(tx: Tx, userIds: string[]): Promise<boolean> {
+  const people = await tx.user.findMany({ where: { id: { in: userIds } }, select: { born: true } });
+  return people.every(({ born }) => isGrown(born));
+}
 
 /** Someone is out of a club that goes on without them. */
 async function takeOut(tx: Tx, clubId: string, userId: string) {
@@ -319,28 +387,35 @@ async function forget(tx: Tx, userId: string, clubId: string): Promise<Answer> {
   return { club: null };
 }
 
-async function start(tx: Tx, userId: string, { name, endsAt, days, isManga, ...part }: Of<"start">, show: Found): Promise<Answer> {
+async function start(tx: Tx, userId: string, { name, endsAt, days, isManga, most, ...part }: Of<"start">, show: Named): Promise<Answer> {
+  if (most !== null && !(await areGrown(tx, [userId]))) return no("grown-only");
   if ((await countClubs(tx, userId)) >= MOST_CLUBS) return no("too-many");
   const { id } = await tx.club.create({
-    data: { id: newKey(), name, isManga, ...newInvite(), days, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toColumns(show), ...toPart(show, isManga, part), endsAt } } },
+    data: { id: newKey(), name, isManga, isPublic: most !== null, most, ...newInvite(), days, members: { create: { userId } }, rounds: { create: { id: newKey(), ...toNamed(show), ...toPart(show, isManga, part), endsAt } } },
   });
   return { club: id };
 }
 
+/** What's kept as the invite of someone who found the club because it's public. */
+const NO_INVITE = "";
+
 /** Puts someone in line. It never lets them in: that takes a yes. */
-async function askIn(tx: Tx, userId: string, invite: string): Promise<Answer> {
-  const where = { invite, inviteEndsAt: { gt: new Date() } };
+async function askIn(tx: Tx, userId: string, ask: Of<"ask"> | Of<"ask publicly">): Promise<Answer> {
+  const invite = ask.do === "ask" ? ask.invite : NO_INVITE;
+  const where: Prisma.ClubWhereUniqueInput = ask.do === "ask" ? { invite, inviteEndsAt: { gt: new Date() } } : { id: ask.club, ...PUBLIC };
   const found = await tx.club.findUnique({ where, select: { id: true } });
   if (!found || !(await hold(tx, found.id))) return no("gone");
   // It may have changed while this was waiting for its turn.
-  const club = await tx.club.findUnique({ where, select: { id: true, members: { where: IN, select: { userId: true } } } });
+  const club = await tx.club.findUnique({ where, select: { id: true, isPublic: true, most: true, members: { where: IN, select: { userId: true } } } });
   if (!club || club.members.length === 0) return no("gone");
   const clubId = club.id;
   if (club.members.some((one) => one.userId === userId)) return { club: clubId };
-  if (club.members.length >= MOST_MEMBERS) return no("full");
+  if (club.most !== null && !(await areGrown(tx, [userId]))) return no("grown-only");
+  if (club.members.length >= roomIn(club)) return no("full");
   if ((await countClubs(tx, userId)) >= MOST_CLUBS) return no("too-many");
   const before = await tx.clubAsk.findUnique({ where: { clubId_userId: { clubId, userId } } });
-  if (before && (!before.isRefused || before.invite === invite)) return { club: clubId };
+  // Being public isn't a way around a no, or around being taken out.
+  if (before && (!before.isRefused || ask.do === "ask publicly" || before.invite === invite)) return { club: clubId };
   if ((await tx.clubAsk.count({ where: { clubId, isRefused: false } })) >= MOST_ASKS) return no("busy");
   await tx.clubAsk.upsert({ where: { clubId_userId: { clubId, userId } }, create: { clubId, userId, invite }, update: { invite, isRefused: false, at: new Date() } });
   return { club: clubId };
@@ -360,14 +435,14 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
 
   return db.$transaction(async (tx): Promise<Answer> => {
     if (ask.do === "start") return show ? start(tx, userId, ask, show) : no("no-show");
-    if (ask.do === "ask") return askIn(tx, userId, ask.invite);
+    if (ask.do === "ask" || ask.do === "ask publicly") return askIn(tx, userId, ask);
 
     const { club: clubId } = ask;
     if (ask.do === "forget") return forget(tx, userId, clubId);
     const held = await hold(tx, clubId);
     if (!held || held.endedAt) return no("gone");
     const [club, members, latest] = await Promise.all([
-      tx.club.findUniqueOrThrow({ where: { id: clubId }, select: { isPicking: true } }),
+      tx.club.findUniqueOrThrow({ where: { id: clubId }, select: { isPicking: true, isPublic: true, most: true } }),
       tx.clubMember.findMany({ where: { clubId, ...IN }, orderBy: FIRST_IN, select: { userId: true, user: { select: { handle: true } } } }),
       tx.clubRound.findFirst({ where: { clubId }, orderBy: LATEST }),
     ]);
@@ -398,7 +473,8 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
           await tx.clubAsk.update({ where: { clubId_userId: key }, data: { isRefused: true } });
           return done;
         }
-        if (members.length >= MOST_MEMBERS) return no("full");
+        if (club.most !== null && !(await areGrown(tx, [asker.userId]))) return no("grown-only");
+        if (members.length >= roomIn(club)) return no("full");
         if ((await countClubs(tx, asker.userId)) >= MOST_CLUBS) return no("they-have-too-many");
         await tx.clubAsk.delete({ where: { clubId_userId: key } });
         // Someone who comes back starts at the end of the line, so they don't run it right away.
@@ -410,12 +486,24 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         const gone = members.find((one) => one.user.handle === ask.handle);
         if (!gone || gone.userId === userId) return done;
         await takeOut(tx, clubId, gone.userId);
-        // They may still have the link.
+        // They may still have the link, and a public club can be found again.
+        const refused = { invite: NO_INVITE, isRefused: true };
+        await tx.clubAsk.upsert({ where: { clubId_userId: { clubId, userId: gone.userId } }, create: { clubId, userId: gone.userId, ...refused }, update: refused });
         await tx.club.update({ where: { id: clubId }, data: { invite: null, inviteEndsAt: null } });
         return done;
       }
       case "edit":
         if (!isHost) return no("not-host");
+        if (ask.most) {
+          if (ask.most < members.length) return no("too-small");
+          // Someone who's blocked for now can come back, so they count too.
+          const everyone = await tx.clubMember.findMany({ where: { clubId, leftAt: null }, select: { userId: true } });
+          if (!(await areGrown(tx, everyone.map((one) => one.userId)))) return no("has-teen");
+          // Whoever is too young and already asked can't get in anymore. Their own page says why.
+          const asks = await tx.clubAsk.findMany({ where: { clubId, isRefused: false }, select: { userId: true, user: { select: { born: true } } } });
+          await tx.clubAsk.deleteMany({ where: { clubId, userId: { in: asks.filter(({ user }) => !isGrown(user.born)).map((one) => one.userId) } } });
+          await tx.club.update({ where: { id: clubId }, data: { isPublic: true, most: ask.most } });
+        } else if (ask.most === null) await tx.club.update({ where: { id: clubId }, data: { isPublic: false } });
         if (ask.name) await tx.club.update({ where: { id: clubId }, data: { name: ask.name } });
         if (ask.endsAt) await tx.clubRound.update({ where: { id: latest.id }, data: { endsAt: ask.endsAt } });
         return done;
@@ -436,7 +524,7 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         if (!isHost) return no("not-host");
         if (!show) return no("no-show");
         if (!club.isPicking) return no("not-picking");
-        await tx.clubRound.create({ data: { id: newKey(), clubId, ...toColumns(show), ...toPart(show, isManga, ask), endsAt: ask.endsAt } });
+        await tx.clubRound.create({ data: { id: newKey(), clubId, ...toNamed(show), ...toPart(show, isManga, ask), endsAt: ask.endsAt } });
         await tx.club.update({ where: { id: clubId }, data: { days: ask.days, isPicking: false } });
         await tx.clubWish.deleteMany({ where: { clubId, anime: { in: seasonIds(show.id) } } });
         return done;
@@ -450,7 +538,7 @@ export async function changeClub(userId: string, ask: ClubRequest): Promise<Answ
         if (!show) return no("no-show");
         // It's a change of plans, which can't throw away what someone wrote.
         if ((await tx.clubTake.count({ where: { roundId: latest.id } })) > 0) return no("has-takes");
-        await tx.clubRound.update({ where: { id: latest.id }, data: { ...toColumns(show), ...toPart(show, isManga, ask) } });
+        await tx.clubRound.update({ where: { id: latest.id }, data: { ...toNamed(show), ...toPart(show, isManga, ask) } });
         return done;
       case "take": {
         const round = await tx.clubRound.findFirst({ where: { id: ask.round, clubId } });

@@ -22,7 +22,7 @@ export default function Page() {
       <main className="privacy">
         <h1>Privacy</h1>
         <p>{SITE_NAME} keeps what it needs to save your rankings and show your profile. There are no ads, and we don’t sell your data.</p>
-        <p className="changed">Last changed <time dateTime="2027-01-01">January 1, 2027</time></p>
+        <p className="changed">Last changed <time dateTime="2027-01-02">January 2, 2027</time></p>
 
         <section aria-labelledby="keep">
           <h2 id="keep">What we keep</h2>
@@ -30,10 +30,10 @@ export default function Page() {
           <p><strong>With a profile,</strong> we save:</p>
           <ul>
             <li><strong>How you sign in.</strong> Your email address. If you use Google or Apple, also the name they give us and their ID for you, and from Google a link to your picture, which we never show. You don’t have a password here, and we never see the one you use with them.</li>
-            <li><strong>When you were born,</strong> the full date. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village and Connect.</li>
+            <li><strong>When you were born,</strong> the full date. We ask once, right after you first sign in. Until you answer, all we save is how and when you signed in. It tells us you’re old enough, and keeps people under {VILLAGE_AGE} out of the Village, Connect and public clubs.</li>
             <li><strong>What you put in.</strong> The name you pick, your favorite and why, your Mt. Rushmore, grades, watch list and episodes, the shows you’ve seen or hidden, your music and your color. Also whether you’re into anime, manga or both, your four favorites ever, and your manga: a Mt. Rushmore, grades, what you’ve read, and your reading list with the chapter you’re on.</li>
             <li><strong>Who you connect with.</strong> Who asked, when, and whether you’re connected, or that one of you said no.</li>
-            <li><strong>Your anime and manga clubs.</strong> What they’re called, who’s in them, who asked to join, what you watch or read together, your votes for what’s next and what you write about a show or manga.</li>
+            <li><strong>Your anime and manga clubs.</strong> What they’re called, whether they’re public and how many people fit, who’s in them, who asked to join, what you watch or read together, your votes for what’s next and what you write about a show or manga.</li>
             <li><strong>Your family link,</strong> if you make or open one. Who made it, who opened it, when, and whether that’s their mom, dad, stepparent or guardian.</li>
             <li><strong>What you did and when,</strong> like grading a show or starting one.</li>
             <li><strong>Each sign-in.</strong> The internet address and the kind of browser it came from, to keep you signed in and to keep blocked people out.</li>
@@ -48,7 +48,7 @@ export default function Page() {
             <li><strong>If you’re under {VILLAGE_AGE},</strong> only you can see your page, and a parent or guardian you let in. You aren’t in the Village, and nobody can ask to connect with you. Apart from them, only people in a club you joined see your name. This ends by itself on your {VILLAGE_AGE}th birthday, or the month after it if we only know the month.</li>
             <li><strong>A parent or guardian</strong> can only see that page after you send them a family link and type in the numbers on their screen. They see what’s on it and can’t change it or write to you. We take their word that they’re your parent, so only send it to yours. Either of you can end it at any time, and it stops when you’re {VILLAGE_AGE}.</li>
             <li><strong>Someone you ask to connect with</strong> sees your name and your Mt. Rushmore. Once they say yes, you’re both in each other’s list. Nobody else can see your list.</li>
-            <li><strong>People in a club with you</strong> see your name, what you graded the club’s shows or manga, your votes and what you write about them. Whoever runs a club sees your name when you ask to join, and people with that club’s invite link see its name and who runs it once they sign in. Nobody else can see that you’re in a club. When a club ends, the people in it can still look back at what they saw there. Once you leave a club, nobody in it sees what you wrote.</li>
+            <li><strong>People in a club with you</strong> see your name, what you graded the club’s shows or manga, your votes and what you write about them. Whoever runs a club sees your name when you ask to join, and people with that club’s invite link see its name and who runs it once they sign in. <strong>If a club is public,</strong> anyone with a profile who’s {VILLAGE_AGE} or older can find it and see its name, what it’s on, how many people are in it and who runs it. Nobody else can see that you’re in a club. When a club ends, the people in it can still look back at what they saw there. Once you leave a club, nobody in it sees what you wrote.</li>
             <li><strong>Only you</strong> can see your page if you turn off “Show me in the Village”, on your profile or in your account menu.</li>
           </ul>
           <p>Your profile never shows your email address, when you were born, the episode or chapter you’re on, the shows you’ve hidden or anything about manga.</p>
